@@ -1,0 +1,15 @@
+// SPDX-FileCopyrightText: 2026 Gabriel da Silva
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! Queue, player, library scan, lyrics, history and config, on top of
+//! `ishell-core`.
+//!
+//! Only `ishelld` uses this crate: it is the only process that opens the database.
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn links_the_pinned_ishell_core() {
+        assert!(ishell_core::core_version().starts_with("0.1.0"));
+    }
+}

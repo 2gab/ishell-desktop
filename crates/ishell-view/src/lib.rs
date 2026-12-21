@@ -1,0 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Gabriel da Silva
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! Layout and content of the panes, as lines of text with theme tokens.
+//!
+//! Must not depend on ratatui: the TUI and ae use different versions of it.

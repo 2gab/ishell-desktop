@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Gabriel da Silva
+# SPDX-License-Identifier: GPL-3.0-or-later
+[toolchain]
+# Same version as ishell-core, which declares it as its rust-version.
+channel = "1.100.1"
+components = ["rustfmt", "clippy"]
