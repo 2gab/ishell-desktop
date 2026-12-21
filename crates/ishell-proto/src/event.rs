@@ -1,0 +1,282 @@
+// SPDX-FileCopyrightText: 2026 Gabriel da Silva
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! What the daemon tells its subscribers, by topic.
+//!
+//! These are the minimum each topic needs. A new field is optional, so that an
+//! older client keeps working.
+
+use std::collections::BTreeMap;
+
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+
+use crate::jsonrpc::{ErrorCode, ErrorObject, Notification};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Topic {
+    Player,
+    Queue,
+    Playlist,
+    Library,
+    Jobs,
+    Lyrics,
+    Config,
+    Echo,
+    Viz,
+    Levels,
+}
+
+impl Topic {
+    pub const ALL: [Self; 10] = [
+        Self::Player,
+        Self::Queue,
+        Self::Playlist,
+        Self::Library,
+        Self::Jobs,
+        Self::Lyrics,
+        Self::Config,
+        Self::Echo,
+        Self::Viz,
+        Self::Levels,
+    ];
+
+    /// `viz` and `levels` are streams of frames: a lost one is not asked for again,
+    /// and `state/get` doesn't have them.
+    pub fn is_stream(self) -> bool {
+        matches!(self, Self::Viz | Self::Levels)
+    }
+}
+
+/// A payload with the revision of its topic, which grows by one with every event. A
+/// gap means a lost event: ask for the state again.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Rev<T> {
+    pub rev: u64,
+    #[serde(flatten)]
+    pub state: T,
+}
+
+/// One event. As JSON it is the `method` and the `params` of a notification.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "method", content = "params")]
+pub enum Event {
+    #[serde(rename = "event/player")]
+    Player(Rev<PlayerState>),
+    #[serde(rename = "event/queue")]
+    Queue(Rev<QueueState>),
+    #[serde(rename = "event/playlist")]
+    Playlist(Rev<PlaylistState>),
+    #[serde(rename = "event/library")]
+    Library(Rev<LibraryState>),
+    #[serde(rename = "event/jobs")]
+    Jobs(Rev<JobsState>),
+    #[serde(rename = "event/lyrics")]
+    Lyrics(Rev<LyricsState>),
+    #[serde(rename = "event/config")]
+    Config(Rev<ConfigState>),
+    #[serde(rename = "event/echo")]
+    Echo(Rev<Echo>),
+    #[serde(rename = "event/viz")]
+    Viz(Rev<VizFrame>),
+    #[serde(rename = "event/levels")]
+    Levels(Rev<LevelsFrame>),
+}
+
+impl Event {
+    pub fn topic(&self) -> Topic {
+        match self {
+            Self::Player(_) => Topic::Player,
+            Self::Queue(_) => Topic::Queue,
+            Self::Playlist(_) => Topic::Playlist,
+            Self::Library(_) => Topic::Library,
+            Self::Jobs(_) => Topic::Jobs,
+            Self::Lyrics(_) => Topic::Lyrics,
+            Self::Config(_) => Topic::Config,
+            Self::Echo(_) => Topic::Echo,
+            Self::Viz(_) => Topic::Viz,
+            Self::Levels(_) => Topic::Levels,
+        }
+    }
+
+    pub fn to_notification(&self) -> Notification {
+        match serde_json::to_value(self) {
+            Ok(Value::Object(mut fields)) => match fields.remove("method") {
+                Some(Value::String(method)) => Notification {
+                    method,
+                    params: fields.remove("params"),
+                },
+                _ => unreachable!("Event is tagged by method"),
+            },
+            _ => unreachable!("Event is an object with string keys"),
+        }
+    }
+
+    /// Fails for a topic or a payload this version doesn't know. A client ignores
+    /// those.
+    pub fn from_notification(notification: Notification) -> Result<Self, ErrorObject> {
+        let Notification { method, params } = notification;
+        serde_json::from_value(serde_json::json!({"method": method, "params": params}))
+            .map_err(|error| ErrorObject::new(ErrorCode::INVALID_PARAMS, error.to_string()))
+    }
+}
+
+/// The position is not sent as it moves: while playing, it is `position_ms` plus the
+/// time since `at_ms`.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PlayerState {
+    pub playing: bool,
+    pub position_ms: u64,
+    /// When the position was read, in Unix milliseconds.
+    pub at_ms: u64,
+    /// The current track. Without one, nothing is loaded.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub item: Option<QueueItem>,
+    /// 0 to 100. The volume of ishell, not of the system.
+    pub volume: u8,
+    pub repeat: Repeat,
+    pub shuffle: bool,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Repeat {
+    #[default]
+    Off,
+    All,
+    One,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct QueueState {
+    pub items: Vec<QueueItem>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct QueueItem {
+    /// This place in the queue. The same track twice has two.
+    pub item_id: String,
+    /// Local to this machine. Missing when the track has left the library: the item
+    /// stays, but can't play.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub recording_id: Option<String>,
+    pub title: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub artist: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub album: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub duration_ms: Option<u64>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PlaylistState {
+    /// The playlist checked out. Without one, the queue is loose.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub checked_out: Option<PlaylistHead>,
+    /// The queue has changes that were not saved.
+    pub dirty: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PlaylistHead {
+    pub id: String,
+    pub name: String,
+    /// The short hash of the last commit, 5 characters.
+    pub head: String,
+}
+
+/// Only says that the library changed; what is in it is asked for with `library/*`.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LibraryState {
+    pub tracks: u64,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct JobsState {
+    pub jobs: Vec<Job>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Job {
+    /// What `:kill` takes.
+    pub number: u32,
+    /// `scan`, `autosave`…
+    pub kind: String,
+    pub state: JobState,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub percent: Option<u8>,
+    pub killable: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum JobState {
+    Run,
+    Wait,
+    Done,
+}
+
+/// The lyrics of the current track.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LyricsState {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub recording_id: Option<String>,
+    pub lines: Vec<LyricsLine>,
+    /// What `:lyrics offset` set for this track.
+    pub offset_ms: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LyricsLine {
+    /// Missing in lyrics that are not synced.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub at_ms: Option<u64>,
+    pub text: String,
+}
+
+/// Every key, with its value as `:set` writes it.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ConfigState {
+    pub values: BTreeMap<String, String>,
+}
+
+/// What goes on the echo line: the result of a command, or news of something that
+/// was running. The text is ready to show, with the `: ` of a command or the `E37: `
+/// of an error.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Echo {
+    pub text: String,
+    pub level: Level,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Level {
+    Info,
+    Ok,
+    Warn,
+    Error,
+}
+
+/// The bars of the visualizer, as many as the subscription asked for, low
+/// frequencies first.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct VizFrame {
+    /// 0 to 1000.
+    pub bars: Vec<u16>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LevelsFrame {
+    /// Left and right, or only one.
+    pub channels: Vec<ChannelLevel>,
+}
+
+/// Linear amplitude, 0 to 1000. Decibels would need a value for silence.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ChannelLevel {
+    pub rms: u16,
+    pub peak: u16,
+}

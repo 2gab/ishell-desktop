@@ -1,0 +1,259 @@
+<!--
+SPDX-FileCopyrightText: 2026 Gabriel da Silva
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+
+# Protocol
+
+What `ishelld` and its interfaces say to each other. The types are in
+`crates/ishell-proto`, and a test reads the examples and the command table below, so
+they can't drift from the code. The why is in
+[adr/0001-architecture.md](adr/0001-architecture.md).
+
+> Nothing speaks it yet: the daemon arrives in stage D3 of the
+> [roadmap](roadmap.md).
+
+## Format
+
+[JSON-RPC 2.0](https://www.jsonrpc.org/specification), in UTF-8, one message per
+line. Two restrictions:
+
+- No batches: a line is one object.
+- `params` is always an object, and an `id` is an integer or a string.
+
+A request has an `id` and gets one response with the same `id`. A notification has no
+`id` and gets none; only the daemon sends them, for events.
+
+## Methods
+
+| Method | Params | Result |
+|---|---|---|
+| `initialize` | `protocol`, `client`, `actor`, `capabilities` | `protocol`, `server`, `capabilities` |
+| `command/list` | none | `commands` |
+| `command/run` | `line`, or `name` and `args`; `confirm` | `echo`, `output` |
+| `state/get` | `topics` | one field per topic |
+| `subscribe` | `topics`, `viz` | `revs` |
+| `unsubscribe` | `topics` | empty |
+
+`library/*` and `stats/*` are reserved for queries. Until they exist, they answer
+"method not found".
+
+### `initialize`
+
+Always the first. Anything before it gets error -32000.
+
+```json
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocol":1,"client":{"name":"ishell","version":"0.1.0"},"actor":"user","capabilities":{"effects":["pure","playback","write-queue"],"topics":["player","queue","echo"]}}}
+{"jsonrpc":"2.0","id":1,"result":{"protocol":1,"server":{"name":"ishelld","version":"0.1.0"},"capabilities":{"effects":["pure","playback","write-queue"],"topics":["player","queue","echo"]}}}
+```
+
+- `protocol` is one integer. It only grows when an older client would break. A
+  different one gets error -32001, with the supported version in `data`.
+- `actor` is `user` or `ai`: who is behind the client. The daemon may grant less to an
+  `ai`.
+- `capabilities` are the effects of the commands the client wants to run and the topics
+  it wants to read. The answer is what was granted, never more than what was asked.
+  Names the other side doesn't know are ignored.
+
+### `command/run`
+
+By line, as typed after the `:`, or by name with explicit arguments:
+
+```json
+{"jsonrpc":"2.0","id":7,"method":"command/run","params":{"line":":seek 1:20"}}
+{"jsonrpc":"2.0","id":7,"result":{"echo":{"text":": seek 1:20","level":"info"}}}
+{"jsonrpc":"2.0","id":8,"method":"command/run","params":{"name":"rm","args":{"item_id":"01JF","rev":42}}}
+{"jsonrpc":"2.0","id":8,"error":{"code":-32003,"message":"a fila mudou","data":{"rev":43}}}
+```
+
+- `echo` is ready to show. Its `level` is `info`, `ok`, `warn` or `error`.
+- `output` is what some commands answer besides the echo, such as the commits of `:log`.
+  Its shape is defined with each command, in the stage that implements it.
+- Paths are absolute: the daemon has another working directory and doesn't expand `~`.
+
+**Every command that discards data that was not saved (an edited queue, changes to the
+playlist, the config) needs `confirm: true`, with no exception**, and so does what
+deletes saved data. The daemon also serves `ishell ctl`, scripts and, later, an AI in
+ae. Without `confirm` the command is refused with error -32002 and nothing changes.
+
+- A `!` in the line is not a confirmation: the interface is the one that turns it into
+  `confirm`.
+- `:co!`, or `co` with `force: true`, needs it even if there is nothing to discard.
+  `:co` alone doesn't: with unsaved changes, it answers `E37`.
+
+```json
+{"jsonrpc":"2.0","id":9,"method":"command/run","params":{"line":":delete! foco"}}
+{"jsonrpc":"2.0","id":9,"error":{"code":-32002,"message":"use :delete! foco para confirmar"}}
+{"jsonrpc":"2.0","id":10,"method":"command/run","params":{"line":":delete! foco","confirm":true}}
+{"jsonrpc":"2.0","id":10,"result":{"echo":{"text":": delete! foco","level":"info"}}}
+```
+
+### `state/get`, `subscribe`, `unsubscribe`
+
+```json
+{"jsonrpc":"2.0","id":11,"method":"subscribe","params":{"topics":["player","viz"],"viz":{"bars":32,"fps":30}}}
+{"jsonrpc":"2.0","id":11,"result":{"revs":{"player":42,"viz":0}}}
+{"jsonrpc":"2.0","id":12,"method":"state/get","params":{"topics":["playlist"]}}
+{"jsonrpc":"2.0","id":12,"result":{"playlist":{"rev":5,"checked_out":{"id":"01JE","name":"foco","head":"a1f3c"},"dirty":true}}}
+{"jsonrpc":"2.0","id":13,"method":"unsubscribe","params":{"topics":["viz"]}}
+{"jsonrpc":"2.0","id":13,"result":{}}
+```
+
+Subscribing again to a topic replaces its options.
+
+## Events
+
+The method is `event/` and the topic; the params are the whole state of the topic and
+its `rev`.
+
+```json
+{"jsonrpc":"2.0","method":"event/player","params":{"rev":43,"playing":true,"position_ms":80000,"at_ms":1798000000000,"item":{"item_id":"01JF","recording_id":"01JA","title":"Farol","artist":"Maré Cheia","duration_ms":215000},"volume":70,"repeat":"off","shuffle":false}}
+{"jsonrpc":"2.0","method":"event/viz","params":{"rev":1,"bars":[120,480,1000,310]}}
+```
+
+| Topic | What it has |
+|---|---|
+| `player` | playing, position, current item, volume, repeat, shuffle |
+| `queue` | the items, in order |
+| `playlist` | the playlist checked out and whether there are unsaved changes |
+| `library` | the number of tracks; it says that the library changed |
+| `jobs` | what is running: number, kind, state, percent, whether `:kill` stops it |
+| `lyrics` | the lines of the current track and the offset |
+| `config` | every key, with its value as `:set` writes it |
+| `echo` | the last text for the echo line, from any client |
+| `viz` | the bars of the visualizer, 0 to 1000 |
+| `levels` | RMS and peak of each channel, 0 to 1000 |
+
+- **Revisions**: each topic has its own, and it grows by one with every event. A gap
+  means a lost event: ask for the state again. After `subscribe` and `state/get`, ignore
+  the events whose `rev` is not greater than that of the state.
+- **Position**: not sent as it moves. While playing, it is `position_ms` plus the time
+  since `at_ms`, in Unix milliseconds.
+- **Streams**: `viz` and `levels` are frames. The daemon drops the late ones, and
+  `state/get` doesn't have them.
+- **New fields** may appear at any time. Ignore the ones you don't know.
+- A `recording_id` is local to one machine, never a global identity.
+
+## Commands
+
+`command/list` answers the contract of every command: `name`, `aliases`, `example`,
+`description`, `effect`, `runs`, `confirm`, `available` and `args`, a JSON Schema.
+`:help` and Tab come from the same table.
+
+### Who runs it
+
+| `runs` | |
+|---|---|
+| `daemon` | Any client sends it. |
+| `interface` | Modes, pickers, help. Each interface has its own; the daemon answers error -32005. |
+| `selection` | It acts on what is selected, which the daemon doesn't know. The interface sends it by name, with the explicit item; a line gets error -32006. |
+
+`theme` and `viz` open a picker, so they belong to the interface. The line `:theme
+gruvbox` is a shortcut for `:set theme=gruvbox`, which the daemon runs.
+
+`rm` and `mv` need the `rev` of the queue where the item was seen, and are refused with
+error -32003 if it has changed: two open interfaces never remove the wrong track. In
+`play` the `item` is optional and has a `rev` too. `queue add` and `add-to` take tracks
+of the library and only add at the end, so their `rev` is optional.
+
+### Effects
+
+| Effect | What it touches |
+|---|---|
+| `pure` | nothing |
+| `playback` | what is playing, and how |
+| `read-file` | reads files of the user |
+| `write-queue` | the queue |
+| `write-library` | playlists, history, the folders of the library |
+| `write-file` | files: config, export, lyrics offsets |
+| `network` | the network. No command in 1.0 |
+
+The table has the strongest effect of each command. Two calls are milder: `set` without
+a `value` is `pure`, and `add-to` with `queue` as the target is `write-queue`.
+
+### Table
+
+`confirm` marks the ones refused without `confirm: true`, and `—` the ones that answer
+`não se aplica no desktop`. In the contract, `confirm` is `never`, `always` or
+`with-force`.
+
+| Command | Aliases | Effect | Runs | |
+|---|---|---|---|---|
+| `:home` | `:1` | `pure` | `interface` |  |
+| `:player` | `:2` | `pure` | `interface` |  |
+| `:playlist` | `:list` `:3` | `pure` | `interface` |  |
+| `:library` | `:lib` `:4` | `pure` | `interface` |  |
+| `:lyrics` | `:lyr` `:6` | `pure` | `interface` |  |
+| `:monitor` | `:mon` `:7` | `pure` | `interface` |  |
+| `:stats` | `:stat` `:8` | `pure` | `interface` |  |
+| `:config` | `:cfg` `:c` | `pure` | `interface` |  |
+| `:q` |  | `pure` | `interface` |  |
+| `:play` |  | `playback` | `daemon` |  |
+| `:pause` |  | `playback` | `daemon` |  |
+| `:toggle` |  | `playback` | `daemon` |  |
+| `:next` |  | `playback` | `daemon` |  |
+| `:prev` |  | `playback` | `daemon` |  |
+| `:seek` |  | `playback` | `daemon` |  |
+| `:vol` |  | `playback` | `daemon` |  |
+| `:repeat` |  | `playback` | `daemon` |  |
+| `:shuffle` |  | `playback` | `daemon` |  |
+| `:queue add` |  | `write-queue` | `selection` |  |
+| `:rm` |  | `write-queue` | `selection` |  |
+| `:mv` |  | `write-queue` | `selection` |  |
+| `:add-to` |  | `write-library` | `selection` |  |
+| `:w` | `:commit` | `write-library` | `daemon` |  |
+| `:branch` |  | `write-library` | `daemon` |  |
+| `:co` | `:checkout` | `write-queue` | `daemon` | confirm with `!` |
+| `:log` |  | `pure` | `daemon` |  |
+| `:diff` |  | `pure` | `daemon` |  |
+| `:rename` |  | `write-library` | `daemon` |  |
+| `:dup` |  | `write-library` | `daemon` |  |
+| `:delete` |  | `write-library` | `daemon` | confirm |
+| `:scan` | `:rescan` | `read-file` | `daemon` |  |
+| `:library add` | `:lib add` `:add-folder` | `write-library` | `daemon` |  |
+| `:library ls` | `:lib ls` `:sources` | `pure` | `daemon` |  |
+| `:library rm` | `:lib rm` | `write-library` | `daemon` |  |
+| `:messages` |  | `pure` | `daemon` |  |
+| `:lyrics offset` | `:lyr offset` | `write-file` | `daemon` |  |
+| `:history clear` |  | `write-library` | `daemon` | confirm |
+| `:set` |  | `write-file` | `daemon` |  |
+| `:set all&` |  | `write-file` | `daemon` | confirm |
+| `:theme` |  | `write-file` | `interface` |  |
+| `:viz` |  | `write-file` | `interface` |  |
+| `:viz full` |  | `pure` | `interface` |  |
+| `:wallpaper pick` |  | `write-file` | `interface` | — |
+| `:export` |  | `write-file` | `daemon` |  |
+| `:import` |  | `write-file` | `daemon` | confirm |
+| `:kill` |  | `read-file` | `daemon` |  |
+| `:help` |  | `pure` | `interface` |  |
+| `:about` |  | `pure` | `interface` |  |
+| `:lock` |  | `pure` | `interface` | — |
+| `:unlock` |  | `pure` | `interface` | — |
+| `:shutdown` |  | `playback` | `daemon` |  |
+
+What is typed follows the grammar of ishell-android, with three additions: `:library
+add`, `:export` and `:import` take a path (without one, the interface asks for it), and
+`:shutdown` is new.
+
+## Errors
+
+| Code | Meaning |
+|---|---|
+| -32700, -32600 to -32603 | those of JSON-RPC |
+| -32000 | `initialize` has not been called |
+| -32001 | unsupported protocol; `data.supported` has the version |
+| -32002 | the command needs `confirm: true` |
+| -32003 | the queue changed; `data.rev` has the current revision |
+| -32004 | the effect was not granted to this client |
+| -32005 | the command belongs to the interface |
+| -32006 | the command needs an explicit item |
+| -32007 | the command doesn't apply to the desktop |
+| 32, 37, 471, 474, 492, 518 | errors of ishell, in the style of vim: `E37` is 37 |
+| 1 | errors of ishell with no number |
+
+The `message` of an ishell error is the text for the echo line, the same as on Android:
+
+```json
+{"jsonrpc":"2.0","id":14,"method":"command/run","params":{"line":":co foco"}}
+{"jsonrpc":"2.0","id":14,"error":{"code":37,"message":"E37: No write since last change (add ! to override)"}}
+```

@@ -1,0 +1,437 @@
+// SPDX-FileCopyrightText: 2026 Gabriel da Silva
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! Every method and event, to a line and back.
+
+use std::collections::BTreeMap;
+use std::fmt::Debug;
+
+use ishell_proto::command::call::{Call, NameArgs, NoArgs, SeekArgs};
+use ishell_proto::command::spec::{Effect, commands};
+use ishell_proto::event::{
+    ChannelLevel, ConfigState, Echo, Event, Job, JobState, JobsState, Level, LevelsFrame,
+    LibraryState, LyricsLine, LyricsState, PlayerState, PlaylistHead, PlaylistState, QueueItem,
+    QueueState, Repeat, Rev, Topic, VizFrame,
+};
+use ishell_proto::jsonrpc::{ErrorCode, ErrorObject, Id, Message, Notification, Request, Response};
+use ishell_proto::method::{
+    Actor, Capabilities, CommandList, CommandListResult, CommandRun, CommandRunParams,
+    CommandRunResult, Empty, Initialize, InitializeParams, InitializeResult, METHODS, Method,
+    PROTOCOL_VERSION, Peer, RESERVED_PREFIXES, StateGet, StateGetResult, Subscribe,
+    SubscribeParams, SubscribeResult, TopicsParams, Unsubscribe, VizOptions,
+};
+use serde_json::json;
+
+fn through_a_line(message: Message) -> Message {
+    let read = Message::from_line(&message.to_line()).unwrap();
+    assert_eq!(read, message);
+    read
+}
+
+fn round_trip<M: Method>(params: M::Params, result: M::Result)
+where
+    M::Params: PartialEq + Debug,
+    M::Result: PartialEq + Debug,
+{
+    let id = Id::Number(1);
+    match through_a_line(Message::Request(Request::new::<M>(id.clone(), &params))) {
+        Message::Request(request) => {
+            assert_eq!(request.method, M::NAME);
+            assert_eq!(request.params::<M>(), Ok(params));
+        }
+        other => panic!("{other:?}"),
+    }
+    match through_a_line(Message::Response(Response::new::<M>(id, Ok(&result)))) {
+        Message::Response(response) => assert_eq!(response.result::<M>(), Ok(result)),
+        other => panic!("{other:?}"),
+    }
+}
+
+fn item(recording_id: Option<&str>) -> QueueItem {
+    QueueItem {
+        item_id: "i1".into(),
+        recording_id: recording_id.map(Into::into),
+        title: "Farol".into(),
+        artist: Some("Maré Cheia".into()),
+        album: None,
+        duration_ms: Some(215_000),
+    }
+}
+
+fn player() -> PlayerState {
+    PlayerState {
+        playing: true,
+        position_ms: 80_000,
+        at_ms: 1_798_000_000_000,
+        item: Some(item(Some("r1"))),
+        volume: 70,
+        repeat: Repeat::All,
+        shuffle: false,
+    }
+}
+
+fn every_event() -> Vec<Event> {
+    let head = PlaylistHead {
+        id: "p1".into(),
+        name: "foco".into(),
+        head: "a1f3c".into(),
+    };
+    let job = Job {
+        number: 3,
+        kind: "scan".into(),
+        state: JobState::Run,
+        percent: Some(40),
+        killable: true,
+    };
+    let lines = vec![
+        LyricsLine {
+            at_ms: Some(1_500),
+            text: "la la".into(),
+        },
+        LyricsLine {
+            at_ms: None,
+            text: String::new(),
+        },
+    ];
+    let lyrics = LyricsState {
+        recording_id: Some("r1".into()),
+        lines,
+        offset_ms: -120,
+    };
+    let values = BTreeMap::from([("viz".to_owned(), "bars".to_owned())]);
+    let level = ChannelLevel {
+        rms: 300,
+        peak: 1000,
+    };
+    vec![
+        Event::Player(Rev {
+            rev: 42,
+            state: player(),
+        }),
+        Event::Player(Rev {
+            rev: 0,
+            state: PlayerState::default(),
+        }),
+        Event::Queue(Rev {
+            rev: 1,
+            state: QueueState {
+                items: vec![item(None)],
+            },
+        }),
+        Event::Playlist(Rev {
+            rev: 2,
+            state: PlaylistState {
+                checked_out: Some(head),
+                dirty: true,
+            },
+        }),
+        Event::Playlist(Rev {
+            rev: 3,
+            state: PlaylistState::default(),
+        }),
+        Event::Library(Rev {
+            rev: 4,
+            state: LibraryState { tracks: 1200 },
+        }),
+        Event::Jobs(Rev {
+            rev: 5,
+            state: JobsState { jobs: vec![job] },
+        }),
+        Event::Lyrics(Rev {
+            rev: 6,
+            state: lyrics,
+        }),
+        Event::Config(Rev {
+            rev: 7,
+            state: ConfigState { values },
+        }),
+        Event::Echo(Rev {
+            rev: 8,
+            state: Echo {
+                text: ": next".into(),
+                level: Level::Info,
+            },
+        }),
+        Event::Viz(Rev {
+            rev: 9,
+            state: VizFrame {
+                bars: vec![0, 500, 1000],
+            },
+        }),
+        Event::Levels(Rev {
+            rev: 10,
+            state: LevelsFrame {
+                channels: vec![level, level],
+            },
+        }),
+    ]
+}
+
+#[test]
+fn every_method_survives_a_round_trip() {
+    let capabilities = Capabilities {
+        effects: vec![Effect::Pure, Effect::Playback],
+        topics: Topic::ALL.to_vec(),
+    };
+    let peer = |name: &str| Peer {
+        name: name.into(),
+        version: "0.1.0".into(),
+    };
+    for actor in [Actor::User, Actor::Ai] {
+        round_trip::<Initialize>(
+            InitializeParams {
+                protocol: PROTOCOL_VERSION,
+                client: peer("ishell"),
+                actor,
+                capabilities: capabilities.clone(),
+            },
+            InitializeResult {
+                protocol: PROTOCOL_VERSION,
+                server: peer("ishelld"),
+                capabilities: capabilities.clone(),
+            },
+        );
+    }
+    round_trip::<CommandList>(
+        Empty {},
+        CommandListResult {
+            commands: commands().to_vec(),
+        },
+    );
+
+    let echo = Echo {
+        text: ": seek 1:20".into(),
+        level: Level::Info,
+    };
+    let seek = Call::Seek(SeekArgs {
+        position_ms: 80_000,
+    });
+    round_trip::<CommandRun>(
+        CommandRunParams {
+            line: Some(":seek 1:20".into()),
+            ..Default::default()
+        },
+        CommandRunResult {
+            echo: echo.clone(),
+            output: None,
+        },
+    );
+    round_trip::<CommandRun>(
+        CommandRunParams::new(&seek, true),
+        CommandRunResult {
+            echo: echo.clone(),
+            output: Some(json!({"commits": []})),
+        },
+    );
+
+    let topics = vec![Topic::Player, Topic::Viz];
+    let mut state = StateGetResult::default();
+    round_trip::<StateGet>(
+        TopicsParams {
+            topics: topics.clone(),
+        },
+        state.clone(),
+    );
+    for event in every_event() {
+        match event {
+            Event::Player(value) => state.player = Some(value),
+            Event::Queue(value) => state.queue = Some(value),
+            Event::Playlist(value) => state.playlist = Some(value),
+            Event::Library(value) => state.library = Some(value),
+            Event::Jobs(value) => state.jobs = Some(value),
+            Event::Lyrics(value) => state.lyrics = Some(value),
+            Event::Config(value) => state.config = Some(value),
+            Event::Echo(value) => state.echo = Some(value),
+            Event::Viz(_) | Event::Levels(_) => assert!(event.topic().is_stream()),
+        }
+    }
+    round_trip::<StateGet>(
+        TopicsParams {
+            topics: topics.clone(),
+        },
+        state,
+    );
+
+    round_trip::<Subscribe>(
+        SubscribeParams {
+            topics: topics.clone(),
+            viz: Some(VizOptions { bars: 32, fps: 30 }),
+        },
+        SubscribeResult {
+            revs: BTreeMap::from([(Topic::Player, 42), (Topic::Viz, 0)]),
+        },
+    );
+    round_trip::<Unsubscribe>(TopicsParams { topics }, Empty {});
+}
+
+#[test]
+fn every_topic_has_an_event_that_survives_a_round_trip() {
+    let mut topics = Vec::new();
+    for event in every_event() {
+        let notification = event.to_notification();
+        let name = serde_json::to_value(event.topic()).unwrap();
+        assert_eq!(
+            notification.method,
+            format!("event/{}", name.as_str().unwrap())
+        );
+        match through_a_line(Message::Notification(notification)) {
+            Message::Notification(read) => {
+                assert_eq!(Event::from_notification(read), Ok(event.clone()));
+            }
+            other => panic!("{other:?}"),
+        }
+        topics.push(event.topic());
+    }
+    topics.dedup();
+    assert_eq!(topics, Topic::ALL);
+}
+
+/// The line the architecture ADR's format was designed around.
+#[test]
+fn an_event_is_flat() {
+    let state = PlayerState {
+        item: None,
+        ..player()
+    };
+    let line = Message::Notification(Event::Player(Rev { rev: 42, state }).to_notification());
+    assert_eq!(
+        line.to_line(),
+        r#"{"jsonrpc":"2.0","method":"event/player","params":{"at_ms":1798000000000,"playing":true,"position_ms":80000,"repeat":"all","rev":42,"shuffle":false,"volume":70}}"#
+    );
+}
+
+#[test]
+fn an_unknown_event_is_an_error_and_a_new_field_is_not() {
+    let read = |method: &str, params| {
+        Event::from_notification(Notification {
+            method: method.into(),
+            params: Some(params),
+        })
+    };
+    assert!(read("event/podcast", json!({"rev": 1})).is_err());
+    assert_eq!(
+        read("event/library", json!({"rev": 1, "tracks": 2, "albums": 3})),
+        Ok(Event::Library(Rev {
+            rev: 1,
+            state: LibraryState { tracks: 2 }
+        }))
+    );
+}
+
+#[test]
+fn no_method_uses_a_reserved_name() {
+    assert_eq!(METHODS.len(), 6);
+    for method in METHODS {
+        assert!(
+            !RESERVED_PREFIXES
+                .iter()
+                .any(|prefix| method.starts_with(prefix)),
+            "{method}"
+        );
+    }
+}
+
+#[test]
+fn capabilities_are_negotiated() {
+    let asked: InitializeParams = serde_json::from_value(json!({
+        "protocol": 1,
+        "client": {"name": "ishell-ae", "version": "9.0.0"},
+        "actor": "ai",
+        "capabilities": {
+            "effects": ["playback", "write-library", "teleport"],
+            "topics": ["queue", "podcast", "player"],
+        },
+    }))
+    .unwrap();
+    assert_eq!(asked.check_protocol(), Ok(()));
+    let allowed = Capabilities {
+        effects: vec![Effect::Pure, Effect::Playback],
+        topics: Topic::ALL.into(),
+    };
+    assert_eq!(
+        asked.capabilities.intersection(&allowed),
+        Capabilities {
+            effects: vec![Effect::Playback],
+            topics: vec![Topic::Queue, Topic::Player],
+        }
+    );
+
+    let error = InitializeParams {
+        protocol: 2,
+        ..asked
+    }
+    .check_protocol()
+    .unwrap_err();
+    assert_eq!(error.code, ErrorCode::UNSUPPORTED_PROTOCOL);
+    assert_eq!(error.data, Some(json!({"supported": 1})));
+}
+
+fn run(params: serde_json::Value) -> Result<Call, ErrorObject> {
+    let request = Request {
+        id: Id::Number(1),
+        method: CommandRun::NAME.into(),
+        params: Some(params),
+    };
+    request.params::<CommandRun>()?.call()
+}
+
+#[test]
+fn a_command_runs_by_line_or_by_name() {
+    let seek = Call::Seek(SeekArgs {
+        position_ms: 80_000,
+    });
+    assert_eq!(run(json!({"line": ":seek 1:20"})), Ok(seek.clone()));
+    assert_eq!(
+        run(json!({"name": "seek", "args": {"position_ms": 80_000}})),
+        Ok(seek)
+    );
+    assert_eq!(run(json!({"name": "next"})), Ok(Call::Next(NoArgs {})));
+    for bad in [
+        json!({}),
+        json!({"line": ":next", "name": "next"}),
+        json!({"line": ":next", "args": {}}),
+        json!({"line": ":next", "confrim": true}),
+        json!([":next"]),
+    ] {
+        assert_eq!(
+            run(bad.clone()).unwrap_err().code,
+            ErrorCode::INVALID_PARAMS,
+            "{bad}"
+        );
+    }
+}
+
+#[test]
+fn a_destructive_command_needs_confirm_even_with_the_bang() {
+    let delete = Call::Delete(NameArgs {
+        name: "foco".into(),
+    });
+    for refused in [
+        json!({"line": ":delete foco"}),
+        json!({"line": ":delete! foco"}),
+        json!({"line": ":history clear"}),
+        json!({"line": ":co! foco"}),
+        json!({"name": "co", "args": {"target": "foco", "force": true}}),
+        json!({"name": "delete", "args": {"name": "foco"}}),
+    ] {
+        let code = run(refused.clone()).unwrap_err().code;
+        assert_eq!(code, ErrorCode::CONFIRMATION_REQUIRED, "{refused}");
+    }
+    assert_eq!(
+        run(json!({"line": ":delete! foco", "confirm": true})),
+        Ok(delete.clone())
+    );
+    assert!(run(json!({"line": ":co! foco", "confirm": true})).is_ok());
+    assert!(run(json!({"line": ":co foco"})).is_ok());
+    assert_eq!(CommandRunParams::new(&delete, true).call(), Ok(delete));
+}
+
+#[test]
+fn missing_params_are_the_same_as_empty() {
+    let request = Request {
+        id: Id::Number(1),
+        method: CommandList::NAME.into(),
+        params: None,
+    };
+    assert_eq!(request.params::<CommandList>(), Ok(Empty {}));
+}

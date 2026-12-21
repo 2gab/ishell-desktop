@@ -70,8 +70,8 @@ Tab completion and the list of tools for ae come from that one table.
 - The daemon doesn't know what is selected on each screen. The interface completes
   `:rm` or `:mv up` with the explicit item and the queue revision, so that two open
   interfaces never remove the wrong track.
-- Destructive commands (`:delete!`, `:import!`, `:history clear`) are refused without
-  `confirm: true`.
+- Commands that discard unsaved data or delete saved data (`:co!`, `:delete!`,
+  `:import!`, `:history clear`, `:set all&`) are refused without `confirm: true`.
 
 ### Crates
 
