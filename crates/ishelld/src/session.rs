@@ -294,7 +294,7 @@ fn check_topics(topics: &[Topic], granted: &Capabilities) -> Result<(), ErrorObj
         None => Ok(()),
         Some(topic) => Err(ErrorObject::new(
             ErrorCode::NOT_GRANTED,
-            format!("topic not granted: {}", topic.name()),
+            format!("tópico não concedido: {}", topic.name()),
         )),
     }
 }

@@ -1,0 +1,314 @@
+// SPDX-FileCopyrightText: 2026 Gabriel da Silva
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! `ishell ctl`: one request to the daemon, or its events as they come.
+
+use std::fmt::Write as _;
+use std::io::{self, ErrorKind, Write};
+use std::process::ExitCode;
+
+use clap::{Args, Subcommand};
+use ishell_proto::command::spec::CommandSpec;
+use ishell_proto::event::{Event, JobState, JobsState, Level, Topic};
+use ishell_proto::jsonrpc::ErrorCode;
+use ishell_proto::method::{
+    CommandList, CommandRun, CommandRunParams, CommandRunResult, DaemonState, Empty, StateGet,
+    Subscribe, SubscribeParams, TopicsParams,
+};
+use serde_json::{Value, json};
+
+use crate::client::{Client, Error};
+use crate::start;
+
+#[derive(Debug, Args)]
+pub struct Options {
+    /// Não sobe um ishelld se não houver nenhum rodando
+    #[arg(long, global = true)]
+    no_start: bool,
+
+    /// Responde em JSON, para scripts
+    #[arg(long, global = true)]
+    json: bool,
+
+    #[command(subcommand)]
+    action: Action,
+}
+
+#[derive(Debug, Subcommand)]
+enum Action {
+    /// Mostra o estado do ishelld
+    Status,
+    /// Roda um comando do ishell, como ':next'
+    Run {
+        /// A linha, com ou sem o ':'
+        line: String,
+        /// Confirma um comando que apaga ou descarta dados; o '!' na linha não basta
+        #[arg(long)]
+        confirm: bool,
+    },
+    /// Lista os comandos
+    List,
+    /// Mostra os eventos conforme acontecem, um por linha
+    Follow {
+        /// echo, jobs… Sem nenhum, esses dois
+        #[arg(value_parser = topic)]
+        topics: Vec<Topic>,
+    },
+    /// Encerra o ishelld, se houver um rodando
+    Shutdown,
+}
+
+fn topic(name: &str) -> Result<Topic, String> {
+    Topic::ALL
+        .into_iter()
+        .find(|topic| topic.name() == name)
+        .ok_or_else(|| {
+            let names = Topic::ALL.map(Topic::name).join(", ");
+            format!("os tópicos são: {names}")
+        })
+}
+
+pub fn run(options: &Options) -> ExitCode {
+    let error = match options.run() {
+        Ok(()) => return ExitCode::SUCCESS,
+        Err(error) => error,
+    };
+    if options.json {
+        let error = match &error {
+            Error::Refused(error) => json!(error),
+            _ => json!({"message": error.to_string()}),
+        };
+        let _ = print(&json!({"error": error}).to_string());
+        return ExitCode::FAILURE;
+    }
+    let _ = writeln!(io::stderr(), "{}", visible(&error.to_string()));
+    if let Error::Refused(refused) = &error
+        && refused.code == ErrorCode::CONFIRMATION_REQUIRED
+    {
+        let _ = writeln!(io::stderr(), "no ishell ctl, a confirmação é --confirm");
+    }
+    ExitCode::FAILURE
+}
+
+impl Options {
+    fn run(&self) -> Result<(), Error> {
+        if matches!(self.action, Action::Shutdown) {
+            return self.shutdown();
+        }
+        let mut client = if self.no_start {
+            start::connect()?
+        } else {
+            start::connect_or_start()?
+        };
+        match &self.action {
+            Action::Status => self.status(&mut client),
+            Action::Run { line, confirm } => {
+                let result = run_line(&mut client, line, *confirm)?;
+                self.show(&json!(result), || command_result(&result))
+            }
+            Action::List => {
+                let commands = client.call::<CommandList>(&Empty {})?.commands;
+                self.show(&json!(commands), || command_table(&commands))
+            }
+            Action::Follow { topics } => self.follow(client, topics),
+            Action::Shutdown => unreachable!("handled above"),
+        }
+    }
+
+    fn show(&self, json: &Value, text: impl FnOnce() -> String) -> Result<(), Error> {
+        print(&if self.json { json.to_string() } else { text() })
+    }
+
+    fn status(&self, client: &mut Client) -> Result<(), Error> {
+        let state = client.call::<StateGet>(&TopicsParams::default())?;
+        let daemon = state
+            .daemon
+            .ok_or_else(|| Error::Failed("o ishelld não disse o estado dele".to_owned()))?;
+        self.show(&json!(daemon), || status(&daemon))
+    }
+
+    /// Never starts a daemon: it would only be to stop it.
+    fn shutdown(&self) -> Result<(), Error> {
+        let was_running = match start::connect() {
+            Ok(mut client) => {
+                run_line(&mut client, ":shutdown", false)?;
+                client.wait_for_the_end()?;
+                true
+            }
+            Err(Error::NoDaemon) => false,
+            Err(error) => return Err(error),
+        };
+        self.show(&json!({"was_running": was_running}), || {
+            if was_running {
+                "ishelld encerrado".to_owned()
+            } else {
+                Error::NoDaemon.to_string()
+            }
+        })
+    }
+
+    fn follow(&self, mut client: Client, topics: &[Topic]) -> Result<(), Error> {
+        let topics = if topics.is_empty() {
+            vec![Topic::Echo, Topic::Jobs]
+        } else {
+            topics.to_vec()
+        };
+        let names: Vec<_> = topics.iter().map(|topic| topic.name()).collect();
+        client.call::<Subscribe>(&SubscribeParams { topics, viz: None })?;
+        let _ = writeln!(io::stderr(), "seguindo: {}", names.join(", "));
+        while let Some(event) = client.next_event()? {
+            self.show(&json!(event), || event_line(&event))?;
+        }
+        Err(Error::Failed("o ishelld encerrou".to_owned()))
+    }
+}
+
+fn run_line(client: &mut Client, line: &str, confirm: bool) -> Result<CommandRunResult, Error> {
+    client.call::<CommandRun>(&CommandRunParams {
+        line: Some(line.to_owned()),
+        confirm,
+        ..CommandRunParams::default()
+    })
+}
+
+/// Prints a line, or ends quietly if whoever was reading has left (`| head`).
+fn print(text: &str) -> Result<(), Error> {
+    match writeln!(io::stdout(), "{text}") {
+        Err(error) if error.kind() == ErrorKind::BrokenPipe => std::process::exit(0),
+        outcome => outcome.map_err(|error| Error::Failed(format!("saída: {error}"))),
+    }
+}
+
+/// Texts may have what another client typed: a line break would split the line, and an
+/// escape sequence would reach the terminal.
+fn visible(text: &str) -> String {
+    text.chars()
+        .map(|c| if c.is_control() { '\u{fffd}' } else { c })
+        .collect()
+}
+
+fn command_result(result: &CommandRunResult) -> String {
+    let mut text = visible(&result.echo.text);
+    if let Some(output) = &result.output {
+        let _ = write!(text, "\n{output:#}");
+    }
+    text
+}
+
+fn status(daemon: &DaemonState) -> String {
+    format!(
+        "ishelld   {}\npid       {}\nno ar há  {}\nclientes  {} (contando este)",
+        visible(&daemon.version),
+        daemon.pid,
+        duration(daemon.uptime_ms / 1000),
+        daemon.clients,
+    )
+}
+
+fn duration(seconds: u64) -> String {
+    let (hours, minutes) = (seconds / 3600, seconds / 60 % 60);
+    match (hours, minutes) {
+        (0, 0) => format!("{seconds}s"),
+        (0, _) => format!("{minutes}min {}s", seconds % 60),
+        _ => format!("{hours}h {minutes}min"),
+    }
+}
+
+fn command_table(commands: &[CommandSpec]) -> String {
+    let names: Vec<_> = commands
+        .iter()
+        .map(|spec| {
+            let aliases: String = spec.aliases.iter().map(|a| format!(" :{a}")).collect();
+            format!(":{}{aliases}", spec.name)
+        })
+        .collect();
+    let width = names.iter().map(|name| name.chars().count()).max();
+    let width = width.unwrap_or(0);
+    let lines: Vec<_> = names
+        .iter()
+        .zip(commands)
+        .map(|(name, spec)| format!("{name:width$}  {}", spec.description))
+        .collect();
+    lines.join("\n")
+}
+
+fn event_line(event: &Event) -> String {
+    match event {
+        Event::Echo(echo) => {
+            let level = match echo.state.level {
+                Level::Info => "info",
+                Level::Ok => "ok",
+                Level::Warn => "warn",
+                Level::Error => "error",
+            };
+            format!("echo  {level:5}  {}", visible(&echo.state.text))
+        }
+        Event::Jobs(jobs) => format!("jobs  {}", jobs_line(&jobs.state)),
+        // The others get their own form in the stage that brings them.
+        other => format!("{}  {}", other.topic().name(), json!(other)["params"]),
+    }
+}
+
+fn jobs_line(state: &JobsState) -> String {
+    if state.jobs.is_empty() {
+        return "nenhum".to_owned();
+    }
+    let jobs: Vec<_> = state
+        .jobs
+        .iter()
+        .map(|job| {
+            let state = match job.state {
+                JobState::Run => "run",
+                JobState::Wait => "wait",
+                JobState::Done => "done",
+            };
+            let percent = job.percent.map(|percent| format!(" {percent}%"));
+            let percent = percent.unwrap_or_default();
+            format!("{} {} {state}{percent}", job.number, visible(&job.kind))
+        })
+        .collect();
+    jobs.join(" · ")
+}
+
+#[cfg(test)]
+mod tests {
+    use ishell_proto::event::{Echo, Job, Rev};
+
+    use super::*;
+
+    #[test]
+    fn an_event_is_one_line_with_no_escapes() {
+        let echo = Event::Echo(Rev {
+            rev: 1,
+            state: Echo {
+                text: "a\nb\u{1b}[2J".to_owned(),
+                level: Level::Ok,
+            },
+        });
+        assert_eq!(event_line(&echo), "echo  ok     a\u{fffd}b\u{fffd}[2J");
+
+        let job = |number, state, percent| Job {
+            number,
+            kind: "scan".to_owned(),
+            state,
+            percent,
+            killable: true,
+        };
+        let jobs = vec![
+            job(1, JobState::Run, Some(40)),
+            job(2, JobState::Wait, None),
+        ];
+        let state = JobsState { jobs };
+        assert_eq!(
+            event_line(&Event::Jobs(Rev { rev: 1, state })),
+            "jobs  1 scan run 40% · 2 scan wait"
+        );
+    }
+
+    #[test]
+    fn a_duration_has_at_most_two_units() {
+        assert_eq!(duration(0), "0s");
+        assert_eq!(duration(192), "3min 12s");
+        assert_eq!(duration(7_380), "2h 3min");
+    }
+}
