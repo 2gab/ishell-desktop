@@ -6,5 +6,8 @@
 // The player, which uses all this, comes in the next commits.
 #![allow(dead_code)]
 
+mod convert;
 mod decode;
 mod error;
+mod mixer;
+mod ring;
