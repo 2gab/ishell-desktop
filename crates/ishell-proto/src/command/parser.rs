@@ -10,6 +10,9 @@
 //!
 //! Pure on purpose: after 1.0 it moves to `ishell-core`.
 
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
+
 use crate::error::IshellError;
 
 /// The id of mode `c`. It is not a number anyone can type: `:100` is unknown.
@@ -106,13 +109,15 @@ pub enum Command {
     Shutdown,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "lowercase")]
 pub enum Direction {
     Up,
     Down,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "lowercase")]
 pub enum StatsPeriod {
     Week,
     Month,
@@ -120,7 +125,8 @@ pub enum StatsPeriod {
     All,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "lowercase")]
 pub enum StatsTop {
     Artists,
     Albums,

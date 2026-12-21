@@ -3,4 +3,12 @@
 
 //! The `:` commands.
 
+//!
+//! A line goes through [`parser`], which knows only the text, and [`route`], which
+//! says who runs it. What the daemon runs is a [`call::Call`], with nothing left to
+//! guess. [`spec`] has the contract of every command.
+
+pub mod call;
 pub mod parser;
+pub mod route;
+pub mod spec;
