@@ -30,18 +30,11 @@ use ishell_core::library::{
 use ishell_proto::event::{Echo, Job, JobState, JobsState, Level, LibraryState};
 use ishell_proto::library::{Album, Artist, Counts, Folder, Listing, Page, Track};
 
+use crate::News;
 pub use error::Error;
 use rules::Overlap;
 use scan::{Reader, Summary};
 use watch::Watch;
-
-/// What changed, for whoever is following. It is called from other threads, in the
-/// order things happen, and must not call the library back.
-pub enum News {
-    Jobs(JobsState),
-    Library(LibraryState),
-    Echo(Echo),
-}
 
 type Listener = dyn Fn(News) + Send + Sync;
 

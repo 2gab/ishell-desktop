@@ -40,7 +40,8 @@ stages are in [docs/roadmap.md](docs/roadmap.md).
 - Logic that ishell-android also has (LRC, play tracker, `:` parser, config) is
   written pure and isolated, with no tokio and no I/O: after 1.0 it moves to
   `ishell-core`.
-- The audio callback never waits, allocates or locks. The visualizer only processes
+- The audio callback (`player/mixer.rs`) never waits, allocates or locks: a test counts
+  its allocations. The visualizer only processes
   PCM while someone is subscribed to it.
 - `config.toml`, the database and the export have the same format as on Android.
   What only exists here goes in `[desktop]`.

@@ -9,6 +9,17 @@
 pub mod library;
 pub mod player;
 
+use ishell_proto::event::{Echo, JobsState, LibraryState, PlayerState};
+
+/// What changed, for whoever is following. It is told from other threads, in the order
+/// things happen, and must not call back whoever tells it.
+pub enum News {
+    Player(PlayerState),
+    Jobs(JobsState),
+    Library(LibraryState),
+    Echo(Echo),
+}
+
 #[cfg(test)]
 mod tests {
     #[test]

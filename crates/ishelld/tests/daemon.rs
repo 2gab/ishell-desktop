@@ -260,7 +260,7 @@ fn initialize_comes_first_and_only_once() {
     // Only what this version has.
     let effects = result["capabilities"]["effects"].as_array().unwrap();
     assert!(!effects.contains(&json!("network")));
-    let topics = json!(["library", "echo", "jobs"]);
+    let topics = json!(["player", "library", "echo", "jobs"]);
     assert_eq!(result["capabilities"]["topics"], topics);
     assert_eq!(client.initialize().unwrap_err()["code"], -32600);
 }

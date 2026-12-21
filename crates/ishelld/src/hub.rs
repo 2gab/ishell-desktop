@@ -8,14 +8,14 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Instant;
 
-use ishell_engine::library::News;
-use ishell_proto::event::{Echo, Event, JobsState, LibraryState, Rev, Topic};
+use ishell_engine::News;
+use ishell_proto::event::{Echo, Event, JobsState, LibraryState, PlayerState, Rev, Topic};
 use ishell_proto::jsonrpc::Message;
 use ishell_proto::method::{DaemonState, StateGetResult};
 use tokio::sync::{mpsc, watch};
 
 /// The topics this version has.
-pub const TOPICS: [Topic; 3] = [Topic::Library, Topic::Jobs, Topic::Echo];
+pub const TOPICS: [Topic; 4] = [Topic::Player, Topic::Library, Topic::Jobs, Topic::Echo];
 
 pub type ClientId = u64;
 
@@ -31,6 +31,7 @@ struct State {
     clients: HashMap<ClientId, Client>,
     echo_rev: u64,
     echo: Option<Echo>,
+    player: Rev<PlayerState>,
     library: Rev<LibraryState>,
     jobs: Rev<JobsState>,
 }
@@ -86,6 +87,7 @@ impl Hub {
     pub fn tell(&self, news: News) {
         let mut state = self.state();
         let event = match news {
+            News::Player(new) => Event::Player(state.player.next(new)),
             News::Library(new) => Event::Library(state.library.next(new)),
             News::Jobs(new) => Event::Jobs(state.jobs.next(new)),
             News::Echo(echo) => {
@@ -118,6 +120,9 @@ impl Hub {
             }),
             ..StateGetResult::default()
         };
+        if topics.contains(&Topic::Player) {
+            result.player = Some(state.player.clone());
+        }
         if topics.contains(&Topic::Library) {
             result.library = Some(state.library.clone());
         }
@@ -138,6 +143,7 @@ impl State {
     fn rev(&self, topic: Topic) -> u64 {
         match topic {
             Topic::Echo => self.echo_rev,
+            Topic::Player => self.player.rev,
             Topic::Library => self.library.rev,
             Topic::Jobs => self.jobs.rev,
             _ => 0,
