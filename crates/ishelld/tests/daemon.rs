@@ -44,7 +44,9 @@ impl Home {
             .env("XDG_STATE_HOME", self.directory.path().join("state"))
             .env("XDG_DATA_HOME", self.directory.path().join("data"))
             .env("XDG_CONFIG_HOME", self.directory.path().join("config"))
-            .env("HOME", self.directory.path());
+            .env("HOME", self.directory.path())
+            // No test makes a sound, or needs a sound card.
+            .env("ISHELLD_AUDIO", "null");
         command
     }
 
@@ -610,4 +612,133 @@ fn it_finds_what_changed_with_and_without_it_running() {
         assert!(Instant::now() < deadline, "it didn't scan when it started");
         sleep(Duration::from_millis(10));
     }
+}
+
+/// A wave file of silence.
+fn silence(seconds: u32) -> Vec<u8> {
+    const RATE: u32 = 8_000;
+    let size = RATE * seconds;
+    let mut wav = b"RIFF".to_vec();
+    wav.extend((size + 36).to_le_bytes());
+    wav.extend(b"WAVEfmt ");
+    wav.extend(16_u32.to_le_bytes());
+    // PCM, one channel, 8 bits.
+    wav.extend([1, 0, 1, 0]);
+    wav.extend(RATE.to_le_bytes());
+    wav.extend(RATE.to_le_bytes());
+    wav.extend([1, 0, 8, 0]);
+    wav.extend(b"data");
+    wav.extend(size.to_le_bytes());
+    wav.resize(wav.len() + size as usize, 0x80);
+    wav
+}
+
+/// Adds the folder `music`, and answers the id of the only track in it.
+fn only_track(client: &mut Client) -> String {
+    client.run(":library add ~/music").unwrap();
+    let deadline = Instant::now() + PATIENCE;
+    loop {
+        let recent = client.call("library/recent", json!({})).unwrap();
+        if let Some(id) = recent["items"][0]["recording_id"].as_str() {
+            return id.to_owned();
+        }
+        assert!(Instant::now() < deadline, "the track didn't enter");
+        sleep(Duration::from_millis(10));
+    }
+}
+
+#[test]
+fn a_track_plays_and_the_followers_know() {
+    let home = Home::new();
+    let path = home.put("a.wav");
+    fs::write(path, silence(60)).unwrap();
+    let _daemon = home.start_with(&["--debug"]);
+    let (mut client, mut follower) = (home.client(), home.client());
+    let id = only_track(&mut client);
+    for line in [":play", ":pause", ":toggle", ":seek 0:10"] {
+        let error = client.run(line).unwrap_err();
+        assert_eq!(error["message"], "nada tocando", "{line}");
+    }
+    let subscribed = follower.call("subscribe", json!({"topics": ["player"]}));
+    assert_eq!(subscribed.unwrap()["revs"]["player"], 1);
+
+    let item = client.call("debug/load", json!({"recording_id": id}));
+    let item = item.unwrap();
+    assert_eq!(item["duration_ms"], 60_000);
+    let mut rev = 1;
+    let mut next = || {
+        let event = follower.receive()["params"].take();
+        rev += 1;
+        assert_eq!(event["rev"], rev);
+        event
+    };
+    let event = next();
+    assert_eq!(event["item"], item);
+    assert_eq!(event["stopped"], true);
+
+    // What was typed, what is answered, and what the event has.
+    let steps = [
+        (":play", ": play", "playing", json!(true)),
+        (":vol 70", ": vol 70", "volume", json!(70)),
+        (":vol +5", ": vol 75", "volume", json!(75)),
+        (":vol -100", ": vol 0", "volume", json!(0)),
+        (":seek 0:20", ": seek 0:20", "position_ms", json!(20_000)),
+        (":toggle", ": pause", "playing", json!(false)),
+        (":seek 0:20", ": seek 0:20", "position_ms", json!(20_000)),
+        (":seek +5s", ": seek 0:25", "position_ms", json!(25_000)),
+        (":seek -90s", ": seek 0:00", "position_ms", json!(0)),
+        (":seek 9:00", ": seek 1:00", "position_ms", json!(60_000)),
+        (":stop", ": stop", "stopped", json!(true)),
+    ];
+    for (line, echo, field, value) in steps {
+        let result = client.run(line).unwrap();
+        assert_eq!(result["echo"], json!({"text": echo, "level": "info"}));
+        assert_eq!(next()[field], value, "{line}");
+    }
+    let state = client.call("state/get", json!({"topics": ["player"]}));
+    let state = state.unwrap()["player"].take();
+    assert_eq!(state["volume"], 0);
+    assert_eq!(state["position_ms"], 0);
+
+    let unknown = client.call("debug/load", json!({"recording_id": "nope"}));
+    assert_eq!(unknown.unwrap_err()["message"], "faixa desconhecida");
+}
+
+#[test]
+fn there_is_no_debug_load_without_debug() {
+    let home = Home::new();
+    let _daemon = home.start();
+    let mut client = home.client();
+    let error = client.call("debug/load", json!({"recording_id": "x"}));
+    assert_eq!(error.unwrap_err()["code"], -32601);
+}
+
+#[test]
+fn debug_load_needs_the_effect_of_playing() {
+    let home = Home::new();
+    let _daemon = home.start_with(&["--debug"]);
+    let mut client = home.connect();
+    let only = json!({"effects": ["pure"], "topics": ["library"]});
+    client.initialize_with(1, only).unwrap();
+    let error = client.call("debug/load", json!({"recording_id": "x"}));
+    assert_eq!(error.unwrap_err()["code"], -32004);
+    assert_eq!(client.refused(":play"), -32004);
+}
+
+#[test]
+fn it_does_not_stop_by_itself_while_it_plays() {
+    let home = Home::new();
+    let path = home.put("a.wav");
+    fs::write(path, silence(3)).unwrap();
+    let mut daemon = home.start_with(&["--debug", "--idle-timeout", "1"]);
+    let mut client = home.client();
+    let id = only_track(&mut client);
+    client
+        .call("debug/load", json!({"recording_id": id}))
+        .unwrap();
+    client.run(":play").unwrap();
+    let left = Instant::now();
+    drop(client);
+    assert!(daemon.wait().success());
+    assert!(left.elapsed() >= Duration::from_millis(2_900));
 }

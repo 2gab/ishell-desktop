@@ -18,10 +18,12 @@ use std::time::Duration;
 
 use clap::Parser;
 use ishell_engine::library::Library;
+use ishell_engine::player::{Alsa, Null, Player};
 use ishell_proto::daemon::EXIT_ALREADY_RUNNING;
 
 use hub::Hub;
 use place::{Place, StartError};
+use session::Engine;
 
 /// O daemon do ishell. O `ishell ctl` sobe um quando precisa.
 #[derive(Debug, Parser)]
@@ -41,6 +43,25 @@ struct Options {
     /// O que vai para o log: error, warn, info, debug ou trace
     #[arg(long, value_name = "NÍVEL", default_value_t = tracing::Level::INFO)]
     log_level: tracing::Level,
+
+    /// Para onde vai o som: alsa, ou null para descartar (é o que os testes usam)
+    #[arg(
+        long,
+        env = "ISHELLD_AUDIO",
+        value_name = "SAÍDA",
+        default_value = "alsa"
+    )]
+    audio: Audio,
+
+    /// Liga o debug/load, que carrega uma faixa sem fila. TEMPORÁRIO: sai no D6
+    #[arg(long)]
+    debug: bool,
+}
+
+#[derive(Debug, Clone, Copy, clap::ValueEnum)]
+enum Audio {
+    Alsa,
+    Null,
 }
 
 fn main() -> ExitCode {
@@ -69,10 +90,22 @@ fn run(options: &Options) -> Result<(), StartError> {
     let listener = Arc::clone(&hub);
     let library = Library::open(&database, xdg::home(), move |news| listener.tell(news))
         .map_err(|error| StartError::failed(database.display(), error))?;
+    let listener = Arc::clone(&hub);
+    let news = move |news| listener.tell(news);
+    let player = match options.audio {
+        Audio::Alsa => Player::start(Alsa, news),
+        Audio::Null => Player::start(Null, news),
+    }
+    .map_err(|error| StartError::failed("player", error))?;
+    let engine = Arc::new(Engine {
+        library,
+        player,
+        debug: options.debug,
+    });
     let idle = (options.idle_timeout > 0).then(|| Duration::from_secs(options.idle_timeout));
     tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()
         .map_err(|error| StartError::failed("runtime", error))?
-        .block_on(server::run(&place, idle, hub, Arc::new(library)))
+        .block_on(server::run(&place, idle, hub, engine))
 }

@@ -7,18 +7,19 @@ use std::io;
 use std::sync::Arc;
 
 use ishell_engine::library::{self, Asked, Library};
-use ishell_proto::command::call::{Call, NumberArgs, PathArgs};
+use ishell_engine::player::{self, Player};
+use ishell_proto::command::call::{Call, NumberArgs, PathArgs, PlayArgs, SeekArgs, VolumeArgs};
 use ishell_proto::command::spec::{Effect, commands};
 use ishell_proto::daemon::MAX_LINE_BYTES;
-use ishell_proto::event::{Echo, Level, Topic};
+use ishell_proto::event::{Echo, Level, QueueItem, Topic};
 use ishell_proto::jsonrpc::{ErrorCode, ErrorObject, Message, Request, Response};
 use ishell_proto::library::{AlbumsParams, Folders, SearchParams, TracksParams};
 use ishell_proto::method::{
     Actor, Capabilities, CommandList, CommandListResult, CommandRun, CommandRunParams,
-    CommandRunResult, Empty, Initialize, InitializeParams, InitializeResult, LibraryAlbums,
-    LibraryArtists, LibraryCounts, LibraryRecent, LibrarySearch, LibraryTracks, Method,
-    PROTOCOL_VERSION, Peer, StateGet, StateGetResult, Subscribe, SubscribeParams, SubscribeResult,
-    TopicsParams, Unsubscribe,
+    CommandRunResult, DebugLoad, DebugLoadParams, Empty, Initialize, InitializeParams,
+    InitializeResult, LibraryAlbums, LibraryArtists, LibraryCounts, LibraryRecent, LibrarySearch,
+    LibraryTracks, Method, PROTOCOL_VERSION, Peer, StateGet, StateGetResult, Subscribe,
+    SubscribeParams, SubscribeResult, TopicsParams, Unsubscribe,
 };
 use serde_json::{Value, json};
 use tokio::io::{AsyncRead, AsyncWriteExt};
@@ -36,13 +37,21 @@ const OUTBOX: usize = 256;
 /// An echo is one line on a screen, and goes to every subscriber.
 const MAX_ECHO_CHARS: usize = 500;
 
-pub async fn run(stream: UnixStream, hub: Arc<Hub>, library: Arc<Library>) {
+/// What the commands act on.
+pub struct Engine {
+    pub library: Library,
+    pub player: Player,
+    /// TEMPORARY, to be removed in D6: whether `debug/load` exists.
+    pub debug: bool,
+}
+
+pub async fn run(stream: UnixStream, hub: Arc<Hub>, engine: Arc<Engine>) {
     let (reader, writer) = stream.into_split();
     let (outbox, queued) = mpsc::channel(OUTBOX);
     let session = Session {
         connection: hub.connect(outbox.clone()),
         hub,
-        library,
+        engine,
         outbox,
         granted: None,
         stop: false,
@@ -68,7 +77,7 @@ async fn write(mut writer: OwnedWriteHalf, mut queued: mpsc::Receiver<String>) -
 
 struct Session {
     hub: Arc<Hub>,
-    library: Arc<Library>,
+    engine: Arc<Engine>,
     connection: Connection,
     outbox: mpsc::Sender<String>,
     /// What `initialize` granted. `None` before it.
@@ -200,6 +209,14 @@ impl Session {
                 let recent = |library: &Library, page| library.recent(page);
                 self.query::<LibraryRecent>(request, &granted, recent).await
             }
+            // TEMPORARY, to be removed in D6. Without `--debug`, it is an unknown method.
+            DebugLoad::NAME if self.engine.debug => {
+                let outcome = self.debug_load(request, &granted).await;
+                Response::new::<DebugLoad>(
+                    request.id.clone(),
+                    outcome.as_ref().map_err(Clone::clone),
+                )
+            }
             method => Response {
                 id: Some(request.id.clone()),
                 outcome: Err(ErrorObject::new(
@@ -271,12 +288,38 @@ impl Session {
         let outcome =
             match check_topics(&[Topic::Library], granted).and_then(|()| request.params::<M>()) {
                 Ok(params) => {
-                    let library = Arc::clone(&self.library);
-                    blocking(move || Ok(method(&library, params)?)).await
+                    let engine = Arc::clone(&self.engine);
+                    blocking(move || Ok(method(&engine.library, params)?)).await
                 }
                 Err(error) => Err(error),
             };
         Response::new::<M>(request.id.clone(), outcome.as_ref().map_err(Clone::clone))
+    }
+
+    /// TEMPORARY, to be removed in D6: what the queue will do.
+    async fn debug_load(
+        &self,
+        request: &Request,
+        granted: &Capabilities,
+    ) -> Result<QueueItem, ErrorObject> {
+        if !granted.effects.contains(&Effect::Playback) {
+            return Err(not_granted(DebugLoad::NAME));
+        }
+        let DebugLoadParams { recording_id } = request.params::<DebugLoad>()?;
+        let engine = Arc::clone(&self.engine);
+        blocking(move || {
+            let (track, path) = engine.library.file(&recording_id)?;
+            let item = QueueItem {
+                item_id: "debug".to_owned(),
+                recording_id: Some(track.recording_id),
+                title: track.title,
+                artist: track.artist,
+                album: track.album,
+                duration_ms: track.duration_ms,
+            };
+            Ok(engine.player.load(item, path)?)
+        })
+        .await
     }
 
     async fn run_command(
@@ -320,10 +363,7 @@ impl Session {
     async fn execute(&mut self, call: &Call, granted: &Capabilities) -> Result<Done, ErrorObject> {
         let name = &call.spec().name;
         if !granted.effects.contains(&call.effect()) {
-            return Err(ErrorObject::new(
-                ErrorCode::NOT_GRANTED,
-                format!("{name}: este cliente não tem permissão"),
-            ));
+            return Err(not_granted(name));
         }
         match call {
             Call::Shutdown(_) => {
@@ -335,8 +375,17 @@ impl Session {
             | Call::ListRoots(_)
             | Call::RemoveRoot(_)
             | Call::Kill(_) => {
-                let (library, call) = (Arc::clone(&self.library), call.clone());
-                blocking(move || Ok(run_in_library(&library, &call)?)).await
+                let (engine, call) = (Arc::clone(&self.engine), call.clone());
+                blocking(move || Ok(run_in_library(&engine.library, &call)?)).await
+            }
+            Call::Play(PlayArgs { item: None })
+            | Call::Pause(_)
+            | Call::Toggle(_)
+            | Call::Stop(_)
+            | Call::Seek(_)
+            | Call::SetVolume(_) => {
+                let (engine, call) = (Arc::clone(&self.engine), call.clone());
+                blocking(move || Ok(run_in_player(&engine.player, &call)?)).await
             }
             // The others come in later stages.
             _ => Err(ErrorObject::new(
@@ -378,6 +427,51 @@ fn run_in_library(library: &Library, call: &Call) -> Result<Done, library::Error
         _ => unreachable!("only the calls of the library come here"),
     }
     Ok(done)
+}
+
+/// With the echoes of ishell-android: they say what happened, and not what was typed.
+fn run_in_player(player: &Player, call: &Call) -> Result<Done, player::Error> {
+    let text = match call {
+        Call::Play(_) => {
+            player.play()?;
+            ": play".to_owned()
+        }
+        Call::Pause(_) => {
+            player.pause()?;
+            ": pause".to_owned()
+        }
+        Call::Toggle(_) => {
+            let playing = player.toggle()?;
+            if playing { ": play" } else { ": pause" }.to_owned()
+        }
+        Call::Stop(_) => {
+            player.stop()?;
+            ": stop".to_owned()
+        }
+        Call::Seek(SeekArgs {
+            position_ms,
+            relative,
+        }) => {
+            let seconds = player.seek(*position_ms, *relative)? / 1000;
+            format!(": seek {}:{:02}", seconds / 60, seconds % 60)
+        }
+        Call::SetVolume(VolumeArgs { percent, relative }) => {
+            format!(": vol {}", player.set_volume(*percent, *relative)?)
+        }
+        _ => unreachable!("only the calls of the player come here"),
+    };
+    let level = Level::Info;
+    Ok(Done {
+        echo: Some(Echo { text, level }),
+        output: None,
+    })
+}
+
+fn not_granted(name: &str) -> ErrorObject {
+    ErrorObject::new(
+        ErrorCode::NOT_GRANTED,
+        format!("{name}: este cliente não tem permissão"),
+    )
 }
 
 /// Runs what waits for the disk without stopping the other clients.
