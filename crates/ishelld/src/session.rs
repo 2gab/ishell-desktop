@@ -6,21 +6,26 @@
 use std::io;
 use std::sync::Arc;
 
-use ishell_proto::command::call::Call;
+use ishell_engine::library::{self, Asked, Library};
+use ishell_proto::command::call::{Call, NumberArgs, PathArgs};
 use ishell_proto::command::spec::{Effect, commands};
 use ishell_proto::daemon::MAX_LINE_BYTES;
 use ishell_proto::event::{Echo, Level, Topic};
 use ishell_proto::jsonrpc::{ErrorCode, ErrorObject, Message, Request, Response};
+use ishell_proto::library::{AlbumsParams, Folders, SearchParams, TracksParams};
 use ishell_proto::method::{
     Actor, Capabilities, CommandList, CommandListResult, CommandRun, CommandRunParams,
-    CommandRunResult, Empty, Initialize, InitializeParams, InitializeResult, Method,
+    CommandRunResult, Empty, Initialize, InitializeParams, InitializeResult, LibraryAlbums,
+    LibraryArtists, LibraryCounts, LibraryRecent, LibrarySearch, LibraryTracks, Method,
     PROTOCOL_VERSION, Peer, StateGet, StateGetResult, Subscribe, SubscribeParams, SubscribeResult,
     TopicsParams, Unsubscribe,
 };
+use serde_json::{Value, json};
 use tokio::io::{AsyncRead, AsyncWriteExt};
 use tokio::net::UnixStream;
 use tokio::net::unix::OwnedWriteHalf;
 use tokio::sync::mpsc;
+use tokio::task::spawn_blocking;
 
 use crate::hub::{Connection, Hub, TOPICS};
 use crate::lines::{Line, Lines};
@@ -31,12 +36,13 @@ const OUTBOX: usize = 256;
 /// An echo is one line on a screen, and goes to every subscriber.
 const MAX_ECHO_CHARS: usize = 500;
 
-pub async fn run(stream: UnixStream, hub: Arc<Hub>) {
+pub async fn run(stream: UnixStream, hub: Arc<Hub>, library: Arc<Library>) {
     let (reader, writer) = stream.into_split();
     let (outbox, queued) = mpsc::channel(OUTBOX);
     let session = Session {
         connection: hub.connect(outbox.clone()),
         hub,
+        library,
         outbox,
         granted: None,
         stop: false,
@@ -62,6 +68,7 @@ async fn write(mut writer: OwnedWriteHalf, mut queued: mpsc::Receiver<String>) -
 
 struct Session {
     hub: Arc<Hub>,
+    library: Arc<Library>,
     connection: Connection,
     outbox: mpsc::Sender<String>,
     /// What `initialize` granted. `None` before it.
@@ -82,7 +89,7 @@ impl Session {
             let Some(line) = line else {
                 return Ok(());
             };
-            let Some(response) = self.answer(&line) else {
+            let Some(response) = self.answer(&line).await else {
                 continue;
             };
             let sent = self.outbox.send(Message::Response(response).to_line());
@@ -97,7 +104,7 @@ impl Session {
     }
 
     /// Notifications and responses get no answer: the daemon expects neither.
-    fn answer(&mut self, line: &Line) -> Option<Response> {
+    async fn answer(&mut self, line: &Line) -> Option<Response> {
         let rejected = |code, message: String| {
             Some(Response {
                 id: None,
@@ -119,13 +126,13 @@ impl Session {
             }
         };
         match Message::from_line(text) {
-            Ok(Message::Request(request)) => Some(self.handle(&request)),
+            Ok(Message::Request(request)) => Some(self.handle(&request).await),
             Ok(Message::Notification(_) | Message::Response(_)) => None,
             Err(rejected) => Some(rejected.into()),
         }
     }
 
-    fn handle(&mut self, request: &Request) -> Response {
+    async fn handle(&mut self, request: &Request) -> Response {
         if request.method == Initialize::NAME {
             return reply::<Initialize>(request, |params| self.initialize(&params));
         }
@@ -145,7 +152,14 @@ impl Session {
                 })
             }),
             CommandRun::NAME => {
-                reply::<CommandRun>(request, |params| self.run_command(&params, &granted))
+                let outcome = match request.params::<CommandRun>() {
+                    Ok(params) => self.run_command(&params, &granted).await,
+                    Err(error) => Err(error),
+                };
+                Response::new::<CommandRun>(
+                    request.id.clone(),
+                    outcome.as_ref().map_err(Clone::clone),
+                )
             }
             StateGet::NAME => reply::<StateGet>(request, |params| self.state(&params, &granted)),
             Subscribe::NAME => {
@@ -155,6 +169,37 @@ impl Session {
                 self.connection.unsubscribe(&params.topics);
                 Ok(Empty {})
             }),
+            LibraryCounts::NAME => {
+                let counts = |library: &Library, Empty {}| library.counts();
+                self.query::<LibraryCounts>(request, &granted, counts).await
+            }
+            LibraryArtists::NAME => {
+                let artists = |library: &Library, page| library.artists(page);
+                self.query::<LibraryArtists>(request, &granted, artists)
+                    .await
+            }
+            LibraryAlbums::NAME => {
+                let albums = |library: &Library, params: AlbumsParams| {
+                    library.albums(&params.artist, params.page)
+                };
+                self.query::<LibraryAlbums>(request, &granted, albums).await
+            }
+            LibraryTracks::NAME => {
+                let tracks = |library: &Library, params: TracksParams| {
+                    library.tracks(&params.artist, params.album.as_deref(), params.page)
+                };
+                self.query::<LibraryTracks>(request, &granted, tracks).await
+            }
+            LibrarySearch::NAME => {
+                let search = |library: &Library, params: SearchParams| {
+                    library.search(&params.query, params.page)
+                };
+                self.query::<LibrarySearch>(request, &granted, search).await
+            }
+            LibraryRecent::NAME => {
+                let recent = |library: &Library, page| library.recent(page);
+                self.query::<LibraryRecent>(request, &granted, recent).await
+            }
             method => Response {
                 id: Some(request.id.clone()),
                 outcome: Err(ErrorObject::new(
@@ -212,7 +257,29 @@ impl Session {
         })
     }
 
-    fn run_command(
+    /// A `library/*` method. Who may follow the library may read it.
+    async fn query<M: Method>(
+        &self,
+        request: &Request,
+        granted: &Capabilities,
+        method: impl FnOnce(&Library, M::Params) -> Result<M::Result, library::Error> + Send + 'static,
+    ) -> Response
+    where
+        M::Params: Send + 'static,
+        M::Result: Send + 'static,
+    {
+        let outcome =
+            match check_topics(&[Topic::Library], granted).and_then(|()| request.params::<M>()) {
+                Ok(params) => {
+                    let library = Arc::clone(&self.library);
+                    blocking(move || Ok(method(&library, params)?)).await
+                }
+                Err(error) => Err(error),
+            };
+        Response::new::<M>(request.id.clone(), outcome.as_ref().map_err(Clone::clone))
+    }
+
+    async fn run_command(
         &mut self,
         params: &CommandRunParams,
         granted: &Capabilities,
@@ -220,11 +287,14 @@ impl Session {
         let call = params.call();
         let name = call.as_ref().map_or("?", |call| &call.spec().name);
         let outcome = match &call {
-            Ok(call) => self.execute(call, granted),
+            Ok(call) => self.execute(call, granted).await,
             Err(error) => Err(error.clone()),
         };
         let (code, text, level) = match &outcome {
-            Ok(()) => (0, format!(": {}", typed(params)), Level::Info),
+            Ok(done) => match &done.echo {
+                Some(echo) => (0, echo.text.clone(), echo.level),
+                None => (0, format!(": {}", typed(params)), Level::Info),
+            },
             // Nobody typed this: it is a mistake in the client.
             Err(error) if error.code == ErrorCode::INVALID_PARAMS => {
                 return Err(error.clone());
@@ -241,10 +311,13 @@ impl Session {
             level,
         };
         self.hub.echo(&echo);
-        outcome.map(|()| CommandRunResult { echo, output: None })
+        outcome.map(|done| CommandRunResult {
+            echo,
+            output: done.output,
+        })
     }
 
-    fn execute(&mut self, call: &Call, granted: &Capabilities) -> Result<(), ErrorObject> {
+    async fn execute(&mut self, call: &Call, granted: &Capabilities) -> Result<Done, ErrorObject> {
         let name = &call.spec().name;
         if !granted.effects.contains(&call.effect()) {
             return Err(ErrorObject::new(
@@ -255,15 +328,67 @@ impl Session {
         match call {
             Call::Shutdown(_) => {
                 self.stop = true;
-                Ok(())
+                Ok(Done::default())
             }
-            // The others need the engine.
+            Call::Scan(_)
+            | Call::AddRoot(_)
+            | Call::ListRoots(_)
+            | Call::RemoveRoot(_)
+            | Call::Kill(_) => {
+                let (library, call) = (Arc::clone(&self.library), call.clone());
+                blocking(move || Ok(run_in_library(&library, &call)?)).await
+            }
+            // The others come in later stages.
             _ => Err(ErrorObject::new(
                 ErrorCode::NOT_AVAILABLE,
                 format!("{name}: ainda não disponível nesta versão"),
             )),
         }
     }
+}
+
+/// What a command answers.
+#[derive(Default)]
+struct Done {
+    /// Without it, the echo is the command itself.
+    echo: Option<Echo>,
+    output: Option<Value>,
+}
+
+fn run_in_library(library: &Library, call: &Call) -> Result<Done, library::Error> {
+    let mut done = Done::default();
+    let echo = |text, level| Some(Echo { text, level });
+    match call {
+        Call::Scan(_) => {
+            if library.scan(true)? == Asked::AlreadyRunning {
+                done.echo = echo("scan já em andamento".to_owned(), Level::Warn);
+            }
+        }
+        Call::AddRoot(PathArgs { path }) => library.add_folder(path)?,
+        Call::ListRoots(_) => {
+            let folders = library.folders()?;
+            done.output = Some(json!(Folders { folders }));
+        }
+        Call::RemoveRoot(NumberArgs { number }) => {
+            let path = library.remove_folder(*number)?;
+            let text = format!("fora da biblioteca, com os arquivos no lugar: {path}");
+            done.echo = echo(text, Level::Ok);
+        }
+        Call::Kill(NumberArgs { number }) => library.kill(*number)?,
+        _ => unreachable!("only the calls of the library come here"),
+    }
+    Ok(done)
+}
+
+/// Runs what waits for the disk without stopping the other clients.
+async fn blocking<T: Send + 'static>(
+    work: impl FnOnce() -> Result<T, ErrorObject> + Send + 'static,
+) -> Result<T, ErrorObject> {
+    spawn_blocking(work).await.unwrap_or_else(|error| {
+        tracing::error!(%error, "a request failed");
+        let message = "Internal error".to_owned();
+        Err(ErrorObject::new(ErrorCode::INTERNAL_ERROR, message))
+    })
 }
 
 /// Reads the params, runs `method` and wraps what it returns.

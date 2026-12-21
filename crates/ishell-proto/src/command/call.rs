@@ -184,7 +184,7 @@ pub struct CheckoutArgs {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct PathArgs {
-    /// Absolute: the daemon has another working directory, and expands no `~`.
+    /// Absolute, or starting with `~/`: the daemon has another working directory.
     #[schemars(length(min = 1))]
     pub path: String,
 }

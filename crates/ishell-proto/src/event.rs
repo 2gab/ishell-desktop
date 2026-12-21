@@ -74,6 +74,15 @@ pub struct Rev<T> {
     pub state: T,
 }
 
+impl<T: Clone> Rev<T> {
+    /// Replaces the state, and answers it with its new revision.
+    pub fn next(&mut self, state: T) -> Self {
+        self.rev += 1;
+        self.state = state;
+        self.clone()
+    }
+}
+
 /// One event. As JSON it is the `method` and the `params` of a notification.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "method", content = "params")]

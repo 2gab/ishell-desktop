@@ -14,6 +14,9 @@ publish = false
 
 [workspace.dependencies]
 clap = { version = "4.6.10", default-features = false, features = ["std", "derive", "env", "error-context", "help", "usage"] }
+lofty = "0.26.0"
+# Not 9: it brings xxhash-rust, under a license (BSL-1.0) that deny.toml does not have.
+notify = "8.2.0"
 schemars = "1.2.3"
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
@@ -21,7 +24,9 @@ tempfile = "3.27.0"
 tokio = { version = "1.55.0", default-features = false }
 tracing = { version = "0.1.44", default-features = false, features = ["std"] }
 tracing-subscriber = { version = "0.3.23", default-features = false, features = ["fmt", "std"] }
+walkdir = "2.5.0"
 
+ishell-engine = { path = "crates/ishell-engine" }
 ishell-proto = { path = "crates/ishell-proto" }
 
 # Always the commit that ishell-android has in third_party/ishell-core, never a

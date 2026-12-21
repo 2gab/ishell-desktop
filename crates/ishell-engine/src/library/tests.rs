@@ -1,0 +1,578 @@
+// SPDX-FileCopyrightText: 2026 Gabriel da Silva
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+use std::ffi::OsStr;
+use std::fs::Permissions;
+use std::os::unix::ffi::OsStrExt;
+use std::os::unix::fs::{PermissionsExt, symlink};
+use std::sync::mpsc::{self, Receiver, Sender};
+
+use ishell_core::playlist::{PlaylistStore, SqlitePlaylistStore};
+use lofty::config::WriteOptions;
+use lofty::file::TaggedFileExt;
+use lofty::tag::{Accessor, ItemKey, Tag, TagExt};
+use notify::Watcher as _;
+use tempfile::TempDir;
+
+use super::testing::{AUDIO, audio};
+use super::*;
+
+const PATIENCE: Duration = Duration::from_secs(10);
+
+/// A library with one folder, `music`, that is not in it yet.
+struct Fixture {
+    directory: TempDir,
+    library: Library,
+    news: Receiver<News>,
+    /// The files that were opened since someone last looked.
+    opened: Arc<Mutex<Vec<PathBuf>>>,
+}
+
+impl Fixture {
+    fn new() -> Self {
+        Self::reading(|_| {})
+    }
+
+    /// With something to do before each file is read.
+    fn reading(before: impl Fn(&Path) + Send + Sync + 'static) -> Self {
+        let directory = tempfile::tempdir().unwrap();
+        fs::create_dir(directory.path().join("music")).unwrap();
+        let (sender, news) = mpsc::channel();
+        let opened = Arc::new(Mutex::new(Vec::new()));
+        let seen = Arc::clone(&opened);
+        let library = Library::open_with(
+            &directory.path().join("library.sqlite3"),
+            Some(directory.path().to_owned()),
+            Duration::from_millis(50),
+            Box::new(move |path| {
+                before(path);
+                seen.lock().unwrap().push(path.to_owned());
+                tags::read(path)
+            }),
+            Box::new(move |news| drop(sender.send(news))),
+        );
+        Self {
+            directory,
+            library: library.unwrap(),
+            news,
+            opened,
+        }
+    }
+
+    fn path(&self, name: impl AsRef<Path>) -> PathBuf {
+        self.directory.path().join("music").join(name)
+    }
+
+    /// Puts an audio file in the folder, with the title `title`.
+    fn put(&self, name: impl AsRef<Path>, title: &str) {
+        let path = self.path(name);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::copy(audio("flac"), &path).unwrap();
+        retitle(&path, title);
+    }
+
+    fn add(&self) -> String {
+        self.library.add_folder("~/music").unwrap();
+        self.echo().text
+    }
+
+    /// Scans and answers what was told about it.
+    fn scan(&self) -> String {
+        assert_eq!(self.library.scan(true), Ok(Asked::Started));
+        self.echo().text
+    }
+
+    fn next(&self) -> News {
+        self.news.recv_timeout(PATIENCE).expect("no news")
+    }
+
+    fn echo(&self) -> Echo {
+        loop {
+            if let News::Echo(echo) = self.next() {
+                return echo;
+            }
+        }
+    }
+
+    /// The names of the files opened since the last time.
+    fn opened(&self) -> Vec<String> {
+        let opened = std::mem::take(&mut *self.opened.lock().unwrap());
+        let name = |path: PathBuf| path.file_name().unwrap().to_string_lossy().into_owned();
+        opened.into_iter().map(name).collect()
+    }
+
+    fn titles(&self) -> Vec<String> {
+        let tracks = self.library.shared.tracks().unwrap();
+        let mut titles: Vec<_> = tracks.iter().map(|track| track.title.clone()).collect();
+        titles.sort();
+        titles
+    }
+}
+
+fn retag(path: &Path, change: impl FnOnce(&mut Tag)) {
+    let mut file = lofty::read_from_path(path).unwrap();
+    let tag = file.primary_tag_mut().unwrap();
+    change(tag);
+    tag.save_to_path(path, WriteOptions::default()).unwrap();
+}
+
+fn retitle(path: &Path, title: &str) {
+    retag(path, |tag| tag.set_title(title.to_owned()));
+}
+
+#[test]
+fn a_scan_finds_every_format_and_the_next_one_opens_nothing() {
+    let fixture = Fixture::new();
+    for (extension, _) in AUDIO {
+        let folder = fixture.path(extension);
+        fs::create_dir(&folder).unwrap();
+        fs::copy(
+            audio(extension),
+            folder.join("tone").with_extension(extension),
+        )
+        .unwrap();
+    }
+    fs::write(fixture.path("cover.jpg"), "not audio").unwrap();
+    fs::write(fixture.path("._tone.mp3"), "not audio").unwrap();
+
+    assert_eq!(fixture.add(), ": scan +7 ~0 -0");
+    assert_eq!(fixture.opened().len(), 7);
+    assert_eq!(fixture.scan(), ": scan +0 ~0 -0");
+    assert_eq!(fixture.opened(), [""; 0]);
+
+    // Not even after a restart.
+    let database = fixture.directory.path().join("library.sqlite3");
+    let (sender, news) = mpsc::channel();
+    let read = |_: &Path| -> Result<tags::Tags, tags::Unreadable> { panic!("opened a file") };
+    let tell = move |news| drop(sender.send(news));
+    let library = Library::open_with(
+        &database,
+        None,
+        watch::QUIET,
+        Box::new(read),
+        Box::new(tell),
+    )
+    .unwrap();
+    library.scan(true).unwrap();
+    let echo = news.iter().find_map(|news| match news {
+        News::Echo(echo) => Some(echo),
+        _ => None,
+    });
+    assert_eq!(echo.unwrap().text, ": scan +0 ~0 -0");
+}
+
+#[test]
+fn only_what_changed_is_read_again() {
+    let fixture = Fixture::new();
+    fixture.put("a.flac", "Farol");
+    fixture.put("b.flac", "Maré");
+    fixture.add();
+    fixture.opened();
+
+    retitle(&fixture.path("b.flac"), "Vazante");
+    fixture.put("disco/c.flac", "Recife");
+    assert_eq!(fixture.scan(), ": scan +1 ~1 -0");
+    assert_eq!(fixture.opened(), ["b.flac", "c.flac"]);
+    assert_eq!(fixture.titles(), ["Farol", "Recife", "Vazante"]);
+}
+
+#[test]
+fn a_deleted_file_leaves_the_playlist_item_and_a_restored_one_returns_to_it() {
+    let fixture = Fixture::new();
+    fixture.put("a.flac", "Farol");
+    fixture.put("b.flac", "Maré");
+    // The core only links a track again if its artist is also the album artist.
+    retag(&fixture.path("a.flac"), |tag| {
+        tag.insert_text(ItemKey::AlbumArtist, "Lia Prado".to_owned());
+    });
+    fixture.add();
+    let index = &fixture.library.shared.index;
+    let playlists = SqlitePlaylistStore::new(index.shared_connection());
+    let farol = fixture.library.search("farol", Page::default()).unwrap();
+    let id = farol.items[0].recording_id.clone();
+    playlists.worktree_replace(vec![id]).unwrap();
+    let item = || playlists.worktree().unwrap().items.remove(0);
+    assert!(item().available);
+
+    let away = fixture.directory.path().join("away.flac");
+    fs::rename(fixture.path("a.flac"), &away).unwrap();
+    assert_eq!(fixture.scan(), ": scan +0 ~0 -1");
+    assert_eq!(fixture.titles(), ["Maré"]);
+    assert!(!item().available);
+    assert_eq!(item().title, "Farol");
+
+    fs::rename(&away, fixture.path("a.flac")).unwrap();
+    assert_eq!(
+        fixture.scan(),
+        ": scan +1 ~0 -0 · há faixas de volta às playlists"
+    );
+    assert!(item().available);
+}
+
+#[test]
+fn any_name_a_file_can_have_is_kept() {
+    let fixture = Fixture::new();
+    let strange = OsStr::from_bytes(b"mar\xe9 100%.flac");
+    fixture.put(strange, "Farol");
+    fixture.put("Lua Nova/02 coração #2?.flac", "Coração");
+    assert_eq!(fixture.add(), ": scan +2 ~0 -0");
+    assert_eq!(fixture.scan(), ": scan +0 ~0 -0");
+    assert_eq!(fixture.opened().len(), 2);
+
+    let tracks = fixture.library.shared.tracks().unwrap();
+    let mut uris: Vec<_> = tracks.iter().map(|track| track.uri.as_str()).collect();
+    uris.sort_unstable();
+    assert!(uris[0].ends_with("/Lua%20Nova/02%20cora%C3%A7%C3%A3o%20%232%3F.flac"));
+    assert!(uris[1].ends_with("/mar%E9%20100%25.flac"), "{uris:?}");
+}
+
+#[test]
+fn a_file_with_no_tags_enters_with_its_name_and_is_opened_once() {
+    let fixture = Fixture::new();
+    fs::write(fixture.path("03 sem nome.mp3"), "not audio").unwrap();
+    assert_eq!(fixture.add(), ": scan +1 ~0 -0 · sem tags legíveis: 1");
+    assert_eq!(fixture.titles(), ["03 sem nome"]);
+    assert_eq!(fixture.scan(), ": scan +0 ~0 -0");
+    assert_eq!(fixture.opened().len(), 1);
+}
+
+#[test]
+fn removing_a_folder_deletes_no_file() {
+    let fixture = Fixture::new();
+    fixture.put("a.flac", "Farol");
+    fixture.put("disco/b.flac", "Maré");
+    fixture.add();
+    let contents = |name| fs::read(fixture.path(name)).unwrap();
+    let before = [contents("a.flac"), contents("disco/b.flac")];
+
+    let missing = fixture.library.remove_folder(2);
+    assert_eq!(missing, Err(Error::UnknownFolder(2)));
+    assert_eq!(
+        fixture.library.remove_folder(0),
+        Err(Error::UnknownFolder(0))
+    );
+    let path = fixture.library.remove_folder(1).unwrap();
+    assert!(path.ends_with("/music"));
+    assert_eq!(fixture.library.folders(), Ok(vec![]));
+    assert_eq!(fixture.library.counts(), Ok(Counts::default()));
+    assert_eq!([contents("a.flac"), contents("disco/b.flac")], before);
+    assert_eq!(fixture.library.scan(true), Err(Error::NoFolders));
+}
+
+#[test]
+fn only_a_folder_that_makes_sense_is_added() {
+    let fixture = Fixture::new();
+    let library = &fixture.library;
+    fixture.put("disco/a.flac", "Farol");
+    let home = fixture.directory.path().to_str().unwrap().to_owned();
+    let at = |name: &str| format!("{home}/{name}");
+
+    let add = |typed: &str| library.add_folder(typed).unwrap_err();
+    assert_eq!(add("music"), Error::RelativePath("music".into()));
+    assert_eq!(add("~/nope"), Error::FolderNotFound(at("nope")));
+    let file = "music/disco/a.flac";
+    assert_eq!(add(&at(file)), Error::NotAFolder(at(file)));
+    assert_eq!(library.folders(), Ok(vec![]));
+
+    library.add_folder("~/music/disco").unwrap();
+    let disco = fs::canonicalize(at("music/disco")).unwrap();
+    let disco = disco.to_str().unwrap().to_owned();
+    assert_eq!(add("~/music"), Error::ContainsOther(disco.clone()));
+    assert_eq!(
+        add("~/music/disco/"),
+        Error::AlreadyInLibrary(disco.clone())
+    );
+    // By another name.
+    symlink(at("music/disco"), at("link")).unwrap();
+    assert_eq!(add("~/link"), Error::AlreadyInLibrary(disco.clone()));
+    fs::create_dir(at("music/disco/lado b")).unwrap();
+    assert_eq!(
+        add("~/music/disco/lado b"),
+        Error::InsideOther(disco.clone())
+    );
+
+    fixture.echo();
+    let folder = Folder {
+        number: 1,
+        path: disco,
+        tracks: 1,
+        available: true,
+    };
+    assert_eq!(library.folders(), Ok(vec![folder]));
+}
+
+#[test]
+fn a_disk_that_is_out_loses_no_track() {
+    let fixture = Fixture::new();
+    fixture.put("a.flac", "Farol");
+    fixture.add();
+    let (music, away) = (fixture.path(""), fixture.directory.path().join("away"));
+    fs::rename(&music, &away).unwrap();
+    // First without the folder, then with the empty one where the disk is mounted.
+    for _ in 0..2 {
+        let text = fixture.scan();
+        assert!(
+            text.starts_with(": scan +0 ~0 -0 · fora do ar: /"),
+            "{text}"
+        );
+        assert_eq!(fixture.titles(), ["Farol"]);
+        let _ = fs::create_dir(&music);
+    }
+    assert_eq!(fixture.library.folders().unwrap()[0].tracks, 1);
+}
+
+#[test]
+fn what_can_not_be_read_now_is_not_deleted() {
+    let fixture = Fixture::new();
+    fixture.put("disco/a.flac", "Farol");
+    fixture.put("b.flac", "Maré");
+    fixture.add();
+    let lock = |mode| fs::set_permissions(fixture.path("disco"), Permissions::from_mode(mode));
+    lock(0o000).unwrap();
+    if fs::read_dir(fixture.path("disco")).is_ok() {
+        return; // Nothing is locked for root.
+    }
+    fs::remove_file(fixture.path("b.flac")).unwrap();
+    fixture.put("c.flac", "Recife");
+    let text = fixture.scan();
+    lock(0o700).unwrap();
+    assert_eq!(text, ": scan +1 ~0 -1");
+    assert_eq!(fixture.titles(), ["Farol", "Recife"]);
+}
+
+#[test]
+fn a_link_that_goes_in_circles_ends() {
+    let fixture = Fixture::new();
+    fixture.put("disco/a.flac", "Farol");
+    symlink(fixture.path(""), fixture.path("disco/volta")).unwrap();
+    symlink("nope", fixture.path("disco/nada.flac")).unwrap();
+    assert_eq!(fixture.add(), ": scan +1 ~0 -0");
+}
+
+/// By what the kernel says, not by what the scan does.
+#[test]
+fn the_second_scan_opens_no_file_for_the_kernel_either() {
+    let fixture = Fixture::new();
+    fixture.put("disco/a.flac", "Farol");
+    fixture.put("b.flac", "Maré");
+    fixture.add();
+
+    let (sender, events) = mpsc::channel::<notify::Result<notify::Event>>();
+    let mut watcher = notify::recommended_watcher(sender).unwrap();
+    let music = fs::canonicalize(fixture.path("")).unwrap();
+    watcher
+        .watch(&music, notify::RecursiveMode::Recursive)
+        .unwrap();
+    // The files that were opened until `last` was.
+    let opened_until = |last: &str| {
+        let last = music.join(last);
+        let mut opened = Vec::new();
+        loop {
+            let event = events.recv_timeout(PATIENCE).unwrap().unwrap();
+            if !matches!(event.kind, notify::EventKind::Access(_)) {
+                continue;
+            }
+            let files = event.paths.into_iter().filter(|path| path.is_file());
+            opened.extend(files);
+            if opened.last() == Some(&last) {
+                return opened;
+            }
+        }
+    };
+
+    assert_eq!(fixture.scan(), ": scan +0 ~0 -0");
+    fs::File::open(music.join("b.flac")).unwrap();
+    assert_eq!(opened_until("b.flac"), [music.join("b.flac")]);
+
+    // And it would tell.
+    retitle(&music.join("disco/a.flac"), "Vazante");
+    fixture.scan();
+    fs::File::open(music.join("b.flac")).unwrap();
+    assert!(opened_until("b.flac").contains(&music.join("disco/a.flac")));
+}
+
+#[test]
+fn a_change_in_a_folder_starts_a_scan() {
+    let fixture = Fixture::new();
+    fixture.put("a.flac", "Farol");
+    fixture.add();
+    // The scan itself reads the files, and must not start another.
+    thread::sleep(Duration::from_millis(300));
+    assert!(fixture.news.try_iter().all(|news| match news {
+        News::Jobs(state) => state.jobs.is_empty(),
+        _ => false,
+    }));
+
+    let until = |titles: &[&str]| {
+        while fixture.titles() != titles {
+            fixture.echo();
+        }
+    };
+    fixture.put("b.flac", "Maré");
+    until(&["Farol", "Maré"]);
+    // In a new folder, and then in the same one once it is known.
+    fixture.put("disco/c.flac", "Recife");
+    until(&["Farol", "Maré", "Recife"]);
+    fixture.put("disco/d.flac", "Vazante");
+    until(&["Farol", "Maré", "Recife", "Vazante"]);
+    fs::remove_dir_all(fixture.path("disco")).unwrap();
+    until(&["Farol", "Maré"]);
+    fixture.put("disco/c.flac", "Recife");
+    until(&["Farol", "Maré", "Recife"]);
+}
+
+/// A fixture whose scan stops at each file until it is let through.
+fn gated() -> (Fixture, Receiver<()>, Sender<()>) {
+    let (arrived, arrivals) = mpsc::channel();
+    let (go, gate) = mpsc::channel();
+    let gate = Mutex::new(gate);
+    let fixture = Fixture::reading(move |_| {
+        let _ = arrived.send(());
+        let _ = gate.lock().unwrap().recv();
+    });
+    (fixture, arrivals, go)
+}
+
+#[test]
+fn a_scan_is_a_job_with_progress() {
+    let (fixture, arrivals, go) = gated();
+    for name in ["a.flac", "b.flac", "c.flac", "d.flac"] {
+        fixture.put(name, name);
+    }
+    fixture.library.add_folder("~/music").unwrap();
+    arrivals.recv_timeout(PATIENCE).unwrap();
+    assert!(fixture.library.is_busy());
+
+    // One at a time. What is asked for by a change waits for its turn.
+    assert_eq!(fixture.library.scan(true), Ok(Asked::AlreadyRunning));
+    assert_eq!(fixture.library.remove_folder(1), Err(Error::ScanRunning(1)));
+    assert_eq!(fixture.library.scan(false), Ok(Asked::Started));
+    assert_eq!(fixture.library.scan(false), Ok(Asked::Started));
+    assert_eq!(fixture.library.kill(3), Err(Error::UnknownJob(3)));
+    assert_eq!(fixture.library.kill(2), Ok(()));
+    drop(go);
+
+    let mut seen = Vec::new();
+    let echo = loop {
+        match fixture.next() {
+            News::Jobs(state) => seen.push(
+                state
+                    .jobs
+                    .iter()
+                    .map(|job| (job.number, job.state, job.percent))
+                    .collect::<Vec<_>>(),
+            ),
+            News::Library(_) => {}
+            News::Echo(echo) => break echo,
+        }
+    };
+    let run = |percent| vec![(1, JobState::Run, percent)];
+    let waiting = vec![(1, JobState::Run, Some(0)), (2, JobState::Wait, None)];
+    assert_eq!(
+        seen,
+        [
+            run(None),
+            run(Some(0)),
+            waiting,
+            run(Some(0)),
+            run(Some(25)),
+            run(Some(50)),
+            run(Some(75)),
+            run(Some(100)),
+            vec![(1, JobState::Done, Some(100))],
+            vec![],
+        ]
+    );
+    assert_eq!(echo.level, Level::Ok);
+    assert!(!fixture.library.is_busy());
+}
+
+#[test]
+fn a_killed_scan_keeps_what_it_read_and_removes_nothing() {
+    let (fixture, arrivals, go) = gated();
+    fixture.put("a.flac", "Farol");
+    fixture.put("z.flac", "Maré");
+    go.send(()).unwrap();
+    go.send(()).unwrap();
+    fixture.add();
+    arrivals.try_iter().count();
+
+    fs::remove_file(fixture.path("z.flac")).unwrap();
+    fixture.put("b.flac", "Recife");
+    fixture.put("c.flac", "Vazante");
+    fixture.library.scan(true).unwrap();
+    arrivals.recv_timeout(PATIENCE).unwrap();
+    fixture.library.kill(2).unwrap();
+    go.send(()).unwrap();
+    assert_eq!(fixture.echo().text, ": scan cancelado");
+    assert_eq!(fixture.titles(), ["Farol", "Maré", "Recife"]);
+
+    go.send(()).unwrap();
+    assert_eq!(fixture.scan(), ": scan +1 ~0 -1");
+    assert_eq!(fixture.titles(), ["Farol", "Recife", "Vazante"]);
+}
+
+#[test]
+fn stopping_waits_for_the_file_that_is_open() {
+    let (fixture, arrivals, go) = gated();
+    fixture.put("a.flac", "Farol");
+    fixture.put("b.flac", "Maré");
+    fixture.library.add_folder("~/music").unwrap();
+    arrivals.recv_timeout(PATIENCE).unwrap();
+    // It doesn't wait forever.
+    fixture.library.stop(Duration::from_millis(10));
+    assert!(!fixture.library.shared.jobs().stopped);
+    drop(go);
+    fixture.library.stop(PATIENCE);
+    assert!(fixture.library.shared.jobs().stopped);
+    assert_eq!(fixture.opened(), ["a.flac"]);
+}
+
+#[test]
+fn the_queries_answer_in_pages() {
+    let fixture = Fixture::new();
+    fixture.put("a.flac", "Farol");
+    fixture.put("b.flac", "Coração de Areia");
+    fs::write(fixture.path("solta.mp3"), "not audio").unwrap();
+    fixture.add();
+    let library = &fixture.library;
+    let all = Page::default();
+
+    let counts = library.counts().unwrap();
+    assert_eq!((counts.folders, counts.artists), (1, 2));
+    assert_eq!((counts.albums, counts.tracks), (1, 3));
+    assert_eq!(counts.duration_ms, 2_000);
+
+    let artists = library.artists(all).unwrap();
+    let names: Vec<_> = artists.items.iter().map(|a| a.name.as_str()).collect();
+    assert_eq!(names, ["Maré Cheia", "unknown artist"]);
+    let second = library.artists(Page {
+        offset: 1,
+        limit: Some(1),
+    });
+    let second = second.unwrap();
+    assert_eq!((second.total, &second.items[..]), (2, &artists.items[1..]));
+
+    let albums = library.albums("Maré Cheia", all).unwrap();
+    assert_eq!(albums.total, 1);
+    assert_eq!(albums.items[0].title.as_deref(), Some("Costa Clara"));
+    assert_eq!(albums.items[0].tracks, 2);
+    let tracks = library.tracks("Maré Cheia", Some("Costa Clara"), Page::first(1));
+    let tracks = tracks.unwrap();
+    assert_eq!((tracks.total, tracks.items.len()), (2, 1));
+    assert_eq!(tracks.items[0].artist.as_deref(), Some("Lia Prado"));
+    let loose = library.tracks("unknown artist", None, all).unwrap();
+    assert_eq!(loose.items[0].title, "solta");
+    assert_eq!(library.albums("ninguém", all).unwrap().total, 0);
+
+    let search = |query| library.search(query, all).unwrap().total;
+    assert_eq!(search("CORACAO"), 1);
+    assert_eq!(search("lia farol"), 1);
+    assert_eq!(search("costa"), 2);
+    assert_eq!(search("farol areia"), 0);
+    assert_eq!(search("  "), 0);
+
+    fixture.put("nova.flac", "Recife");
+    fixture.scan();
+    assert_eq!(library.recent(all).unwrap().items[0].title, "Recife");
+}

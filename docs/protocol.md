@@ -37,9 +37,14 @@ A request has an `id` and gets one response with the same `id`. A notification h
 | `state/get` | `topics` | `daemon`, and one field per topic |
 | `subscribe` | `topics`, `viz` | `revs` |
 | `unsubscribe` | `topics` | empty |
+| `library/counts` | none | `folders`, `artists`, `albums`, `tracks`, `duration_ms` |
+| `library/artists` | page | list of `name`, `albums`, `tracks` |
+| `library/albums` | `artist`, page | list of `title`, `year`, `tracks`, `duration_ms` |
+| `library/tracks` | `artist`, `album`, page | list of tracks |
+| `library/search` | `query`, page | list of tracks |
+| `library/recent` | page | list of tracks, the last added first |
 
-`library/*` and `stats/*` are reserved for queries. Until they exist, they answer
-"method not found".
+`stats/*` is reserved for queries. Until they exist, they answer "method not found".
 
 ### `initialize`
 
@@ -73,8 +78,10 @@ By line, as typed after the `:`, or by name with explicit arguments:
 - The same echo goes to every subscriber of `echo`, whoever ran the command. A command
   that was refused is echoed too, with the text of the error.
 - `output` is what some commands answer besides the echo, such as the commits of `:log`.
-  Its shape is defined with each command, in the stage that implements it.
-- Paths are absolute: the daemon has another working directory and doesn't expand `~`.
+  Its shape is defined with each command, in the stage that implements it. `:library ls`
+  answers `folders`, each with `number`, `path`, `tracks` and `available`: whether the
+  folder is there now.
+- Paths are absolute or start with `~/`: the daemon has another working directory.
 
 **Every command that discards data that was not saved (an edited queue, changes to the
 playlist, the config) needs `confirm: true`, with no exception**, and so does what
@@ -110,6 +117,33 @@ Subscribing again to a topic replaces its options.
   topic: it has no `rev` and no events. `clients` counts the open connections, the one
   that asks included.
 - A topic that `initialize` didn't grant gets error -32004.
+
+### `library/*`
+
+```json
+{"jsonrpc":"2.0","id":14,"method":"library/counts","params":{}}
+{"jsonrpc":"2.0","id":14,"result":{"folders":1,"artists":12,"albums":30,"tracks":402,"duration_ms":90180000}}
+{"jsonrpc":"2.0","id":15,"method":"library/artists","params":{"offset":10,"limit":2}}
+{"jsonrpc":"2.0","id":15,"result":{"total":12,"items":[{"name":"Maré Cheia","albums":2,"tracks":19},{"name":"Vela Norte","albums":1,"tracks":9}]}}
+{"jsonrpc":"2.0","id":16,"method":"library/albums","params":{"artist":"Maré Cheia"}}
+{"jsonrpc":"2.0","id":16,"result":{"total":2,"items":[{"tracks":1,"duration_ms":180000},{"title":"Costa Clara","year":2019,"tracks":18,"duration_ms":3870000}]}}
+{"jsonrpc":"2.0","id":17,"method":"library/tracks","params":{"artist":"Maré Cheia","album":"Costa Clara","limit":1}}
+{"jsonrpc":"2.0","id":17,"result":{"total":18,"items":[{"recording_id":"01JA","title":"Farol","artist":"Lia Prado","album":"Costa Clara","album_artist":"Maré Cheia","disc_no":1,"track_no":3,"year":2019,"duration_ms":215000,"added_at_ms":1798000000000}]}}
+{"jsonrpc":"2.0","id":18,"method":"library/search","params":{"query":"mare farol"}}
+{"jsonrpc":"2.0","id":18,"result":{"total":0,"items":[]}}
+```
+
+- They need the topic `library` to be granted; without it, error -32004.
+- **Pages**: `offset` is how many to skip, and `limit` how many to answer: 100 without
+  it, never more than 500. `total` is the size of the whole list. If an event of
+  `library` comes between two pages, start again.
+- An artist is the album artist or, without one, the artist. Tracks with neither are
+  under `unknown artist`.
+- An album without `title` holds the tracks that have no album. `library/tracks` without
+  `album` lists them.
+- `library/search` wants every word in the title, the artist or the album. Case and
+  accents don't matter.
+- A field that a track doesn't have is missing.
 
 ## Events
 
@@ -265,6 +299,6 @@ add`, `:export` and `:import` take a path (without one, the interface asks for i
 The `message` of an ishell error is the text for the echo line, the same as on Android:
 
 ```json
-{"jsonrpc":"2.0","id":14,"method":"command/run","params":{"line":":co foco"}}
-{"jsonrpc":"2.0","id":14,"error":{"code":37,"message":"E37: No write since last change (add ! to override)"}}
+{"jsonrpc":"2.0","id":19,"method":"command/run","params":{"line":":co foco"}}
+{"jsonrpc":"2.0","id":19,"error":{"code":37,"message":"E37: No write since last change (add ! to override)"}}
 ```

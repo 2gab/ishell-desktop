@@ -9,7 +9,8 @@ use ishell_proto::command::spec::{Confirm, commands};
 use ishell_proto::event::Event;
 use ishell_proto::jsonrpc::{Id, Message, Request, Response};
 use ishell_proto::method::{
-    CommandList, CommandRun, Initialize, Method, StateGet, Subscribe, Unsubscribe,
+    CommandList, CommandRun, Initialize, LibraryAlbums, LibraryArtists, LibraryCounts,
+    LibraryRecent, LibrarySearch, LibraryTracks, METHODS, Method, StateGet, Subscribe, Unsubscribe,
 };
 
 const DOCS: &str = include_str!("../../../docs/protocol.md");
@@ -56,6 +57,12 @@ fn the_examples_are_valid_messages() {
                     StateGet::NAME => check::<StateGet>(request, response),
                     Subscribe::NAME => check::<Subscribe>(request, response),
                     Unsubscribe::NAME => check::<Unsubscribe>(request, response),
+                    LibraryCounts::NAME => check::<LibraryCounts>(request, response),
+                    LibraryArtists::NAME => check::<LibraryArtists>(request, response),
+                    LibraryAlbums::NAME => check::<LibraryAlbums>(request, response),
+                    LibraryTracks::NAME => check::<LibraryTracks>(request, response),
+                    LibrarySearch::NAME => check::<LibrarySearch>(request, response),
+                    LibraryRecent::NAME => check::<LibraryRecent>(request, response),
                     other => panic!("{other}"),
                 }
                 answered += 1;
@@ -64,6 +71,13 @@ fn the_examples_are_valid_messages() {
     }
     assert_eq!(answered, requests.len());
     assert!(answered > 0 && events > 0);
+}
+
+#[test]
+fn every_method_is_in_the_table() {
+    for method in METHODS {
+        assert!(DOCS.contains(&format!("| `{method}` |")), "{method}");
+    }
 }
 
 #[test]
