@@ -7,6 +7,7 @@
 //! No audio, no database, no terminal code and no I/O in here.
 
 pub mod command;
+pub mod daemon;
 pub mod error;
 pub mod event;
 pub mod jsonrpc;

@@ -21,6 +21,9 @@ line. Two restrictions:
 - No batches: a line is one object.
 - `params` is always an object, and an `id` is an integer or a string.
 
+A line sent to the daemon has at most 1 MiB. A longer one gets error -32600 with a null
+`id`, and is skipped; the connection goes on.
+
 A request has an `id` and gets one response with the same `id`. A notification has no
 `id` and gets none; only the daemon sends them, for events.
 
@@ -31,7 +34,7 @@ A request has an `id` and gets one response with the same `id`. A notification h
 | `initialize` | `protocol`, `client`, `actor`, `capabilities` | `protocol`, `server`, `capabilities` |
 | `command/list` | none | `commands` |
 | `command/run` | `line`, or `name` and `args`; `confirm` | `echo`, `output` |
-| `state/get` | `topics` | one field per topic |
+| `state/get` | `topics` | `daemon`, and one field per topic |
 | `subscribe` | `topics`, `viz` | `revs` |
 | `unsubscribe` | `topics` | empty |
 
@@ -94,12 +97,17 @@ ae. Without `confirm` the command is refused with error -32002 and nothing chang
 {"jsonrpc":"2.0","id":11,"method":"subscribe","params":{"topics":["player","viz"],"viz":{"bars":32,"fps":30}}}
 {"jsonrpc":"2.0","id":11,"result":{"revs":{"player":42,"viz":0}}}
 {"jsonrpc":"2.0","id":12,"method":"state/get","params":{"topics":["playlist"]}}
-{"jsonrpc":"2.0","id":12,"result":{"playlist":{"rev":5,"checked_out":{"id":"01JE","name":"foco","head":"a1f3c"},"dirty":true}}}
+{"jsonrpc":"2.0","id":12,"result":{"daemon":{"version":"0.1.0","pid":4242,"uptime_ms":192000,"clients":2},"playlist":{"rev":5,"checked_out":{"id":"01JE","name":"foco","head":"a1f3c"},"dirty":true}}}
 {"jsonrpc":"2.0","id":13,"method":"unsubscribe","params":{"topics":["viz"]}}
 {"jsonrpc":"2.0","id":13,"result":{}}
 ```
 
 Subscribing again to a topic replaces its options.
+
+- `daemon` comes in every answer of `state/get`, even with no `topics`. It is not a
+  topic: it has no `rev` and no events. `clients` counts the open connections, the one
+  that asks included.
+- A topic that `initialize` didn't grant gets error -32004.
 
 ## Events
 
@@ -244,10 +252,11 @@ add`, `:export` and `:import` take a path (without one, the interface asks for i
 | -32001 | unsupported protocol; `data.supported` has the version |
 | -32002 | the command needs `confirm: true` |
 | -32003 | the queue changed; `data.rev` has the current revision |
-| -32004 | the effect was not granted to this client |
+| -32004 | the effect or the topic was not granted to this client |
 | -32005 | the command belongs to the interface |
 | -32006 | the command needs an explicit item |
 | -32007 | the command doesn't apply to the desktop |
+| -32008 | the command is not available yet in this version of the daemon |
 | 32, 37, 471, 474, 492, 518 | errors of ishell, in the style of vim: `E37` is 37 |
 | 1 | errors of ishell with no number |
 

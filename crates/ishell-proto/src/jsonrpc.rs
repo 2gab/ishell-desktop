@@ -31,7 +31,7 @@ impl ErrorCode {
     pub const CONFIRMATION_REQUIRED: Self = Self(-32002);
     /// The queue changed since the `rev` that was sent. `data` is `{"rev": n}`.
     pub const STALE_REVISION: Self = Self(-32003);
-    /// The effect was not granted to this client by `initialize`.
+    /// The effect or the topic was not granted to this client by `initialize`.
     pub const NOT_GRANTED: Self = Self(-32004);
     /// The command is run by the interface, not by the daemon.
     pub const INTERFACE_COMMAND: Self = Self(-32005);
@@ -39,6 +39,8 @@ impl ErrorCode {
     pub const SELECTION_REQUIRED: Self = Self(-32006);
     /// The command exists only for compatibility with ishell-android.
     pub const NOT_ON_DESKTOP: Self = Self(-32007);
+    /// The command is in the table, but this version of the daemon doesn't run it yet.
+    pub const NOT_AVAILABLE: Self = Self(-32008);
 
     /// An ishell error with no vim number.
     pub const FAILED: Self = Self(1);

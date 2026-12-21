@@ -32,6 +32,18 @@ pub enum Effect {
     Network,
 }
 
+impl Effect {
+    pub const ALL: [Self; 7] = [
+        Self::Pure,
+        Self::Playback,
+        Self::ReadFile,
+        Self::WriteQueue,
+        Self::WriteLibrary,
+        Self::WriteFile,
+        Self::Network,
+    ];
+}
+
 /// Who runs a command.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]

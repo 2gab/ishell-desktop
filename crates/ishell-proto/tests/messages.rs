@@ -16,8 +16,8 @@ use ishell_proto::event::{
 use ishell_proto::jsonrpc::{ErrorCode, ErrorObject, Id, Message, Notification, Request, Response};
 use ishell_proto::method::{
     Actor, Capabilities, CommandList, CommandListResult, CommandRun, CommandRunParams,
-    CommandRunResult, Empty, Initialize, InitializeParams, InitializeResult, METHODS, Method,
-    PROTOCOL_VERSION, Peer, RESERVED_PREFIXES, StateGet, StateGetResult, Subscribe,
+    CommandRunResult, DaemonState, Empty, Initialize, InitializeParams, InitializeResult, METHODS,
+    Method, PROTOCOL_VERSION, Peer, RESERVED_PREFIXES, StateGet, StateGetResult, Subscribe,
     SubscribeParams, SubscribeResult, TopicsParams, Unsubscribe, VizOptions,
 };
 use serde_json::json;
@@ -225,7 +225,15 @@ fn every_method_survives_a_round_trip() {
     );
 
     let topics = vec![Topic::Player, Topic::Viz];
-    let mut state = StateGetResult::default();
+    let mut state = StateGetResult {
+        daemon: Some(DaemonState {
+            version: "0.1.0".into(),
+            pid: 4242,
+            uptime_ms: 192_000,
+            clients: 2,
+        }),
+        ..StateGetResult::default()
+    };
     round_trip::<StateGet>(
         TopicsParams {
             topics: topics.clone(),
@@ -434,4 +442,11 @@ fn missing_params_are_the_same_as_empty() {
         params: None,
     };
     assert_eq!(request.params::<CommandList>(), Ok(Empty {}));
+}
+
+#[test]
+fn the_name_of_a_topic_is_the_one_in_the_messages() {
+    for topic in Topic::ALL {
+        assert_eq!(serde_json::to_value(topic).unwrap(), topic.name());
+    }
 }
