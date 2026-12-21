@@ -74,8 +74,8 @@ fails if it slips through.
   and stays `MIT` (or `MIT AND GPL-3.0-or-later` if substantially modified here),
   and says which commit it came from. It is never silently relicensed. When in doubt
   about where code came from, stop and ask.
-- The first MIT file also brings `LICENSES/MIT.txt`. It isn't there yet because
-  `reuse lint` fails on a license that no file uses.
+- `LICENSES/MIT.txt` is there for those files. `reuse lint` fails on a license that no
+  file uses, so it leaves with the last of them.
 - The logo is not GPL: every file that has it carries a `.license` with
   `LicenseRef-ishell-trademark`. See [TRADEMARKS.md](TRADEMARKS.md).
 - A new dependency needs a license in `deny.toml`, and enters only in the stage that

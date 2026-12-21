@@ -41,7 +41,9 @@ ishell plays files you already have. It has no downloader.
 ## Building
 
 Needs [rustup](https://rustup.rs), which installs the version pinned in
-`rust-toolchain.toml`, and a C compiler, for the bundled SQLite.
+`rust-toolchain.toml`, a C compiler, for the bundled SQLite, and `pkg-config` with
+ALSA and libopus from the system: `alsa-lib` and `opus` on Arch, `libasound2-dev` and
+`libopus-dev` on Debian and Ubuntu.
 
 ```sh
 cargo build
@@ -51,7 +53,9 @@ cargo test
 ## License
 
 The code is GPL-3.0-or-later: see [LICENSE](LICENSE). The repository follows
-[REUSE](https://reuse.software), so every file states its own license.
+[REUSE](https://reuse.software), so every file states its own license. The one that
+decodes audio comes from the older ishell, a fork of
+[termusic](https://github.com/tramhao/termusic), and also carries its MIT notice.
 
 The name "ishell" and the logo are not covered by the GPL: see
 [TRADEMARKS.md](TRADEMARKS.md).

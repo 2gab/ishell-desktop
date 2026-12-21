@@ -15,6 +15,8 @@ ishell-core.workspace = true
 ishell-proto.workspace = true
 lofty.workspace = true
 notify.workspace = true
+symphonia.workspace = true
+symphonia-adapter-libopus.workspace = true
 tracing.workspace = true
 walkdir.workspace = true
 

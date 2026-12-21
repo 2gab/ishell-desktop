@@ -11,7 +11,7 @@ pub mod rules;
 mod scan;
 pub mod tags;
 #[cfg(test)]
-mod testing;
+pub(crate) mod testing;
 #[cfg(test)]
 mod tests;
 mod watch;
