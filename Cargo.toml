@@ -26,6 +26,7 @@ tracing = { version = "0.1.44", default-features = false, features = ["std"] }
 tracing-subscriber = { version = "0.3.23", default-features = false, features = ["fmt", "std"] }
 walkdir = "2.5.0"
 
+ishell-engine = { path = "crates/ishell-engine" }
 ishell-proto = { path = "crates/ishell-proto" }
 
 # Always the commit that ishell-android has in third_party/ishell-core, never a

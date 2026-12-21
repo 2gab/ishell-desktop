@@ -263,6 +263,7 @@ name = "ishelld"
 version = "0.1.0"
 dependencies = [
  "clap",
+ "ishell-engine",
  "ishell-proto",
  "serde_json",
  "tempfile",

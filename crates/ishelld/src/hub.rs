@@ -8,13 +8,14 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Instant;
 
-use ishell_proto::event::{Echo, Event, JobsState, Rev, Topic};
+use ishell_engine::library::News;
+use ishell_proto::event::{Echo, Event, JobsState, LibraryState, Rev, Topic};
 use ishell_proto::jsonrpc::Message;
 use ishell_proto::method::{DaemonState, StateGetResult};
 use tokio::sync::{mpsc, watch};
 
 /// The topics this version has.
-pub const TOPICS: [Topic; 2] = [Topic::Jobs, Topic::Echo];
+pub const TOPICS: [Topic; 3] = [Topic::Library, Topic::Jobs, Topic::Echo];
 
 pub type ClientId = u64;
 
@@ -30,7 +31,7 @@ struct State {
     clients: HashMap<ClientId, Client>,
     echo_rev: u64,
     echo: Option<Echo>,
-    /// Nothing starts a job yet, so it stays empty.
+    library: Rev<LibraryState>,
     jobs: Rev<JobsState>,
 }
 
@@ -76,19 +77,30 @@ impl Hub {
         }
     }
 
-    /// Sends the echo to every subscriber. One that doesn't keep up loses the event,
-    /// and finds out by the gap in the revisions.
     pub fn echo(&self, echo: &Echo) {
+        self.tell(News::Echo(echo.clone()));
+    }
+
+    /// Keeps what is new and sends it to every subscriber of its topic. One that
+    /// doesn't keep up loses the event, and finds out by the gap in the revisions.
+    pub fn tell(&self, news: News) {
         let mut state = self.state();
-        state.echo_rev += 1;
-        state.echo = Some(echo.clone());
-        let event = Event::Echo(Rev {
-            rev: state.echo_rev,
-            state: echo.clone(),
-        });
+        let event = match news {
+            News::Library(new) => Event::Library(state.library.next(new)),
+            News::Jobs(new) => Event::Jobs(state.jobs.next(new)),
+            News::Echo(echo) => {
+                state.echo_rev += 1;
+                state.echo = Some(echo.clone());
+                Event::Echo(Rev {
+                    rev: state.echo_rev,
+                    state: echo,
+                })
+            }
+        };
         let line = Message::Notification(event.to_notification()).to_line();
         for (id, client) in &state.clients {
-            if client.topics.contains(&Topic::Echo) && client.outbox.try_send(line.clone()).is_err()
+            if client.topics.contains(&event.topic())
+                && client.outbox.try_send(line.clone()).is_err()
             {
                 tracing::debug!(client = id, "event lost");
             }
@@ -106,6 +118,9 @@ impl Hub {
             }),
             ..StateGetResult::default()
         };
+        if topics.contains(&Topic::Library) {
+            result.library = Some(state.library.clone());
+        }
         if topics.contains(&Topic::Jobs) {
             result.jobs = Some(state.jobs.clone());
         }
@@ -123,6 +138,7 @@ impl State {
     fn rev(&self, topic: Topic) -> u64 {
         match topic {
             Topic::Echo => self.echo_rev,
+            Topic::Library => self.library.rev,
             Topic::Jobs => self.jobs.rev,
             _ => 0,
         }

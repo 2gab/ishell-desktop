@@ -4,7 +4,6 @@
 //! `ishelld.log`, in the state directory. When it is full it becomes `ishelld.log.1`,
 //! in place of the previous one.
 
-use std::env;
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Write};
 use std::os::unix::fs::OpenOptionsExt;
@@ -12,11 +11,12 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 use crate::place::{StartError, private_directory};
+use crate::xdg;
 
 const MAX_BYTES: u64 = 1024 * 1024;
 
 pub fn start(level: tracing::Level) -> Result<(), StartError> {
-    let directory = directory()?;
+    let directory = xdg::directory("XDG_STATE_HOME", ".local/state")?;
     private_directory(&directory, true)?;
     let path = directory.join("ishelld.log");
     let file = LogFile::open(path.clone(), MAX_BYTES)
@@ -30,21 +30,6 @@ pub fn start(level: tracing::Level) -> Result<(), StartError> {
         .init();
     std::panic::set_hook(Box::new(|panic| tracing::error!("{panic}")));
     Ok(())
-}
-
-fn directory() -> Result<PathBuf, StartError> {
-    // The specification says to ignore a relative path.
-    let absolute = |name| {
-        env::var_os(name)
-            .map(PathBuf::from)
-            .filter(|path| path.is_absolute())
-    };
-    absolute("XDG_STATE_HOME")
-        .or_else(|| absolute("HOME").map(|home| home.join(".local/state")))
-        .map(|state| state.join("ishell"))
-        .ok_or_else(|| {
-            StartError::Failed("sem XDG_STATE_HOME nem HOME, não há onde gravar o log".to_owned())
-        })
 }
 
 struct LogFile {

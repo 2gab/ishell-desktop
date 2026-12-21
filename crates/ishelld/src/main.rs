@@ -9,14 +9,18 @@ mod log;
 mod place;
 mod server;
 mod session;
+mod xdg;
 
 use std::io::Write;
 use std::process::ExitCode;
+use std::sync::Arc;
 use std::time::Duration;
 
 use clap::Parser;
+use ishell_engine::library::Library;
 use ishell_proto::daemon::EXIT_ALREADY_RUNNING;
 
+use hub::Hub;
 use place::{Place, StartError};
 
 /// O daemon do ishell. O `ishell ctl` sobe um quando precisa.
@@ -59,10 +63,16 @@ fn run(options: &Options) -> Result<(), StartError> {
     // the socket of the first.
     let place = Place::take()?;
     log::start(options.log_level)?;
+    xdg::create_config()?;
+    let database = xdg::database()?;
+    let hub = Arc::new(Hub::new());
+    let listener = Arc::clone(&hub);
+    let library = Library::open(&database, xdg::home(), move |news| listener.tell(news))
+        .map_err(|error| StartError::failed(database.display(), error))?;
     let idle = (options.idle_timeout > 0).then(|| Duration::from_secs(options.idle_timeout));
     tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()
         .map_err(|error| StartError::failed("runtime", error))?
-        .block_on(server::run(&place, idle))
+        .block_on(server::run(&place, idle, hub, Arc::new(library)))
 }

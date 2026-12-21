@@ -1,0 +1,73 @@
+// SPDX-FileCopyrightText: 2026 Gabriel da Silva
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! Where the files of the daemon go, and the ones it creates in the first run.
+
+use std::fs::{DirBuilder, OpenOptions};
+use std::io::{ErrorKind, Write};
+use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
+use std::path::PathBuf;
+
+use crate::place::{StartError, private_directory};
+
+/// The names of the files are the same as on Android.
+const DATABASE: &str = "library.sqlite3";
+const CONFIG: &str = "config.toml";
+
+/// What ishell-android writes first in a new config. Without a key, it has its default.
+const EMPTY_CONFIG: &str = "schema_version = 1\n";
+
+/// The `ishell` directory in the one that `variable` has or, without it, in `fallback`,
+/// which is relative to the home.
+pub fn directory(variable: &str, fallback: &str) -> Result<PathBuf, StartError> {
+    absolute(variable)
+        .or_else(|| Some(home()?.join(fallback)))
+        .map(|directory| directory.join("ishell"))
+        .ok_or_else(|| {
+            StartError::Failed(format!(
+                "sem {variable} nem HOME, não há onde gravar os arquivos do ishell"
+            ))
+        })
+}
+
+pub fn home() -> Option<PathBuf> {
+    absolute("HOME")
+}
+
+/// The specification says to ignore a relative path.
+fn absolute(variable: &str) -> Option<PathBuf> {
+    std::env::var_os(variable)
+        .map(PathBuf::from)
+        .filter(|path| path.is_absolute())
+}
+
+/// The path of the database, in a directory that exists. The core creates the file.
+pub fn database() -> Result<PathBuf, StartError> {
+    let directory = directory("XDG_DATA_HOME", ".local/share")?;
+    private_directory(&directory, true)?;
+    Ok(directory.join(DATABASE))
+}
+
+/// Creates the config if there is none. One that exists is never touched, nor the
+/// permissions of its directory: it may be a link to somewhere else.
+pub fn create_config() -> Result<(), StartError> {
+    let directory = directory("XDG_CONFIG_HOME", ".config")?;
+    DirBuilder::new()
+        .mode(0o700)
+        .recursive(true)
+        .create(&directory)
+        .map_err(|error| StartError::failed(directory.display(), error))?;
+    let path = directory.join(CONFIG);
+    let created = OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(&path)
+        .and_then(|mut file| file.write_all(EMPTY_CONFIG.as_bytes()));
+    match created {
+        Err(error) if error.kind() != ErrorKind::AlreadyExists => {
+            Err(StartError::failed(path.display(), error))
+        }
+        _ => Ok(()),
+    }
+}

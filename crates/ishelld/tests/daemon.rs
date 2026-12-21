@@ -41,7 +41,10 @@ impl Home {
         command
             .env_clear()
             .env("XDG_RUNTIME_DIR", self.directory.path().join("run"))
-            .env("XDG_STATE_HOME", self.directory.path().join("state"));
+            .env("XDG_STATE_HOME", self.directory.path().join("state"))
+            .env("XDG_DATA_HOME", self.directory.path().join("data"))
+            .env("XDG_CONFIG_HOME", self.directory.path().join("config"))
+            .env("HOME", self.directory.path());
         command
     }
 
@@ -58,6 +61,18 @@ impl Home {
             sleep(Duration::from_millis(10));
         }
         daemon
+    }
+
+    /// Puts an audio file in `music`, in the home. Its title is Farol.
+    fn put(&self, name: &str) -> PathBuf {
+        let path = self.directory.path().join("music").join(name);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let audio = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../ishell-engine/tests/audio/tone.mp3"
+        );
+        fs::copy(audio, &path).unwrap();
+        path
     }
 
     /// Connected, before `initialize`.
@@ -122,6 +137,17 @@ impl Client {
         serde_json::from_str(&line).unwrap_or_else(|error| panic!("{line:?}: {error}"))
     }
 
+    /// The next events, up to the first that `last` accepts.
+    fn events_until(&mut self, last: impl Fn(&Value) -> bool) -> Vec<Value> {
+        let mut events = Vec::new();
+        loop {
+            events.push(self.receive());
+            if last(events.last().unwrap()) {
+                return events;
+            }
+        }
+    }
+
     fn is_closed(&mut self) -> bool {
         self.reader.read(&mut [0]).unwrap() == 0
     }
@@ -146,7 +172,7 @@ impl Client {
             json!({
                 "effects": ["pure", "playback", "read-file", "write-queue", "write-library",
                     "write-file", "network"],
-                "topics": ["player", "echo", "jobs"],
+                "topics": ["player", "library", "echo", "jobs"],
             }),
         )
     }
@@ -234,7 +260,8 @@ fn initialize_comes_first_and_only_once() {
     // Only what this version has.
     let effects = result["capabilities"]["effects"].as_array().unwrap();
     assert!(!effects.contains(&json!("network")));
-    assert_eq!(result["capabilities"]["topics"], json!(["echo", "jobs"]));
+    let topics = json!(["library", "echo", "jobs"]);
+    assert_eq!(result["capabilities"]["topics"], topics);
     assert_eq!(client.initialize().unwrap_err()["code"], -32600);
 }
 
@@ -253,6 +280,8 @@ fn a_client_only_does_what_it_was_granted() {
         let error = client.call(method, json!({"topics": ["jobs"]}));
         assert_eq!(error.unwrap_err()["code"], -32004, "{method}");
     }
+    let error = client.call("library/counts", json!({})).unwrap_err();
+    assert_eq!(error["code"], -32004);
     assert_eq!(daemon.0.try_wait().unwrap(), None);
 }
 
@@ -277,15 +306,20 @@ fn commands_follow_the_table() {
         "delete: ainda não disponível nesta versão"
     );
 
-    assert_eq!(client.refused(":scan"), -32008);
+    // No folder to scan, remove or stop yet.
+    for line in [":scan", ":library rm 1", ":kill 1", ":library add nope"] {
+        assert_eq!(client.refused(line), 1, "{line}");
+    }
     assert_eq!(client.refused(":help"), -32005);
     assert_eq!(client.refused(":rm"), -32006);
     assert_eq!(client.refused(":lock"), -32007);
     assert_eq!(client.refused(":nope"), 492);
     let error = client.call("command/run", json!({})).unwrap_err();
     assert_eq!(error["code"], -32602);
-    let error = client.call("library/tracks", json!({})).unwrap_err();
+    let error = client.call("stats/plays", json!({})).unwrap_err();
     assert_eq!(error["code"], -32601);
+    let error = client.call("library/tracks", json!({})).unwrap_err();
+    assert_eq!(error["code"], -32602);
 }
 
 #[test]
@@ -446,5 +480,134 @@ fn without_a_runtime_directory_it_does_not_start() {
         assert_eq!(output.status.code(), Some(1));
         let message = String::from_utf8(output.stderr).unwrap();
         assert!(message.contains("XDG_RUNTIME_DIR"), "{message}");
+    }
+}
+
+/// The echo of the end of a scan.
+fn scanned(event: &Value) -> bool {
+    let text = event["params"]["text"].as_str();
+    text.is_some_and(|text| text.starts_with(": scan +"))
+}
+
+#[test]
+fn the_first_run_creates_the_files() {
+    let home = Home::new();
+    let mut daemon = home.start();
+    let path = |name: &str| home.directory.path().join(name);
+    let mode = |name| fs::metadata(path(name)).unwrap().permissions().mode() & 0o777;
+    assert!(path("data/ishell/library.sqlite3").is_file());
+    let config = path("config/ishell/config.toml");
+    assert_eq!(fs::read_to_string(&config).unwrap(), "schema_version = 1\n");
+    assert_eq!(mode("data/ishell"), 0o700);
+    assert_eq!(mode("config/ishell"), 0o700);
+    assert_eq!(mode("config/ishell/config.toml"), 0o600);
+
+    // The next runs change nothing.
+    fs::write(&config, "schema_version = 1\nmine = true\n").unwrap();
+    daemon.signal("TERM");
+    daemon.wait();
+    let _daemon = home.start();
+    let config = fs::read_to_string(config).unwrap();
+    assert!(config.contains("mine = true"), "{config}");
+}
+
+#[test]
+fn a_damaged_database_stops_it_and_is_not_touched() {
+    let home = Home::new();
+    let directory = home.directory.path().join("data/ishell");
+    fs::create_dir_all(&directory).unwrap();
+    let database = directory.join("library.sqlite3");
+    let contents = "this is not a database".repeat(100);
+    fs::write(&database, &contents).unwrap();
+    let output = home.command().output().unwrap();
+    assert_eq!(output.status.code(), Some(1));
+    let message = String::from_utf8(output.stderr).unwrap();
+    assert!(message.contains("library.sqlite3"), "{message}");
+    assert_eq!(fs::read_to_string(database).unwrap(), contents);
+    assert!(!home.socket().exists());
+}
+
+#[test]
+fn one_client_adds_a_folder_and_another_follows_the_scan() {
+    let home = Home::new();
+    let files = [home.put("a.mp3"), home.put("disco/maré alta.mp3")];
+    let _daemon = home.start();
+    let (mut client, mut follower) = (home.client(), home.client());
+    let topics = json!({"topics": ["echo", "jobs", "library"]});
+    follower.call("subscribe", topics).unwrap();
+
+    let added = client.run(":library add ~/music").unwrap();
+    assert_eq!(added["echo"]["text"], ": library add ~/music");
+    let events = follower.events_until(scanned);
+    let echo = &events.last().unwrap()["params"];
+    assert_eq!(echo["text"], ": scan +2 ~0 -0");
+    assert_eq!(echo["level"], "ok");
+    let jobs: Vec<_> = events
+        .iter()
+        .filter(|event| event["method"] == "event/jobs")
+        .map(|event| &event["params"]["jobs"][0])
+        .collect();
+    let running = json!({
+        "number": 1, "kind": "scan", "state": "run", "percent": 50, "killable": true,
+    });
+    assert!(jobs.contains(&&running), "{jobs:?}");
+    assert_eq!(jobs[jobs.len() - 2]["state"], "done");
+    assert_eq!(*jobs[jobs.len() - 1], Value::Null);
+    let changed =
+        |event: &Value| event["method"] == "event/library" && event["params"]["tracks"] == json!(2);
+    assert!(events.iter().any(changed));
+
+    let counts = client.call("library/counts", json!({})).unwrap();
+    assert_eq!(counts["tracks"], 2);
+    let page = json!({"query": "MARE farol", "limit": 1});
+    let found = client.call("library/search", page).unwrap();
+    assert_eq!(found["total"], 2);
+    assert_eq!(found["items"][0]["title"], "Farol");
+    let artists = client.call("library/artists", json!({})).unwrap();
+    let artist = json!({"name": "Maré Cheia", "albums": 1, "tracks": 2});
+    assert_eq!(artists, json!({"total": 1, "items": [artist]}));
+
+    let folders = client.run(":library ls").unwrap();
+    let folder = &folders["output"]["folders"][0];
+    assert_eq!(
+        (&folder["number"], &folder["tracks"]),
+        (&json!(1), &json!(2))
+    );
+    client.run(":library rm 1").unwrap();
+    let folders = client.run(":library ls").unwrap();
+    assert_eq!(folders["output"], json!({"folders": []}));
+    assert!(files.iter().all(|file| file.is_file()));
+
+    let log = home.directory.path().join("state/ishell/ishelld.log");
+    let log = fs::read_to_string(log).unwrap();
+    assert!(log.contains("name=\"library add\" code=0"), "{log}");
+    assert!(!log.contains("music"), "{log}");
+}
+
+#[test]
+fn it_finds_what_changed_with_and_without_it_running() {
+    let home = Home::new();
+    home.put("a.mp3");
+    let mut daemon = home.start();
+    let mut client = home.client();
+    client
+        .call("subscribe", json!({"topics": ["echo"]}))
+        .unwrap();
+    client.send(b"{\"jsonrpc\":\"2.0\",\"id\":9,\"method\":\"command/run\",\"params\":{\"line\":\":library add ~/music\"}}\n");
+    client.events_until(scanned);
+
+    home.put("novo/b.mp3");
+    let events = client.events_until(scanned);
+    assert_eq!(events.last().unwrap()["params"]["text"], ": scan +1 ~0 -0");
+    daemon.signal("TERM");
+    daemon.wait();
+
+    fs::remove_file(home.put("a.mp3")).unwrap();
+    let _daemon = home.start();
+    let mut client = home.client();
+    let deadline = Instant::now() + PATIENCE;
+    while client.call("library/counts", json!({})).unwrap()["tracks"] != json!(1) {
+        assert!(Instant::now() < deadline, "it didn't scan when it started");
+        sleep(Duration::from_millis(10));
     }
 }

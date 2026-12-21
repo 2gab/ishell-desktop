@@ -34,6 +34,9 @@ impl Home {
             .env_clear()
             .env("XDG_RUNTIME_DIR", self.directory.path().join("run"))
             .env("XDG_STATE_HOME", self.directory.path().join("state"))
+            .env("XDG_DATA_HOME", self.directory.path().join("data"))
+            .env("XDG_CONFIG_HOME", self.directory.path().join("config"))
+            .env("HOME", self.directory.path())
             // Whatever goes wrong here, no daemon is left behind for long.
             .env("ISHELLD_IDLE_TIMEOUT", "20");
         command
