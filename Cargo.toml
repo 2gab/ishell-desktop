@@ -13,9 +13,16 @@ repository = "https://github.com/2gab/ishell-desktop"
 publish = false
 
 [workspace.dependencies]
+clap = { version = "4.6.10", default-features = false, features = ["std", "derive", "env", "error-context", "help", "usage"] }
 schemars = "1.2.3"
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
+tempfile = "3.27.0"
+tokio = { version = "1.55.0", default-features = false }
+tracing = { version = "0.1.44", default-features = false, features = ["std"] }
+tracing-subscriber = { version = "0.3.23", default-features = false, features = ["fmt", "std"] }
+
+ishell-proto = { path = "crates/ishell-proto" }
 
 # Always the commit that ishell-android has in third_party/ishell-core, never a
 # branch. To work against a local checkout, see "ishell-core" in CLAUDE.md.

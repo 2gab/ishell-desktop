@@ -1,6 +1,68 @@
 // SPDX-FileCopyrightText: 2026 Gabriel da Silva
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-fn main() {
-    println!("{} {}", env!("CARGO_PKG_NAME"), env!("CARGO_PKG_VERSION"));
+//! The ishell daemon. See `docs/daemon.md`.
+
+mod hub;
+mod lines;
+mod log;
+mod place;
+mod server;
+mod session;
+
+use std::io::Write;
+use std::process::ExitCode;
+use std::time::Duration;
+
+use clap::Parser;
+use ishell_proto::daemon::EXIT_ALREADY_RUNNING;
+
+use place::{Place, StartError};
+
+/// O daemon do ishell. O `ishell ctl` sobe um quando precisa.
+#[derive(Debug, Parser)]
+#[command(version)]
+struct Options {
+    /// Segundos sem nenhum cliente até encerrar sozinho; 0 nunca encerra
+    #[arg(
+        long,
+        env = "ISHELLD_IDLE_TIMEOUT",
+        value_name = "SEGUNDOS",
+        default_value_t = 600,
+        // A year: more than that overflows some clocks.
+        value_parser = clap::value_parser!(u64).range(..=31_536_000)
+    )]
+    idle_timeout: u64,
+
+    /// O que vai para o log: error, warn, info, debug ou trace
+    #[arg(long, value_name = "NÍVEL", default_value_t = tracing::Level::INFO)]
+    log_level: tracing::Level,
+}
+
+fn main() -> ExitCode {
+    let options = Options::parse();
+    match run(&options) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(error) => {
+            // Whoever started the daemon may have closed the other end.
+            let _ = writeln!(std::io::stderr(), "ishelld: {error}");
+            match error {
+                StartError::AlreadyRunning => ExitCode::from(EXIT_ALREADY_RUNNING),
+                StartError::Failed(_) => ExitCode::FAILURE,
+            }
+        }
+    }
+}
+
+fn run(options: &Options) -> Result<(), StartError> {
+    // The lock comes before anything that a second daemon could spoil: the log and
+    // the socket of the first.
+    let place = Place::take()?;
+    log::start(options.log_level)?;
+    let idle = (options.idle_timeout > 0).then(|| Duration::from_secs(options.idle_timeout));
+    tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .map_err(|error| StartError::failed("runtime", error))?
+        .block_on(server::run(&place, idle))
 }
