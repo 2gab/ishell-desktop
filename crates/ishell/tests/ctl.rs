@@ -315,14 +315,27 @@ fn the_library_from_the_first_folder_to_the_last() {
         assert!(lines.contains(&format!("jobs  {line}\n")), "{lines:?}");
     }
 
+    let json = home.json(&["library"]);
+    let id = json["recent"][0]["recording_id"].as_str().unwrap();
+    let track = format!("{id}  Farol — Lia Prado · Costa Clara\n");
     let shown = home.run(&["library"]);
     assert_eq!(
         text(&shown.stdout),
-        "pastas    1\nartistas  1\nálbuns    1\nfaixas    1 (1s)\n\n\
-         últimas adicionadas\n  Farol — Lia Prado · Costa Clara\n"
+        format!(
+            "pastas    1\nartistas  1\nálbuns    1\nfaixas    1 (1s)\n\n\
+             últimas adicionadas\n  {track}"
+        )
     );
-    let json = home.json(&["library"]);
+    let found = home.run(&["library", "farol", "lia"]);
+    assert_eq!(text(&found.stdout), track);
+    let found = home.run(&["library", "nope"]);
+    assert_eq!(text(&found.stdout), "nenhuma faixa\n");
     assert_eq!(json["counts"]["tracks"], 1);
+
+    // This daemon was started by `ctl`, so without `--debug`.
+    let output = home.run(&["debug-load", id]);
+    assert_eq!(output.status.code(), Some(1));
+    assert!(text(&output.stderr).starts_with("o ishelld subiu sem --debug"));
     assert_eq!(json["recent"][0]["title"], "Farol");
 
     let music = fs::canonicalize(music).unwrap();
