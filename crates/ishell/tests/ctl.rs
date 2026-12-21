@@ -283,3 +283,53 @@ fn it_says_why_the_daemon_did_not_start() {
     assert_eq!(output.status.code(), Some(1));
     assert!(text(&output.stderr).starts_with("XDG_RUNTIME_DIR não está definido"));
 }
+
+#[test]
+fn the_library_from_the_first_folder_to_the_last() {
+    let home = Home::new();
+    let empty = home.run(&["library"]);
+    let empty = text(&empty.stdout);
+    assert!(empty.ends_with("faixas    0 (0s)\n"), "{empty}");
+
+    let music = home.directory.path().join("music");
+    fs::create_dir(&music).unwrap();
+    let audio = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../ishell-engine/tests/audio/tone.opus"
+    );
+    fs::copy(audio, music.join("a.opus")).unwrap();
+    let mut follow = Follow::start(&home, &[]);
+    let output = home.run(&["run", ":library add ~/music"]);
+    assert_eq!(text(&output.stdout), ": library add ~/music\n");
+    let mut lines = Vec::new();
+    while !lines
+        .last()
+        .is_some_and(|line| line == "echo  ok     : scan +1 ~0 -0\n")
+    {
+        lines.push(follow.line());
+        assert_ne!(lines.last().unwrap(), "", "{lines:?}");
+    }
+    for line in ["⟳ scan 0% (:kill 1)", "✓ scan", "nenhum"] {
+        assert!(lines.contains(&format!("jobs  {line}\n")), "{lines:?}");
+    }
+
+    let shown = home.run(&["library"]);
+    assert_eq!(
+        text(&shown.stdout),
+        "pastas    1\nartistas  1\nálbuns    1\nfaixas    1 (1s)\n\n\
+         últimas adicionadas\n  Farol — Lia Prado · Costa Clara\n"
+    );
+    let json = home.json(&["library"]);
+    assert_eq!(json["counts"]["tracks"], 1);
+    assert_eq!(json["recent"][0]["title"], "Farol");
+
+    let music = fs::canonicalize(music).unwrap();
+    let list = home.run(&["run", ":library ls"]);
+    let expected = format!("1  {}  1 faixa\n", music.display());
+    assert_eq!(text(&list.stdout), expected);
+    assert!(home.run(&["run", ":library rm 1"]).status.success());
+    assert!(music.join("a.opus").is_file());
+    let output = home.run(&["run", ":library add ~/nope"]);
+    assert_eq!(output.status.code(), Some(1));
+    assert!(text(&output.stderr).starts_with("a pasta não existe: /"));
+}

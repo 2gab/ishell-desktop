@@ -11,9 +11,10 @@ use clap::{Args, Subcommand};
 use ishell_proto::command::spec::CommandSpec;
 use ishell_proto::event::{Event, JobState, JobsState, Level, Topic};
 use ishell_proto::jsonrpc::ErrorCode;
+use ishell_proto::library::{Counts, Folders, Page, Track};
 use ishell_proto::method::{
-    CommandList, CommandRun, CommandRunParams, CommandRunResult, DaemonState, Empty, StateGet,
-    Subscribe, SubscribeParams, TopicsParams,
+    CommandList, CommandRun, CommandRunParams, CommandRunResult, DaemonState, Empty, LibraryCounts,
+    LibraryRecent, StateGet, Subscribe, SubscribeParams, TopicsParams,
 };
 use serde_json::{Value, json};
 
@@ -48,15 +49,20 @@ enum Action {
     },
     /// Lista os comandos
     List,
+    /// Mostra quanto há na biblioteca e as últimas faixas adicionadas
+    Library,
     /// Mostra os eventos conforme acontecem, um por linha
     Follow {
-        /// echo, jobs… Sem nenhum, esses dois
+        /// echo, jobs, library… Sem nenhum, os dois primeiros
         #[arg(value_parser = topic)]
         topics: Vec<Topic>,
     },
     /// Encerra o ishelld, se houver um rodando
     Shutdown,
 }
+
+/// How many tracks `library` shows.
+const RECENT: u32 = 10;
 
 fn topic(name: &str) -> Result<Topic, String> {
     Topic::ALL
@@ -109,6 +115,13 @@ impl Options {
             Action::List => {
                 let commands = client.call::<CommandList>(&Empty {})?.commands;
                 self.show(&json!(commands), || command_table(&commands))
+            }
+            Action::Library => {
+                let counts = client.call::<LibraryCounts>(&Empty {})?;
+                let recent = client.call::<LibraryRecent>(&Page::first(RECENT))?.items;
+                self.show(&json!({"counts": counts, "recent": recent}), || {
+                    library(&counts, &recent)
+                })
             }
             Action::Follow { topics } => self.follow(client, topics),
             Action::Shutdown => unreachable!("handled above"),
@@ -190,7 +203,61 @@ fn visible(text: &str) -> String {
 fn command_result(result: &CommandRunResult) -> String {
     let mut text = visible(&result.echo.text);
     if let Some(output) = &result.output {
-        let _ = write!(text, "\n{output:#}");
+        match serde_json::from_value::<Folders>(output.clone()) {
+            Ok(list) => text = folders(&list),
+            Err(_) => {
+                let _ = write!(text, "\n{output:#}");
+            }
+        }
+    }
+    text
+}
+
+fn tracks(count: u64) -> String {
+    let word = if count == 1 { "faixa" } else { "faixas" };
+    format!("{count} {word}")
+}
+
+fn folders(list: &Folders) -> String {
+    if list.folders.is_empty() {
+        return "nenhuma pasta · :library add <caminho>".to_owned();
+    }
+    let lines: Vec<_> = list
+        .folders
+        .iter()
+        .map(|folder| {
+            let away = if folder.available {
+                ""
+            } else {
+                " · fora do ar"
+            };
+            let path = visible(&folder.path);
+            let tracks = tracks(folder.tracks.into());
+            format!("{}  {path}  {tracks}{away}", folder.number)
+        })
+        .collect();
+    lines.join("\n")
+}
+
+fn library(counts: &Counts, recent: &[Track]) -> String {
+    let mut text = format!(
+        "pastas    {}\nartistas  {}\nálbuns    {}\nfaixas    {} ({})",
+        counts.folders,
+        counts.artists,
+        counts.albums,
+        counts.tracks,
+        duration(counts.duration_ms / 1000),
+    );
+    if !recent.is_empty() {
+        text += "\n\núltimas adicionadas";
+    }
+    for track in recent {
+        let _ = write!(text, "\n  {}", visible(&track.title));
+        for (separator, field) in [(" — ", &track.artist), (" · ", &track.album)] {
+            if let Some(field) = field {
+                let _ = write!(text, "{separator}{}", visible(field));
+            }
+        }
     }
     text
 }
@@ -244,6 +311,7 @@ fn event_line(event: &Event) -> String {
             format!("echo  {level:5}  {}", visible(&echo.state.text))
         }
         Event::Jobs(jobs) => format!("jobs  {}", jobs_line(&jobs.state)),
+        Event::Library(library) => format!("library  {}", tracks(library.state.tracks)),
         // The others get their own form in the stage that brings them.
         other => format!("{}  {}", other.topic().name(), json!(other)["params"]),
     }
@@ -257,14 +325,20 @@ fn jobs_line(state: &JobsState) -> String {
         .jobs
         .iter()
         .map(|job| {
-            let state = match job.state {
-                JobState::Run => "run",
-                JobState::Wait => "wait",
-                JobState::Done => "done",
+            let kind = visible(&job.kind);
+            let text = match job.state {
+                JobState::Run => match job.percent {
+                    Some(percent) => format!("⟳ {kind} {percent}%"),
+                    None => format!("⟳ {kind}"),
+                },
+                JobState::Wait => format!("{kind} na fila"),
+                JobState::Done => format!("✓ {kind}"),
             };
-            let percent = job.percent.map(|percent| format!(" {percent}%"));
-            let percent = percent.unwrap_or_default();
-            format!("{} {} {state}{percent}", job.number, visible(&job.kind))
+            if job.killable {
+                format!("{text} (:kill {})", job.number)
+            } else {
+                text
+            }
         })
         .collect();
     jobs.join(" · ")
@@ -301,7 +375,7 @@ mod tests {
         let state = JobsState { jobs };
         assert_eq!(
             event_line(&Event::Jobs(Rev { rev: 1, state })),
-            "jobs  1 scan run 40% · 2 scan wait"
+            "jobs  ⟳ scan 40% (:kill 1) · scan na fila (:kill 2)"
         );
     }
 
