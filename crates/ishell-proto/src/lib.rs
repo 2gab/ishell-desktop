@@ -8,4 +8,6 @@
 
 pub mod command;
 pub mod error;
+pub mod event;
 pub mod jsonrpc;
+pub mod method;
