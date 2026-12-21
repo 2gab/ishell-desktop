@@ -10,3 +10,9 @@ version = 1
 path = "Cargo.lock"
 SPDX-FileCopyrightText = "2026 Gabriel da Silva"
 SPDX-License-Identifier = "GPL-3.0-or-later"
+
+# Kept identical to the copy in ishell-android, which has no header.
+[[annotations]]
+path = "TRADEMARKS.md"
+SPDX-FileCopyrightText = "2026 Gabriel da Silva"
+SPDX-License-Identifier = "GPL-3.0-or-later"

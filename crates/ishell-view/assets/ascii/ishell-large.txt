@@ -1,0 +1,19 @@
+                             {4}.l.
+                             {4}'lll
+                          {3}ll.  {4}'ll.
+               {1}.....   {2}..  {3}cll. {4}'lll
+              {1}lllllll. {2}cll. {3}'lll  {4}lll
+             {1}:llllllll. {2}'ll.  {3}lll  {4}ll;
+        {1}..    'llllllll. {2}'ll;  {3}ll; {4}'ll.
+    {1}.llllllll.  'lllllll. {2}'ll. {3}:ll  {4}cll
+  {1}.llll'''''lll. :lllllll  {2}cll  {3}ll; {4}:ll
+ {1}clll' .l''; lll  lllllll  {2}:ll. {3}cll  {4}ll:
+{1}.llll cl.  :'cll  llllll;  {2}'ll: {3}cll  {4}ll;
+{1}:llll 'l.:;;.ll' cllllll   {2}:ll' {3}cll  {4}ll:
+ {1}lllll. 'cll'' .cllllll'   {2}cll  {3}ll; {4}:ll
+  {1}llllll......llllllll'   {2}.ll' {3}:ll  {4}lll
+   {1}'llllllllllllllll'    {2}.ll' {3}.ll' {4}:ll'
+     {1}''llllllllll''      {2}cl' {3}.ll; {4}.ll;
+          {1}'''                {3}ll' {4}.lll
+                                 {4}ll'
+                                 {4}''
