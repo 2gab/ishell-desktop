@@ -1,0 +1,56 @@
+<!--
+SPDX-FileCopyrightText: 2026 Gabriel da Silva
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+
+# ishell-desktop
+
+ishell for Linux: a music player for your own files that lives in the terminal
+and is driven by `:` commands, with playlists that are versioned like git.
+
+> **Status: pre-alpha.** There is nothing to use yet: the programs only print
+> their version. What comes next is in [docs/roadmap.md](docs/roadmap.md).
+
+## How it works
+
+`ishelld` is a daemon that owns the library, the queue and the audio. `ishell`
+is the terminal interface, one client among others: closing it doesn't stop the
+music. The reasons are in
+[docs/adr/0001-architecture.md](docs/adr/0001-architecture.md).
+
+| Crate | What it is |
+|---|---|
+| `ishell-proto` | the protocol: messages, command contracts, the `:` parser |
+| `ishell-engine` | queue, player, library, lyrics, history, config |
+| `ishell-view` | content of the panes, independent of the terminal library |
+| `ishelld` | the daemon |
+| `ishell` | the terminal interface and `ishell ctl` |
+
+## The ishell ecosystem
+
+- [ishell-android](https://github.com/2gab/ishell-android): the Android app.
+- [ishell-core](https://github.com/2gab/ishell-core): track identity, versioned
+  playlists and listening history, in Rust. The app and this project use the
+  same one, with the same database format.
+- **ae**: a text editor. ishell is planned to run inside it, as another client
+  of `ishelld`.
+
+ishell plays files you already have. It has no downloader.
+
+## Building
+
+Needs [rustup](https://rustup.rs), which installs the version pinned in
+`rust-toolchain.toml`, and a C compiler, for the bundled SQLite.
+
+```sh
+cargo build
+cargo test
+```
+
+## License
+
+The code is GPL-3.0-or-later: see [LICENSE](LICENSE). The repository follows
+[REUSE](https://reuse.software), so every file states its own license.
+
+The name "ishell" and the logo are not covered by the GPL: see
+[TRADEMARKS.md](TRADEMARKS.md).

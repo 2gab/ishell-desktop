@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 Gabriel da Silva
+# SPDX-License-Identifier: GPL-3.0-or-later
+/target/
+
+# Local Cargo overrides, such as the [patch] for ishell-core (see CLAUDE.md).
+/.cargo/config.toml
+
+# Editors and OS
+.idea/
+.vscode/
+*.swp
+.DS_Store

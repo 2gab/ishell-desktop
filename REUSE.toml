@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 Gabriel da Silva
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Licenses of the files that can carry neither an SPDX header nor a .license
+# file next to them (https://reuse.software/spec-3.3/).
+version = 1
+
+# Cargo rewrites this file and drops any comment added to it.
+[[annotations]]
+path = "Cargo.lock"
+SPDX-FileCopyrightText = "2026 Gabriel da Silva"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+# Kept identical to the copy in ishell-android, which has no header.
+[[annotations]]
+path = "TRADEMARKS.md"
+SPDX-FileCopyrightText = "2026 Gabriel da Silva"
+SPDX-License-Identifier = "GPL-3.0-or-later"
