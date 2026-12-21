@@ -330,6 +330,24 @@ impl Library {
     }
 }
 
+impl Library {
+    /// A track and the file to play it from.
+    pub fn file(&self, recording_id: &str) -> Result<(Track, PathBuf), Error> {
+        let index = &self.shared.index;
+        let row = index.track(recording_id)?.ok_or(Error::UnknownTrack)?;
+        // The same track may be in more than one folder, and one of them on a disk that is
+        // out.
+        let path = index
+            .locations(recording_id)?
+            .into_iter()
+            .filter(|location| location.source_kind == SourceKind::File)
+            .filter_map(|location| rules::file_path(&location.uri))
+            .find(|path| path.is_file())
+            .ok_or(Error::TrackUnavailable)?;
+        Ok((track(&row), path))
+    }
+}
+
 impl Drop for Library {
     fn drop(&mut self) {
         self.stop(Duration::ZERO);

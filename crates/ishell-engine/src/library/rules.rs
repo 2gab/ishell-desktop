@@ -5,8 +5,9 @@
 //!
 //! Pure on purpose: after 1.0 it may move to `ishell-core`.
 
+use std::ffi::OsString;
 use std::fmt::Write as _;
-use std::os::unix::ffi::OsStrExt;
+use std::os::unix::ffi::{OsStrExt, OsStringExt};
 use std::path::{Path, PathBuf};
 
 /// A path as the user wrote it, with the `~` of `~/music` replaced by `home`. `None`
@@ -34,6 +35,23 @@ pub fn file_uri(path: &Path) -> String {
         }
     }
     uri
+}
+
+/// The path that [`file_uri`] made the URI of. `None` for any other kind.
+pub fn file_path(uri: &str) -> Option<PathBuf> {
+    let mut rest = uri.strip_prefix("file://")?.bytes();
+    let mut path = Vec::with_capacity(rest.len());
+    while let Some(byte) = rest.next() {
+        path.push(match byte {
+            b'%' => {
+                let mut digit = || char::from(rest.next()?).to_digit(16);
+                (digit()? * 16 + digit()?) as u8
+            }
+            _ => byte,
+        });
+    }
+    let path = PathBuf::from(OsString::from_vec(path));
+    path.is_absolute().then_some(path)
 }
 
 /// Whether `uri` is of something inside the folder that has the URI `folder`.
@@ -138,6 +156,27 @@ mod tests {
     use std::ffi::OsStr;
 
     use super::*;
+
+    #[test]
+    fn a_path_survives_being_a_uri() {
+        for name in [
+            &b"/m/farol.mp3"[..],
+            b"/m/50% #1?.mp3",
+            b"/m/mar\xe9 \xff.ogg",
+        ] {
+            let path = Path::new(OsStr::from_bytes(name));
+            assert_eq!(file_path(&file_uri(path)).as_deref(), Some(path));
+        }
+        for uri in [
+            "content://media/1",
+            "/m/a.mp3",
+            "file://m",
+            "file:///a%2",
+            "file:///%zz",
+        ] {
+            assert_eq!(file_path(uri), None, "{uri}");
+        }
+    }
 
     #[test]
     fn only_the_home_of_the_user_is_expanded() {
