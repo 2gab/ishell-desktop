@@ -14,12 +14,13 @@ pub mod tags;
 mod testing;
 #[cfg(test)]
 mod tests;
+mod watch;
 
 use std::fs;
 use std::io::ErrorKind;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError, mpsc};
 use std::thread;
 use std::time::Duration;
 
@@ -32,6 +33,7 @@ use ishell_proto::library::{Album, Artist, Counts, Folder, Listing, Page, Track}
 pub use error::Error;
 use rules::Overlap;
 use scan::{Reader, Summary};
+use watch::Watch;
 
 /// What changed, for whoever is following. It is called from other threads, in the
 /// order things happen, and must not call the library back.
@@ -64,6 +66,8 @@ struct Shared {
     /// Held while the list of folders changes, so that no scan starts meanwhile.
     jobs: Mutex<Jobs>,
     jobs_changed: Condvar,
+    /// Only the scan uses it. `None` if the system can't watch folders.
+    watch: Mutex<Option<Watch>>,
     /// Every track, in memory: the core has no search. Made when someone needs it, and
     /// dropped when the index changes.
     tracks: Mutex<Option<Arc<Vec<TrackRow>>>>,
@@ -106,32 +110,47 @@ impl Library {
         home: Option<PathBuf>,
         news: impl Fn(News) + Send + Sync + 'static,
     ) -> Result<Self, Error> {
-        Self::open_with(database, home, Box::new(tags::read), Box::new(news))
+        let read = Box::new(tags::read);
+        Self::open_with(database, home, watch::QUIET, read, Box::new(news))
     }
 
     fn open_with(
         database: &Path,
         home: Option<PathBuf>,
+        quiet: Duration,
         read: Box<Reader>,
         news: Box<Listener>,
     ) -> Result<Self, Error> {
         let database = database
             .to_str()
             .ok_or_else(|| Error::Database("o caminho precisa ser UTF-8".to_owned()))?;
+        let (changed, changes) = mpsc::channel();
+        let watch = Watch::new(changed)
+            .inspect_err(|error| tracing::warn!(kind = ?error.kind, "can't watch folders"))
+            .ok();
         let shared = Arc::new(Shared {
             index: Index::open(database)?,
             read,
             news,
             jobs: Mutex::default(),
             jobs_changed: Condvar::new(),
+            watch: Mutex::new(watch),
             tracks: Mutex::default(),
         });
         shared.tell_library()?;
+        // Weak: this one ends when nobody else has the library.
+        let watcher = Arc::downgrade(&shared);
+        spawn("watch", move || {
+            watch::debounce(&changes, quiet, || {
+                if let Some(shared) = watcher.upgrade()
+                    && let Err(error) = shared.scan(false)
+                {
+                    tracing::error!(%error, "could not scan after a change");
+                }
+            });
+        })?;
         let worker = Arc::clone(&shared);
-        thread::Builder::new()
-            .name("scan".to_owned())
-            .spawn(move || worker.work())
-            .map_err(|error| Error::Database(error.to_string()))?;
+        spawn("scan", move || worker.work())?;
         Ok(Self { shared, home })
     }
 
@@ -324,6 +343,14 @@ impl Drop for Library {
     }
 }
 
+fn spawn(name: &str, work: impl FnOnce() + Send + 'static) -> Result<(), Error> {
+    thread::Builder::new()
+        .name(name.to_owned())
+        .spawn(work)
+        .map(drop)
+        .map_err(|error| Error::Thread(error.to_string()))
+}
+
 fn unsigned(number: i64) -> u64 {
     u64::try_from(number).unwrap_or(0)
 }
@@ -346,6 +373,10 @@ fn track(row: &TrackRow) -> Track {
 impl Shared {
     fn jobs(&self) -> MutexGuard<'_, Jobs> {
         self.jobs.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn watch(&self) -> MutexGuard<'_, Option<Watch>> {
+        self.watch.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     /// The folders of this machine, in the order they were added. A database that came
@@ -452,6 +483,11 @@ impl Shared {
     }
 
     fn finish(&self, result: Result<Option<Summary>, LibraryError>) {
+        if matches!(result, Ok(Some(_)))
+            && let Some(watch) = &mut *self.watch()
+        {
+            watch.forget_the_others();
+        }
         // Unless it is known that nothing changed.
         if !matches!(&result, Ok(Some(summary)) if !summary.changed()) {
             self.forget_tracks();
@@ -499,10 +535,22 @@ impl Shared {
     }
 }
 
-impl scan::Watcher for Shared {
+impl scan::Caller for Shared {
     fn cancelled(&self) -> bool {
         let jobs = self.jobs();
         jobs.stopping || jobs.running.as_ref().is_some_and(|scan| scan.cancelled)
+    }
+
+    fn visiting(&self, folder: &Path) {
+        let watched = self
+            .watch()
+            .as_mut()
+            .is_none_or(|watch| watch.visit(folder));
+        if !watched {
+            tracing::warn!("the limit of inotify was reached");
+            let text = "só parte da biblioteca é vigiada (limite do inotify) · use :scan";
+            self.echo(text.to_owned(), Level::Warn);
+        }
     }
 
     fn progress(&self, percent: Option<u8>) {

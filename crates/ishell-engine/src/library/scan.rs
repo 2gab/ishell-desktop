@@ -24,8 +24,10 @@ const BATCH: usize = 100;
 pub type Reader = dyn Fn(&Path) -> Result<Tags, Unreadable> + Send + Sync;
 
 /// What the scan needs from whoever runs it.
-pub trait Watcher {
+pub trait Caller {
     fn cancelled(&self) -> bool;
+    /// Called for every folder, before what is in it is read.
+    fn visiting(&self, folder: &Path);
     /// `None` while the files are being listed.
     fn progress(&self, percent: Option<u8>);
 }
@@ -73,15 +75,15 @@ pub fn scan(
     index: &Index,
     read: &Reader,
     folders: &[SourceRow],
-    watcher: &dyn Watcher,
+    caller: &dyn Caller,
 ) -> Result<Option<Summary>, LibraryError> {
     let mut summary = Summary::default();
-    watcher.progress(None);
+    caller.progress(None);
     let mut known = known(index)?;
     let mut listed = Vec::new();
     for folder in folders {
-        let list = list(Path::new(&folder.root), watcher);
-        if watcher.cancelled() {
+        let list = list(Path::new(&folder.root), caller);
+        if caller.cancelled() {
             return Ok(None);
         }
         let known = known.remove(&folder.id).unwrap_or_default();
@@ -101,11 +103,11 @@ pub fn scan(
         })?;
         let mut batch = Vec::new();
         for file in &list.files {
-            if watcher.cancelled() {
+            if caller.cancelled() {
                 index.upsert_batch(&scan, batch)?;
                 return Ok(None);
             }
-            watcher.progress(Some((done * 100 / total) as u8));
+            caller.progress(Some((done * 100 / total) as u8));
             batch.extend(track(file, known.remove(&file.uri), read, &mut summary));
             if batch.len() >= BATCH {
                 index.upsert_batch(&scan, std::mem::take(&mut batch))?;
@@ -125,7 +127,7 @@ pub fn scan(
         summary.removed += result.removed;
         summary.relinked += result.relinked;
     }
-    watcher.progress(Some(100));
+    caller.progress(Some(100));
     Ok(Some(summary))
 }
 
@@ -180,7 +182,7 @@ fn track(
 }
 
 /// `None` if the folder is not there or can't be read.
-fn list(root: &Path, watcher: &dyn Watcher) -> Option<Listed> {
+fn list(root: &Path, caller: &dyn Caller) -> Option<Listed> {
     fs::read_dir(root).ok()?;
     let mut listed = Listed {
         empty: true,
@@ -191,7 +193,7 @@ fn list(root: &Path, watcher: &dyn Watcher) -> Option<Listed> {
         .into_iter()
         .filter_entry(|entry| entry.depth() == 0 || !is_hidden(entry.path()));
     for entry in entries {
-        if watcher.cancelled() {
+        if caller.cancelled() {
             break;
         }
         let entry = match entry {
@@ -212,6 +214,9 @@ fn list(root: &Path, watcher: &dyn Watcher) -> Option<Listed> {
                 continue;
             }
         };
+        if entry.file_type().is_dir() {
+            caller.visiting(entry.path());
+        }
         if entry.depth() == 0 {
             continue;
         }

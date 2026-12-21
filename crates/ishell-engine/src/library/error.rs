@@ -28,6 +28,7 @@ pub enum Error {
     ScanRunning(u32),
     UnknownJob(u32),
     Database(String),
+    Thread(String),
 }
 
 impl fmt::Display for Error {
@@ -56,6 +57,7 @@ impl fmt::Display for Error {
             Self::ScanRunning(job) => write!(f, "scan em andamento · espere ou use :kill {job}"),
             Self::UnknownJob(number) => write!(f, "não há job {number}"),
             Self::Database(detail) => IshellError::Database(detail.clone()).fmt(f),
+            Self::Thread(reason) => write!(f, "não deu para criar uma thread: {reason}"),
         }
     }
 }

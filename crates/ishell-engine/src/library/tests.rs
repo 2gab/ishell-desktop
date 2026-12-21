@@ -11,6 +11,7 @@ use ishell_core::playlist::{PlaylistStore, SqlitePlaylistStore};
 use lofty::config::WriteOptions;
 use lofty::file::TaggedFileExt;
 use lofty::tag::{Accessor, ItemKey, Tag, TagExt};
+use notify::Watcher as _;
 use tempfile::TempDir;
 
 use super::testing::{AUDIO, audio};
@@ -42,6 +43,7 @@ impl Fixture {
         let library = Library::open_with(
             &directory.path().join("library.sqlite3"),
             Some(directory.path().to_owned()),
+            Duration::from_millis(50),
             Box::new(move |path| {
                 before(path);
                 seen.lock().unwrap().push(path.to_owned());
@@ -143,7 +145,14 @@ fn a_scan_finds_every_format_and_the_next_one_opens_nothing() {
     let (sender, news) = mpsc::channel();
     let read = |_: &Path| -> Result<tags::Tags, tags::Unreadable> { panic!("opened a file") };
     let tell = move |news| drop(sender.send(news));
-    let library = Library::open_with(&database, None, Box::new(read), Box::new(tell)).unwrap();
+    let library = Library::open_with(
+        &database,
+        None,
+        watch::QUIET,
+        Box::new(read),
+        Box::new(tell),
+    )
+    .unwrap();
     library.scan(true).unwrap();
     let echo = news.iter().find_map(|news| match news {
         News::Echo(echo) => Some(echo),
@@ -338,6 +347,78 @@ fn a_link_that_goes_in_circles_ends() {
     symlink(fixture.path(""), fixture.path("disco/volta")).unwrap();
     symlink("nope", fixture.path("disco/nada.flac")).unwrap();
     assert_eq!(fixture.add(), ": scan +1 ~0 -0");
+}
+
+/// By what the kernel says, not by what the scan does.
+#[test]
+fn the_second_scan_opens_no_file_for_the_kernel_either() {
+    let fixture = Fixture::new();
+    fixture.put("disco/a.flac", "Farol");
+    fixture.put("b.flac", "Maré");
+    fixture.add();
+
+    let (sender, events) = mpsc::channel::<notify::Result<notify::Event>>();
+    let mut watcher = notify::recommended_watcher(sender).unwrap();
+    let music = fs::canonicalize(fixture.path("")).unwrap();
+    watcher
+        .watch(&music, notify::RecursiveMode::Recursive)
+        .unwrap();
+    // The files that were opened until `last` was.
+    let opened_until = |last: &str| {
+        let last = music.join(last);
+        let mut opened = Vec::new();
+        loop {
+            let event = events.recv_timeout(PATIENCE).unwrap().unwrap();
+            if !matches!(event.kind, notify::EventKind::Access(_)) {
+                continue;
+            }
+            let files = event.paths.into_iter().filter(|path| path.is_file());
+            opened.extend(files);
+            if opened.last() == Some(&last) {
+                return opened;
+            }
+        }
+    };
+
+    assert_eq!(fixture.scan(), ": scan +0 ~0 -0");
+    fs::File::open(music.join("b.flac")).unwrap();
+    assert_eq!(opened_until("b.flac"), [music.join("b.flac")]);
+
+    // And it would tell.
+    retitle(&music.join("disco/a.flac"), "Vazante");
+    fixture.scan();
+    fs::File::open(music.join("b.flac")).unwrap();
+    assert!(opened_until("b.flac").contains(&music.join("disco/a.flac")));
+}
+
+#[test]
+fn a_change_in_a_folder_starts_a_scan() {
+    let fixture = Fixture::new();
+    fixture.put("a.flac", "Farol");
+    fixture.add();
+    // The scan itself reads the files, and must not start another.
+    thread::sleep(Duration::from_millis(300));
+    assert!(fixture.news.try_iter().all(|news| match news {
+        News::Jobs(state) => state.jobs.is_empty(),
+        _ => false,
+    }));
+
+    let until = |titles: &[&str]| {
+        while fixture.titles() != titles {
+            fixture.echo();
+        }
+    };
+    fixture.put("b.flac", "Maré");
+    until(&["Farol", "Maré"]);
+    // In a new folder, and then in the same one once it is known.
+    fixture.put("disco/c.flac", "Recife");
+    until(&["Farol", "Maré", "Recife"]);
+    fixture.put("disco/d.flac", "Vazante");
+    until(&["Farol", "Maré", "Recife", "Vazante"]);
+    fs::remove_dir_all(fixture.path("disco")).unwrap();
+    until(&["Farol", "Maré"]);
+    fixture.put("disco/c.flac", "Recife");
+    until(&["Farol", "Maré", "Recife"]);
 }
 
 /// A fixture whose scan stops at each file until it is let through.
