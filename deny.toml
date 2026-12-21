@@ -1,0 +1,44 @@
+# SPDX-FileCopyrightText: 2026 Gabriel da Silva
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# What a dependency may be: `cargo deny check`, also run in CI.
+
+[graph]
+all-features = true
+
+# Every license here can be combined with GPL-3.0-or-later. Anything else,
+# AGPL included, is a decision to discuss and not a line to add.
+[licenses]
+allow = [
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "CC0-1.0",
+    "GPL-3.0-or-later",
+    "ISC",
+    "MIT",
+    "MPL-2.0",
+    "Unicode-3.0",
+    "Zlib",
+]
+# The list is the project's policy, so part of it has no user yet.
+unused-allowed-license = "allow"
+
+# No downloader (CLAUDE.md) is checked by scripts/check-no-downloaders.sh:
+# `deny` here only takes exact names.
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+# Only crates.io, and ishell-core pinned to a commit.
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+required-git-spec = "rev"
+allow-git = ["https://github.com/2gab/ishell-core"]
+
+# Fix an advisory by updating the dependency. If there is no fixed version yet:
+#     { id = "RUSTSEC-YYYY-NNNN", reason = "no fix yet: <why>; revisit YYYY-MM-DD" },
+[advisories]
+ignore = []
