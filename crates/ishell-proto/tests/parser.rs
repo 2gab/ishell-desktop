@@ -117,8 +117,34 @@ fn vol_parses_an_in_range_percent() {
 }
 
 #[test]
+fn a_sign_makes_the_volume_and_the_seek_relative() {
+    ok(":vol +5", Command::ChangeVolume(5));
+    ok(":vol -100", Command::ChangeVolume(-100));
+    ok(":seek +5s", Command::SeekBy { ms: 5_000 });
+    ok(":seek -5s", Command::SeekBy { ms: -5_000 });
+    ok(":seek -90", Command::SeekBy { ms: -90_000 });
+    for line in [
+        ":seek +",
+        ":seek -s",
+        ":seek 5s",
+        ":seek +-5s",
+        ":seek +1000000s",
+    ] {
+        unknown(line);
+    }
+}
+
+#[test]
+fn stop_parses() {
+    ok(":stop", Command::Stop);
+}
+
+#[test]
 fn vol_outside_0_to_100_is_unknown() {
-    unknown(":vol -1");
+    unknown(":vol -101");
+    unknown(":vol +101");
+    unknown(":vol +");
+    unknown(":vol +-5");
     unknown(":vol 101");
     unknown(":vol loud");
 }

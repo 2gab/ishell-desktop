@@ -157,7 +157,7 @@ its `rev`.
 
 | Topic | What it has |
 |---|---|
-| `player` | playing, position, current item, volume, repeat, shuffle |
+| `player` | playing or stopped, position, current item, volume, repeat, shuffle |
 | `queue` | the items, in order |
 | `playlist` | the playlist checked out and whether there are unsaved changes |
 | `library` | the number of tracks; it says that the library changed |
@@ -172,7 +172,10 @@ its `rev`.
   means a lost event: ask for the state again. After `subscribe` and `state/get`, ignore
   the events whose `rev` is not greater than that of the state.
 - **Position**: not sent as it moves. While playing, it is `position_ms` plus the time
-  since `at_ms`, in Unix milliseconds.
+  since `at_ms`, in Unix milliseconds. If the two drift apart, as when the computer
+  sleeps, there is a new event.
+- **Player**: with `playing` false, the track is paused, or stopped if there is `stopped`:
+  at the start, with the file closed. A track that ends is stopped.
 - **Streams**: `viz` and `levels` are frames. The daemon drops the late ones, and
   `state/get` doesn't have them.
 - **New fields** may appear at any time. Ignore the ones you don't know.
@@ -235,6 +238,7 @@ a `value` is `pure`, and `add-to` with `queue` as the target is `write-queue`.
 | `:play` |  | `playback` | `daemon` |  |
 | `:pause` |  | `playback` | `daemon` |  |
 | `:toggle` |  | `playback` | `daemon` |  |
+| `:stop` |  | `playback` | `daemon` |  |
 | `:next` |  | `playback` | `daemon` |  |
 | `:prev` |  | `playback` | `daemon` |  |
 | `:seek` |  | `playback` | `daemon` |  |
@@ -275,9 +279,14 @@ a `value` is `pure`, and `add-to` with `queue` as the target is `write-queue`.
 | `:unlock` |  | `pure` | `interface` | — |
 | `:shutdown` |  | `playback` | `daemon` |  |
 
-What is typed follows the grammar of ishell-android, with three additions: `:library
-add`, `:export` and `:import` take a path (without one, the interface asks for it), and
-`:shutdown` is new.
+What is typed follows the grammar of ishell-android, with these additions:
+
+- `:library add`, `:export` and `:import` take a path. Without one, the interface asks for
+  it.
+- `:seek +5s` and `:seek -5s` move from where the track is, and `:vol +5` and `:vol -5`
+  change the volume by that much. By name, they are `relative: true`. The echo has the
+  result: `: seek 1:25`, `: vol 75`.
+- `:stop` and `:shutdown` are new.
 
 ## Errors
 

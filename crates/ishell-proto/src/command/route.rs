@@ -60,10 +60,26 @@ pub fn route(line: &str) -> Result<Route, IshellError> {
         Command::Play => Call::Play(PlayArgs::default()),
         Command::Pause => Call::Pause(NoArgs {}),
         Command::Toggle => Call::Toggle(NoArgs {}),
+        Command::Stop => Call::Stop(NoArgs {}),
         Command::Next => Call::Next(NoArgs {}),
         Command::Previous => Call::Previous(NoArgs {}),
-        Command::Seek { ms } => Call::Seek(SeekArgs { position_ms: ms }),
-        Command::SetVolume(percent) => Call::SetVolume(VolumeArgs { percent }),
+        Command::Seek { ms } => Call::Seek(SeekArgs {
+            // The parser takes longer times than any track, but not than this.
+            position_ms: i64::try_from(ms).unwrap_or(i64::MAX),
+            relative: false,
+        }),
+        Command::SeekBy { ms } => Call::Seek(SeekArgs {
+            position_ms: ms,
+            relative: true,
+        }),
+        Command::SetVolume(percent) => Call::SetVolume(VolumeArgs {
+            percent: percent.into(),
+            relative: false,
+        }),
+        Command::ChangeVolume(percent) => Call::SetVolume(VolumeArgs {
+            percent: percent.into(),
+            relative: true,
+        }),
         Command::CycleRepeat => Call::CycleRepeat(NoArgs {}),
         Command::ToggleShuffle => Call::ToggleShuffle(NoArgs {}),
         Command::Scan => Call::Scan(NoArgs {}),

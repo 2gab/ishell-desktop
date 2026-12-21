@@ -37,12 +37,25 @@ fn every_call() -> Vec<Call> {
         }),
         Call::Pause(NoArgs {}),
         Call::Toggle(NoArgs {}),
+        Call::Stop(NoArgs {}),
         Call::Next(NoArgs {}),
         Call::Previous(NoArgs {}),
         Call::Seek(SeekArgs {
             position_ms: 80_000,
+            relative: false,
         }),
-        Call::SetVolume(VolumeArgs { percent: 100 }),
+        Call::SetVolume(VolumeArgs {
+            percent: 100,
+            relative: false,
+        }),
+        Call::Seek(SeekArgs {
+            position_ms: -5_000,
+            relative: true,
+        }),
+        Call::SetVolume(VolumeArgs {
+            percent: -5,
+            relative: true,
+        }),
         Call::CycleRepeat(NoArgs {}),
         Call::ToggleShuffle(NoArgs {}),
         Call::QueueAdd(QueueAddArgs {
@@ -306,6 +319,9 @@ fn bad_calls_are_refused() {
     let cases = [
         ("frobnicate", json!({}), 492),
         ("vol", json!({"percent": 101}), 474),
+        ("vol", json!({"percent": -1}), 474),
+        ("vol", json!({"percent": -101, "relative": true}), 474),
+        ("seek", json!({"position_ms": -1}), 474),
         ("branch", json!({"name": " "}), 471),
         ("queue add", json!({"recording_ids": []}), 471),
         ("rm", json!({"item_id": "i1"}), ErrorCode::INVALID_PARAMS.0),
