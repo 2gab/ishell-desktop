@@ -10,8 +10,8 @@ What `ishelld` and its interfaces say to each other. The types are in
 they can't drift from the code. The why is in
 [adr/0001-architecture.md](adr/0001-architecture.md).
 
-> Nothing speaks it yet: the daemon arrives in stage D3 of the
-> [roadmap](roadmap.md).
+How to reach the daemon, and what it already does, is in [daemon.md](daemon.md). The
+examples here also show what later stages of the [roadmap](roadmap.md) bring.
 
 ## Format
 
@@ -70,6 +70,8 @@ By line, as typed after the `:`, or by name with explicit arguments:
 ```
 
 - `echo` is ready to show. Its `level` is `info`, `ok`, `warn` or `error`.
+- The same echo goes to every subscriber of `echo`, whoever ran the command. A command
+  that was refused is echoed too, with the text of the error.
 - `output` is what some commands answer besides the echo, such as the commits of `:log`.
   Its shape is defined with each command, in the stage that implements it.
 - Paths are absolute: the daemon has another working directory and doesn't expand `~`.

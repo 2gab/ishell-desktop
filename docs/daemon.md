@@ -1,0 +1,80 @@
+<!--
+SPDX-FileCopyrightText: 2026 Gabriel da Silva
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+
+# Daemon
+
+`ishelld` owns the library, the queue and the audio; everything else is a client of it.
+What they say to each other is in [protocol.md](protocol.md), and the why in
+[adr/0001-architecture.md](adr/0001-architecture.md).
+
+> In this stage (D3) there is no library, queue or audio yet. `:shutdown` is the only
+> command that runs. The others that belong to the daemon answer error -32008, "ainda
+> não disponível nesta versão". The topics are `echo` and `jobs`, and nothing starts a
+> job yet, so `jobs` is always empty and sends no events.
+
+## Files
+
+| Path | Mode | |
+|---|---|---|
+| `$XDG_RUNTIME_DIR/ishell/` | `0700` | |
+| `$XDG_RUNTIME_DIR/ishell/ishelld.sock` | `0600` | the socket; it exists while the daemon runs |
+| `$XDG_RUNTIME_DIR/ishell/ishelld.lock` | `0600` | always empty, and never deleted |
+| `$XDG_STATE_HOME/ishell/ishelld.log` | `0600` | the log |
+| `$XDG_STATE_HOME/ishell/ishelld.log.1` | `0600` | the previous log |
+
+- Without `XDG_RUNTIME_DIR`, neither program runs. There is no fallback to `/tmp`, which
+  other users can write to.
+- Without `XDG_STATE_HOME`, it is `~/.local/state`.
+- The log changes files at 1 MiB, so it takes at most 2 MiB. It has who connected, as
+  `user` or `ai`, and the name and the result of each command, never its arguments.
+
+## Life cycle
+
+- **Start**: `ishell ctl` starts a daemon when there is none and waits up to 10 seconds
+  for it. It looks for `ishelld` next to `ishell`, then in `PATH`.
+- **Only one**: the daemon holds a lock on `ishelld.lock` while it runs. A second one
+  ends with status 3 and touches nothing. The kernel releases the lock however the
+  process ends, so after a `kill -9` the next daemon takes it and replaces the socket.
+- **End**: `:shutdown`, SIGTERM or SIGINT. The daemon removes the socket, gives the
+  clients one second to read what is left for them, and exits with status 0.
+- **Idle**: after 10 minutes with no clients it ends by itself. An open `ishell ctl
+  follow` is a client. The time is `--idle-timeout`, in seconds, or the variable
+  `ISHELLD_IDLE_TIMEOUT`, which also reaches a daemon started by `ishell ctl`. 0 turns
+  it off.
+- **Slow clients**: up to 256 lines wait for a client that doesn't read. After that it
+  loses events, seen as a gap in `rev`, and nobody else waits for it.
+
+`--log-level` takes `error`, `warn`, `info`, `debug` or `trace`.
+
+## `ishell ctl`
+
+| Command | |
+|---|---|
+| `ishell ctl status` | version, pid, uptime and clients |
+| `ishell ctl run ':seek 1:20'` | runs a command, with or without the `:` |
+| `ishell ctl list` | every command |
+| `ishell ctl follow [topics]` | one line per event, until the daemon ends; `echo` and `jobs` by default |
+| `ishell ctl shutdown` | stops the daemon; it never starts one |
+
+- `--no-start` fails instead of starting a daemon.
+- `--json` answers in JSON: one value, or one per line in `follow`. An error is
+  `{"error":{"code":…,"message":…}}`, also on the standard output; `code` is missing when
+  the error is not from the daemon.
+- The exit status is 0, 1 for an error and 2 for a wrong command line. `follow` ends
+  with 1 when the daemon ends.
+- What deletes or discards data needs `--confirm`. The `!` of `:delete!` is not enough,
+  so a script never confirms by accident.
+
+## systemd
+
+Optional: [ishelld.service](ishelld.service) is an example of a user unit. Copy it to
+`~/.config/systemd/user/`, fix the path in `ExecStart` and run:
+
+```sh
+systemctl --user daemon-reload
+systemctl --user enable --now ishelld
+```
+
+`ishell ctl` then finds that daemon, and starts none.
