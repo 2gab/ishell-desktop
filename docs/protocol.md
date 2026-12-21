@@ -43,6 +43,7 @@ A request has an `id` and gets one response with the same `id`. A notification h
 | `library/tracks` | `artist`, `album`, page | list of tracks |
 | `library/search` | `query`, page | list of tracks |
 | `library/recent` | page | list of tracks, the last added first |
+| `debug/load` | `recording_id` | the item; temporary, see below |
 
 `stats/*` is reserved for queries. Until they exist, they answer "method not found".
 
@@ -144,6 +145,17 @@ Subscribing again to a topic replaces its options.
 - `library/search` wants every word in the title, the artist or the album. Case and
   accents don't matter.
 - A field that a track doesn't have is missing.
+
+### `debug/load`
+
+**Temporary: D6 removes it, when the queue comes.** Until then it is the only way to
+choose the track that `:play` plays. It only exists in a daemon started with
+`ishelld --debug`; any other answers "method not found". It needs the effect `playback`.
+
+```json
+{"jsonrpc":"2.0","id":20,"method":"debug/load","params":{"recording_id":"01JA"}}
+{"jsonrpc":"2.0","id":20,"result":{"item_id":"debug","recording_id":"01JA","title":"Farol","artist":"Lia Prado","album":"Costa Clara","duration_ms":215000}}
+```
 
 ## Events
 

@@ -406,7 +406,7 @@ fn an_unknown_event_is_an_error_and_a_new_field_is_not() {
 
 #[test]
 fn no_method_uses_a_reserved_name() {
-    assert_eq!(METHODS.len(), 12);
+    assert_eq!(METHODS.len(), 13);
     for method in METHODS {
         assert!(
             !RESERVED_PREFIXES
