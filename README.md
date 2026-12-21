@@ -8,9 +8,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 ishell for Linux: a music player for your own files that lives in the terminal
 and is driven by `:` commands, with playlists that are versioned like git.
 
-> **Status: pre-alpha.** It doesn't play anything yet: there is a daemon and
-> `ishell ctl` to talk to it, described in [docs/daemon.md](docs/daemon.md). What
-> comes next is in [docs/roadmap.md](docs/roadmap.md).
+> **Status: pre-alpha.** It doesn't play anything yet: there is a daemon that
+> keeps the library and `ishell ctl` to talk to it, described in
+> [docs/daemon.md](docs/daemon.md). What comes next is in [docs/roadmap.md](docs/roadmap.md).
 
 ## How it works
 
