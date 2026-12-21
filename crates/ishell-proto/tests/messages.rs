@@ -410,6 +410,8 @@ fn a_destructive_command_needs_confirm_even_with_the_bang() {
         json!({"line": ":delete foco"}),
         json!({"line": ":delete! foco"}),
         json!({"line": ":history clear"}),
+        json!({"line": ":co! foco"}),
+        json!({"name": "co", "args": {"target": "foco", "force": true}}),
         json!({"name": "delete", "args": {"name": "foco"}}),
     ] {
         let code = run(refused.clone()).unwrap_err().code;
@@ -419,6 +421,8 @@ fn a_destructive_command_needs_confirm_even_with_the_bang() {
         run(json!({"line": ":delete! foco", "confirm": true})),
         Ok(delete.clone())
     );
+    assert!(run(json!({"line": ":co! foco", "confirm": true})).is_ok());
+    assert!(run(json!({"line": ":co foco"})).is_ok());
     assert_eq!(CommandRunParams::new(&delete, true).call(), Ok(delete));
 }
 

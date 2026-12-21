@@ -9,7 +9,7 @@ use ishell_proto::command::call::{
 };
 use ishell_proto::command::parser::{Command, Direction};
 use ishell_proto::command::route::{Route, call_from_line, route};
-use ishell_proto::command::spec::{CommandSpec, Effect, Runs, commands, find};
+use ishell_proto::command::spec::{CommandSpec, Confirm, Effect, Runs, commands, find};
 use ishell_proto::jsonrpc::ErrorCode;
 use serde_json::json;
 
@@ -120,18 +120,61 @@ fn every_command_has_a_description_and_an_effect_and_none_uses_the_network() {
     }
 }
 
+/// The rule of docs/protocol.md: what discards unsaved data, or deletes saved data,
+/// needs `confirm`. A new command that writes fails here until it is in a list.
 #[test]
-fn the_destructive_commands_are_these_and_the_daemon_refuses_them_unconfirmed() {
-    let destructive: Vec<_> = commands()
-        .iter()
-        .filter(|spec| spec.confirm)
-        .map(|spec| spec.name.as_str())
-        .collect();
-    assert_eq!(
-        destructive,
-        ["delete", "history clear", "set all&", "import"]
-    );
+fn every_command_that_discards_data_needs_confirmation() {
+    let discards = [
+        ("co", Confirm::WithForce),
+        ("delete", Confirm::Always),
+        ("history clear", Confirm::Always),
+        ("set all&", Confirm::Always),
+        ("import", Confirm::Always),
+    ];
+    // They add, or change only what they were asked to.
+    let keeps = [
+        "queue add",
+        "rm",
+        "mv",
+        "add-to",
+        "w",
+        "branch",
+        "rename",
+        "dup",
+        "library add",
+        "library rm",
+        "lyrics offset",
+        "set",
+        "theme",
+        "viz",
+        "wallpaper pick",
+        "export",
+    ];
+    for spec in commands() {
+        let name = spec.name.as_str();
+        let expected = discards
+            .iter()
+            .find(|(other, _)| *other == name)
+            .map(|(_, when)| *when);
+        assert_eq!(spec.confirm, expected.unwrap_or(Confirm::Never), "{name}");
 
+        let writes = matches!(
+            spec.effect,
+            Effect::WriteQueue | Effect::WriteLibrary | Effect::WriteFile
+        );
+        assert_eq!(
+            writes,
+            expected.is_some() != keeps.contains(&name),
+            "{name}: in which list?"
+        );
+
+        let has_force = spec.args.pointer("/properties/force").is_some();
+        assert_eq!(has_force, spec.confirm == Confirm::WithForce, "{name}");
+    }
+}
+
+#[test]
+fn the_daemon_refuses_what_was_not_confirmed() {
     let mut refused = Vec::new();
     for call in every_call() {
         assert_eq!(call.require_confirmation(true), Ok(()));
@@ -143,12 +186,18 @@ fn the_destructive_commands_are_these_and_the_daemon_refuses_them_unconfirmed() 
     assert_eq!(
         refused,
         [
+            "confirme para descartar o que não foi salvo",
             "use :delete! foco para confirmar",
             "confirme para apagar o histórico",
             "confirme para restaurar os padrões",
             "use :import! para confirmar · troca tudo pelo arquivo",
         ]
     );
+    let plain = CheckoutArgs {
+        target: "foco".into(),
+        force: false,
+    };
+    assert_eq!(Call::Checkout(plain).require_confirmation(false), Ok(()));
 }
 
 /// The parser and the table can't drift apart: every name and alias is typed.
@@ -297,6 +346,8 @@ fn the_bang_is_a_hint_for_the_interface() {
     assert!(forced(":delete! foco"));
     assert!(!forced(":delete foco"));
     assert!(forced(":import! /tmp/x"));
+    assert!(forced(":co! foco"));
+    assert!(!forced(":co foco"));
     assert!(
         call_from_line(":delete! foco")
             .unwrap()

@@ -71,8 +71,15 @@ By line, as typed after the `:`, or by name with explicit arguments:
   Its shape is defined with each command, in the stage that implements it.
 - Paths are absolute: the daemon has another working directory and doesn't expand `~`.
 
-Destructive commands are refused without `confirm: true`. A `!` in the line is not a
-confirmation: the interface is the one that turns it into `confirm`.
+**Every command that discards data that was not saved (an edited queue, changes to the
+playlist, the config) needs `confirm: true`, with no exception**, and so does what
+deletes saved data. The daemon also serves `ishell ctl`, scripts and, later, an AI in
+ae. Without `confirm` the command is refused with error -32002 and nothing changes.
+
+- A `!` in the line is not a confirmation: the interface is the one that turns it into
+  `confirm`.
+- `:co!`, or `co` with `force: true`, needs it even if there is nothing to discard.
+  `:co` alone doesn't: with unsaved changes, it answers `E37`.
 
 ```json
 {"jsonrpc":"2.0","id":9,"method":"command/run","params":{"line":":delete! foco"}}
@@ -166,8 +173,9 @@ a `value` is `pure`, and `add-to` with `queue` as the target is `write-queue`.
 
 ### Table
 
-`confirm` marks the destructive ones, and `—` the ones that answer
-`não se aplica no desktop`.
+`confirm` marks the ones refused without `confirm: true`, and `—` the ones that answer
+`não se aplica no desktop`. In the contract, `confirm` is `never`, `always` or
+`with-force`.
 
 | Command | Aliases | Effect | Runs | |
 |---|---|---|---|---|
@@ -195,7 +203,7 @@ a `value` is `pure`, and `add-to` with `queue` as the target is `write-queue`.
 | `:add-to` |  | `write-library` | `selection` |  |
 | `:w` | `:commit` | `write-library` | `daemon` |  |
 | `:branch` |  | `write-library` | `daemon` |  |
-| `:co` | `:checkout` | `write-queue` | `daemon` |  |
+| `:co` | `:checkout` | `write-queue` | `daemon` | confirm with `!` |
 | `:log` |  | `pure` | `daemon` |  |
 | `:diff` |  | `pure` | `daemon` |  |
 | `:rename` |  | `write-library` | `daemon` |  |
@@ -234,7 +242,7 @@ add`, `:export` and `:import` take a path (without one, the interface asks for i
 | -32700, -32600 to -32603 | those of JSON-RPC |
 | -32000 | `initialize` has not been called |
 | -32001 | unsupported protocol; `data.supported` has the version |
-| -32002 | destructive command without `confirm: true` |
+| -32002 | the command needs `confirm: true` |
 | -32003 | the queue changed; `data.rev` has the current revision |
 | -32004 | the effect was not granted to this client |
 | -32005 | the command belongs to the interface |

@@ -5,7 +5,7 @@
 
 use std::collections::HashMap;
 
-use ishell_proto::command::spec::commands;
+use ishell_proto::command::spec::{Confirm, commands};
 use ishell_proto::event::Event;
 use ishell_proto::jsonrpc::{Id, Message, Request, Response};
 use ishell_proto::method::{
@@ -78,9 +78,10 @@ fn the_command_table_is_the_one_in_the_code() {
             .map(|alias| format!("`:{alias}`"))
             .collect();
         let note = match (spec.confirm, spec.available) {
-            (true, _) => "confirm",
-            (_, false) => "—",
-            _ => "",
+            (Confirm::Always, _) => "confirm",
+            (Confirm::WithForce, _) => "confirm with `!`",
+            (Confirm::Never, false) => "—",
+            (Confirm::Never, true) => "",
         };
         table += &format!(
             "| `:{}` | {} | `{}` | `{}` | {note} |\n",

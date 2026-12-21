@@ -43,6 +43,19 @@ pub enum Runs {
     Selection,
 }
 
+/// When a command is refused without `confirm: true`. Whatever discards data that
+/// was not saved (an edited queue, changes to the playlist, the config) or deletes
+/// saved data asks for it, with no exception: the daemon also serves scripts and AIs.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Confirm {
+    Never,
+    Always,
+    /// Only with `force: true`. Without it, the command itself refuses to discard
+    /// anything (`E37`).
+    WithForce,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct CommandSpec {
     /// What is typed, without the `:`. It may have two words (`library add`).
@@ -55,8 +68,7 @@ pub struct CommandSpec {
     /// The strongest effect it may have. See [`super::call::Call::effect`].
     pub effect: Effect,
     pub runs: Runs,
-    /// Destructive: refused without `confirm: true`.
-    pub confirm: bool,
+    pub confirm: Confirm,
     /// `false` for what exists on Android and does nothing here.
     pub available: bool,
     /// JSON Schema of `args`.
@@ -81,14 +93,14 @@ impl CommandSpec {
             description: description.to_owned(),
             effect,
             runs,
-            confirm: false,
+            confirm: Confirm::Never,
             available: true,
             args: settings.into_generator().into_root_schema_for::<Args>(),
         }
     }
 
-    fn destructive(mut self) -> Self {
-        self.confirm = true;
+    fn confirm(mut self, confirm: Confirm) -> Self {
+        self.confirm = confirm;
         self
     }
 
@@ -166,12 +178,12 @@ fn table() -> Vec<CommandSpec> {
         Spec::new::<AddToArgs>(Selection, "add-to", &[], WriteLibrary, "add-to foco", "adiciona a faixa selecionada a uma playlist, ou à fila com queue"),
         Spec::new::<WriteArgs>(Daemon, "w", &["commit"], WriteLibrary, "w noite calma", "commita a playlist; a mensagem é opcional"),
         Spec::new::<NameArgs>(Daemon, "branch", &[], WriteLibrary, "branch foco", "salva a fila numa playlist nova"),
-        Spec::new::<CheckoutArgs>(Daemon, "co", &["checkout"], WriteQueue, "co foco", "muda de playlist ou de commit; com ! descarta o que não foi salvo"),
+        Spec::new::<CheckoutArgs>(Daemon, "co", &["checkout"], WriteQueue, "co foco", "muda de playlist ou de commit; com ! descarta o que não foi salvo").confirm(Confirm::WithForce),
         Spec::new::<NoArgs>(Daemon, "log", &[], Pure, "log", "mostra os commits da playlist"),
         Spec::new::<NameArgs>(Daemon, "diff", &[], Pure, "diff foco", "compara com outra playlist"),
         Spec::new::<NameArgs>(Daemon, "rename", &[], WriteLibrary, "rename foco", "renomeia a playlist atual"),
         Spec::new::<NameArgs>(Daemon, "dup", &[], WriteLibrary, "dup foco-2", "duplica a playlist atual"),
-        Spec::new::<NameArgs>(Daemon, "delete", &[], WriteLibrary, "delete! foco", "apaga uma playlist").destructive(),
+        Spec::new::<NameArgs>(Daemon, "delete", &[], WriteLibrary, "delete! foco", "apaga uma playlist").confirm(Confirm::Always),
 
         // Library.
         Spec::new::<NoArgs>(Daemon, "scan", &["rescan"], ReadFile, "scan", "procura músicas agora"),
@@ -180,17 +192,17 @@ fn table() -> Vec<CommandSpec> {
         Spec::new::<NumberArgs>(Daemon, "library rm", &["lib rm"], WriteLibrary, "library rm 2", "tira uma pasta da biblioteca; os arquivos continuam lá"),
         Spec::new::<NoArgs>(Daemon, "messages", &[], Pure, "messages", "arquivos que não puderam ser lidos"),
         Spec::new::<LyricsOffsetArgs>(Daemon, "lyrics offset", &["lyr offset"], WriteFile, "lyrics offset +100", "adianta a letra, em ms; sem sinal, define o valor"),
-        Spec::new::<NoArgs>(Daemon, "history clear", &[], WriteLibrary, "history clear", "apaga o histórico").destructive(),
+        Spec::new::<NoArgs>(Daemon, "history clear", &[], WriteLibrary, "history clear", "apaga o histórico").confirm(Confirm::Always),
 
         // Config.
         Spec::new::<SetArgs>(Daemon, "set", &[], WriteFile, "set chave=valor", "muda uma configuração; :set chave? mostra"),
-        Spec::new::<NoArgs>(Daemon, "set all&", &[], WriteFile, "set all&", "restaura todos os padrões").destructive(),
+        Spec::new::<NoArgs>(Daemon, "set all&", &[], WriteFile, "set all&", "restaura todos os padrões").confirm(Confirm::Always),
         Spec::new::<PickerArgs>(Interface, "theme", &[], WriteFile, "theme gruvbox", "escolhe o tema; com nome, o mesmo que :set theme=nome"),
         Spec::new::<PickerArgs>(Interface, "viz", &[], WriteFile, "viz bars", "escolhe o visualizador; com nome, o mesmo que :set viz=nome"),
         Spec::new::<NoArgs>(Interface, "viz full", &[], Pure, "viz full", "visualizador em tela cheia, em qualquer modo"),
         Spec::new::<NoArgs>(Interface, "wallpaper pick", &[], WriteFile, "wallpaper pick", "escolhe a imagem do fundo; ainda não existe no desktop").not_on_desktop(),
         Spec::new::<PathArgs>(Daemon, "export", &[], WriteFile, "export ~/ishell.zip", "salva playlists, histórico e config num arquivo, sem senha"),
-        Spec::new::<PathArgs>(Daemon, "import", &[], WriteFile, "import! ~/ishell.zip", "troca playlists, histórico e config pelos do arquivo").destructive(),
+        Spec::new::<PathArgs>(Daemon, "import", &[], WriteFile, "import! ~/ishell.zip", "troca playlists, histórico e config pelos do arquivo").confirm(Confirm::Always),
 
         // The rest.
         // Stopping a scan is as strong as starting one.

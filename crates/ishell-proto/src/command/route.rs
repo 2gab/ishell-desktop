@@ -72,7 +72,10 @@ pub fn route(line: &str) -> Result<Route, IshellError> {
         Command::RemoveRoot(number) => Call::RemoveRoot(NumberArgs { number }),
         Command::Write { message } => Call::Write(WriteArgs { message }),
         Command::CreateBranch(name) => Call::CreateBranch(NameArgs { name }),
-        Command::Checkout { target, force } => Call::Checkout(CheckoutArgs { target, force }),
+        Command::Checkout { target, force } => {
+            forced = force;
+            Call::Checkout(CheckoutArgs { target, force })
+        }
         Command::Log => Call::Log(NoArgs {}),
         Command::Diff(name) => Call::Diff(NameArgs { name }),
         Command::RenamePlaylist(name) => Call::Rename(NameArgs { name }),

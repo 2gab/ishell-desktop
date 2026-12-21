@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 
 use super::parser::Direction;
-use super::spec::{self, CommandSpec, Effect, Runs};
+use super::spec::{self, CommandSpec, Confirm, Effect, Runs};
 use crate::error::IshellError;
 use crate::jsonrpc::{ErrorCode, ErrorObject};
 
@@ -176,7 +176,7 @@ pub struct CheckoutArgs {
     /// The name of a playlist or the hash of a commit.
     #[schemars(length(min = 1))]
     pub target: String,
-    /// Discards what was not saved (`:co!`).
+    /// Discards what was not saved (`:co!`). Needs `confirm: true`.
     #[serde(default)]
     pub force: bool,
 }
@@ -286,9 +286,18 @@ impl Call {
         }
     }
 
-    /// Refuses a destructive command that was not confirmed.
+    /// Whether this call is refused without `confirm: true`.
+    pub fn needs_confirmation(&self) -> bool {
+        match self.spec().confirm {
+            Confirm::Never => false,
+            Confirm::Always => true,
+            Confirm::WithForce => matches!(self, Self::Checkout(CheckoutArgs { force: true, .. })),
+        }
+    }
+
+    /// Refuses a destructive call that was not confirmed.
     pub fn require_confirmation(&self, confirm: bool) -> Result<(), ErrorObject> {
-        if confirm || !self.spec().confirm {
+        if confirm || !self.needs_confirmation() {
             return Ok(());
         }
         Err(ErrorObject::new(
@@ -301,6 +310,7 @@ impl Call {
     fn confirmation(&self) -> String {
         match self {
             Self::Delete(NameArgs { name }) => format!("use :delete! {name} para confirmar"),
+            Self::Checkout(_) => "confirme para descartar o que não foi salvo".to_owned(),
             Self::Import(_) => "use :import! para confirmar · troca tudo pelo arquivo".to_owned(),
             Self::ClearHistory(_) => "confirme para apagar o histórico".to_owned(),
             Self::ResetConfig(_) => "confirme para restaurar os padrões".to_owned(),
