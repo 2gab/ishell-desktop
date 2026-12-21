@@ -6,5 +6,6 @@
 //!
 //! No audio, no database, no terminal code and no I/O in here.
 
+pub mod command;
 pub mod error;
 pub mod jsonrpc;
