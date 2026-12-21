@@ -42,6 +42,22 @@ impl Topic {
         Self::Levels,
     ];
 
+    /// As it is written in the messages.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Player => "player",
+            Self::Queue => "queue",
+            Self::Playlist => "playlist",
+            Self::Library => "library",
+            Self::Jobs => "jobs",
+            Self::Lyrics => "lyrics",
+            Self::Config => "config",
+            Self::Echo => "echo",
+            Self::Viz => "viz",
+            Self::Levels => "levels",
+        }
+    }
+
     /// `viz` and `levels` are streams of frames: a lost one is not asked for again,
     /// and `state/get` doesn't have them.
     pub fn is_stream(self) -> bool {
@@ -51,7 +67,7 @@ impl Topic {
 
 /// A payload with the revision of its topic, which grows by one with every event. A
 /// gap means a lost event: ask for the state again.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Rev<T> {
     pub rev: u64,
     #[serde(flatten)]

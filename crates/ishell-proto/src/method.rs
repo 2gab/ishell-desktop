@@ -256,9 +256,22 @@ pub struct TopicsParams {
     pub topics: Vec<Topic>,
 }
 
+/// The daemon itself. It is not a topic: it has no revision and sends no events.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DaemonState {
+    pub version: String,
+    pub pid: u32,
+    pub uptime_ms: u64,
+    /// Open connections, the one that asks included.
+    pub clients: u32,
+}
+
 /// The state of each topic asked for, with its revision.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct StateGetResult {
+    /// Always sent by the daemon, whatever the topics.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub daemon: Option<DaemonState>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub player: Option<Rev<PlayerState>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

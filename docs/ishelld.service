@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 Gabriel da Silva
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Optional: 'ishell ctl' starts the daemon by itself. See docs/daemon.md.
+[Unit]
+Description=ishell daemon
+
+[Service]
+# Where 'cargo install' would put it. Change it to where yours is.
+ExecStart=%h/.cargo/bin/ishelld --idle-timeout 0
+Restart=on-failure
+# Another ishelld is already running.
+RestartPreventExitStatus=3
+
+[Install]
+WantedBy=default.target
