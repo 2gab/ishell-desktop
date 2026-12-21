@@ -1,0 +1,165 @@
+// SPDX-FileCopyrightText: 2026 Gabriel da Silva
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! What the `library/*` methods and `:library ls` answer.
+
+use serde::{Deserialize, Serialize};
+
+/// Which part of a list to answer.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Page {
+    /// How many to skip.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub offset: u32,
+    /// How many to answer: 100 without it, and never more than 500.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub limit: Option<u32>,
+}
+
+// Serde passes a reference.
+#[allow(clippy::trivially_copy_pass_by_ref)]
+fn is_zero(number: &u32) -> bool {
+    *number == 0
+}
+
+impl Page {
+    pub const DEFAULT_LIMIT: u32 = 100;
+    pub const MAX_LIMIT: u32 = 500;
+
+    pub fn first(limit: u32) -> Self {
+        Self {
+            offset: 0,
+            limit: Some(limit),
+        }
+    }
+
+    /// Takes this part of the whole list.
+    pub fn of<T>(&self, all: impl ExactSizeIterator<Item = T>) -> Listing<T> {
+        let limit = self.limit.unwrap_or(Self::DEFAULT_LIMIT);
+        Listing {
+            total: all.len() as u32,
+            items: all
+                .skip(self.offset as usize)
+                .take(limit.min(Self::MAX_LIMIT) as usize)
+                .collect(),
+        }
+    }
+}
+
+/// A part of a list, and the size of the whole.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Listing<T> {
+    pub total: u32,
+    pub items: Vec<T>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AlbumsParams {
+    /// The `name` of an [`Artist`].
+    pub artist: String,
+    #[serde(flatten)]
+    pub page: Page,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TracksParams {
+    /// The `name` of an [`Artist`].
+    pub artist: String,
+    /// The `title` of an [`Album`]. Without it, the tracks that have no album.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub album: Option<String>,
+    #[serde(flatten)]
+    pub page: Page,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SearchParams {
+    /// Every word has to be in the title, the artist or the album. Case and accents
+    /// don't matter.
+    pub query: String,
+    #[serde(flatten)]
+    pub page: Page,
+}
+
+/// An album artist or, for the tracks without one, the artist.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Artist {
+    pub name: String,
+    pub albums: u32,
+    pub tracks: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Album {
+    /// Missing for the tracks that have no album.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub year: Option<i64>,
+    pub tracks: u32,
+    pub duration_ms: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Track {
+    /// Local to this machine.
+    pub recording_id: String,
+    pub title: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub artist: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub album: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub album_artist: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub disc_no: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub track_no: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub year: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub duration_ms: Option<u64>,
+    /// When it entered the library, in Unix milliseconds.
+    pub added_at_ms: u64,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Counts {
+    /// The folders of `:library ls`.
+    pub folders: u32,
+    pub artists: u32,
+    pub albums: u32,
+    pub tracks: u32,
+    pub duration_ms: u64,
+}
+
+/// The `output` of `:library ls`.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Folders {
+    pub folders: Vec<Folder>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Folder {
+    /// What `:library rm` takes.
+    pub number: u32,
+    pub path: String,
+    pub tracks: u32,
+    /// Whether the folder is there now. The disk may be out.
+    pub available: bool,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_page_is_a_part_and_says_the_total() {
+        let page = |offset, limit| Page { offset, limit }.of(0..1_000);
+        assert_eq!(page(998, Some(5)).items, [998, 999]);
+        assert_eq!(page(998, Some(5)).total, 1_000);
+        assert_eq!(page(0, None).items.len(), 100);
+        assert_eq!(page(0, Some(u32::MAX)).items.len(), 500);
+        assert!(page(u32::MAX, None).items.is_empty());
+    }
+}

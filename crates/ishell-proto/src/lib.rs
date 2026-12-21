@@ -11,4 +11,5 @@ pub mod daemon;
 pub mod error;
 pub mod event;
 pub mod jsonrpc;
+pub mod library;
 pub mod method;

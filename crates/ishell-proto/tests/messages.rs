@@ -14,11 +14,15 @@ use ishell_proto::event::{
     QueueState, Repeat, Rev, Topic, VizFrame,
 };
 use ishell_proto::jsonrpc::{ErrorCode, ErrorObject, Id, Message, Notification, Request, Response};
+use ishell_proto::library::{
+    Album, AlbumsParams, Artist, Counts, Listing, Page, SearchParams, Track, TracksParams,
+};
 use ishell_proto::method::{
     Actor, Capabilities, CommandList, CommandListResult, CommandRun, CommandRunParams,
-    CommandRunResult, DaemonState, Empty, Initialize, InitializeParams, InitializeResult, METHODS,
-    Method, PROTOCOL_VERSION, Peer, RESERVED_PREFIXES, StateGet, StateGetResult, Subscribe,
-    SubscribeParams, SubscribeResult, TopicsParams, Unsubscribe, VizOptions,
+    CommandRunResult, DaemonState, Empty, Initialize, InitializeParams, InitializeResult,
+    LibraryAlbums, LibraryArtists, LibraryCounts, LibraryRecent, LibrarySearch, LibraryTracks,
+    METHODS, Method, PROTOCOL_VERSION, Peer, RESERVED_PREFIXES, StateGet, StateGetResult,
+    Subscribe, SubscribeParams, SubscribeResult, TopicsParams, Unsubscribe, VizOptions,
 };
 use serde_json::json;
 
@@ -273,6 +277,78 @@ fn every_method_survives_a_round_trip() {
 }
 
 #[test]
+fn the_library_methods_survive_a_round_trip() {
+    let page = Page {
+        offset: 100,
+        limit: Some(50),
+    };
+    let track = Track {
+        recording_id: "r1".into(),
+        title: "Farol".into(),
+        artist: Some("Lia Prado".into()),
+        album: None,
+        album_artist: None,
+        disc_no: None,
+        track_no: Some(3),
+        year: Some(2019),
+        duration_ms: Some(215_000),
+        added_at_ms: 1_798_000_000_000,
+    };
+    let tracks = Listing {
+        total: 1,
+        items: vec![track],
+    };
+    round_trip::<LibraryCounts>(
+        Empty {},
+        Counts {
+            folders: 1,
+            artists: 2,
+            albums: 3,
+            tracks: 4,
+            duration_ms: 5,
+        },
+    );
+    round_trip::<LibraryArtists>(
+        page,
+        Listing {
+            total: 1,
+            items: vec![Artist {
+                name: "Maré Cheia".into(),
+                albums: 1,
+                tracks: 9,
+            }],
+        },
+    );
+    round_trip::<LibraryAlbums>(
+        AlbumsParams {
+            artist: "Maré Cheia".into(),
+            page,
+        },
+        Listing {
+            total: 1,
+            items: vec![Album {
+                title: None,
+                year: None,
+                tracks: 1,
+                duration_ms: 0,
+            }],
+        },
+    );
+    for album in [None, Some("Costa Clara".to_owned())] {
+        let artist = "Maré Cheia".to_owned();
+        let params = TracksParams {
+            artist,
+            album,
+            page,
+        };
+        round_trip::<LibraryTracks>(params, tracks.clone());
+    }
+    let query = "farol".to_owned();
+    round_trip::<LibrarySearch>(SearchParams { query, page }, tracks.clone());
+    round_trip::<LibraryRecent>(Page::default(), tracks);
+}
+
+#[test]
 fn every_topic_has_an_event_that_survives_a_round_trip() {
     let mut topics = Vec::new();
     for event in every_event() {
@@ -328,7 +404,7 @@ fn an_unknown_event_is_an_error_and_a_new_field_is_not() {
 
 #[test]
 fn no_method_uses_a_reserved_name() {
-    assert_eq!(METHODS.len(), 6);
+    assert_eq!(METHODS.len(), 12);
     for method in METHODS {
         assert!(
             !RESERVED_PREFIXES

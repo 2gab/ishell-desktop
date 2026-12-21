@@ -17,13 +17,16 @@ use crate::event::{
     QueueState, Rev, Topic,
 };
 use crate::jsonrpc::{ErrorCode, ErrorObject, Id, Request, Response};
+use crate::library::{
+    Album, AlbumsParams, Artist, Counts, Listing, Page, SearchParams, Track, TracksParams,
+};
 
 /// The version of the protocol. It grows only when an older client would break; the
 /// rest is negotiated by capabilities.
 pub const PROTOCOL_VERSION: u32 = 1;
 
 /// Method names kept for later. The daemon answers "method not found" until then.
-pub const RESERVED_PREFIXES: [&str; 2] = ["library/", "stats/"];
+pub const RESERVED_PREFIXES: [&str; 1] = ["stats/"];
 
 /// Ties a name to its types, so that neither side pairs them wrong.
 pub trait Method {
@@ -60,6 +63,13 @@ methods! {
     /// Subscribing again to a topic replaces its options.
     Subscribe = "subscribe" (SubscribeParams) -> SubscribeResult;
     Unsubscribe = "unsubscribe" (TopicsParams) -> Empty;
+    LibraryCounts = "library/counts" (Empty) -> Counts;
+    LibraryArtists = "library/artists" (Page) -> Listing<Artist>;
+    LibraryAlbums = "library/albums" (AlbumsParams) -> Listing<Album>;
+    LibraryTracks = "library/tracks" (TracksParams) -> Listing<Track>;
+    LibrarySearch = "library/search" (SearchParams) -> Listing<Track>;
+    /// The last tracks to enter the library, newest first.
+    LibraryRecent = "library/recent" (Page) -> Listing<Track>;
 }
 
 impl Request {
