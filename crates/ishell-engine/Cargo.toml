@@ -12,3 +12,7 @@ publish.workspace = true
 
 [dependencies]
 ishell-core.workspace = true
+lofty.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

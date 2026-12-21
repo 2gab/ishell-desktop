@@ -6,6 +6,8 @@
 //!
 //! Only `ishelld` uses this crate: it is the only process that opens the database.
 
+pub mod library;
+
 #[cfg(test)]
 mod tests {
     #[test]
