@@ -102,7 +102,7 @@ impl Hub {
         let mut state = self.state();
         let event = match news {
             News::Player(new) => Event::Player(state.player.next(new)),
-            News::Ended => return,
+            News::Ended | News::Heard(_) | News::Hearing(_) => return,
             News::Queue(new) => Event::Queue(state.queue.next(new)),
             News::Playlist(new) => Event::Playlist(state.playlist.next(new)),
             News::Library(new) => Event::Library(state.library.next(new)),

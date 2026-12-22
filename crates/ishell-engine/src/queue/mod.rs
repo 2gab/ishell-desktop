@@ -40,7 +40,7 @@ use serde::Serialize;
 
 use crate::jobs::{JobList, Owner};
 use crate::library::{self, Library};
-use crate::player::{self, Player};
+use crate::player::{self, Player, Why};
 use crate::{Listener, News, config};
 pub use error::Error;
 use order::{Order, Place, Step};
@@ -254,7 +254,7 @@ impl Queue {
         state.check(Some(rev))?;
         let worktree = self.shared.store.worktree()?;
         let item = find(&worktree, id).ok_or(IshellError::UnknownItem)?;
-        self.shared.load(&mut state, &worktree, item)?;
+        self.shared.load(&mut state, &worktree, item, Why::Pick)?;
         self.shared.player.play()?;
         Ok(info(format!(": play {}", item.title)))
     }
@@ -684,6 +684,8 @@ impl Shared {
         };
         if state.told_playlist.as_ref() != Some(&playlist) {
             state.told_playlist = Some(playlist.clone());
+            let id = playlist.checked_out.as_ref().map(|row| row.id.clone());
+            self.player.set_playlist(id);
             (self.news)(News::Playlist(playlist));
         }
         self.save(state);
@@ -714,11 +716,17 @@ impl Shared {
 /// What plays.
 impl Shared {
     /// Changes the track of the player, without playing it.
-    fn load(&self, state: &mut State, worktree: &Worktree, row: &ItemRow) -> Result<(), Error> {
+    fn load(
+        &self,
+        state: &mut State,
+        worktree: &Worktree,
+        row: &ItemRow,
+        why: Why,
+    ) -> Result<(), Error> {
         let recording = row.recording_id.as_deref();
         let recording = recording.ok_or(library::Error::TrackUnavailable)?;
         let (_, path) = self.library.file(recording)?;
-        self.player.load(item(row), path)?;
+        self.player.load(item(row), path, why)?;
         state.loaded = true;
         state.place = Place::at(&row.item_id, state.order.of(&ids(worktree)));
         self.save(state);
@@ -732,12 +740,13 @@ impl Shared {
         state: &mut State,
         worktree: &Worktree,
         candidates: &[String],
+        why: Why,
     ) -> Result<bool, Error> {
         for id in candidates {
             let Some(row) = find(worktree, id) else {
                 continue;
             };
-            match self.load(state, worktree, row) {
+            match self.load(state, worktree, row, why) {
                 Ok(()) => return Ok(true),
                 Err(Error::Library(
                     library::Error::TrackUnavailable | library::Error::UnknownTrack,
@@ -755,7 +764,7 @@ impl Shared {
         let worktree = self.store.worktree()?;
         let ids = ids(&worktree);
         let candidates = state.place.step(state.order.of(&ids), step, wrap);
-        let found = self.load_first(state, &worktree, &candidates)?;
+        let found = self.load_first(state, &worktree, &candidates, Why::Skip)?;
         if found && play {
             self.player.play()?;
         }
@@ -771,7 +780,7 @@ impl Shared {
         let ids = ids(&worktree);
         let mut candidates: Vec<_> = state.place.current.iter().cloned().collect();
         candidates.extend(state.place.step(state.order.of(&ids), Step::Next, false));
-        if self.load_first(state, &worktree, &candidates)? {
+        if self.load_first(state, &worktree, &candidates, Why::Replace)? {
             return Ok(self.player.play()?);
         }
         Err(if ids.is_empty() {
@@ -788,7 +797,7 @@ impl Shared {
         let worktree = self.store.worktree()?;
         if let Some(row) = current.and_then(|id| find(&worktree, &id)) {
             // Its disk may be out: `:play` tries again, and says so.
-            if let Err(error) = self.load(&mut state, &worktree, row) {
+            if let Err(error) = self.load(&mut state, &worktree, row, Why::Replace) {
                 tracing::debug!(%error, "the last track is not there");
             }
         }
@@ -803,7 +812,7 @@ impl Shared {
             state.order.shuffle(&ids, None, &mut random());
         }
         let order = state.order.of(&ids).to_vec();
-        let loaded = self.load_first(state, worktree, &order);
+        let loaded = self.load_first(state, worktree, &order, Why::Replace);
         // The checkout is done, whatever the player says.
         let ready = match loaded {
             Ok(true) => Ok(()),

@@ -30,11 +30,13 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::thread;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
+use ishell_core::history::EndReason;
 use ishell_proto::event::{Echo, Level, PlayerState, QueueItem, Repeat};
 
 use crate::News;
+use crate::history::tracker::{Now, Tracker};
 use backend::{AudioBackend, Engine, Event};
 pub use error::Error;
 pub use mixer::Tap;
@@ -46,6 +48,17 @@ const PATIENCE: Duration = Duration::from_secs(10);
 
 /// How far the position may be from what the last event says before there is another.
 const DRIFT_MS: u64 = 250;
+
+/// Why another track is loaded, which is what the history says of the one before it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Why {
+    /// Someone went to the next or to the previous.
+    Skip,
+    /// Someone chose it. If it is the same item, it only goes back to the start.
+    Pick,
+    /// The queue is another, or nothing was playing.
+    Replace,
+}
 
 type Request = Box<dyn FnOnce(&mut Core) + Send>;
 
@@ -90,6 +103,9 @@ impl Player {
             volume: 100,
             told: None,
             quit: false,
+            tracker: Tracker::default(),
+            playlist_id: None,
+            started: Instant::now(),
         };
         core.tell(true);
         thread::Builder::new()
@@ -122,8 +138,8 @@ impl Player {
     }
 
     /// Changes the track, and stops at its start.
-    pub fn load(&self, item: QueueItem, path: PathBuf) -> Result<QueueItem, Error> {
-        self.ask(move |core| core.load(item, &path))
+    pub fn load(&self, item: QueueItem, path: PathBuf, why: Why) -> Result<QueueItem, Error> {
+        self.ask(move |core| core.load(item, &path, why))
     }
 
     /// Leaves it with no track.
@@ -149,6 +165,14 @@ impl Player {
             core.tell(false);
             Ok(())
         })
+    }
+
+    /// The playlist that is checked out, for the history. It doesn't wait.
+    pub fn set_playlist(&self, id: Option<String>) {
+        // It fails if the thread has ended, and then nothing plays.
+        let _ = self
+            .requests
+            .send(Box::new(move |core| core.playlist_id = id));
     }
 
     pub fn play(&self) -> Result<(), Error> {
@@ -212,6 +236,9 @@ struct Core {
     /// What the last event said.
     told: Option<PlayerState>,
     quit: bool,
+    tracker: Tracker,
+    playlist_id: Option<String>,
+    started: Instant,
 }
 
 impl Core {
@@ -225,9 +252,10 @@ impl Core {
             match request {
                 Ok(request) => self.guard(request),
                 Err(RecvTimeoutError::Timeout) => {}
-                Err(RecvTimeoutError::Disconnected) => return,
+                Err(RecvTimeoutError::Disconnected) => self.quit = true,
             }
             if self.quit {
+                self.end(EndReason::Stopped);
                 return;
             }
             self.guard(|core| {
@@ -237,7 +265,24 @@ impl Core {
                     core.handle(event);
                 }
                 core.tell(false);
+                if let Some(record) = core.tracker.checkpoint(core.now()) {
+                    (core.news)(News::Hearing(record));
+                }
             });
+        }
+    }
+
+    fn now(&self) -> Now {
+        Now {
+            wall_ms: i64::try_from(now_ms()).unwrap_or(i64::MAX),
+            elapsed: self.started.elapsed(),
+        }
+    }
+
+    /// Nothing more will be heard of the track, unless it plays again.
+    fn end(&mut self, reason: EndReason) {
+        if let Some(record) = self.tracker.end(self.now(), reason) {
+            (self.news)(News::Heard(record));
         }
     }
 
@@ -255,12 +300,21 @@ impl Core {
         }
     }
 
-    fn load(&mut self, mut item: QueueItem, path: &Path) -> Result<QueueItem, Error> {
+    fn load(&mut self, mut item: QueueItem, path: &Path, why: Why) -> Result<QueueItem, Error> {
         let duration = self
             .backend
             .load(path)
             .map_err(|error| error.of(&item.title))?;
         item.duration_ms = duration.or(item.duration_ms);
+        let same = self
+            .item
+            .as_ref()
+            .is_some_and(|old| old.item_id == item.item_id);
+        match why {
+            Why::Pick if same => {}
+            Why::Pick | Why::Skip => self.end(EndReason::Skipped),
+            Why::Replace => self.end(EndReason::Stopped),
+        }
         self.item = Some(item.clone());
         self.stopped = true;
         self.ended = false;
@@ -290,6 +344,7 @@ impl Core {
 
     fn stop(&mut self) {
         self.backend.stop();
+        self.end(EndReason::Stopped);
         self.ended = false;
         self.stopped = true;
         self.tell(false);
@@ -323,6 +378,7 @@ impl Core {
     fn handle(&mut self, event: Event) {
         let (text, level) = match event {
             Event::Ended => {
+                self.end(EndReason::Completed);
                 self.stopped = true;
                 self.ended = true;
                 self.tell(false);
@@ -330,6 +386,7 @@ impl Core {
                 return;
             }
             Event::Failed(error) => {
+                self.end(EndReason::Error);
                 self.stop();
                 (self.name(error).to_string(), Level::Error)
             }
@@ -368,6 +425,13 @@ impl Core {
             shuffle: self.shuffle,
         };
         self.playing.store(state.playing, Ordering::Relaxed);
+        let now = self.now();
+        match &self.item {
+            Some(item) if state.playing => {
+                self.tracker.play(now, item, self.playlist_id.as_deref());
+            }
+            _ => self.tracker.pause(now),
+        }
         if let Some(told) = &self.told
             && !moved
         {

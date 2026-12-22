@@ -4,6 +4,7 @@
 //! The queue over a real library and a player that drops the sound. The rules are those of
 //! `QueueControllerTest`, in ishell-android.
 
+use ishell_core::history::EndReason;
 use ishell_proto::library::Page;
 use tempfile::TempDir;
 
@@ -165,6 +166,22 @@ impl Fixture {
         });
         let last = last.unwrap_or_default();
         (last.item.map_or(String::new(), |i| i.title), last.playing)
+    }
+
+    /// What was heard since the last time this was asked: the title, the reason of the end
+    /// and if it was from a playlist.
+    fn heard(&self) -> Vec<(String, EndReason, bool)> {
+        let mut heard = Vec::new();
+        self.news.lock().unwrap().retain(|news| match news {
+            News::Heard(record) => {
+                let (track, _) = self.library.file(&record.recording_id).unwrap();
+                let playlist = record.context_playlist_id.is_some();
+                heard.push((track.title, record.end_reason, playlist));
+                false
+            }
+            _ => true,
+        });
+        heard
     }
 
     fn echoes(&self) -> Vec<String> {
@@ -719,4 +736,47 @@ fn a_missing_track_is_listed_and_linked_to_another() {
     // It is the same playlist: no commit, and nothing to save.
     assert_eq!(fixture.commits().len(), 1);
     assert!(!fixture.playlist().dirty);
+}
+
+/// The cases of `PlayEndingsTest`, in ishell-android.
+#[test]
+fn only_who_goes_to_another_track_skips_it() {
+    let fixture = Fixture::with(&["a", "b", "c"]);
+    let queue = fixture.queue();
+    let ended = |title: &str, reason, playlist| (title.to_owned(), reason, playlist);
+    fixture.play("a");
+    // From the start again: it is the same play.
+    fixture.play("a");
+    assert_eq!(fixture.heard(), []);
+    fixture.play("b");
+    assert_eq!(fixture.heard(), [ended("a", EndReason::Skipped, false)]);
+    // In a pause too.
+    queue.toggle().unwrap();
+    queue.next().unwrap();
+    assert_eq!(fixture.heard(), [ended("b", EndReason::Skipped, false)]);
+    // It was loaded, and never played.
+    queue.previous().unwrap();
+    assert_eq!(fixture.heard(), []);
+
+    // The playlist is the one of the start.
+    fixture.play("b");
+    queue.branch("foco").unwrap();
+    queue.next().unwrap();
+    assert_eq!(fixture.heard(), [ended("b", EndReason::Skipped, false)]);
+    queue.play().unwrap();
+    queue.checkout("foco", false).unwrap();
+    assert_eq!(fixture.heard(), [ended("c", EndReason::Stopped, true)]);
+
+    // Each lap is a play.
+    queue.cycle_repeat().unwrap();
+    queue.cycle_repeat().unwrap();
+    fixture.play("a");
+    let laps = Mutex::new(Vec::new());
+    fixture.wait("two laps", |fixture| {
+        let mut laps = laps.lock().unwrap();
+        laps.extend(fixture.heard());
+        laps.len() >= 2
+    });
+    let lap = ended("a", EndReason::Completed, true);
+    assert_eq!(laps.into_inner().unwrap()[..2], [lap.clone(), lap]);
 }
