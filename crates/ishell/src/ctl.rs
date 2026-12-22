@@ -33,6 +33,7 @@ use ishell_proto::method::{
     PlaylistList, StateGet, StateGetResult, Subscribe, SubscribeParams, TopicsParams,
 };
 use ishell_proto::playlist::{Change, Commit, Commits, Diff, Playlist};
+use ishell_view::words;
 use serde_json::{Value, json};
 
 use crate::client::{Client, Error};
@@ -349,7 +350,7 @@ impl Options {
             Some(HistoryAction::Track { recording_id }) => {
                 let recording_id = recording_id.clone();
                 let plays = client.call::<HistoryTrack>(&TrackPlaysParams { recording_id })?;
-                self.show(&json!(plays), || plays_line(&plays, now_ms()))
+                self.show(&json!(plays), || words::plays(&plays, now_ms()))
             }
             Some(HistoryAction::Clear { confirm }) => {
                 self.run_call(client, &Call::ClearHistory(NoArgs {}), *confirm)
@@ -715,29 +716,6 @@ fn now_ms() -> u64 {
         .map_or(0, |now| now.as_millis() as u64)
 }
 
-/// `3h`, `2d`…, as ishell-android writes it.
-fn ago(now_ms: u64, then_ms: u64) -> String {
-    let minutes = now_ms.saturating_sub(then_ms) / 60_000;
-    let (hours, days) = (minutes / 60, minutes / (24 * 60));
-    match (minutes, hours, days) {
-        (0, ..) => "agora".to_owned(),
-        (1..60, ..) => format!("{minutes}min"),
-        (_, 1..24, _) => format!("{hours}h"),
-        (.., 1..30) => format!("{days}d"),
-        _ => format!("{}mo", days / 30),
-    }
-}
-
-/// `plays 9 · last 2d`
-fn plays_line(plays: &TrackPlays, now_ms: u64) -> String {
-    match plays.last_played_at_ms {
-        Some(last) if plays.plays > 0 => {
-            format!("plays {} · last {}", plays.plays, ago(now_ms, last))
-        }
-        _ => "plays 0 · nunca".to_owned(),
-    }
-}
-
 fn history_table(
     plays: u32,
     current: Option<&(QueueItem, TrackPlays)>,
@@ -750,7 +728,7 @@ fn history_table(
             text,
             "\natual  {}  {}",
             song(item),
-            plays_line(plays, now_ms)
+            words::plays(plays, now_ms)
         );
     }
     if !recent.is_empty() {
@@ -759,7 +737,7 @@ fn history_table(
     for track in recent {
         let (id, ago) = (
             visible(&track.recording_id),
-            ago(now_ms, track.played_at_ms),
+            words::ago(now_ms, track.played_at_ms),
         );
         let title = named(&track.title, Some(&track.artist));
         let _ = write!(text, "\n  {id}  {title}  {ago}");
@@ -907,7 +885,6 @@ fn jobs_line(state: &JobsState) -> String {
 #[cfg(test)]
 mod tests {
     use ishell_proto::event::{Echo, Job, Rev};
-    use ishell_proto::history::Play;
 
     use super::*;
 
@@ -962,51 +939,6 @@ mod tests {
             player_line(&state),
             "▶ 1:20 / 3:35  Farol — Lia Prado  vol 70"
         );
-    }
-
-    #[test]
-    fn the_plays_are_written_as_on_android() {
-        const MINUTE: u64 = 60_000;
-        let line = |plays, minutes: u64| {
-            let last_played_at_ms = Some(1_000_000 * MINUTE - minutes * MINUTE);
-            let plays = TrackPlays {
-                plays,
-                last_played_at_ms,
-            };
-            plays_line(&plays, 1_000_000 * MINUTE)
-        };
-        assert_eq!(line(0, 0), "plays 0 · nunca");
-        for (minutes, ago) in [
-            (0, "agora"),
-            (59, "59min"),
-            (60, "1h"),
-            (23 * 60, "23h"),
-            (48 * 60, "2d"),
-            (29 * 24 * 60, "29d"),
-            (65 * 24 * 60, "2mo"),
-        ] {
-            assert_eq!(line(9, minutes), format!("plays 9 · last {ago}"));
-        }
-
-        let play = Play {
-            recording_id: None,
-            title: "Farol".to_owned(),
-            artist: "Lia Prado".to_owned(),
-            album: None,
-            started_at_ms: 0,
-            ended_at_ms: 12_000,
-            played_ms: 12_000,
-            track_ms: 215_000,
-            end: PlayEnd::Skipped,
-            counted: false,
-        };
-        let state = HistoryState {
-            plays: 1,
-            last: Some(play),
-        };
-        let line = "1 play · Farol — Lia Prado  0:12 / 3:35  pulada · não conta";
-        assert_eq!(history_line(&state), line);
-        assert_eq!(history_line(&HistoryState::default()), "0 plays");
     }
 
     #[test]

@@ -34,7 +34,7 @@ use ishell_core::playlist::SqlitePlaylistStore;
 use ishell_proto::event::{Echo, Job, JobState, Level, LibraryState};
 use ishell_proto::library::{
     Album, Artist, Candidate, Candidates, Counts, Folder, Ids, IdsParams, Listing, MissingTrack,
-    Page, Reason, Track, TracksParams,
+    Page, Reason, Track, TracksParams, fold,
 };
 
 use crate::jobs::{JobList, Owner};
@@ -436,7 +436,7 @@ impl Library {
 
     /// The tracks that have every word of `query`, by artist, album and number.
     pub fn search(&self, query: &str, page: Page) -> Result<Listing<Track>, Error> {
-        let query = rules::fold(query);
+        let query = fold(query);
         let words: Vec<_> = query.split_whitespace().collect();
         if words.is_empty() {
             return Ok(page.of(std::iter::empty()));
@@ -447,10 +447,10 @@ impl Library {
             .map(|track| &track.row)
             .filter(|track| {
                 let fields = [&track.artist, &track.album, &track.album_artist];
-                let mut text = rules::fold(&track.title);
+                let mut text = fold(&track.title);
                 for field in fields.into_iter().flatten() {
                     text.push('\n');
-                    text.push_str(&rules::fold(field));
+                    text.push_str(&fold(field));
                 }
                 words.iter().all(|word| text.contains(word))
             })

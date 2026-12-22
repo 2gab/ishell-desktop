@@ -74,6 +74,16 @@ impl Glyphs {
         self.pick("■", "#")
     }
 
+    /// Before an artist or an album with the current track.
+    pub fn bullet(self) -> &'static str {
+        self.pick("•", ".")
+    }
+
+    /// Before what was taken out of the queue.
+    pub fn minus(self) -> &'static str {
+        self.pick("−", "-")
+    }
+
     pub fn ellipsis(self) -> &'static str {
         self.pick("…", "...")
     }

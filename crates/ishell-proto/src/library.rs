@@ -259,6 +259,27 @@ pub enum Reason {
     FileName,
 }
 
+/// A text as `library/search` compares it: lower case, and without the accents of the
+/// languages that `ishell-core` also folds.
+pub fn fold(text: &str) -> String {
+    text.chars()
+        .flat_map(char::to_lowercase)
+        // Accents written as a character of their own.
+        .filter(|c| !matches!(c, '\u{300}'..='\u{36f}'))
+        .map(|c| match c {
+            'á' | 'à' | 'â' | 'ã' | 'ä' | 'å' | 'ā' => 'a',
+            'é' | 'è' | 'ê' | 'ë' | 'ē' => 'e',
+            'í' | 'ì' | 'î' | 'ï' | 'ī' => 'i',
+            'ó' | 'ò' | 'ô' | 'õ' | 'ö' | 'ō' => 'o',
+            'ú' | 'ù' | 'û' | 'ü' | 'ū' => 'u',
+            'ç' => 'c',
+            'ñ' => 'n',
+            'ß' => 's',
+            other => other,
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -271,5 +292,12 @@ mod tests {
         assert_eq!(page(0, None).items.len(), 100);
         assert_eq!(page(0, Some(u32::MAX)).items.len(), 500);
         assert!(page(u32::MAX, None).items.is_empty());
+    }
+
+    #[test]
+    fn the_search_ignores_case_and_accents() {
+        assert_eq!(fold("CORAÇÃO de Maré"), "coracao de mare");
+        assert_eq!(fold("mare\u{301}"), "mare");
+        assert_eq!(fold("日本"), "日本");
     }
 }

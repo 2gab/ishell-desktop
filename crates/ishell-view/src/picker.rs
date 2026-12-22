@@ -4,6 +4,7 @@
 //! The picker, in the style of rofi: a list over the screen that is filtered by typing.
 
 use crate::bars::Typing;
+use crate::list::scroll_bar;
 use crate::text::{Line, Look, Placed, Span, span};
 use crate::theme::{Theme, Token};
 
@@ -17,12 +18,25 @@ pub struct Entry {
     pub sample: Option<&'static Theme>,
     /// The option in use.
     pub current: bool,
+    /// Lines under the first, each with something on the right. With them, `detail` goes to
+    /// the right too.
+    pub more: Vec<[String; 2]>,
+    /// The label is a path: without room, it loses the start.
+    pub path: bool,
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Picker {
     title: String,
     entries: Vec<Entry>,
+    /// Lines above the list, about what is being chosen: a text and, after it, a path.
+    pub notes: Vec<[String; 2]>,
+    /// What Enter and Esc do.
+    pub keys: [&'static str; 2],
+    /// What it says without any entry.
+    pub nothing: &'static str,
+    /// Typing filters. A list with few entries doesn't need it.
+    filters: bool,
     filter: String,
     /// Among the entries that pass the filter.
     selected: usize,
@@ -35,6 +49,9 @@ const WIDEST: usize = 100;
 
 /// Below this many rows on the screen, the footer gives its place to the list.
 const FOOTER_NEEDS: usize = 14;
+
+/// How many entries need no filter, as on Android.
+const FEW: usize = 6;
 
 /// The colors of a sample, as in the strip of the home on Android.
 const SAMPLE: [Token; 8] = [
@@ -55,9 +72,27 @@ impl Picker {
         Self {
             title: title.into(),
             entries,
+            notes: Vec::new(),
+            keys: ["escolher", "fechar"],
+            nothing: "nada encontrado",
+            filters: true,
             filter: String::new(),
             selected: selected.unwrap_or_default(),
         }
+    }
+
+    /// Without the filter, unless there are too many entries to see at once.
+    #[must_use]
+    pub fn short(mut self) -> Self {
+        self.filters = self.entries.len() > FEW;
+        self
+    }
+
+    /// Where the selected entry is, among all of them.
+    pub fn at(&self) -> Option<usize> {
+        let selected = self.selected()?;
+        let mut entries = self.entries.iter();
+        entries.position(|entry| std::ptr::eq(entry, selected))
     }
 
     pub fn selected(&self) -> Option<&Entry> {
@@ -72,6 +107,9 @@ impl Picker {
 
     /// Adds to the filter. The first entry that passes is selected.
     pub fn insert(&mut self, text: &str) {
+        if !self.filters {
+            return;
+        }
         self.filter.push_str(text);
         self.selected = 0;
     }
@@ -91,22 +129,29 @@ impl Picker {
         let filter = self.filter.trim().to_lowercase();
         self.entries.iter().filter(move |entry| {
             let has = |text: &str| text.to_lowercase().contains(&filter);
-            has(&entry.label) || has(&entry.detail)
+            has(&entry.label) || has(&entry.detail) || entry.more.iter().any(|line| has(&line[0]))
         })
     }
 
     /// The box, in the middle of a screen of this size.
     pub fn draw(&self, width: usize, height: usize, look: &Look) -> Vec<Placed> {
         let footer = if height >= FOOTER_NEEDS { 3 } else { 0 };
-        // The title, the filter and the bottom border.
-        let around = 3 + footer;
+        // The title, the filter and the bottom border. A blank line after the notes.
+        let notes = match self.notes.len() {
+            0 => 0,
+            count => count + 1,
+        };
+        let around = 2 + usize::from(self.filters) + notes + footer;
         let wide = (width * 92 / 100).min(self.width(look));
         let room = height.saturating_sub(around);
-        if wide < 16 || room == 0 {
+        if wide < 16 || room < self.tall() {
             return Vec::new();
         }
         // The size doesn't change with the filter.
-        let rows = self.entries.len().clamp(1, MOST_ROWS).min(room);
+        let rows = (self.entries.len().max(1) * self.tall())
+            .min(MOST_ROWS)
+            .min(room);
+        let rows = rows - rows % self.tall();
         let lines = self.lines(wide, rows, footer > 0, look);
         let (x, y) = ((width - wide) / 2, (height - around - rows) / 2);
         let lines = lines.into_iter().enumerate();
@@ -119,6 +164,11 @@ impl Picker {
             .collect()
     }
 
+    /// How many rows an entry takes.
+    fn tall(&self) -> usize {
+        self.entries.first().map_or(1, |entry| 1 + entry.more.len())
+    }
+
     /// As wide as its longest entry needs, whatever the filter.
     fn width(&self, look: &Look) -> usize {
         let longest = |text: fn(&Entry) -> &str| {
@@ -129,7 +179,12 @@ impl Picker {
         let sample = if sample { SAMPLE.len() * 2 + 2 } else { 0 };
         // The borders, the scroll bar and the spaces between the columns.
         let text = longest(|entry| &entry.label) + longest(|entry| &entry.detail);
-        (text + sample + 10).clamp(NARROWEST, WIDEST)
+        let more = self.entries.iter().flat_map(|entry| &entry.more);
+        let more = more.map(|[left, right]| (look.measure)(left) + (look.measure)(right));
+        let notes = self.notes.iter();
+        let notes = notes.map(|[text, path]| (look.measure)(text) + (look.measure)(path));
+        let widest = more.chain(notes).fold(text + sample, usize::max);
+        (widest + 10).clamp(NARROWEST, WIDEST)
     }
 
     fn lines(&self, width: usize, rows: usize, footer: bool, look: &Look) -> Vec<Line> {
@@ -162,53 +217,66 @@ impl Picker {
         bar.push(right);
         let mut lines = vec![bar];
 
-        let typing = Typing {
-            before: self.filter.clone(),
-            after: String::new(),
-        };
-        let mut filter = vec![span(format!("{} ", glyphs.prompt()), Token::Accent)];
-        filter.extend(typing.line(inside.saturating_sub(2), Token::Fg, look));
-        lines.push(framed(filter));
+        for [text, path] in &self.notes {
+            let room = inside.saturating_sub((look.measure)(text));
+            let note = format!("{text}{}", look.tail(path, room));
+            lines.push(framed(vec![span(note, Token::Dim)]));
+        }
+        if !self.notes.is_empty() {
+            lines.push(framed(Line::new()));
+        }
+        if self.filters {
+            let typing = Typing {
+                before: self.filter.clone(),
+                ..Typing::default()
+            };
+            let mut filter = vec![span(format!("{} ", glyphs.prompt()), Token::Accent)];
+            filter.extend(typing.line(inside.saturating_sub(2), Token::Fg, look));
+            lines.push(framed(filter));
+        }
 
         let shown: Vec<_> = self.shown().collect();
+        let tall = self.tall();
+        let fitting = rows / tall;
         // The selected one is always in view, near the middle when there is what to scroll.
-        let last_start = shown.len().saturating_sub(rows);
-        let start = self.selected.saturating_sub(rows / 2).min(last_start);
-        let scrolls = shown.len() > rows;
+        let last_start = shown.len().saturating_sub(fitting);
+        let start = self.selected.saturating_sub(fitting / 2).min(last_start);
+        let scrolls = shown.len() > fitting;
+        let columns = inside - if scrolls { 2 } else { 0 };
         let label = self
             .entries
             .iter()
             .map(|entry| (look.measure)(&entry.label));
-        let label = label.max().unwrap_or_default().min(inside / 2);
-        for row in 0..rows {
-            let Some(entry) = shown.get(start + row) else {
-                let empty = row == 0 && shown.is_empty();
-                let text = if empty { "nada encontrado" } else { "" };
-                lines.push(framed(vec![span(text, Token::Dim)]));
-                continue;
-            };
-            let selected = start + row == self.selected;
-            let columns = inside - if scrolls { 2 } else { 0 };
-            let mut line = entry_line(entry, selected, label, columns, look);
-            if scrolls {
-                let thumb = thumb(rows, shown.len(), start);
-                let color = if thumb.contains(&row) {
-                    Token::Accent
-                } else {
-                    Token::Surface
-                };
-                line.push(span(" ", Token::Fg));
-                line.push(span(glyphs.scroll(), color));
+        // Half of the box is for what comes after it.
+        let alone = |entry: &Entry| entry.detail.is_empty() && entry.sample.is_none();
+        let half = if self.entries.iter().all(alone) { 1 } else { 2 };
+        let label = label.max().unwrap_or_default().min(columns / half);
+        let mut row = 0;
+        for (at, entry) in shown.iter().enumerate().skip(start).take(fitting) {
+            for mut line in entry_lines(entry, at == self.selected, label, columns, look) {
+                if scrolls {
+                    let bar = (rows, shown.len() * tall, start * tall);
+                    line.extend(scroll_bar(row, bar.0, bar.1, bar.2, look));
+                }
+                lines.push(framed(line));
+                row += 1;
             }
-            lines.push(framed(line));
+        }
+        for row in row..rows {
+            let empty = row == 0 && shown.is_empty();
+            let text = if empty { self.nothing } else { "" };
+            lines.push(framed(vec![span(text, Token::Dim)]));
         }
 
         if footer {
             lines.push(framed(Line::new()));
-            lines.push(framed(vec![
-                span(format!("[{} escolher]", glyphs.enter()), Token::Accent),
-                span("  [esc fechar]", Token::Dim),
-            ]));
+            let [choose, close] = self.keys;
+            let mut keys = vec![span(format!("[esc {close}]"), Token::Dim)];
+            if !shown.is_empty() {
+                let choose = format!("[{} {choose}]  ", glyphs.enter());
+                keys.insert(0, span(choose, Token::Accent));
+            }
+            lines.push(framed(keys));
             let command = self.selected().map(|entry| entry.command.as_str());
             let command = command.filter(|command| !command.is_empty());
             let text = command.map_or(String::new(), |command| format!("= {command}"));
@@ -221,12 +289,36 @@ impl Picker {
     }
 }
 
-fn entry_line(entry: &Entry, selected: bool, label: usize, width: usize, look: &Look) -> Line {
+fn entry_lines(
+    entry: &Entry,
+    selected: bool,
+    label: usize,
+    width: usize,
+    look: &Look,
+) -> Vec<Line> {
     let (text, detail, under) = if selected {
         (Token::SelectionText, Token::SelectionText, Token::Selection)
     } else {
         (Token::Fg, Token::Dim, Token::PanelOpaque)
     };
+    if !entry.more.is_empty() {
+        let first = (&entry.label, &entry.detail, text);
+        let mut is_path = entry.path;
+        let more = entry.more.iter().map(|[left, right]| (left, right, detail));
+        let line = |(left, right, color): (&String, &String, Token)| {
+            let cut = if std::mem::take(&mut is_path) {
+                Look::tail
+            } else {
+                Look::fit
+            };
+            let right = [span(format!("  {right} "), detail)];
+            let room = width.saturating_sub(look.width(&right) + 1);
+            let left = [span(format!(" {}", cut(look, left, room)), color)];
+            let line = look.ends(&left, &right, width, 0);
+            look.fill(line.unwrap_or_else(|| left.to_vec()), width, under)
+        };
+        return std::iter::once(first).chain(more).map(line).collect();
+    }
     let name = look.fit(&entry.label, label);
     let padding = " ".repeat(label - (look.measure)(&name) + 2);
     let mut line = vec![span(format!(" {name}{padding}"), text)];
@@ -241,14 +333,7 @@ fn entry_line(entry: &Entry, selected: bool, label: usize, width: usize, look: &
     if entry.current {
         line.push(span(look.glyphs.dot(), text));
     }
-    look.fill(line, width, under)
-}
-
-/// The rows of the scroll bar that say which part of the list is in view.
-fn thumb(rows: usize, total: usize, start: usize) -> std::ops::Range<usize> {
-    let size = (rows * rows / total).max(1);
-    let top = start * (rows - size) / (total - rows).max(1);
-    top..top + size
+    vec![look.fill(line, width, under)]
 }
 
 #[cfg(test)]
@@ -343,9 +428,33 @@ mod tests {
     }
 
     #[test]
-    fn the_thumb_reaches_both_ends() {
-        assert_eq!(thumb(10, 50, 0).start, 0);
-        assert_eq!(thumb(10, 50, 40).end, 10);
-        assert_eq!(thumb(1, 50, 49), 0..1);
+    fn an_entry_may_have_more_lines() {
+        let entry = |number| Entry {
+            label: format!("item {number}"),
+            more: vec![["sob".to_owned(), "direita".to_owned()]],
+            ..Entry::default()
+        };
+        let mut picker = Picker::new("itens", (0..9).map(entry).collect()).short();
+        picker.notes = vec![["estava em ".to_owned(), "/m".to_owned()]];
+        for height in 0..30 {
+            for _ in 0..9 {
+                let rows = rows(&picker, height);
+                assert!(rows.len() <= height);
+                if let Some(at) = rows.iter().position(|row| row.contains("estava")) {
+                    let label = picker.selected().unwrap().label.clone();
+                    let row = rows.iter().position(|row| row.contains(&label)).unwrap();
+                    assert!(row > at && rows[row + 1].contains("sob"));
+                    assert!(rows[row + 1].contains("direita"));
+                }
+                picker.step(1);
+            }
+            picker.step(-9);
+        }
+        picker.insert("item 7");
+        assert_eq!(picker.at(), Some(7));
+        // With few of them, there is nothing to filter.
+        let mut picker = Picker::new("itens", (0..6).map(entry).collect()).short();
+        picker.insert("7");
+        assert_eq!(picker.at(), Some(0));
     }
 }

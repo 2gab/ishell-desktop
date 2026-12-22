@@ -99,6 +99,18 @@ impl Look {
             .map_or("", |end| &text[..end])
     }
 
+    /// The text, or an ellipsis and the end of it: for a path.
+    pub fn tail(&self, text: &str, width: usize) -> String {
+        if (self.measure)(text) <= width {
+            return text.to_owned();
+        }
+        let ellipsis = self.glyphs.ellipsis();
+        let Some(room) = width.checked_sub((self.measure)(ellipsis)) else {
+            return String::new();
+        };
+        format!("{ellipsis}{}", self.end(text, room))
+    }
+
     /// As much of the end of the text as fits.
     pub fn end<'a>(&self, text: &'a str, width: usize) -> &'a str {
         text.char_indices()
