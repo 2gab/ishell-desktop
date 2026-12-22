@@ -48,9 +48,9 @@ pub fn database() -> Result<PathBuf, StartError> {
     Ok(directory.join(DATABASE))
 }
 
-/// Creates the config if there is none. One that exists is never touched, nor the
-/// permissions of its directory: it may be a link to somewhere else.
-pub fn create_config() -> Result<(), StartError> {
+/// The path of the config, created if there is none. One that exists is not touched, nor
+/// the permissions of its directory: it may be a link to somewhere else.
+pub fn config() -> Result<PathBuf, StartError> {
     let directory = directory("XDG_CONFIG_HOME", ".config")?;
     DirBuilder::new()
         .mode(0o700)
@@ -68,6 +68,6 @@ pub fn create_config() -> Result<(), StartError> {
         Err(error) if error.kind() != ErrorKind::AlreadyExists => {
             Err(StartError::failed(path.display(), error))
         }
-        _ => Ok(()),
+        _ => Ok(path),
     }
 }

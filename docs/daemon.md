@@ -9,11 +9,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 What they say to each other is in [protocol.md](protocol.md), and the why in
 [adr/0001-architecture.md](adr/0001-architecture.md).
 
-> In this stage (D5) there is a library and a player, and no queue yet: `ishell ctl
+> In this stage (D8, ahead of D6 and D7) there is a library and a player, and no queue yet: `ishell ctl
 > debug-load` chooses the track. The commands that run are `:play`, `:pause`, `:toggle`,
-> `:stop`, `:seek`, `:vol`, `:scan`, `:library add`, `:library ls`, `:library rm`, `:kill`
-> and `:shutdown`. The others that belong to the daemon answer error -32008, "ainda não
-> disponível nesta versão". The topics are `player`, `library`, `jobs` and `echo`.
+> `:stop`, `:seek`, `:vol`, `:scan`, `:library add`, `:library ls`, `:library rm`, `:kill`,
+> `:set theme` and `:shutdown`. The others that belong to the daemon answer error -32008, "ainda não
+> disponível nesta versão". The topics are `player`, `library`, `jobs`, `config`
+> and `echo`.
 
 ## Files
 
@@ -24,7 +25,7 @@ What they say to each other is in [protocol.md](protocol.md), and the why in
 | `$XDG_RUNTIME_DIR/ishell/ishelld.lock` | `0600` | always empty, and never deleted |
 | `$XDG_DATA_HOME/ishell/` | `0700` | |
 | `$XDG_DATA_HOME/ishell/library.sqlite3` | | the database, opened only by the daemon; SQLite keeps a `-wal` and a `-shm` next to it |
-| `$XDG_CONFIG_HOME/ishell/config.toml` | `0600` | created with only its version, and not read yet |
+| `$XDG_CONFIG_HOME/ishell/config.toml` | `0600` | created with only its version; see [Config](#config) |
 | `$XDG_STATE_HOME/ishell/ishelld.log` | `0600` | the log |
 | `$XDG_STATE_HOME/ishell/ishelld.log.1` | `0600` | the previous log |
 
@@ -66,6 +67,25 @@ ishell ctl run ':library rm 1'
   was, and `:library ls` shows it as `fora do ar`.
 - **Limits**: network folders may not tell about changes, and inotify has a maximum of
   folders (`fs.inotify.max_user_watches`). In both cases, use `:scan`.
+
+## Config
+
+`config.toml` has the format of ishell-android. In this version two keys are read:
+
+```toml
+[look]
+theme = "gruvbox"     # ishell, tokyonight, gruvbox, catppuccin, nord, dracula, matrix, discovery
+
+[desktop]
+glyphs = "unicode"    # nerd, unicode, ascii
+```
+
+- `:set theme=gruvbox` writes the theme and tells every interface. Only that value changes
+  in the file: comments and other keys stay. The other keys of Android come in D15, and so
+  does changing `glyphs` with `:set`.
+- **Edited by hand**: it is read again when an interface opens.
+- **A file that is not valid** is never written over. The daemon says which line is wrong,
+  and uses the last values it read, or the defaults.
 
 ## Audio
 

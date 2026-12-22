@@ -28,6 +28,7 @@ symphonia = { version = "0.6.1", default-features = false, features = ["aac", "f
 # Without `bundled`, it links the libopus of the system instead of building one with cmake.
 symphonia-adapter-libopus = { version = "0.3.0", default-features = false }
 tempfile = "3.27.0"
+toml = { version = "1.2.3", default-features = false, features = ["parse", "serde", "std"] }
 tokio = { version = "1.55.0", default-features = false }
 tracing = { version = "0.1.44", default-features = false, features = ["std"] }
 tracing-subscriber = { version = "0.3.23", default-features = false, features = ["fmt", "std"] }

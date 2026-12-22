@@ -9,13 +9,21 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Instant;
 
 use ishell_engine::News;
-use ishell_proto::event::{Echo, Event, JobsState, LibraryState, PlayerState, Rev, Topic};
+use ishell_proto::event::{
+    ConfigState, Echo, Event, JobsState, LibraryState, PlayerState, Rev, Topic,
+};
 use ishell_proto::jsonrpc::Message;
 use ishell_proto::method::{DaemonState, StateGetResult};
 use tokio::sync::{mpsc, watch};
 
 /// The topics this version has.
-pub const TOPICS: [Topic; 4] = [Topic::Player, Topic::Library, Topic::Jobs, Topic::Echo];
+pub const TOPICS: [Topic; 5] = [
+    Topic::Player,
+    Topic::Library,
+    Topic::Jobs,
+    Topic::Config,
+    Topic::Echo,
+];
 
 pub type ClientId = u64;
 
@@ -34,6 +42,7 @@ struct State {
     player: Rev<PlayerState>,
     library: Rev<LibraryState>,
     jobs: Rev<JobsState>,
+    config: Rev<ConfigState>,
 }
 
 struct Client {
@@ -90,6 +99,7 @@ impl Hub {
             News::Player(new) => Event::Player(state.player.next(new)),
             News::Library(new) => Event::Library(state.library.next(new)),
             News::Jobs(new) => Event::Jobs(state.jobs.next(new)),
+            News::Config(new) => Event::Config(state.config.next(new)),
             News::Echo(echo) => {
                 state.echo_rev += 1;
                 state.echo = Some(echo.clone());
@@ -129,6 +139,9 @@ impl Hub {
         if topics.contains(&Topic::Jobs) {
             result.jobs = Some(state.jobs.clone());
         }
+        if topics.contains(&Topic::Config) {
+            result.config = Some(state.config.clone());
+        }
         if topics.contains(&Topic::Echo) {
             result.echo = state.echo.clone().map(|echo| Rev {
                 rev: state.echo_rev,
@@ -146,6 +159,7 @@ impl State {
             Topic::Player => self.player.rev,
             Topic::Library => self.library.rev,
             Topic::Jobs => self.jobs.rev,
+            Topic::Config => self.config.rev,
             _ => 0,
         }
     }

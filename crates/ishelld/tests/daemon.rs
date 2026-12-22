@@ -174,7 +174,7 @@ impl Client {
             json!({
                 "effects": ["pure", "playback", "read-file", "write-queue", "write-library",
                     "write-file", "network"],
-                "topics": ["player", "library", "echo", "jobs"],
+                "topics": ["player", "library", "echo", "jobs", "config"],
             }),
         )
     }
@@ -262,7 +262,7 @@ fn initialize_comes_first_and_only_once() {
     // Only what this version has.
     let effects = result["capabilities"]["effects"].as_array().unwrap();
     assert!(!effects.contains(&json!("network")));
-    let topics = json!(["player", "library", "echo", "jobs"]);
+    let topics = json!(["player", "library", "echo", "jobs", "config"]);
     assert_eq!(result["capabilities"]["topics"], topics);
     assert_eq!(client.initialize().unwrap_err()["code"], -32600);
 }
@@ -741,4 +741,41 @@ fn it_does_not_stop_by_itself_while_it_plays() {
     drop(client);
     assert!(daemon.wait().success());
     assert!(left.elapsed() >= Duration::from_millis(2_900));
+}
+
+#[test]
+fn a_theme_is_saved_and_everyone_hears_it() {
+    let home = Home::new();
+    let path = home.directory.path().join("config/ishell/config.toml");
+    let theme = |client: &mut Client| {
+        let state = client.call("state/get", json!({"topics": ["config"]}));
+        state.unwrap()["config"]["values"]["theme"].clone()
+    };
+    {
+        let _daemon = home.start();
+        let (mut one, mut other) = (home.client(), home.client());
+        assert_eq!(theme(&mut one), "ishell");
+        let topics = json!({"topics": ["config"]});
+        other.call("subscribe", topics).unwrap();
+        let run = |line: &str| json!({ "line": line });
+        let answer = one.call("command/run", run(":theme gruvbox")).unwrap();
+        assert_eq!(answer["echo"]["text"], ": set theme=gruvbox");
+        let event = other.receive();
+        assert_eq!(event["method"], "event/config");
+        assert_eq!(event["params"]["values"]["theme"], "gruvbox");
+        let answer = one.call("command/run", run(":set theme?")).unwrap();
+        assert_eq!(answer["echo"]["text"], ": theme=gruvbox");
+
+        assert_eq!(one.refused(":set theme=nope"), 474);
+        assert_eq!(one.refused(":set nope=1"), 518);
+        assert_eq!(one.refused(":set viz=wave"), -32008);
+    }
+    let text = fs::read_to_string(&path).unwrap();
+    assert_eq!(text, "schema_version = 1\n\n[look]\ntheme = \"gruvbox\"\n");
+
+    let _daemon = home.start();
+    let mut client = home.client();
+    assert_eq!(theme(&mut client), "gruvbox");
+    fs::write(&path, "[look]\ntheme = \"nord\"\n").unwrap();
+    assert_eq!(theme(&mut client), "nord");
 }

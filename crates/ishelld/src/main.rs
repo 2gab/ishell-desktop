@@ -17,6 +17,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use clap::Parser;
+use ishell_engine::config::Config;
 use ishell_engine::library::Library;
 use ishell_engine::player::{Alsa, Null, Player};
 use ishell_proto::daemon::EXIT_ALREADY_RUNNING;
@@ -84,9 +85,11 @@ fn run(options: &Options) -> Result<(), StartError> {
     // the socket of the first.
     let place = Place::take()?;
     log::start(options.log_level)?;
-    xdg::create_config()?;
+    let config = xdg::config()?;
     let database = xdg::database()?;
     let hub = Arc::new(Hub::new());
+    let listener = Arc::clone(&hub);
+    let config = Config::open(config, move |news| listener.tell(news));
     let listener = Arc::clone(&hub);
     let library = Library::open(&database, xdg::home(), move |news| listener.tell(news))
         .map_err(|error| StartError::failed(database.display(), error))?;
@@ -98,6 +101,7 @@ fn run(options: &Options) -> Result<(), StartError> {
     }
     .map_err(|error| StartError::failed("player", error))?;
     let engine = Arc::new(Engine {
+        config,
         library,
         player,
         debug: options.debug,
