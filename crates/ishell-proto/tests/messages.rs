@@ -15,15 +15,18 @@ use ishell_proto::event::{
 };
 use ishell_proto::jsonrpc::{ErrorCode, ErrorObject, Id, Message, Notification, Request, Response};
 use ishell_proto::library::{
-    Album, AlbumsParams, Artist, Counts, Listing, Page, SearchParams, Track, TracksParams,
+    Album, AlbumsParams, Artist, Candidate, Candidates, CandidatesParams, Counts, Listing,
+    MissingTrack, Page, Reason, SearchParams, Track, TracksParams,
 };
 use ishell_proto::method::{
     Actor, Capabilities, CommandList, CommandListResult, CommandRun, CommandRunParams,
     CommandRunResult, DaemonState, Empty, Initialize, InitializeParams, InitializeResult,
-    LibraryAlbums, LibraryArtists, LibraryCounts, LibraryRecent, LibrarySearch, LibraryTracks,
-    METHODS, Method, PROTOCOL_VERSION, Peer, RESERVED_PREFIXES, StateGet, StateGetResult,
-    Subscribe, SubscribeParams, SubscribeResult, TopicsParams, Unsubscribe, VizOptions,
+    LibraryAlbums, LibraryArtists, LibraryCandidates, LibraryCounts, LibraryMissing, LibraryRecent,
+    LibrarySearch, LibraryTracks, METHODS, Method, PROTOCOL_VERSION, Peer, PlaylistList,
+    RESERVED_PREFIXES, StateGet, StateGetResult, Subscribe, SubscribeParams, SubscribeResult,
+    TopicsParams, Unsubscribe, VizOptions,
 };
+use ishell_proto::playlist::{Playlist, Playlists};
 use serde_json::json;
 
 fn through_a_line(message: Message) -> Message {
@@ -128,6 +131,14 @@ fn every_event() -> Vec<Event> {
             state: PlaylistState {
                 checked_out: Some(head),
                 dirty: true,
+                commit: None,
+            },
+        }),
+        Event::Playlist(Rev {
+            rev: 3,
+            state: PlaylistState {
+                commit: Some("a1f3c".into()),
+                ..PlaylistState::default()
             },
         }),
         Event::Playlist(Rev {
@@ -347,7 +358,57 @@ fn the_library_methods_survive_a_round_trip() {
     }
     let query = "farol".to_owned();
     round_trip::<LibrarySearch>(SearchParams { query, page }, tracks.clone());
-    round_trip::<LibraryRecent>(Page::default(), tracks);
+    round_trip::<LibraryRecent>(Page::default(), tracks.clone());
+
+    let missing = MissingTrack {
+        identity_id: "t1".into(),
+        title: "Farol".into(),
+        artist: None,
+        album: None,
+        duration_ms: Some(215_000),
+        place: Some("/music/farol.flac".into()),
+        in_queue: true,
+        playlists: 2,
+        plays: 14,
+        candidates: 6,
+    };
+    let items = vec![missing];
+    round_trip::<LibraryMissing>(page, Listing { total: 1, items });
+    let reasons = [
+        Reason::Mbid,
+        Reason::AudioHash,
+        Reason::Tags,
+        Reason::Place,
+        Reason::Title,
+        Reason::FileName,
+    ];
+    let candidates = reasons.map(|reason| Candidate {
+        track: tracks.items[0].clone(),
+        path: Some("/music/outro.flac".into()),
+        reason,
+    });
+    round_trip::<LibraryCandidates>(
+        CandidatesParams {
+            identity_id: "t1".into(),
+        },
+        Candidates {
+            candidates: candidates.into(),
+        },
+    );
+}
+
+#[test]
+fn the_playlists_survive_a_round_trip() {
+    let playlist = Playlist {
+        id: "p1".into(),
+        name: "foco".into(),
+        tracks: 12,
+        head: "a1f3c".into(),
+        updated_at_ms: 1_798_000_000_000,
+        checked_out: true,
+    };
+    let playlists = vec![playlist];
+    round_trip::<PlaylistList>(Empty {}, Playlists { playlists });
 }
 
 #[test]
@@ -406,7 +467,7 @@ fn an_unknown_event_is_an_error_and_a_new_field_is_not() {
 
 #[test]
 fn no_method_uses_a_reserved_name() {
-    assert_eq!(METHODS.len(), 13);
+    assert_eq!(METHODS.len(), 16);
     for method in METHODS {
         assert!(
             !RESERVED_PREFIXES

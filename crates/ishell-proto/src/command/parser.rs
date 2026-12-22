@@ -7,7 +7,7 @@
 //!
 //! What the desktop adds: the paths of `:library add`, `:export` and `:import`,
 //! which Android asks for with its own picker, the `+5s` of `:seek` and the `+5` of
-//! `:vol`, `:stop` and `:shutdown`.
+//! `:vol`, `:stop`, `:queue clear` and `:shutdown`.
 //!
 //! Pure on purpose: after 1.0 it moves to `ishell-core`.
 
@@ -57,6 +57,9 @@ pub enum Command {
     ListRoots,
     RemoveRoot(u32),
     QueueAddSelection,
+    ClearQueue,
+    /// The missing tracks, and what they may be now.
+    Relink,
     Write {
         message: Option<String>,
     },
@@ -191,7 +194,12 @@ pub fn parse(input: &str) -> Result<Command, IshellError> {
         "library" | "lib" => return parse_library(rest),
         "add-folder" => Some(Command::AddRoot { path: name() }),
         "sources" => Some(Command::ListRoots),
-        "queue" => (rest == "add").then_some(Command::QueueAddSelection),
+        "queue" => match rest {
+            "add" => Some(Command::QueueAddSelection),
+            "clear" => Some(Command::ClearQueue),
+            _ => None,
+        },
+        "relink" => return alone(Command::Relink),
         "w" | "commit" => Some(Command::Write { message: name() }),
         "branch" => name().map(Command::CreateBranch),
         "co" | "checkout" => name().map(|target| Command::Checkout { target, force }),

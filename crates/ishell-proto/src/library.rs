@@ -149,6 +149,62 @@ pub struct Folder {
     pub available: bool,
 }
 
+/// A track whose files are gone, and that the queue, a playlist or the history has.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MissingTrack {
+    /// What `library/candidates` and `relink` take. Local to this machine.
+    pub identity_id: String,
+    pub title: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub artist: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub album: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub duration_ms: Option<u64>,
+    /// Where it was, if that is known: a path or, from a phone, a URI.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub place: Option<String>,
+    pub in_queue: bool,
+    /// How many playlists have it now. Older commits don't count.
+    pub playlists: u32,
+    pub plays: u32,
+    /// How many `library/candidates` answers.
+    pub candidates: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CandidatesParams {
+    /// Of a [`MissingTrack`].
+    pub identity_id: String,
+}
+
+/// What a missing track may be now, the most likely first.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Candidates {
+    pub candidates: Vec<Candidate>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Candidate {
+    pub track: Track,
+    /// The path of its file.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub path: Option<String>,
+    pub reason: Reason,
+}
+
+/// Why it may be the same track, the strongest first.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Reason {
+    Mbid,
+    AudioHash,
+    Tags,
+    Place,
+    Title,
+    FileName,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

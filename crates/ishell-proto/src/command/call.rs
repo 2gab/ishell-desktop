@@ -42,6 +42,8 @@ pub enum Call {
     ToggleShuffle(NoArgs),
     #[serde(rename = "queue add")]
     QueueAdd(QueueAddArgs),
+    #[serde(rename = "queue clear")]
+    ClearQueue(NoArgs),
     #[serde(rename = "rm")]
     Remove(QueueItemArgs),
     #[serde(rename = "mv")]
@@ -51,7 +53,7 @@ pub enum Call {
     #[serde(rename = "w")]
     Write(WriteArgs),
     #[serde(rename = "branch")]
-    CreateBranch(NameArgs),
+    CreateBranch(BranchArgs),
     #[serde(rename = "co")]
     Checkout(CheckoutArgs),
     #[serde(rename = "log")]
@@ -72,6 +74,8 @@ pub enum Call {
     ListRoots(NoArgs),
     #[serde(rename = "library rm")]
     RemoveRoot(NumberArgs),
+    #[serde(rename = "relink")]
+    Relink(RelinkArgs),
     #[serde(rename = "messages")]
     Messages(NoArgs),
     #[serde(rename = "lyrics offset")]
@@ -182,6 +186,28 @@ pub struct NameArgs {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
+pub struct BranchArgs {
+    #[schemars(length(min = 1))]
+    pub name: String,
+    /// Creates it with no tracks. The queue is not touched, and the playlist is not
+    /// checked out.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub empty: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct RelinkArgs {
+    /// The missing track, from `library/missing`.
+    #[schemars(length(min = 1))]
+    pub identity_id: String,
+    /// The track of the library that it is now. Any will do, not only a candidate.
+    #[schemars(length(min = 1))]
+    pub recording_id: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
 pub struct CheckoutArgs {
     /// The name of a playlist or the hash of a commit.
     #[schemars(length(min = 1))]
@@ -271,7 +297,15 @@ impl Call {
             Value::Array(items) => items.is_empty(),
             _ => false,
         };
-        let required = ["name", "target", "path", "key", "recording_ids"];
+        let required = [
+            "name",
+            "target",
+            "path",
+            "key",
+            "recording_ids",
+            "identity_id",
+            "recording_id",
+        ];
         if required
             .iter()
             .any(|field| args.get(field).is_some_and(empty))
@@ -329,6 +363,7 @@ impl Call {
     fn confirmation(&self) -> String {
         match self {
             Self::Delete(NameArgs { name }) => format!("use :delete! {name} para confirmar"),
+            Self::ClearQueue(_) => "confirme para esvaziar a fila".to_owned(),
             Self::Checkout(_) => "confirme para descartar o que não foi salvo".to_owned(),
             Self::Import(_) => "use :import! para confirmar · troca tudo pelo arquivo".to_owned(),
             Self::ClearHistory(_) => "confirme para apagar o histórico".to_owned(),

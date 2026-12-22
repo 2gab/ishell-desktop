@@ -4,8 +4,8 @@
 //! Who runs what was typed.
 
 use super::call::{
-    Call, CheckoutArgs, LyricsOffsetArgs, NameArgs, NoArgs, NumberArgs, PathArgs, PlayArgs,
-    SeekArgs, SetArgs, VolumeArgs, WriteArgs, interface_command, not_on_desktop,
+    BranchArgs, Call, CheckoutArgs, LyricsOffsetArgs, NameArgs, NoArgs, NumberArgs, PathArgs,
+    PlayArgs, SeekArgs, SetArgs, VolumeArgs, WriteArgs, interface_command, not_on_desktop,
 };
 use super::parser::{CONFIG_MODE, Command, parse};
 use super::spec;
@@ -53,7 +53,8 @@ pub fn route(line: &str) -> Result<Route, IshellError> {
         Command::QueueAddSelection
         | Command::RemoveSelected
         | Command::MoveSelected(_)
-        | Command::AddTo(_) => return Ok(Route::Selection(command)),
+        | Command::AddTo(_)
+        | Command::Relink => return Ok(Route::Selection(command)),
         Command::Lock | Command::Unlock | Command::PickWallpaper => {
             return Ok(Route::NotOnDesktop);
         }
@@ -86,8 +87,9 @@ pub fn route(line: &str) -> Result<Route, IshellError> {
         Command::AddRoot { path: Some(path) } => Call::AddRoot(PathArgs { path }),
         Command::ListRoots => Call::ListRoots(NoArgs {}),
         Command::RemoveRoot(number) => Call::RemoveRoot(NumberArgs { number }),
+        Command::ClearQueue => Call::ClearQueue(NoArgs {}),
         Command::Write { message } => Call::Write(WriteArgs { message }),
-        Command::CreateBranch(name) => Call::CreateBranch(NameArgs { name }),
+        Command::CreateBranch(name) => Call::CreateBranch(BranchArgs { name, empty: false }),
         Command::Checkout { target, force } => {
             forced = force;
             Call::Checkout(CheckoutArgs { target, force })
