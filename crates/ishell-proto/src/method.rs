@@ -19,8 +19,8 @@ use crate::event::{
 use crate::history::{RecentParams, RecentTracks, TrackPlays, TrackPlaysParams};
 use crate::jsonrpc::{ErrorCode, ErrorObject, Id, Request, Response};
 use crate::library::{
-    Album, AlbumsParams, Artist, Candidates, CandidatesParams, Counts, Listing, MissingTrack, Page,
-    SearchParams, Track, TracksParams,
+    Album, AlbumsParams, Artist, ArtistsParams, Candidates, CandidatesParams, Counts, Folders, Ids,
+    IdsParams, Listing, MissingTrack, Page, SearchParams, Track, TrackParams, TracksParams,
 };
 use crate::playlist::Playlists;
 
@@ -67,9 +67,14 @@ methods! {
     Subscribe = "subscribe" (SubscribeParams) -> SubscribeResult;
     Unsubscribe = "unsubscribe" (TopicsParams) -> Empty;
     LibraryCounts = "library/counts" (Empty) -> Counts;
-    LibraryArtists = "library/artists" (Page) -> Listing<Artist>;
+    /// The same as `:library ls`, with no echo.
+    LibraryFolders = "library/folders" (Empty) -> Folders;
+    LibraryArtists = "library/artists" (ArtistsParams) -> Listing<Artist>;
     LibraryAlbums = "library/albums" (AlbumsParams) -> Listing<Album>;
     LibraryTracks = "library/tracks" (TracksParams) -> Listing<Track>;
+    /// One track. Fails if it is not in the library.
+    LibraryTrack = "library/track" (TrackParams) -> Track;
+    LibraryIds = "library/ids" (IdsParams) -> Ids;
     LibrarySearch = "library/search" (SearchParams) -> Listing<Track>;
     /// The last tracks to enter the library, newest first.
     LibraryRecent = "library/recent" (Page) -> Listing<Track>;

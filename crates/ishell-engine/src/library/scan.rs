@@ -9,6 +9,7 @@ use std::fs;
 use std::io::ErrorKind;
 use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use ishell_core::library::{
     Library as Index, LibraryError, ScannedTrack, SourceDescriptor, SourceKind, SourceRow, TrackRow,
@@ -246,12 +247,33 @@ fn list(root: &Path, caller: &dyn Caller) -> Option<Listed> {
     Some(listed)
 }
 
+/// A track, with the artist and the album that the index has it under.
+pub struct Shelved {
+    pub artist: Arc<str>,
+    pub album: Option<Arc<str>>,
+    pub row: TrackRow,
+}
+
+impl Shelved {
+    /// `folder` is the URI of one. Everything is in `None`.
+    pub fn is_in(&self, folder: Option<&str>) -> bool {
+        folder.is_none_or(|folder| is_inside(&self.row.uri, folder))
+    }
+}
+
 /// Every track of the index, by artist, album and number.
-pub fn every_track(index: &Index) -> Result<Vec<TrackRow>, LibraryError> {
+pub fn every_track(index: &Index) -> Result<Vec<Shelved>, LibraryError> {
     let mut tracks = Vec::new();
     for artist in index.artists()? {
-        for album in index.albums(&artist.name)? {
-            tracks.extend(index.tracks(&artist.name, album.title.as_deref())?);
+        let name: Arc<str> = artist.name.into();
+        for album in index.albums(&name)? {
+            let title: Option<Arc<str>> = album.title.map(Into::into);
+            let rows = index.tracks(&name, title.as_deref())?.into_iter();
+            tracks.extend(rows.map(|row| Shelved {
+                artist: Arc::clone(&name),
+                album: title.clone(),
+                row,
+            }));
         }
     }
     Ok(tracks)
@@ -260,7 +282,7 @@ pub fn every_track(index: &Index) -> Result<Vec<TrackRow>, LibraryError> {
 /// What the index has of each folder, by the id of its source.
 fn known(index: &Index) -> Result<HashMap<String, Known>, LibraryError> {
     let mut folders: HashMap<String, Known> = HashMap::new();
-    for track in every_track(index)? {
+    for Shelved { row: track, .. } in every_track(index)? {
         for location in index.locations(&track.id)? {
             if location.source_kind != SourceKind::File {
                 continue;

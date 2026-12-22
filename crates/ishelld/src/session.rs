@@ -20,14 +20,17 @@ use ishell_proto::daemon::MAX_LINE_BYTES;
 use ishell_proto::event::{Echo, Level, Topic};
 use ishell_proto::history::{Cleared, RecentParams, TrackPlaysParams};
 use ishell_proto::jsonrpc::{ErrorCode, ErrorObject, Message, Request, Response};
-use ishell_proto::library::{AlbumsParams, CandidatesParams, Folders, SearchParams, TracksParams};
+use ishell_proto::library::{
+    AlbumsParams, ArtistsParams, CandidatesParams, Folders, IdsParams, SearchParams, TrackParams,
+    TracksParams,
+};
 use ishell_proto::method::{
     Actor, Capabilities, CommandList, CommandListResult, CommandRun, CommandRunParams,
     CommandRunResult, Empty, HistoryRecent, HistoryTrack, Initialize, InitializeParams,
     InitializeResult, LibraryAlbums, LibraryArtists, LibraryCandidates, LibraryCounts,
-    LibraryMissing, LibraryRecent, LibrarySearch, LibraryTracks, Method, PROTOCOL_VERSION, Peer,
-    PlaylistList, StateGet, StateGetResult, Subscribe, SubscribeParams, SubscribeResult,
-    TopicsParams, Unsubscribe,
+    LibraryFolders, LibraryIds, LibraryMissing, LibraryRecent, LibrarySearch, LibraryTrack,
+    LibraryTracks, Method, PROTOCOL_VERSION, Peer, PlaylistList, StateGet, StateGetResult,
+    Subscribe, SubscribeParams, SubscribeResult, TopicsParams, Unsubscribe,
 };
 use serde_json::{Value, json};
 use tokio::io::{AsyncRead, AsyncWriteExt};
@@ -194,22 +197,40 @@ impl Session {
                 let counts = |library: &Library, Empty {}| library.counts();
                 self.query::<LibraryCounts>(request, &granted, counts).await
             }
+            LibraryFolders::NAME => {
+                let folders = |library: &Library, Empty {}| {
+                    Ok(Folders {
+                        folders: library.folders()?,
+                    })
+                };
+                self.query::<LibraryFolders>(request, &granted, folders)
+                    .await
+            }
             LibraryArtists::NAME => {
-                let artists = |library: &Library, page| library.artists(page);
+                let artists = |library: &Library, params: ArtistsParams| {
+                    library.artists(params.folder.as_deref(), params.page)
+                };
                 self.query::<LibraryArtists>(request, &granted, artists)
                     .await
             }
             LibraryAlbums::NAME => {
                 let albums = |library: &Library, params: AlbumsParams| {
-                    library.albums(&params.artist, params.page)
+                    library.albums(params.folder.as_deref(), &params.artist, params.page)
                 };
                 self.query::<LibraryAlbums>(request, &granted, albums).await
             }
             LibraryTracks::NAME => {
-                let tracks = |library: &Library, params: TracksParams| {
-                    library.tracks(&params.artist, params.album.as_deref(), params.page)
-                };
+                let tracks = |library: &Library, params: TracksParams| library.tracks(&params);
                 self.query::<LibraryTracks>(request, &granted, tracks).await
+            }
+            LibraryTrack::NAME => {
+                let track =
+                    |library: &Library, params: TrackParams| library.track(&params.recording_id);
+                self.query::<LibraryTrack>(request, &granted, track).await
+            }
+            LibraryIds::NAME => {
+                let ids = |library: &Library, params: IdsParams| library.ids(&params);
+                self.query::<LibraryIds>(request, &granted, ids).await
             }
             LibrarySearch::NAME => {
                 let search = |library: &Library, params: SearchParams| {

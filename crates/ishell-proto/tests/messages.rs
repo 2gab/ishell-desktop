@@ -18,16 +18,18 @@ use ishell_proto::history::{
 };
 use ishell_proto::jsonrpc::{ErrorCode, ErrorObject, Id, Message, Notification, Request, Response};
 use ishell_proto::library::{
-    Album, AlbumsParams, Artist, Candidate, Candidates, CandidatesParams, Counts, Listing,
-    MissingTrack, Page, Reason, SearchParams, Track, TracksParams,
+    Album, AlbumTitle, AlbumsParams, Artist, ArtistsParams, Candidate, Candidates,
+    CandidatesParams, Counts, Folder, Folders, Ids, IdsParams, Listing, MissingTrack, Page, Reason,
+    SearchParams, Track, TrackParams, TracksParams,
 };
 use ishell_proto::method::{
     Actor, Capabilities, CommandList, CommandListResult, CommandRun, CommandRunParams,
     CommandRunResult, DaemonState, Empty, HistoryRecent, HistoryTrack, Initialize,
     InitializeParams, InitializeResult, LibraryAlbums, LibraryArtists, LibraryCandidates,
-    LibraryCounts, LibraryMissing, LibraryRecent, LibrarySearch, LibraryTracks, METHODS, Method,
-    PROTOCOL_VERSION, Peer, PlaylistList, RESERVED_PREFIXES, StateGet, StateGetResult, Subscribe,
-    SubscribeParams, SubscribeResult, TopicsParams, Unsubscribe, VizOptions,
+    LibraryCounts, LibraryFolders, LibraryIds, LibraryMissing, LibraryRecent, LibrarySearch,
+    LibraryTrack, LibraryTracks, METHODS, Method, PROTOCOL_VERSION, Peer, PlaylistList,
+    RESERVED_PREFIXES, StateGet, StateGetResult, Subscribe, SubscribeParams, SubscribeResult,
+    TopicsParams, Unsubscribe, VizOptions,
 };
 use ishell_proto::playlist::{Playlist, Playlists};
 use serde_json::json;
@@ -335,11 +337,13 @@ fn the_library_methods_survive_a_round_trip() {
         track_no: Some(3),
         year: Some(2019),
         duration_ms: Some(215_000),
+        codec: Some("flac".into()),
+        bitrate: None,
         added_at_ms: 1_798_000_000_000,
     };
     let tracks = Listing {
         total: 1,
-        items: vec![track],
+        items: vec![track.clone()],
     };
     round_trip::<LibraryCounts>(
         Empty {},
@@ -351,8 +355,32 @@ fn the_library_methods_survive_a_round_trip() {
             duration_ms: 5,
         },
     );
+    let folder = Some("/music".to_owned());
+    for folder in [None, folder.clone()] {
+        let ids = IdsParams {
+            artist: folder.clone(),
+            album: folder
+                .clone()
+                .map(|title| AlbumTitle { title: Some(title) }),
+            folder,
+        };
+        let recording_ids = vec!["r1".into()];
+        round_trip::<LibraryIds>(ids, Ids { recording_ids });
+    }
+    let recording_id = "r1".into();
+    round_trip::<LibraryTrack>(TrackParams { recording_id }, track.clone());
+    let folders = vec![Folder {
+        number: 1,
+        path: "/music".into(),
+        tracks: 4,
+        available: false,
+    }];
+    round_trip::<LibraryFolders>(Empty {}, Folders { folders });
     round_trip::<LibraryArtists>(
-        page,
+        ArtistsParams {
+            folder: folder.clone(),
+            page,
+        },
         Listing {
             total: 1,
             items: vec![Artist {
@@ -365,6 +393,7 @@ fn the_library_methods_survive_a_round_trip() {
     round_trip::<LibraryAlbums>(
         AlbumsParams {
             artist: "Maré Cheia".into(),
+            folder,
             page,
         },
         Listing {
@@ -381,6 +410,7 @@ fn the_library_methods_survive_a_round_trip() {
         let artist = "Maré Cheia".to_owned();
         let params = TracksParams {
             artist,
+            folder: album.clone(),
             album,
             page,
         };
@@ -527,7 +557,7 @@ fn an_unknown_event_is_an_error_and_a_new_field_is_not() {
 
 #[test]
 fn no_method_uses_a_reserved_name() {
-    assert_eq!(METHODS.len(), 17);
+    assert_eq!(METHODS.len(), 20);
     for method in METHODS {
         assert!(
             !RESERVED_PREFIXES

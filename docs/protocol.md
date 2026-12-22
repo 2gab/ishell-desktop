@@ -38,9 +38,12 @@ A request has an `id` and gets one response with the same `id`. A notification h
 | `subscribe` | `topics`, `viz` | `revs` |
 | `unsubscribe` | `topics` | empty |
 | `library/counts` | none | `folders`, `artists`, `albums`, `tracks`, `duration_ms` |
-| `library/artists` | page | list of `name`, `albums`, `tracks` |
-| `library/albums` | `artist`, page | list of `title`, `year`, `tracks`, `duration_ms` |
-| `library/tracks` | `artist`, `album`, page | list of tracks |
+| `library/folders` | none | `folders`, as `:library ls` |
+| `library/artists` | `folder`, page | list of `name`, `albums`, `tracks` |
+| `library/albums` | `artist`, `folder`, page | list of `title`, `year`, `tracks`, `duration_ms` |
+| `library/tracks` | `artist`, `album`, `folder`, page | list of tracks |
+| `library/track` | `recording_id` | the track |
+| `library/ids` | `folder`, `artist`, `album` | `recording_ids` of everything there |
 | `library/search` | `query`, page | list of tracks |
 | `library/recent` | page | list of tracks, the last added first |
 | `library/missing` | page | list of the tracks that are gone |
@@ -133,7 +136,13 @@ Subscribing again to a topic replaces its options.
 {"jsonrpc":"2.0","id":16,"method":"library/albums","params":{"artist":"Maré Cheia"}}
 {"jsonrpc":"2.0","id":16,"result":{"total":2,"items":[{"tracks":1,"duration_ms":180000},{"title":"Costa Clara","year":2019,"tracks":18,"duration_ms":3870000}]}}
 {"jsonrpc":"2.0","id":17,"method":"library/tracks","params":{"artist":"Maré Cheia","album":"Costa Clara","limit":1}}
-{"jsonrpc":"2.0","id":17,"result":{"total":18,"items":[{"recording_id":"01JA","title":"Farol","artist":"Lia Prado","album":"Costa Clara","album_artist":"Maré Cheia","disc_no":1,"track_no":3,"year":2019,"duration_ms":215000,"added_at_ms":1798000000000}]}}
+{"jsonrpc":"2.0","id":17,"result":{"total":18,"items":[{"recording_id":"01JA","title":"Farol","artist":"Lia Prado","album":"Costa Clara","album_artist":"Maré Cheia","disc_no":1,"track_no":3,"year":2019,"duration_ms":215000,"codec":"flac","bitrate":921,"added_at_ms":1798000000000}]}}
+{"jsonrpc":"2.0","id":27,"method":"library/folders","params":{}}
+{"jsonrpc":"2.0","id":27,"result":{"folders":[{"number":1,"path":"/home/ana/music","tracks":402,"available":true}]}}
+{"jsonrpc":"2.0","id":28,"method":"library/ids","params":{"folder":"/home/ana/music","artist":"Maré Cheia","album":{"title":"Costa Clara"}}}
+{"jsonrpc":"2.0","id":28,"result":{"recording_ids":["01JC","01JD","01JA"]}}
+{"jsonrpc":"2.0","id":29,"method":"library/track","params":{"recording_id":"01JB"}}
+{"jsonrpc":"2.0","id":29,"result":{"recording_id":"01JB","title":"Farol (ao vivo)","artist":"Lia Prado","added_at_ms":1798000000000}}
 {"jsonrpc":"2.0","id":18,"method":"library/search","params":{"query":"mare farol"}}
 {"jsonrpc":"2.0","id":18,"result":{"total":0,"items":[]}}
 ```
@@ -146,6 +155,11 @@ Subscribing again to a topic replaces its options.
   under `unknown artist`.
 - An album without `title` holds the tracks that have no album. `library/tracks` without
   `album` lists them.
+- With `folder`, the `path` of one in `library/folders`, there is only what is inside it.
+- `library/ids` is for the commands that take tracks, such as `queue add`: it has
+  the ones of a folder, an artist or an album in one answer, by artist, album and number. An
+  `album` with no `title`, as in `"album":{}`, is the tracks that have no album.
+- `bitrate` is in kbit/s.
 - `library/search` wants every word in the title, the artist or the album. Case and
   accents don't matter.
 - A field that a track doesn't have is missing.
