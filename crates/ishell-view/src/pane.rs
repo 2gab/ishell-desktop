@@ -66,7 +66,7 @@ pub fn field(key: &str, value: impl IntoIterator<Item = Span>) -> Line {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::text::tests::LOOK;
+    use crate::text::tests::{LOOK, assert_inside};
 
     #[test]
     fn the_background_stays_inside_the_border() {
@@ -80,11 +80,6 @@ mod tests {
             panic!("{lines:?}");
         };
         assert!(top.iter().chain(bottom).all(|span| span.bg.is_none()));
-        let [left, inside @ .., right] = &row[..] else {
-            panic!("{row:?}");
-        };
-        assert_eq!((left.bg, right.bg), (None, None));
-        assert_eq!((&*left.text, &*right.text), ("│", "│"));
-        assert!(inside.iter().all(|span| span.bg == Some(Token::Panel)));
+        assert_inside(row);
     }
 }

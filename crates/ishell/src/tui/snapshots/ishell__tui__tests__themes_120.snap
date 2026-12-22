@@ -13,7 +13,7 @@ expression: "bench.snapshot(120, 36)"
 |  └───────────────────────────────────────────────────────┘  │ time     78h 2min                                     │  |
 |                                                             └───────────────────────────────────────────────────────┘  |
 |                                                                                                                        |
-|                                      theme                                       ✕                                     |
+|                                    ▐ theme                                       ✕▌                                    |
 |                                    │ ›                                            │                                    |
 |                                    │  ishell                        ●             │                                    |
 |                                    │  tokyonight                                  │                                    |
@@ -50,20 +50,20 @@ hhgjlllljjjjjnjmmmmjmjmmmmjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjghhgjlllllljjjmmmmjjjj
 hhggggggggggggggggggggggggggggggggggggggggggggggggggggggggghhgjlllljjjjjmmmjmmmmjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjghh
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhggggggggggggggggggggggggggggggggggggggggggggggggggggggggghh
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhoopppppooooooooooooooooooooooooooooooooooooooopohhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhqrqrorrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrqhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhqrsttttttssssssrruuvvwwooxxyysssstssssssssssssrqhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhqrrzzzzzzzzzzrrAABBCCDDEEFFGGHHrrrrrrrrrrrrrrrrqhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhqrrzzzzzzzrrrrrIIJJKKLLMMNNOOPPrrrrrrrrrrrrrrrrqhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhqrrzzzzzzzzzzrrQQRRSSTTUUVVWWXXrrrrrrrrrrrrrrrrqhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhqrrzzzzrrrrrrrrYYZZΑΑΒΒΓΓΔΔΕΕΖΖrrrrrrrrrrrrrrrrqhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhqrrzzzzzzzrrrrrΗΗΘΘΙΙΚΚΛΛΜΜΝΝΞΞrrrrrrrrrrrrrrrrqhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhqrrzzzzzzrrrrrrΟΟΠΠΡΡΣΣΤΤΥΥΦΦΣΣrrrrrrrrrrrrrrrrqhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhqrrzzzzzzzzzrrrΧΧΨΨΩΩααββγγδδεεrrrrrrrrrrrrrrrrqhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhqrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrqhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhqrqqrqqqqqqqqqrrζζζζrζζζζζζζrrrrrrrrrrrrrrrrrrrqhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhqrηrηηηηrηηηηηηηηηηηηrrrrrrrrrrrrrrrrrrrrrrrrrrqhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhopqqqqqpppppppppppppppppppppppppppppppppppppppqohhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhorsrprrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrohhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhortuuuuuuttttttrrvvwwxxppyyzzttttuttttttttttttrohhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhorrAAAAAAAAAArrBBCCDDEEFFGGHHIIrrrrrrrrrrrrrrrrohhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhorrAAAAAAArrrrrJJKKLLMMNNOOPPQQrrrrrrrrrrrrrrrrohhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhorrAAAAAAAAAArrRRSSTTUUVVWWXXYYrrrrrrrrrrrrrrrrohhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhorrAAAArrrrrrrrZZΑΑΒΒΓΓΔΔΕΕΖΖΗΗrrrrrrrrrrrrrrrrohhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhorrAAAAAAArrrrrΘΘΙΙΚΚΛΛΜΜΝΝΞΞΟΟrrrrrrrrrrrrrrrrohhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhorrAAAAAArrrrrrΠΠΡΡΣΣΤΤΥΥΦΦΧΧΤΤrrrrrrrrrrrrrrrrohhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhorrAAAAAAAAArrrΨΨΩΩααββγγδδεεζζrrrrrrrrrrrrrrrrohhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhorrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrohhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhorssrsssssssssrrηηηηrηηηηηηηrrrrrrrrrrrrrrrrrrrohhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhorθrθθθθrθθθθθθθθθθθθrrrrrrrrrrrrrrrrrrrrrrrrrrohhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhoooooooooooooooooooooooooooooooooooooooooooooooohhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
@@ -73,7 +73,7 @@ hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-θιιιιθκabbbbaλμνμξξξξξξξξομπcρcρρρρcρρρcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccπμςμσσσσσσσμσμσσσσσμ
+ικκκκιλabbbbaμνξνοοοοοοοοπνρcςcςςςςcςςςcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccρνσντττττττντντττττν
 ceceeeceeeeecccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccceceeeeeeecececeeeeec
 
 a — on #154a47
@@ -90,84 +90,85 @@ k #154a47 on #0b1015 bold
 l #303940 on #0b1015
 m #474f54 on #0b1015
 n #154a47 on #0b1015
-o — on #2dd4bf
-p #0f1419 on #2dd4bf bold
-q #2dd4bf on #0f1419
+o #2dd4bf on #0a0f14
+p — on #2dd4bf
+q #0f1419 on #2dd4bf bold
 r — on #0f1419
-s — on #f5c26b
-t #0f1419 on #f5c26b
-u — on #26323c
-v — on #8a9ba6
-w — on #d6e4ea
-x — on #22d3ee
-y — on #1e8a9a
-z #d6e4ea on #0f1419
-A — on #1a1b26
-B — on #414868
-C — on #a9b1d6
-D — on #c0caf5
-E — on #7aa2f7
-F — on #bb9af7
-G — on #9ece6a
-H — on #e0af68
-I — on #282828
-J — on #504945
-K — on #a89984
-L — on #ebdbb2
-M — on #fe8019
-N — on #fabd2f
-O — on #b8bb26
-P — on #8ec07c
-Q — on #1e1e2e
-R — on #45475a
-S — on #9399b2
-T — on #cdd6f4
-U — on #cba6f7
-V — on #89b4fa
-W — on #a6e3a1
-X — on #f9e2af
-Y — on #3b4252
-Z — on #4c566a
-Α — on #d8dee9
-Β — on #eceff4
-Γ — on #88c0d0
-Δ — on #8fbcbb
-Ε — on #5e81ac
-Ζ — on #ebcb8b
-Η — on #21222c
-Θ — on #44475a
-Ι — on #a4aac6
-Κ — on #f8f8f2
-Λ — on #bd93f9
-Μ — on #8be9fd
-Ν — on #6272a4
-Ξ — on #f1fa8c
-Ο — on #061206
-Π — on #0f2a12
-Ρ — on #5fbf6f
-Σ — on #b6f5c0
-Τ — on #00ff41
-Υ — on #22b14c
-Φ — on #008f11
-Χ — on #1c1620
-Ψ — on #2c2534
-Ω — on #a3907c
-α — on #d9cbbb
-β — on #c99a2e
-γ — on #8ca3c7
-δ — on #8a6b24
-ε — on #3d3454
-ζ #8a9ba6 on #0f1419
-η #5c6b75 on #0f1419
-θ — on #0e2329
-ι #474f54 on #0e2329
-κ #0e2329 on #154a47
-λ #154a47 on #0f151a
-μ — on #0f151a
-ν #232b31 on #0f151a
-ξ #2f5242 on #0f151a italic
-ο #523620 on #0f151a
-π #0f151a on #0c1116
-ρ #523620 on #0c1116
-ς #2f5242 on #0f151a
-σ #474f54 on #0f151a
+s #2dd4bf on #0f1419
+t — on #f5c26b
+u #0f1419 on #f5c26b
+v — on #26323c
+w — on #8a9ba6
+x — on #d6e4ea
+y — on #22d3ee
+z — on #1e8a9a
+A #d6e4ea on #0f1419
+B — on #1a1b26
+C — on #414868
+D — on #a9b1d6
+E — on #c0caf5
+F — on #7aa2f7
+G — on #bb9af7
+H — on #9ece6a
+I — on #e0af68
+J — on #282828
+K — on #504945
+L — on #a89984
+M — on #ebdbb2
+N — on #fe8019
+O — on #fabd2f
+P — on #b8bb26
+Q — on #8ec07c
+R — on #1e1e2e
+S — on #45475a
+T — on #9399b2
+U — on #cdd6f4
+V — on #cba6f7
+W — on #89b4fa
+X — on #a6e3a1
+Y — on #f9e2af
+Z — on #3b4252
+Α — on #4c566a
+Β — on #d8dee9
+Γ — on #eceff4
+Δ — on #88c0d0
+Ε — on #8fbcbb
+Ζ — on #5e81ac
+Η — on #ebcb8b
+Θ — on #21222c
+Ι — on #44475a
+Κ — on #a4aac6
+Λ — on #f8f8f2
+Μ — on #bd93f9
+Ν — on #8be9fd
+Ξ — on #6272a4
+Ο — on #f1fa8c
+Π — on #061206
+Ρ — on #0f2a12
+Σ — on #5fbf6f
+Τ — on #b6f5c0
+Υ — on #00ff41
+Φ — on #22b14c
+Χ — on #008f11
+Ψ — on #1c1620
+Ω — on #2c2534
+α — on #a3907c
+β — on #d9cbbb
+γ — on #c99a2e
+δ — on #8ca3c7
+ε — on #8a6b24
+ζ — on #3d3454
+η #8a9ba6 on #0f1419
+θ #5c6b75 on #0f1419
+ι — on #0e2329
+κ #474f54 on #0e2329
+λ #0e2329 on #154a47
+μ #154a47 on #0f151a
+ν — on #0f151a
+ξ #232b31 on #0f151a
+ο #2f5242 on #0f151a italic
+π #523620 on #0f151a
+ρ #0f151a on #0c1116
+ς #523620 on #0c1116
+σ #2f5242 on #0f151a
+τ #474f54 on #0f151a

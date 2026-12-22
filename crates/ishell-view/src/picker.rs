@@ -137,23 +137,30 @@ impl Picker {
         let border = |text: &str| span(text, Token::Accent);
         // A border, a space, the content, and the same on the other side.
         let inside = width - 4;
+        // As in the panes, the border has no background: it would show on the other side of
+        // the line.
         let framed = |line: Line| {
-            let mut row = vec![border(glyphs.vertical()), border(" ")];
+            let space = || span(" ", Token::Fg).on(Token::PanelOpaque);
+            let mut row = vec![border(glyphs.vertical()), space()];
             row.extend(look.fill(line, inside, Token::PanelOpaque));
-            row.extend([border(" "), border(glyphs.vertical())]);
-            look.fill(row, width, Token::PanelOpaque)
+            row.extend([space(), border(glyphs.vertical())]);
+            row
         };
 
         let on_title = |text: String| span(text, Token::PanelOpaque).bold();
-        let close = format!("{} ", glyphs.close());
+        let close = glyphs.close().to_owned();
         let title = look.fit(&self.title, inside.saturating_sub(2));
         let title = look.ends(
-            &[on_title(format!("  {title}"))],
+            &[on_title(format!(" {title}"))],
             &[on_title(close)],
-            width,
+            width - 2,
             0,
         );
-        let mut lines = vec![look.fill(title.unwrap_or_default(), width, Token::Accent)];
+        let [left, right] = glyphs.bar_ends().map(border);
+        let mut bar = vec![left];
+        bar.extend(look.fill(title.unwrap_or_default(), width - 2, Token::Accent));
+        bar.push(right);
+        let mut lines = vec![bar];
 
         let typing = Typing {
             before: self.filter.clone(),
@@ -209,7 +216,7 @@ impl Picker {
         }
         let [_, _, left, right] = glyphs.corners();
         let bottom = format!("{left}{}{right}", glyphs.horizontal().repeat(width - 2));
-        lines.push(look.fill(vec![border(&bottom)], width, Token::PanelOpaque));
+        lines.push(vec![border(&bottom)]);
         lines
     }
 }
@@ -247,7 +254,7 @@ fn thumb(rows: usize, total: usize, start: usize) -> std::ops::Range<usize> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::text::tests::{LOOK, plain};
+    use crate::text::tests::{LOOK, assert_inside, plain};
 
     fn many(count: usize) -> Picker {
         let entry = |number| Entry {
@@ -284,6 +291,29 @@ mod tests {
             }
             picker.step(-100);
             assert!(rows(&picker, height).join("\n").contains("item 00"));
+        }
+    }
+
+    #[test]
+    fn the_background_stays_inside_the_border() {
+        let mut nothing = many(3);
+        nothing.insert("x");
+        let themes = Theme::all().iter().map(|theme| Entry {
+            label: theme.name.to_owned(),
+            sample: Some(theme),
+            ..Entry::default()
+        });
+        let themes = Picker::new("theme", themes.collect());
+        // With and without a scroll bar, a footer, entries and samples.
+        for picker in [many(57), many(3), nothing, themes] {
+            for height in [8, 30] {
+                let drawn = picker.draw(60, height, &LOOK);
+                let lines: Vec<_> = drawn.into_iter().map(|placed| placed.line).collect();
+                let (bottom, rows) = lines.split_last().unwrap();
+                assert!(rows.len() > 2);
+                assert!(bottom.iter().all(|span| span.bg.is_none()));
+                rows.iter().for_each(|row| assert_inside(row));
+            }
         }
     }
 

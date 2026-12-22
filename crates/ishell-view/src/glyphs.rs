@@ -96,6 +96,16 @@ impl Glyphs {
         self.pick("█", "#")
     }
 
+    /// The ends of a bar that is the top of a box: they start and end in the middle of the
+    /// cell, where the lines of the border are.
+    pub fn bar_ends(self) -> [&'static str; 2] {
+        if self == Self::Ascii {
+            ["|"; 2]
+        } else {
+            ["▐", "▌"]
+        }
+    }
+
     pub fn horizontal(self) -> &'static str {
         self.pick("─", "-")
     }

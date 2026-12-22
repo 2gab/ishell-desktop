@@ -166,6 +166,18 @@ pub(crate) mod tests {
         line.iter().map(|span| span.text.as_str()).collect()
     }
 
+    /// The first and the last cell are the border, with no background, and everything
+    /// between them has one.
+    pub(crate) fn assert_inside(row: &[Span]) {
+        let [left, inside @ .., right] = row else {
+            panic!("{row:?}");
+        };
+        for border in [left, right] {
+            assert_eq!((border.bg, measure(&border.text)), (None, 1), "{row:?}");
+        }
+        assert!(inside.iter().all(|span| span.bg.is_some()), "{row:?}");
+    }
+
     #[test]
     fn a_text_that_does_not_fit_ends_in_an_ellipsis() {
         assert_eq!(LOOK.fit("Farol Aceso", 11), "Farol Aceso");

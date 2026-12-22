@@ -2,7 +2,7 @@
 source: crates/ishell/src/tui/tests.rs
 expression: "bench.snapshot(90, 24)"
 ---
-| 1 h  help                                                                          ✕ 72% |
+| 1 h▐ help                                                                          ✕▌72% |
 |    │ ›                                                                              │    |
 | ┌─ │  :home           abre a home                                                 █ │─┐  |
 | │ F│  :player         abre o player                                               █ │ │  |
@@ -27,51 +27,57 @@ expression: "bench.snapshot(90, 24)"
 | 2ga│ = :home                                                                        │cal |
 | : h└────────────────────────────────────────────────────────────────────────────────┘uda |
 
-ababccddddccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccdceeef
-gggghihiciiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihgggg
-gjjghiklllllkkkkkkkkkkkllllklkllllkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkihihjjgg
-gjmnhiioooooooiiiiiiiiippppipippppppiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihihmjgg
-gjmqhiioooooooooiiiiiiippppipippppppppiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihihmjgg
-gjmqhiiooooooooiiiiiiiippppipippppppppppiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihihmjgg
-gjmqhiioooooooiiiiiiiiippppipipppppiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihihmjgg
-gjjjhiiooooooooiiiiiiiippppipipppppppiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihihmjgg
-gggghiiooooooiiiiiiiiiippppppppppppippippppppppipppppippppppippppippippppipppippppirihjjgg
-gggghiioooooooiiiiiiiiippppipippppppppppppiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiirihgggg
-gggghiiooiiiiiiiiiiiiiipppppippppipipppppippipppppipppppipipppppppppipipippppppippirihgggg
-gggghiioooooiiiiiiiiiiipppppipppippippppippippppippppppppppppippppipppiiiiiiiiiiiiirihgggg
-gggghiiooooooiiiiiiiiiipppppiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiirihgggg
-gggghiioooooooiiiiiiiiippppippipppppiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiirihgggg
-gggghiioooooiiiiiiiiiiippppipipppppippippppppippipppppiiiiiiiiiiiiiiiiiiiiiiiiiiiiirihgggg
-gggghiioooooiiiiiiiiiiipppppppipppppiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiirihgggg
-gggghiioooooiiiiiiiiiiipppppippppppppiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiirihgggg
-gggghiioooooiiiiiiiiiiipppippppippipppppippippppppipppipipppipppppppipippppppiiiiiirihgggg
-gggghiiooooiiiiiiiiiiiippppppippipppppppippipipippppippipippipppppipippppppipipppiirihgggg
-gggghiioooooooiiiiiiiiippppipippppppppppippppppppppipppppipppipppppiiiiiiiiiiiiiiiirihgggg
-gggghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihgggg
-gggghihhihhhhhhhhhiippppipppppppiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihgggg
-sttthiuiuuuuuiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihvvvw
-fefehhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhheeef
+ababcdeeeeddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddefgggh
+iiiijklkdkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjiiii
+immijknooooonnnnnnnnnnnoooononoooonnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnklkjmmii
+impqrkkssssssskkkkkkkkkttttktkttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkklkrpmii
+impurkkssssssssskkkkkkkttttktkttttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkklkrpmii
+impurkksssssssskkkkkkkkttttktkttttttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkklkrpmii
+impurkkssssssskkkkkkkkkttttktktttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkklkrpmii
+immmjkksssssssskkkkkkkkttttktktttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkklkrpmii
+iiiijkksssssskkkkkkkkkkttttttttttttkttkttttttttktttttkttttttkttttkttkttttktttkttttkvkjmmii
+iiiijkkssssssskkkkkkkkkttttktkttttttttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkvkjiiii
+iiiijkksskkkkkkkkkkkkkktttttkttttktktttttkttktttttktttttktktttttttttktktkttttttkttkvkjiiii
+iiiijkkssssskkkkkkkkkkktttttktttkttkttttkttkttttkttttttttttttkttttktttkkkkkkkkkkkkkvkjiiii
+iiiijkksssssskkkkkkkkkktttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkvkjiiii
+iiiijkkssssssskkkkkkkkkttttkttktttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkvkjiiii
+iiiijkkssssskkkkkkkkkkkttttktktttttkttkttttttkttktttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkvkjiiii
+iiiijkkssssskkkkkkkkkkktttttttktttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkvkjiiii
+iiiijkkssssskkkkkkkkkkktttttkttttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkvkjiiii
+iiiijkkssssskkkkkkkkkkktttkttttkttktttttkttkttttttktttktktttktttttttktkttttttkkkkkkvkjiiii
+iiiijkksssskkkkkkkkkkkkttttttkttktttttttkttktktkttttkttktkttktttttktkttttttktktttkkvkjiiii
+iiiijkkssssssskkkkkkkkkttttktkttttttttttkttttttttttktttttktttktttttkkkkkkkkkkkkkkkkvkjiiii
+iiiijkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjiiii
+iiiijkllklllllllllkkttttktttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjiiii
+wxxxykzkzzzzzkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkABBBC
+hghgffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgggh
 
 a — on #154a47
 b #0a0f14 on #154a47 bold
-c — on #2dd4bf
-d #0f1419 on #2dd4bf bold
-e #303940 on #0c1116
-f — on #0c1116
-g — on #0a0f14
-h #2dd4bf on #0f1419
-i — on #0f1419
-j #121a20 on #0a0f14
-k — on #f5c26b
-l #0f1419 on #f5c26b
-m — on #0b1015
-n #154a47 on #0b1015 bold
-o #d6e4ea on #0f1419
-p #8a9ba6 on #0f1419
-q #303940 on #0b1015
-r #1a2229 on #0f1419
-s — on #0e2329
-t #474f54 on #0e2329
-u #5c6b75 on #0f1419
-v #474f54 on #0f151a
-w — on #0f151a
+c #2dd4bf on #154a47
+d — on #2dd4bf
+e #0f1419 on #2dd4bf bold
+f #2dd4bf on #0c1116
+g #303940 on #0c1116
+h — on #0c1116
+i — on #0a0f14
+j #2dd4bf on #0a0f14
+k — on #0f1419
+l #2dd4bf on #0f1419
+m #121a20 on #0a0f14
+n — on #f5c26b
+o #0f1419 on #f5c26b
+p — on #0b1015
+q #154a47 on #0b1015 bold
+r #2dd4bf on #0b1015
+s #d6e4ea on #0f1419
+t #8a9ba6 on #0f1419
+u #303940 on #0b1015
+v #1a2229 on #0f1419
+w — on #0e2329
+x #474f54 on #0e2329
+y #2dd4bf on #0e2329
+z #5c6b75 on #0f1419
+A #2dd4bf on #0f151a
+B #474f54 on #0f151a
+C — on #0f151a
