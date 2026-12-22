@@ -501,7 +501,7 @@ fn a_scan_is_a_job_with_progress() {
             ),
             News::Library(_) => {}
             News::Echo(echo) => break echo,
-            News::Player(_) | News::Config(_) => unreachable!("the library only has its own news"),
+            _ => unreachable!("the library only has its own news"),
         }
     };
     let run = |percent| vec![(1, JobState::Run, percent)];

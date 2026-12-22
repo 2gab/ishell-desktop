@@ -119,6 +119,8 @@ impl Fixture {
     fn state(&self) -> PlayerState {
         match self.next() {
             News::Player(state) => state,
+            // What follows it is what matters here.
+            News::Ended => self.state(),
             News::Echo(echo) => panic!("{echo:?}"),
             _ => unreachable!(),
         }
@@ -470,8 +472,9 @@ fn a_position_that_goes_as_expected_is_not() {
     player.shut_down(PATIENCE);
     let states: Vec<_> = news
         .try_iter()
-        .map(|news| match news {
-            News::Player(state) => (state.playing, state.stopped),
+        .filter_map(|news| match news {
+            News::Player(state) => Some((state.playing, state.stopped)),
+            News::Ended => None,
             _ => panic!("only states"),
         })
         .collect();
@@ -514,4 +517,33 @@ fn a_bug_is_an_error_and_not_the_end() {
     player.load(item("x"), PathBuf::new()).unwrap();
     assert_eq!(player.play(), Err(Error::NoAnswer));
     assert_eq!(player.seek(7, false), Ok(0));
+}
+
+#[test]
+fn it_says_once_that_the_track_ended_and_only_if_nothing_came_after() {
+    let fixture = Fixture::with("wav");
+    let end = || {
+        fixture.player.play().unwrap();
+        fixture.hear_the_rest();
+        while !matches!(fixture.next(), News::Ended) {}
+    };
+    end();
+    assert_eq!(fixture.player.take_ended(), Ok(true));
+    assert_eq!(fixture.player.take_ended(), Ok(false));
+    for after in [Player::stop, Player::play] {
+        end();
+        after(&fixture.player).unwrap();
+        assert_eq!(fixture.player.take_ended(), Ok(false));
+    }
+}
+
+#[test]
+fn unloaded_it_has_nothing_to_play() {
+    let fixture = Fixture::with("wav");
+    fixture.player.unload().unwrap();
+    assert_eq!(fixture.state().item, None);
+    assert_eq!(fixture.player.play(), Err(Error::NothingLoaded));
+    fixture.player.set_modes(Repeat::All, true).unwrap();
+    let state = fixture.state();
+    assert_eq!((state.repeat, state.shuffle), (Repeat::All, true));
 }

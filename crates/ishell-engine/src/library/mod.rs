@@ -16,7 +16,7 @@ pub mod tags;
 pub(crate) mod testing;
 #[cfg(test)]
 mod tests;
-mod watch;
+pub(crate) mod watch;
 
 use std::fs;
 use std::io::ErrorKind;
@@ -27,10 +27,14 @@ use std::thread;
 use std::time::Duration;
 
 use ishell_core::library::{
-    Library as Index, LibraryError, SourceDescriptor, SourceKind, SourceRow, TrackRow,
+    Library as Index, LibraryError, RelinkReason, SourceDescriptor, SourceKind, SourceRow, TrackRow,
 };
+use ishell_core::playlist::SqlitePlaylistStore;
 use ishell_proto::event::{Echo, Job, JobState, Level, LibraryState};
-use ishell_proto::library::{Album, Artist, Counts, Folder, Listing, Page, Track};
+use ishell_proto::library::{
+    Album, Artist, Candidate, Candidates, Counts, Folder, Listing, MissingTrack, Page, Reason,
+    Track,
+};
 
 use crate::jobs::{JobList, Owner};
 use crate::{Listener, News};
@@ -135,7 +139,7 @@ impl Library {
         Self::open_with(database, home, watch::QUIET, read, Some(details), news)
     }
 
-    fn open_with(
+    pub(crate) fn open_with(
         database: &Path,
         home: Option<PathBuf>,
         quiet: Duration,
@@ -195,6 +199,11 @@ impl Library {
     /// The list that has the jobs of the library, for whoever has others.
     pub fn jobs(&self) -> Arc<JobList> {
         Arc::clone(&self.shared.list)
+    }
+
+    /// The playlists, which are in the same database.
+    pub(crate) fn playlists(&self) -> SqlitePlaylistStore {
+        SqlitePlaylistStore::new(self.shared.index.shared_connection())
     }
 
     /// Looks for new, changed and deleted files. `asked` is whether someone wants to
@@ -399,6 +408,63 @@ impl Library {
             .find(|path| path.is_file())
             .ok_or(Error::TrackUnavailable)?;
         Ok((track(&row), path))
+    }
+}
+
+impl Library {
+    /// The tracks that the queue, the playlists and the history have, and that are gone.
+    pub fn missing(&self, page: Page) -> Result<Listing<MissingTrack>, Error> {
+        let missing = self.shared.index.missing_tracks()?;
+        Ok(page.of(missing.into_iter().map(|track| MissingTrack {
+            identity_id: track.identity_id,
+            title: track.title,
+            artist: track.artist,
+            album: track.album,
+            duration_ms: track.duration_ms.map(unsigned),
+            place: track.place,
+            in_queue: track.in_queue,
+            playlists: track.playlists,
+            plays: track.plays,
+            candidates: track.candidates,
+        })))
+    }
+
+    /// The tracks that a missing one may be now, the most likely first.
+    pub fn candidates(&self, identity_id: &str) -> Result<Candidates, Error> {
+        let index = &self.shared.index;
+        let mut candidates = Vec::new();
+        for found in index.relink_candidates(identity_id)? {
+            let path = index
+                .locations(&found.track.id)?
+                .iter()
+                .find_map(|location| rules::file_path(&location.uri))
+                .map(|path| path.to_string_lossy().into_owned());
+            candidates.push(Candidate {
+                track: track(&found.track),
+                path,
+                reason: match found.reason {
+                    RelinkReason::Mbid => Reason::Mbid,
+                    RelinkReason::AudioHash => Reason::AudioHash,
+                    RelinkReason::Tags => Reason::Tags,
+                    RelinkReason::Place => Reason::Place,
+                    RelinkReason::Title => Reason::Title,
+                    RelinkReason::FileName => Reason::FileName,
+                },
+            });
+        }
+        Ok(Candidates { candidates })
+    }
+
+    /// Makes the missing track be this one wherever it appears, in old commits too.
+    /// Answers the new one. If it was the wrong one, it can be done again.
+    pub fn relink(&self, identity_id: &str, recording_id: &str) -> Result<Track, Error> {
+        let index = &self.shared.index;
+        let row = index.track(recording_id)?.ok_or(Error::UnknownTrack)?;
+        index.relink(identity_id, recording_id).map_err(|error| {
+            tracing::error!(%error, "could not relink");
+            Error::CannotRelink
+        })?;
+        Ok(track(&row))
     }
 }
 

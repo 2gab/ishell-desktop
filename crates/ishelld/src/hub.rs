@@ -10,15 +10,18 @@ use std::time::Instant;
 
 use ishell_engine::News;
 use ishell_proto::event::{
-    ConfigState, Echo, Event, JobsState, LibraryState, PlayerState, Rev, Topic,
+    ConfigState, Echo, Event, JobsState, LibraryState, PlayerState, PlaylistState, QueueState, Rev,
+    Topic,
 };
 use ishell_proto::jsonrpc::Message;
 use ishell_proto::method::{DaemonState, StateGetResult};
 use tokio::sync::{mpsc, watch};
 
 /// The topics this version has.
-pub const TOPICS: [Topic; 5] = [
+pub const TOPICS: [Topic; 7] = [
     Topic::Player,
+    Topic::Queue,
+    Topic::Playlist,
     Topic::Library,
     Topic::Jobs,
     Topic::Config,
@@ -40,6 +43,8 @@ struct State {
     echo_rev: u64,
     echo: Option<Echo>,
     player: Rev<PlayerState>,
+    queue: Rev<QueueState>,
+    playlist: Rev<PlaylistState>,
     library: Rev<LibraryState>,
     jobs: Rev<JobsState>,
     config: Rev<ConfigState>,
@@ -97,6 +102,9 @@ impl Hub {
         let mut state = self.state();
         let event = match news {
             News::Player(new) => Event::Player(state.player.next(new)),
+            News::Ended => return,
+            News::Queue(new) => Event::Queue(state.queue.next(new)),
+            News::Playlist(new) => Event::Playlist(state.playlist.next(new)),
             News::Library(new) => Event::Library(state.library.next(new)),
             News::Jobs(new) => Event::Jobs(state.jobs.next(new)),
             News::Config(new) => Event::Config(state.config.next(new)),
@@ -133,6 +141,12 @@ impl Hub {
         if topics.contains(&Topic::Player) {
             result.player = Some(state.player.clone());
         }
+        if topics.contains(&Topic::Queue) {
+            result.queue = Some(state.queue.clone());
+        }
+        if topics.contains(&Topic::Playlist) {
+            result.playlist = Some(state.playlist.clone());
+        }
         if topics.contains(&Topic::Library) {
             result.library = Some(state.library.clone());
         }
@@ -157,6 +171,8 @@ impl State {
         match topic {
             Topic::Echo => self.echo_rev,
             Topic::Player => self.player.rev,
+            Topic::Queue => self.queue.rev,
+            Topic::Playlist => self.playlist.rev,
             Topic::Library => self.library.rev,
             Topic::Jobs => self.jobs.rev,
             Topic::Config => self.config.rev,

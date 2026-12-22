@@ -10,13 +10,20 @@ pub mod config;
 pub mod jobs;
 pub mod library;
 pub mod player;
+pub mod queue;
 
-use ishell_proto::event::{ConfigState, Echo, JobsState, LibraryState, PlayerState};
+use ishell_proto::event::{
+    ConfigState, Echo, JobsState, LibraryState, PlayerState, PlaylistState, QueueState,
+};
 
 /// What changed, for whoever is following. It is told from other threads, in the order
 /// things happen, and must not call back whoever tells it.
 pub enum News {
     Player(PlayerState),
+    /// The track played to the end. It is for the queue, and not for the clients.
+    Ended,
+    Queue(QueueState),
+    Playlist(PlaylistState),
     Jobs(JobsState),
     Library(LibraryState),
     Config(ConfigState),

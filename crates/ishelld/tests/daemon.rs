@@ -174,7 +174,7 @@ impl Client {
             json!({
                 "effects": ["pure", "playback", "read-file", "write-queue", "write-library",
                     "write-file", "network"],
-                "topics": ["player", "library", "echo", "jobs", "config"],
+                "topics": ["player", "queue", "playlist", "library", "echo", "jobs", "config"],
             }),
         )
     }
@@ -262,7 +262,9 @@ fn initialize_comes_first_and_only_once() {
     // Only what this version has.
     let effects = result["capabilities"]["effects"].as_array().unwrap();
     assert!(!effects.contains(&json!("network")));
-    let topics = json!(["player", "library", "echo", "jobs", "config"]);
+    let topics = json!([
+        "player", "queue", "playlist", "library", "echo", "jobs", "config"
+    ]);
     assert_eq!(result["capabilities"]["topics"], topics);
     assert_eq!(client.initialize().unwrap_err()["code"], -32600);
 }

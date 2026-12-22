@@ -32,6 +32,7 @@ pub enum Error {
     UnknownTrack,
     /// None of its files is there now.
     TrackUnavailable,
+    CannotRelink,
     Database(String),
     Thread(String),
 }
@@ -64,6 +65,7 @@ impl fmt::Display for Error {
             Self::NotKillable(number) => write!(f, "job {number} não pode ser parado"),
             Self::UnknownTrack => IshellError::UnknownTrack.fmt(f),
             Self::TrackUnavailable => f.write_str("faixa indisponível"),
+            Self::CannotRelink => f.write_str("relink · não foi possível religar"),
             Self::Database(detail) => IshellError::Database(detail.clone()).fmt(f),
             Self::Thread(reason) => write!(f, "não deu para criar uma thread: {reason}"),
         }
