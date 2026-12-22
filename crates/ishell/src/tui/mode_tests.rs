@@ -1,0 +1,479 @@
+// SPDX-FileCopyrightText: 2026 Gabriel da Silva
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! The library and the playlist, with a daemon that answers from a small world of its own.
+
+use ratatui::crossterm::event::KeyCode;
+use serde_json::{Value, json};
+
+use super::tests::Bench;
+
+const DAY: u64 = 24 * 60 * 60 * 1000;
+
+/// The date of what happened so many days before the screens of [`Bench`].
+fn days_ago(days: u64) -> u64 {
+    super::tests::NOW - days * DAY
+}
+
+fn track(id: &str, title: &str, duration_ms: u64) -> Value {
+    json!({
+        "recording_id": id, "title": title, "artist": "Vela Norte", "album": "Costa Clara",
+        "year": 2019, "duration_ms": duration_ms, "codec": "flac", "bitrate": 912,
+        "added_at_ms": 0,
+    })
+}
+
+fn tracks() -> Vec<Value> {
+    vec![
+        track("r1", "Farol Aceso", 162_000),
+        track("r2", "Maré de Vidro", 215_000),
+        track("r3", "Quando o Vento Vira", 188_000),
+        track("r4", "Sal", 97_000),
+    ]
+}
+
+fn item(id: &str, recording: Option<&str>, title: &str) -> Value {
+    let mut item = json!({
+        "item_id": id, "title": title, "artist": "Vela Norte", "album": "Costa Clara",
+        "duration_ms": 162_000,
+    });
+    match recording {
+        Some(recording) => item["recording_id"] = recording.into(),
+        None => item["identity_id"] = format!("gone-{id}").into(),
+    }
+    item
+}
+
+/// What the daemon answers to a method.
+fn answer(method: &str, params: &Value) -> Option<Value> {
+    let listing = |items: Vec<Value>| json!({"total": items.len(), "items": items});
+    Some(match method {
+        "library/folders" => json!({"folders": [
+            {"number": 1, "path": "/home/ana/music", "tracks": 1204, "available": true},
+        ]}),
+        "library/artists" => listing(vec![
+            json!({"name": "Bruma Lenta", "albums": 2, "tracks": 19}),
+            json!({"name": "Lia Prado", "albums": 1, "tracks": 9}),
+            json!({"name": "Vela Norte", "albums": 3, "tracks": 31}),
+        ]),
+        "library/albums" => listing(vec![
+            json!({"title": "Costa Clara", "year": 2019, "tracks": 4, "duration_ms": 662_000}),
+            json!({"title": "Ilha", "year": 2022, "tracks": 11, "duration_ms": 1}),
+            json!({"tracks": 2, "duration_ms": 1}),
+        ]),
+        "library/tracks" => listing(tracks()),
+        "library/search" => listing(vec![track("r2", "Maré de Vidro", 215_000)]),
+        "library/track" => tracks()[0].clone(),
+        "library/ids" => json!({"recording_ids": ["r1", "r2", "r3", "r4"]}),
+        "history/track" if params["recording_id"] == "r1" => {
+            json!({"plays": 9, "last_played_at_ms": days_ago(2)})
+        }
+        "history/track" => json!({"plays": 0}),
+        "playlist/list" => json!({"playlists": [
+            {"id": "1", "name": "maré", "tracks": 4, "head": "a41c9", "updated_at_ms": 0,
+             "checked_out": true},
+            {"id": "2", "name": "viagem", "tracks": 23, "head": "0be77", "updated_at_ms": 0,
+             "checked_out": false},
+        ]}),
+        "playlist/log" => json!({"commits": [
+            {"id": "a41c9f", "short": "a41c9", "message": "+2 -1", "added": 2, "removed": 1,
+             "created_at_ms": days_ago(2)},
+            {"id": "77d01b", "short": "77d01", "message": "primeira versão", "added": 3,
+             "removed": 0, "created_at_ms": days_ago(65)},
+        ]}),
+        "playlist/diff" => json!({"unchanged": 2, "lines": [
+            {"kind": "added", "title": "Ponte Baixa", "artist": "Lia Prado"},
+            {"kind": "removed", "title": "Sal", "artist": "Vela Norte"},
+        ]}),
+        "library/missing" => listing(vec![
+            json!({"identity_id": "gone-3", "title": "Último Barco", "artist": "Lia Prado",
+                "album": "Ilha", "duration_ms": 149_000,
+                "place": "/home/ana/music/antigas/Lia Prado/Ilha/03 Último Barco.mp3",
+                "in_queue": true, "playlists": 2, "plays": 14, "candidates": 2}),
+            json!({"identity_id": "gone-9", "title": "Neblina", "in_queue": false,
+                "playlists": 1, "plays": 1, "candidates": 0}),
+        ]),
+        "library/candidates" => json!({"candidates": [
+            {"reason": "audio-hash", "path": "/home/ana/music/Lia Prado/Ilha/03 Último Barco.flac",
+             "track": {"recording_id": "r8", "title": "Último Barco", "artist": "Lia Prado",
+                "album": "Ilha", "duration_ms": 149_000, "codec": "flac", "bitrate": 880,
+                "added_at_ms": 0}},
+            {"reason": "title", "path": "/home/ana/music/coletânea/Último Barco.mp3",
+             "track": {"recording_id": "r9", "title": "Último Barco (ao vivo)",
+                "artist": "Lia Prado", "album": "Coletânea", "duration_ms": 171_000,
+                "codec": "mp3", "bitrate": 160, "added_at_ms": 0}},
+        ]}),
+        _ => return None,
+    })
+}
+
+impl Bench {
+    /// Answers what was asked, and what is asked because of the answers. What is left are
+    /// the commands.
+    fn serve(&mut self) -> Vec<Value> {
+        let mut commands = Vec::new();
+        loop {
+            let requests = self.requests();
+            if requests.is_empty() {
+                return commands;
+            }
+            for request in requests {
+                let method = request["method"].as_str().unwrap();
+                match answer(method, &request["params"]) {
+                    Some(result) => self.answer(&request, &result),
+                    None if method == "command/run" => commands.push(request),
+                    None => {}
+                }
+            }
+        }
+    }
+
+    /// Serves, and says the only command there was.
+    fn command(&mut self) -> Value {
+        let mut commands = self.serve();
+        assert_eq!(commands.len(), 1, "{commands:?}");
+        commands.remove(0)["params"].take()
+    }
+
+    fn glyphs(&mut self, glyphs: &str) {
+        let values = json!({"theme": "ishell", "glyphs": glyphs, "nick": "ana"});
+        self.event("config", json!({ "values": values }));
+    }
+
+    /// The third is gone from the library, the second was added, and one was taken out.
+    fn queue(&mut self) {
+        let items = [
+            item("1", Some("r1"), "Farol Aceso"),
+            item("2", Some("r2"), "Maré de Vidro"),
+            item("3", None, "Último Barco"),
+            item("4", Some("r4"), "Sal"),
+        ];
+        let queue = json!({ "items": items });
+        self.event("queue", queue);
+        let playlist = json!({
+            "checked_out": {"id": "1", "name": "maré", "head": "a41c9"}, "dirty": true,
+            "changes": {
+                "added": ["2"],
+                "removed": [{"item_id": "9", "title": "Quando o Vento Vira", "after": "3"}],
+            },
+        });
+        self.event("playlist", playlist);
+        let mut player = json!({
+            "playing": true, "position_ms": 60_000, "at_ms": super::tests::THEN, "volume": 72,
+            "repeat": "off", "shuffle": false,
+        });
+        player["item"] = item("1", Some("r1"), "Farol Aceso");
+        self.event("player", player);
+    }
+
+    /// With nothing in the queue.
+    fn no_queue(&mut self) {
+        self.event("queue", json!({"items": []}));
+        self.event("playlist", json!({"dirty": false}));
+        let player = json!({
+            "playing": false, "stopped": true, "position_ms": 0, "at_ms": 0, "volume": 72,
+            "repeat": "off", "shuffle": false,
+        });
+        self.event("player", player);
+    }
+
+    /// In a mode, with the queue and everything answered.
+    fn at(mode: &str) -> Self {
+        let mut bench = Self::playing();
+        bench.event("jobs", json!({"jobs": []}));
+        bench.queue();
+        bench.keys(mode);
+        assert!(bench.serve().is_empty());
+        bench
+    }
+
+    /// Down to the tracks of an album.
+    fn at_tracks() -> Self {
+        let mut bench = Self::at("4");
+        bench.keys("G");
+        for _ in 0..2 {
+            bench.press(KeyCode::Enter);
+            bench.serve();
+        }
+        bench
+    }
+
+    fn refuse(&mut self, request: &Value, message: &str) {
+        let error = json!({"code": 1, "message": message});
+        self.receive(&json!({"jsonrpc": "2.0", "id": request["id"], "error": error}));
+    }
+}
+
+#[test]
+fn the_modes_in_every_width_and_font() {
+    let library: fn() -> Bench = Bench::at_tracks;
+    let playlist: fn() -> Bench = || Bench::at("3");
+    let no_queue = |bench: &mut Bench| bench.no_queue();
+    let gone = |bench: &mut Bench| bench.keys("jj");
+    let relink = |bench: &mut Bench| {
+        bench.run("relink");
+        bench.serve();
+        bench.press(KeyCode::Enter);
+    };
+    type Scene = (&'static str, fn() -> Bench, fn(&mut Bench));
+    let scenes: [Scene; 7] = [
+        ("library", library, |_| {}),
+        ("library_no_queue", library, no_queue),
+        ("library_relink", library, relink),
+        ("playlist", playlist, |_| {}),
+        ("playlist_no_queue", playlist, no_queue),
+        ("playlist_gone", playlist, gone),
+        ("playlist_relink", playlist, relink),
+    ];
+    for (name, open, change) in scenes {
+        for glyphs in ["unicode", "nerd", "ascii"] {
+            let mut bench = open();
+            bench.glyphs(glyphs);
+            change(&mut bench);
+            bench.serve();
+            for (width, height) in [(90, 24), (120, 36)] {
+                let name = format!("{name}_{glyphs}_{width}");
+                if glyphs == "unicode" {
+                    insta::assert_snapshot!(name, bench.snapshot(width, height));
+                } else {
+                    insta::assert_snapshot!(name, bench.rows(width, height).join("\n"));
+                }
+                if glyphs == "ascii" {
+                    let symbols = bench.rows(width, height).concat();
+                    let symbols = symbols.replace(['·', '…'], "");
+                    let symbols = symbols.replace(char::is_alphabetic, "");
+                    assert!(symbols.is_ascii(), "{symbols}");
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn the_other_lists_of_the_playlist() {
+    let mut bench = Bench::at("3");
+    bench.press(KeyCode::Tab);
+    bench.keys("j");
+    bench.serve();
+    insta::assert_snapshot!("playlist_diff_120", bench.snapshot(120, 36));
+    bench.keys("t");
+    assert_eq!(bench.echo(), "adicionar a…: nada selecionado");
+    bench.press(KeyCode::Enter);
+    let expected = json!({"name": "co", "args": {"target": "viagem", "force": false}});
+    assert_eq!(bench.command(), expected);
+    bench.press(KeyCode::Tab);
+    bench.keys("G");
+    bench.press(KeyCode::Enter);
+    assert_eq!(bench.command()["args"]["target"], "77d01");
+}
+
+#[test]
+fn the_keys_of_the_queue_say_which_item() {
+    let mut bench = Bench::at("3");
+    bench.keys("j");
+    let rev = bench.rev - 2;
+    for (key, name) in [("J", "mv"), ("K", "mv"), ("d", "rm")] {
+        bench.keys(key);
+        let command = bench.command();
+        assert_eq!(command["name"], name);
+        assert_eq!(command["args"]["item_id"], "2");
+        assert_eq!(command["args"]["rev"], rev);
+    }
+    bench.press(KeyCode::Enter);
+    let expected = json!({"name": "play", "args": {"item": {"item_id": "2", "rev": rev}}});
+    assert_eq!(bench.command(), expected);
+    bench.keys("w");
+    assert_eq!(bench.command(), json!({"line": "w"}));
+    // Moved by another interface, it is still the selected one.
+    let items = [
+        item("2", Some("r2"), "Maré de Vidro"),
+        item("1", Some("r1"), "Farol Aceso"),
+    ];
+    bench.event("queue", json!({ "items": items }));
+    bench.keys("d");
+    assert_eq!(bench.command()["args"]["item_id"], "2");
+}
+
+#[test]
+fn the_library_adds_and_plays() {
+    let mut bench = Bench::at_tracks();
+    bench.keys("ja");
+    let add = |ids: &[&str]| json!({"name": "queue add", "args": {"recording_ids": ids}});
+    assert_eq!(bench.command(), add(&["r2"]));
+    bench.press(KeyCode::Enter);
+    let play = bench.command();
+    assert_eq!(play["name"], "library play");
+    assert_eq!(play["args"]["start"], 1);
+    assert_eq!(play["args"]["recording_ids"].as_array().unwrap().len(), 4);
+    // An album has all of its tracks.
+    bench.press(KeyCode::Backspace);
+    bench.keys("a");
+    assert_eq!(bench.command(), add(&["r1", "r2", "r3", "r4"]));
+    bench.run("add-to viagem");
+    let command = bench.command();
+    assert_eq!(command["name"], "add-to");
+    assert_eq!(command["args"]["target"], "viagem");
+}
+
+#[test]
+fn a_playlist_is_chosen_from_a_list() {
+    let mut bench = Bench::at_tracks();
+    bench.keys("t");
+    bench.serve();
+    insta::assert_snapshot!("add_to_90", bench.rows(90, 24).join("\n"));
+    bench.keys("viag");
+    bench.press(KeyCode::Enter);
+    let expected = json!({
+        "name": "add-to", "args": {"target": "viagem", "recording_ids": ["r1"]},
+    });
+    assert_eq!(bench.command(), expected);
+    // A new one is the queue with the track in it.
+    bench.keys("t");
+    bench.serve();
+    bench.press(KeyCode::End);
+    bench.press(KeyCode::Enter);
+    bench.keys("noite");
+    bench.press(KeyCode::Enter);
+    let commands = bench.serve();
+    assert_eq!(commands[0]["params"]["name"], "queue add");
+    assert_eq!(commands[1]["params"], json!({"line": "branch noite"}));
+}
+
+#[test]
+fn what_was_not_saved_is_only_lost_when_confirmed() {
+    let mut bench = Bench::at("3");
+    bench.press(KeyCode::Tab);
+    bench.keys("j");
+    let refused = "E37: fila não salva · :branch <nome> ou !";
+    for confirm in [false, true] {
+        bench.press(KeyCode::Enter);
+        let request = bench.serve().remove(0);
+        bench.refuse(&request, refused);
+        assert!(bench.screen().contains("= :co! viagem"));
+        bench.press(if confirm {
+            KeyCode::Enter
+        } else {
+            KeyCode::Esc
+        });
+        if !confirm {
+            assert!(bench.serve().is_empty());
+            assert_eq!(bench.echo(), refused);
+        }
+    }
+    let expected = json!({
+        "name": "co", "args": {"target": "viagem", "force": true}, "confirm": true,
+    });
+    assert_eq!(bench.command(), expected);
+}
+
+#[test]
+fn a_missing_track_is_relinked() {
+    let mut bench = Bench::at("3");
+    // The one that is gone goes straight to what it may be.
+    bench.keys("jj");
+    bench.press(KeyCode::Enter);
+    bench.serve();
+    assert!(bench.screen().contains("estava em ~/music/antigas"));
+    bench.press(KeyCode::Esc);
+    bench.serve();
+    let screen = bench.screen();
+    assert!(screen.contains("faixas sumidas") && screen.contains("na fila · 2 playlists"));
+    bench.press(KeyCode::Enter);
+    bench.serve();
+    bench.press(KeyCode::Down);
+    bench.press(KeyCode::Enter);
+    let request = bench.serve().remove(0);
+    let args = json!({"identity_id": "gone-3", "recording_id": "r9"});
+    assert_eq!(request["params"]["args"], args);
+    let echo = json!({"echo": {"text": ": relink Último Barco", "level": "ok"}});
+    bench.answer(&request, &echo);
+    // And then what is left.
+    let request = bench.requests().remove(0);
+    assert_eq!(request["method"], "library/missing");
+    bench.answer(&request, &json!({"total": 0, "items": []}));
+    assert_eq!(bench.echo(), ": relink Último Barco");
+    assert!(!bench.screen().contains("faixas sumidas"));
+    bench.run("relink");
+    let request = bench.requests().remove(0);
+    bench.answer(&request, &json!({"total": 0, "items": []}));
+    assert_eq!(bench.echo(), ": relink · nenhuma faixa sumida");
+}
+
+#[test]
+fn a_picker_closes_without_a_daemon() {
+    let mut bench = Bench::at("3");
+    bench.keys("jj");
+    bench.press(KeyCode::Enter);
+    bench.serve();
+    assert!(bench.screen().contains("estava em"));
+    bench.app.lost();
+    bench.press(KeyCode::Esc);
+    assert!(!bench.screen().contains("estava em"));
+}
+
+#[test]
+fn the_filter_is_typed_over_the_echo() {
+    let mut bench = Bench::at("4");
+    bench.keys("/vela");
+    bench.serve();
+    let screen = bench.screen();
+    assert!(!screen.contains("Bruma Lenta") && screen.contains("search"));
+    // The letters are text, and the arrows go through the list.
+    assert!(bench.rows(120, 36).pop().unwrap().starts_with(" /vela"));
+    bench.press(KeyCode::Enter);
+    bench.press(KeyCode::Tab);
+    bench.keys("a");
+    assert_eq!(bench.command()["args"]["recording_ids"], json!(["r2"]));
+    bench.press(KeyCode::Esc);
+    assert!(bench.screen().contains("Bruma Lenta"));
+}
+
+#[test]
+fn what_others_do_is_seen() {
+    let mut bench = Bench::at("3");
+    let items = [item("7", Some("r3"), "Ponte Baixa")];
+    bench.event("queue", json!({ "items": items }));
+    assert!(bench.screen().contains("Ponte Baixa"));
+    // The lists are asked for when something says that they changed, and only then.
+    let methods = |bench: &mut Bench| {
+        let requests = bench.requests();
+        let methods = requests
+            .iter()
+            .map(|r| r["method"].as_str().unwrap().to_owned());
+        // The revisions of the bench skip.
+        let methods = methods.filter(|method| method != "state/get");
+        methods.collect::<Vec<_>>()
+    };
+    assert_eq!(methods(&mut bench), [""; 0]);
+    bench.event("playlist", json!({"dirty": false}));
+    assert_eq!(methods(&mut bench), ["playlist/list", "playlist/log"]);
+    let mut bench = Bench::at_tracks();
+    bench.event("history", json!({"plays": 10}));
+    assert_eq!(methods(&mut bench), ["history/track"]);
+    let job = json!({"number": 4, "kind": "audio hash", "state": "run", "percent": 7,
+        "killable": true});
+    bench.event("jobs", json!({ "jobs": [job] }));
+    assert!(bench.screen().contains("audio hash 7%"));
+    // While one answer is waited for, more events don't ask again.
+    for _ in 0..5 {
+        bench.event("library", json!({"tracks": 1205}));
+    }
+    let asked = methods(&mut bench);
+    let folders = asked.iter().filter(|method| *method == "library/folders");
+    assert_eq!(folders.count(), 1);
+}
+
+#[test]
+fn the_log_and_the_diff_open_the_playlist() {
+    let mut bench = Bench::at("4");
+    bench.run("diff viagem");
+    let request = bench.serve().remove(0);
+    let output = answer("playlist/diff", &Value::Null);
+    let result =
+        json!({"echo": {"text": ": diff viagem +1 -1", "level": "info"}, "output": output});
+    bench.answer(&request, &result);
+    bench.serve();
+    let screen = bench.screen();
+    assert!(screen.contains("diff · maré..viagem"), "{screen}");
+    assert!(screen.contains("+ Ponte Baixa"));
+}

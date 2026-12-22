@@ -1,0 +1,28 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.rows(90, 24).join(\"\\n\")"
+---
+ 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config   🔈 72% 
+                                                                                          
+ ~/music/Vela Norte/Costa Clara                                                           
+ ┌─ albums ────────────────────────────────┐ ┌─ tracks ────────────────────────────────┐  
+ │ • Costa Clara                  4 · 2019 │ │ ▶ Farol Aceso                      2:42 │  
+ │   Ilha            ▐ adicionar a…                                ✕▌             3:35 │  
+ │   unknown album   │ Farol Aceso                                  │             3:08 │  
+ └───────────────────│ Vela Norte · Costa Clara · 2:42              │             1:37 │  
+                     │                                              │──────────────────┘  
+                     │ ›                                            │──────────────────┐  
+                     │  fila (tocar depois)                         │                  │  
+                     │  * maré               4                      │                  │  
+                     │  viagem               23                     │                  │  
+                     │  + nova playlist…                            │──────────────────┘  
+                     │                                              │                     
+                     │ [⏎ escolher]  [esc fechar]                   │                     
+                     │ = :add-to queue                              │                     
+                     └──────────────────────────────────────────────┘                     
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+ 2gab ▶ LIBRARY ▶ ⎇ maré* ▶ ▶                                         ◀ ● ishelld · local 
+ : 4                        t playlist · a fila · ⏎ toca · / filtra · : comando · ? ajuda

@@ -1,0 +1,28 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.rows(width, height).join(\"\\n\")"
+---
+ 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config   🔈 72% 
+                                                                                          
+ ~/music/Vela Norte/Costa Clara                                                           
+ ┌─ albums ────────────────────────────────┐ ┌─ tracks ────────────────────────────────┐  
+ │ • Costa Clara                  4 · 2019 │ │ ▶ Farol Aceso                      2:42 │  
+ │   Ilha                        11 · 2022 │ │   Maré de Vidro                    3:35 │  
+ │   unk▐ relink · Último Barco                                                 ✕▌3:08 │  
+ └──────│ Lia Prado · Ilha · 2:29                                                │1:37 │  
+        │ estava em ~/music/antigas/Lia Prado/Ilha/03 Último Barco.mp3           │─────┘  
+        │                                                                        │─────┐  
+        │  ~/music/Lia Prado/Ilha/03 Último Barco.flac                           │     │  
+        │  flac 880k                                                mesmo áudio  │     │  
+        │  ~/music/coletânea/Último Barco.mp3                                    │     │  
+        │  mp3 160k · 2:51 · Último Barco (ao vivo) · Coletânea    mesmo título  │─────┘  
+        │                                                                        │        
+        │ [⏎ religar]  [esc voltar]                                              │        
+        │ = :relink                                                              │        
+        └────────────────────────────────────────────────────────────────────────┘        
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+ ana  LIBRARY  ⎇ maré*  ▶                                           ● ishelld · local 
+ : relink                   t playlist · a fila · ⏎ toca · / filtra · : comando · ? ajuda

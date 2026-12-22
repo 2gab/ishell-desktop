@@ -4,9 +4,12 @@
 //! The state of the interface. It takes keys and news of the daemon, and answers with the
 //! requests to send: no terminal, no socket and no clock in here.
 
+mod browse;
+mod select;
+
 use std::collections::{BTreeMap, HashMap};
 
-use ishell_proto::command::call::{Call, SetArgs};
+use ishell_proto::command::call::{Call, CheckoutArgs, NameArgs, PlayTracksArgs, SetArgs};
 use ishell_proto::command::parser::{CONFIG_MODE, Command};
 use ishell_proto::command::route::{Route, route};
 use ishell_proto::command::spec::{CommandSpec, commands};
@@ -14,13 +17,16 @@ use ishell_proto::event::{
     Echo, Event, JobState, JobsState, Level, PlayerState, PlaylistState, Topic,
 };
 use ishell_proto::jsonrpc::{Id, Message, Request, Response};
-use ishell_proto::library::Folders;
+use ishell_proto::library::{Candidate, Folders, MissingTrack};
 use ishell_proto::method::{
-    Capabilities, CommandList, CommandRun, CommandRunParams, Empty, LibraryCounts, Method,
-    StateGet, StateGetResult, Subscribe, SubscribeParams, TopicsParams,
+    Capabilities, CommandList, CommandRun, CommandRunParams, Empty, HistoryTrack, LibraryCounts,
+    LibraryTrack, Method, PlaylistList, PlaylistLog, StateGet, StateGetResult, Subscribe,
+    SubscribeParams, TopicsParams,
 };
-use ishell_view::bars::{Connection, Playlist};
+use ishell_proto::playlist::Diff;
+use ishell_view::bars::{Connection, Playlist, Typing};
 use ishell_view::glyphs::Glyphs;
+use ishell_view::library::{Chosen, Level as Shelves};
 use ishell_view::mode::Mode;
 use ishell_view::picker::{Entry, Picker};
 use ishell_view::screen::{Screen, Shell};
@@ -28,15 +34,19 @@ use ishell_view::theme::Theme;
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
 use super::draw::look;
-use super::keymap::{self, Action, Found, Keymap};
+use super::keymap::{self, Action, Found, Keymap, Move};
 use super::line::{CommandLine, History, Motion};
+use browse::Browse;
+use select::Then;
 
 /// What this interface follows, when the daemon has it.
-const TOPICS: [Topic; 6] = [
+const TOPICS: [Topic; 8] = [
     Topic::Player,
+    Topic::Queue,
     Topic::Playlist,
     Topic::Library,
     Topic::Jobs,
+    Topic::History,
     Topic::Config,
     Topic::Echo,
 ];
@@ -47,7 +57,7 @@ const PAGE: isize = 10;
 const NO_DAEMON: &str = "o ishelld não está rodando";
 
 /// What a request was for.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 enum Asked {
     Commands,
     Subscribe,
@@ -56,16 +66,49 @@ enum Asked {
     Run,
     /// The theme that is being shown before it is saved.
     Theme,
+    /// `:co` or `:library play`, which may be refused for what was not saved.
+    Risky(Call),
+    /// `:diff`, and of what.
+    Diff(String),
+    Log,
+    Relink,
+    // What the library shows.
+    Folders,
+    List(Shelves),
+    Found(String),
+    Current,
+    Plays(String),
+    Ids(Then),
+    // What the playlist shows.
+    Playlists,
+    Commits,
+    /// The diff that goes with what is selected.
+    Shown(String),
+    // What the pickers show.
+    AddTo(Chosen),
+    Missing {
+        at: Option<String>,
+        open: bool,
+        after: bool,
+    },
+    Candidates(MissingTrack),
 }
 
 /// What choosing an entry of the open picker does.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 enum Purpose {
     /// Writes the command, to be completed and sent.
     Write,
     Theme,
     /// Only a list to read.
     Read,
+    /// Sends the call, which discards what was not saved.
+    Discard(Call),
+    /// What each entry does with what was chosen. The one that does nothing makes a new
+    /// playlist.
+    AddTo(Chosen, Vec<Option<Then>>),
+    Missing(Vec<MissingTrack>),
+    Candidates(MissingTrack, Vec<Candidate>),
 }
 
 pub struct App {
@@ -79,6 +122,11 @@ pub struct App {
     pending: String,
     commands: Vec<CommandSpec>,
     line: Option<CommandLine>,
+    /// The filter of the list, while it is typed.
+    filtering: Option<CommandLine>,
+    /// What goes in the playlist that is being named in the line.
+    for_branch: Option<Chosen>,
+    browse: Browse,
     history: History,
     purpose: Purpose,
     player: PlayerState,
@@ -95,9 +143,12 @@ pub struct App {
 }
 
 impl App {
-    pub fn new(keymap: Keymap) -> Self {
+    /// `home` is what `~` is in a path.
+    pub fn new(keymap: Keymap, home: Option<String>) -> Self {
+        let mut shell = Shell::default();
+        shell.library.home = home;
         Self {
-            shell: Shell::default(),
+            shell,
             theme: &Theme::all()[0],
             preview: None,
             glyphs: Glyphs::default(),
@@ -105,6 +156,9 @@ impl App {
             pending: String::new(),
             commands: commands().to_vec(),
             line: None,
+            filtering: None,
+            for_branch: None,
+            browse: Browse::default(),
             history: History::default(),
             purpose: Purpose::Read,
             player: PlayerState::default(),
@@ -131,7 +185,12 @@ impl App {
     /// The screen at this instant, in Unix milliseconds.
     pub fn screen(&mut self, width: u16, height: u16, now_ms: u64) -> Screen {
         self.shell.position_ms = self.position(now_ms);
-        self.shell.typing = self.line.as_ref().map(CommandLine::typing);
+        self.shell.now_ms = now_ms;
+        let filter = self.filtering.as_ref().map(|line| Typing {
+            filter: true,
+            ..line.typing()
+        });
+        self.shell.typing = self.line.as_ref().map(CommandLine::typing).or(filter);
         self.shell.modeline.typing = self.line.is_some();
         self.shell
             .draw(width.into(), height.into(), &look(self.glyphs))
@@ -187,6 +246,7 @@ impl App {
         self.ask::<Subscribe>(Asked::Subscribe, &params);
         self.ask_state(self.granted.clone());
         self.ask_counts();
+        self.refresh();
     }
 
     pub fn lost(&mut self) {
@@ -209,10 +269,11 @@ impl App {
         self.requests.clear();
         self.revs.clear();
         self.counts_again = false;
+        self.forget_browse();
         self.player = PlayerState::default();
         let shell = &mut self.shell;
         (shell.player, shell.counts) = (None, None);
-        shell.modeline.scan = None;
+        shell.modeline.job = None;
         shell.modeline.playing = None;
         shell.modeline.playlist = None;
         if self.shell.picker.is_none() {
@@ -220,11 +281,25 @@ impl App {
         }
     }
 
-    fn ask<M: Method>(&mut self, asked: Asked, params: &M::Params) {
+    fn ask<M: Method>(&mut self, asked: Asked, params: &M::Params) -> i64 {
         self.last_id += 1;
         self.asked.insert(self.last_id, asked);
         let request = Request::new::<M>(Id::Number(self.last_id), params);
         self.requests.push(Message::Request(request).to_line());
+        self.last_id
+    }
+
+    /// For what the user asked. Without a daemon, says so.
+    fn ask_or_say<M: Method>(&mut self, asked: Asked, params: &M::Params) {
+        if self.shell.modeline.connection == Connection::Connected {
+            self.ask::<M>(asked, params);
+        } else {
+            self.echo(NO_DAEMON, Level::Error);
+        }
+    }
+
+    fn is_waiting(&self, asked: &Asked) -> bool {
+        self.asked.values().any(|other| other == asked)
     }
 
     fn ask_state(&mut self, topics: Vec<Topic>) {
@@ -232,7 +307,7 @@ impl App {
     }
 
     fn ask_counts(&mut self) {
-        if self.asked.values().any(|asked| *asked == Asked::Counts) {
+        if self.is_waiting(&Asked::Counts) {
             self.counts_again = true;
         } else {
             self.ask::<LibraryCounts>(Asked::Counts, &Empty {});
@@ -251,20 +326,23 @@ impl App {
                 if let Some(Id::Number(id)) = response.id
                     && let Some(asked) = self.asked.remove(&id)
                 {
-                    self.answer(asked, response);
+                    self.answer(id, asked, response);
                 }
             }
             Message::Request(_) => {}
         }
+        self.follow();
     }
 
     fn event(&mut self, event: Event) {
         let topic = event.topic();
         let rev = match &event {
             Event::Player(new) => new.rev,
+            Event::Queue(new) => new.rev,
             Event::Playlist(new) => new.rev,
             Event::Library(new) => new.rev,
             Event::Jobs(new) => new.rev,
+            Event::History(new) => new.rev,
             Event::Config(new) => new.rev,
             Event::Echo(new) => new.rev,
             _ => return,
@@ -280,8 +358,15 @@ impl App {
         }
         match event {
             Event::Player(new) => self.set_player(new.state),
-            Event::Playlist(new) => self.set_playlist(new.state),
-            Event::Library(_) => self.ask_counts(),
+            Event::Queue(new) => self.shell.playlists.set_queue(new.state),
+            Event::Playlist(new) => {
+                self.set_playlist(new.state);
+                if self.shell.modeline.mode == Mode::Playlist {
+                    self.refresh();
+                }
+            }
+            Event::Library(_) => self.library_changed(),
+            Event::History(_) => self.history_changed(),
             Event::Jobs(new) => self.set_jobs(&new.state),
             Event::Config(new) => self.set_config(&new.state.values),
             Event::Echo(new) => self.shell.echo = Some(new.state),
@@ -289,7 +374,14 @@ impl App {
         }
     }
 
-    fn answer(&mut self, asked: Asked, response: Response) {
+    fn library_changed(&mut self) {
+        self.ask_counts();
+        if self.shell.modeline.mode == Mode::Library {
+            self.refresh();
+        }
+    }
+
+    fn answer(&mut self, id: i64, asked: Asked, response: Response) {
         match asked {
             Asked::Commands => {
                 if let Ok(list) = response.result::<CommandList>() {
@@ -314,28 +406,85 @@ impl App {
                     self.ask_counts();
                 }
             }
-            Asked::Run | Asked::Theme => {
-                if asked == Asked::Theme && self.shell.picker.is_none() {
-                    // Saved, it is the current one. Refused, it is over.
-                    self.preview = None;
+            Asked::Folders => self.answer_folders(response),
+            Asked::List(level) => self.answer_list(level, id, response),
+            Asked::Found(query) => self.answer_found(&query, response),
+            Asked::Current => {
+                self.shell.library.current = response.result::<LibraryTrack>().ok();
+            }
+            Asked::Plays(id) => {
+                let plays = response.result::<HistoryTrack>().ok();
+                self.shell.library.plays = plays.map(|plays| (id, plays));
+            }
+            Asked::Ids(then) => self.answer_ids(then, response),
+            Asked::Playlists => {
+                if let Ok(list) = response.result::<PlaylistList>() {
+                    self.shell.playlists.playlists.set(list.playlists);
+                    self.reach();
                 }
-                match response.result::<CommandRun>() {
-                    Ok(done) => {
-                        self.shell.echo = Some(done.echo);
-                        let list = done.output.map(serde_json::from_value::<Folders>);
-                        if let Some(Ok(list)) = list {
+            }
+            Asked::Commits => {
+                if let Ok(log) = response.result::<PlaylistLog>() {
+                    self.shell.playlists.commits.set(log.commits);
+                    self.reach();
+                }
+            }
+            Asked::Shown(target) => self.answer_shown(target, response),
+            Asked::AddTo(chosen) => self.show_playlists_for(chosen, response),
+            Asked::Missing { at, open, after } => {
+                self.show_missing(at.as_deref(), open, after, response);
+            }
+            Asked::Candidates(missing) => self.show_candidates(missing, response),
+            Asked::Run
+            | Asked::Theme
+            | Asked::Risky(_)
+            | Asked::Diff(_)
+            | Asked::Log
+            | Asked::Relink => self.answer_run(asked, response),
+        }
+    }
+
+    fn answer_run(&mut self, asked: Asked, response: Response) {
+        if asked == Asked::Theme && self.shell.picker.is_none() {
+            // Saved, it is the current one. Refused, it is over.
+            self.preview = None;
+        }
+        match response.result::<CommandRun>() {
+            Ok(done) => {
+                self.shell.echo = Some(done.echo);
+                let output = done.output.unwrap_or_default();
+                match asked {
+                    Asked::Log => self.show_playlists(None),
+                    Asked::Diff(target) => {
+                        if let Ok(diff) = serde_json::from_value::<Diff>(output) {
+                            self.show_playlists(Some((target, diff)));
+                        }
+                    }
+                    Asked::Relink => self.ask_missing(None, false, true),
+                    _ => {
+                        if let Ok(list) = serde_json::from_value::<Folders>(output) {
                             self.show_folders(&list);
                         }
                     }
-                    Err(error) => {
-                        let confirm = ishell_proto::jsonrpc::ErrorCode::CONFIRMATION_REQUIRED;
-                        let level = if error.code == confirm {
-                            Level::Warn
-                        } else {
-                            Level::Error
-                        };
-                        self.echo(error.message, level);
-                    }
+                }
+            }
+            Err(error) => {
+                if asked == Asked::Relink {
+                    self.close_picker();
+                }
+                let confirm = ishell_proto::jsonrpc::ErrorCode::CONFIRMATION_REQUIRED;
+                let level = if error.code == confirm {
+                    Level::Warn
+                } else {
+                    Level::Error
+                };
+                self.echo(error.message.clone(), level);
+                if let Asked::Risky(call) = asked
+                    && error.message.starts_with("E37")
+                    && self.shell.picker.is_none()
+                    && self.line.is_none()
+                {
+                    self.ask_to_discard(call, error.message);
                 }
             }
         }
@@ -349,6 +498,8 @@ impl App {
             newer
         };
         let player = state.player.filter(|new| newer(Topic::Player, new.rev));
+        let queue = state.queue.filter(|new| newer(Topic::Queue, new.rev));
+        let history = state.history.filter(|new| newer(Topic::History, new.rev));
         let playlist = state.playlist.filter(|new| newer(Topic::Playlist, new.rev));
         let jobs = state.jobs.filter(|new| newer(Topic::Jobs, new.rev));
         let config = state.config.filter(|new| newer(Topic::Config, new.rev));
@@ -356,6 +507,12 @@ impl App {
         let library = state.library.filter(|new| newer(Topic::Library, new.rev));
         if let Some(new) = player {
             self.set_player(new.state);
+        }
+        if let Some(new) = queue {
+            self.shell.playlists.set_queue(new.state);
+        }
+        if history.is_some() {
+            self.history_changed();
         }
         if let Some(new) = playlist {
             self.set_playlist(new.state);
@@ -374,7 +531,7 @@ impl App {
         }
         // The first ones were already asked for.
         if library.is_some() && self.shell.counts.is_some() {
-            self.ask_counts();
+            self.library_changed();
         }
     }
 
@@ -385,6 +542,7 @@ impl App {
     }
 
     fn set_playlist(&mut self, playlist: PlaylistState) {
+        self.shell.playlists.set_state(playlist.clone());
         // A loose queue that nobody changed has nothing to say.
         let name = match playlist.checked_out {
             Some(head) => Some(head.name),
@@ -395,9 +553,12 @@ impl App {
     }
 
     fn set_jobs(&mut self, jobs: &JobsState) {
-        let mut jobs = jobs.jobs.iter();
-        let scan = jobs.find(|job| job.kind == "scan" && job.state == JobState::Run);
-        self.shell.modeline.scan = scan.map(|scan| scan.percent);
+        let running = |kind: &str| {
+            let mut jobs = jobs.jobs.iter();
+            jobs.find(|job| job.kind == kind && job.state == JobState::Run)
+        };
+        let job = running("scan").or_else(|| running("audio hash"));
+        self.shell.modeline.job = job.map(|job| (job.kind.clone(), job.percent));
     }
 
     fn set_config(&mut self, values: &BTreeMap<String, String>) {
@@ -423,7 +584,12 @@ impl App {
             self.filter(|picker| picker.insert(&text));
         } else if let Some(line) = &mut self.line {
             line.insert(&text);
+        } else if let Some(line) = &mut self.filtering {
+            line.insert(&text);
+            let filter = line.text().to_owned();
+            self.set_filter(&filter);
         }
+        self.follow();
     }
 
     pub fn key(&mut self, key: KeyEvent) {
@@ -431,9 +597,12 @@ impl App {
             self.key_in_picker(key);
         } else if self.line.is_some() {
             self.key_in_line(key);
+        } else if self.filtering.is_some() {
+            self.key_in_filter(key);
         } else {
             self.key_in_mode(key);
         }
+        self.follow();
     }
 
     fn key_in_mode(&mut self, key: KeyEvent) {
@@ -449,10 +618,11 @@ impl App {
         } else {
             format!("{before} {name}")
         };
-        let mut found = self.keymap.find(&keys);
+        let mode = self.shell.modeline.mode;
+        let mut found = self.keymap.find(mode, &keys);
         if found == Found::Nothing && !before.is_empty() {
             // It was not a sequence: the key alone.
-            found = self.keymap.find(&name);
+            found = self.keymap.find(mode, &name);
             if found == Found::More {
                 self.pending = name;
                 return;
@@ -473,7 +643,45 @@ impl App {
             Action::NextMode => self.run(mode.step(1).key()),
             Action::PreviousMode => self.run(mode.step(-1).key()),
             Action::Quit => self.quit = true,
+            Action::Move(to) => self.go(to),
+            Action::Open => self.open(),
+            Action::Filter => self.start_filter(),
+            Action::AddTo => self.choose_playlist(),
         }
+    }
+
+    fn key_in_filter(&mut self, key: KeyEvent) {
+        let Some(line) = &mut self.filtering else {
+            return;
+        };
+        let ctrl = key.modifiers.contains(KeyModifiers::CONTROL);
+        match key.code {
+            KeyCode::Enter => {
+                self.filtering = None;
+                return;
+            }
+            KeyCode::Down => return self.go(Move::Down),
+            KeyCode::Up => return self.go(Move::Up),
+            KeyCode::PageDown => return self.go(Move::PageDown),
+            KeyCode::PageUp => return self.go(Move::PageUp),
+            KeyCode::Tab => return self.go(Move::NextPane),
+            KeyCode::BackTab => return self.go(Move::PreviousPane),
+            KeyCode::Esc => {
+                self.filtering = None;
+                return self.set_filter("");
+            }
+            KeyCode::Char('c') if ctrl => {
+                self.filtering = None;
+                return self.set_filter("");
+            }
+            KeyCode::Backspace if line.text().is_empty() => {
+                self.filtering = None;
+                return;
+            }
+            _ => edit(line, key),
+        }
+        let filter = line.text().to_owned();
+        self.set_filter(&filter);
     }
 
     fn key_in_line(&mut self, key: KeyEvent) {
@@ -482,41 +690,51 @@ impl App {
         };
         let ctrl = key.modifiers.contains(KeyModifiers::CONTROL);
         match key.code {
-            KeyCode::Esc => self.line = None,
-            KeyCode::Char('c') if ctrl => self.line = None,
+            KeyCode::Esc => self.close_line(),
+            KeyCode::Char('c') if ctrl => self.close_line(),
             KeyCode::Enter => {
                 let text = line.text().trim().to_owned();
                 self.line = None;
+                let chosen = self.for_branch.take();
                 if !text.is_empty() {
                     self.history.add(&text);
-                    self.run(&text);
+                    match chosen {
+                        // Another command may have been typed over it.
+                        Some(chosen) if text.starts_with("branch ") => {
+                            self.branch_with(chosen, text);
+                        }
+                        _ => self.run(&text),
+                    }
                 }
             }
             KeyCode::Tab => line.complete(&self.commands, false),
             KeyCode::BackTab => line.complete(&self.commands, true),
             KeyCode::Up => line.older(&self.history),
             KeyCode::Down => line.newer(&self.history),
-            KeyCode::Left => line.go(Motion::Left),
-            KeyCode::Right => line.go(Motion::Right),
-            KeyCode::Home => line.go(Motion::Start),
-            KeyCode::End => line.go(Motion::End),
             // As in vim, deleting what is not there closes it.
-            KeyCode::Backspace if line.text().is_empty() => self.line = None,
-            KeyCode::Backspace => line.delete(Motion::Left),
-            KeyCode::Delete => line.delete(Motion::Right),
-            KeyCode::Char('a') if ctrl => line.go(Motion::Start),
-            KeyCode::Char('e') if ctrl => line.go(Motion::End),
-            KeyCode::Char('u') if ctrl => line.delete(Motion::Start),
-            KeyCode::Char('w') if ctrl => line.delete(Motion::Word),
-            KeyCode::Char(c) if is_text(key) => line.insert(c.encode_utf8(&mut [0; 4])),
-            _ => {}
+            KeyCode::Backspace if line.text().is_empty() => self.close_line(),
+            _ => edit(line, key),
         }
+    }
+
+    fn close_line(&mut self) {
+        self.line = None;
+        self.for_branch = None;
     }
 
     fn key_in_picker(&mut self, key: KeyEvent) {
         let ctrl = key.modifiers.contains(KeyModifiers::CONTROL);
         let step = match key.code {
-            KeyCode::Esc => return self.close_picker(),
+            KeyCode::Esc => {
+                // One step back, to the list of what is missing.
+                if let Purpose::Candidates(missing, _) = &self.purpose
+                    && self.shell.modeline.connection == Connection::Connected
+                {
+                    let at = Some(missing.identity_id.clone());
+                    return self.ask_missing(at, false, true);
+                }
+                return self.close_picker();
+            }
             KeyCode::Char('c') if ctrl => return self.close_picker(),
             KeyCode::Enter => return self.choose(),
             KeyCode::Down | KeyCode::Tab => 1,
@@ -557,35 +775,62 @@ impl App {
 
     fn choose(&mut self) {
         let picker = self.shell.picker.as_ref();
-        let Some(entry) = picker.and_then(Picker::selected).cloned() else {
+        let Some((entry, at)) = picker.and_then(|p| Some((p.selected()?.clone(), p.at()?))) else {
             return;
         };
         let command = entry.command.trim_start_matches(':');
+        // These stay open until the next step comes.
+        match &self.purpose {
+            Purpose::Missing(missing) => return self.ask_candidates(missing[at].clone()),
+            Purpose::Candidates(missing, candidates) => {
+                let (missing, candidate) = (missing.clone(), candidates[at].clone());
+                return self.relink_to(missing, &candidate);
+            }
+            _ => {}
+        }
         self.shell.picker = None;
-        match self.purpose {
+        match std::mem::replace(&mut self.purpose, Purpose::Read) {
             Purpose::Write => self.line = Some(CommandLine::new(command)),
             Purpose::Theme => {
                 self.preview = entry.sample;
                 self.run(command);
-                if !self.asked.values().any(|asked| *asked == Asked::Theme) {
+                if !self.is_waiting(&Asked::Theme) {
                     self.preview = None;
                 }
             }
-            Purpose::Read => {}
+            Purpose::Discard(call) => {
+                self.say(command);
+                self.call(call, true);
+            }
+            Purpose::AddTo(chosen, mut thens) => {
+                self.add_to(chosen, thens.swap_remove(at), command);
+            }
+            Purpose::Read | Purpose::Missing(_) | Purpose::Candidates(..) => {}
         }
     }
 
     // The commands.
 
+    /// Shows a command as it is sent.
+    fn say(&mut self, line: &str) {
+        self.echo(format!(": {line}"), Level::Info);
+    }
+
+    /// Sends a call with everything it needs: what was typed was not enough.
+    fn call(&mut self, call: Call, confirm: bool) {
+        let params = CommandRunParams::new(&call, confirm);
+        self.ask_or_say::<CommandRun>(purpose_of(&call), &params);
+    }
+
     /// Runs a line, typed or of a key, without the `:`. The echo shows it at once, and then
     /// what the daemon answers.
     fn run(&mut self, line: &str) {
-        self.echo(format!(": {line}"), Level::Info);
+        self.say(line);
         let later = |what: &str, stage: &str| format!("{what}: chega no {stage}");
         match route(line) {
             Err(error) => self.echo(error.to_string(), Level::Error),
             Ok(Route::NotOnDesktop) => self.warn("não se aplica no desktop"),
-            Ok(Route::Selection(_)) => self.warn(later(line, "D9")),
+            Ok(Route::Selection(command)) => self.run_on_selection(line, command),
             Ok(Route::Daemon { call, forced }) => match call {
                 // `:set theme` chooses, and `:set theme?` shows.
                 Call::Set(SetArgs { key, value: None })
@@ -597,10 +842,10 @@ impl App {
             },
             Ok(Route::Interface(command)) => match command {
                 Command::SwitchMode(number) => self.switch(number),
-                Command::Stats { .. } => self.shell.modeline.mode = Mode::Stats,
-                Command::Monitor => self.shell.modeline.mode = Mode::Monitor,
+                Command::Stats { .. } => self.enter(Mode::Stats),
+                Command::Monitor => self.enter(Mode::Monitor),
                 Command::Quit if self.shell.modeline.mode == Mode::Home => self.quit = true,
-                Command::Quit => self.shell.modeline.mode = Mode::Home,
+                Command::Quit => self.enter(Mode::Home),
                 Command::Help => self.show_help(),
                 Command::OpenOptionPicker(key) if key == "theme" => self.show_themes(),
                 Command::OpenOptionPicker(_) | Command::VizFullScreen => {
@@ -616,9 +861,6 @@ impl App {
     }
 
     fn send(&mut self, line: &str, call: &Call, forced: bool) {
-        if self.shell.modeline.connection != Connection::Connected {
-            return self.echo(NO_DAEMON, Level::Error);
-        }
         // As in vim, any command may have a `!`. This is where it becomes a confirmation.
         let bang = line
             .split(' ')
@@ -629,11 +871,7 @@ impl App {
             confirm: forced || bang,
             ..CommandRunParams::default()
         };
-        let asked = match call {
-            Call::Set(SetArgs { key, .. }) if key == "theme" => Asked::Theme,
-            _ => Asked::Run,
-        };
-        self.ask::<CommandRun>(asked, &params);
+        self.ask_or_say::<CommandRun>(purpose_of(call), &params);
     }
 
     fn switch(&mut self, number: i32) {
@@ -644,12 +882,12 @@ impl App {
         };
         // The numbers without a mode were already refused.
         if let Some(mode) = Mode::ALL.into_iter().find(|mode| mode.key() == key) {
-            self.shell.modeline.mode = mode;
+            self.enter(mode);
         }
     }
 
-    fn open_picker(&mut self, title: &str, purpose: Purpose, entries: Vec<Entry>) {
-        self.shell.picker = Some(Picker::new(title, entries));
+    fn open_picker(&mut self, picker: Picker, purpose: Purpose) {
+        self.shell.picker = Some(picker);
         self.purpose = purpose;
     }
 
@@ -661,7 +899,7 @@ impl App {
             command: format!(":{}", spec.example),
             ..Entry::default()
         });
-        self.open_picker("help", Purpose::Write, entries.collect());
+        self.open_picker(Picker::new("help", entries.collect()), Purpose::Write);
     }
 
     fn show_themes(&mut self) {
@@ -672,7 +910,7 @@ impl App {
             current: theme == self.theme,
             ..Entry::default()
         });
-        self.open_picker("theme", Purpose::Theme, entries.collect());
+        self.open_picker(Picker::new("theme", entries.collect()), Purpose::Theme);
     }
 
     fn show_folders(&mut self, list: &Folders) {
@@ -696,7 +934,40 @@ impl App {
                 ..Entry::default()
             }
         });
-        self.open_picker("library ls", Purpose::Read, entries.collect());
+        let picker = Picker::new("library ls", entries.collect());
+        self.open_picker(picker, Purpose::Read);
+    }
+}
+
+/// What to do with the answer of a command.
+fn purpose_of(call: &Call) -> Asked {
+    match call {
+        Call::Set(SetArgs { key, .. }) if key == "theme" => Asked::Theme,
+        Call::Checkout(CheckoutArgs { force: false, .. })
+        | Call::PlayTracks(PlayTracksArgs { force: false, .. }) => Asked::Risky(call.clone()),
+        Call::Diff(NameArgs { name }) => Asked::Diff(name.clone()),
+        Call::Log(_) => Asked::Log,
+        Call::Relink(_) => Asked::Relink,
+        _ => Asked::Run,
+    }
+}
+
+/// The keys of any line of text.
+fn edit(line: &mut CommandLine, key: KeyEvent) {
+    let ctrl = key.modifiers.contains(KeyModifiers::CONTROL);
+    match key.code {
+        KeyCode::Left => line.go(Motion::Left),
+        KeyCode::Right => line.go(Motion::Right),
+        KeyCode::Home => line.go(Motion::Start),
+        KeyCode::End => line.go(Motion::End),
+        KeyCode::Backspace => line.delete(Motion::Left),
+        KeyCode::Delete => line.delete(Motion::Right),
+        KeyCode::Char('a') if ctrl => line.go(Motion::Start),
+        KeyCode::Char('e') if ctrl => line.go(Motion::End),
+        KeyCode::Char('u') if ctrl => line.delete(Motion::Start),
+        KeyCode::Char('w') if ctrl => line.delete(Motion::Word),
+        KeyCode::Char(c) if is_text(key) => line.insert(c.encode_utf8(&mut [0; 4])),
+        _ => {}
     }
 }
 

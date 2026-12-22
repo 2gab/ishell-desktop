@@ -56,16 +56,15 @@ impl Mode {
         }
     }
 
-    /// The stage of `docs/roadmap.md` that brings what the mode shows.
-    pub fn stage(self) -> &'static str {
+    /// The stage of `docs/roadmap.md` that brings what the mode shows, if it isn't here yet.
+    pub fn stage(self) -> Option<&'static str> {
         match self {
-            Self::Home => "D13",
-            Self::Player => "D10",
-            Self::Playlist | Self::Library => "D9",
-            Self::Lyrics => "D12",
-            Self::Monitor => "D11",
-            Self::Stats => "D14",
-            Self::Config => "D15",
+            Self::Home | Self::Playlist | Self::Library => None,
+            Self::Player => Some("D10"),
+            Self::Lyrics => Some("D12"),
+            Self::Monitor => Some("D11"),
+            Self::Stats => Some("D14"),
+            Self::Config => Some("D15"),
         }
     }
 

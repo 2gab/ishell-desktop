@@ -12,6 +12,8 @@ mod keymap;
 mod line;
 mod link;
 #[cfg(test)]
+mod mode_tests;
+#[cfg(test)]
 mod tests;
 
 use std::env;
@@ -57,7 +59,7 @@ pub fn run() -> ExitCode {
     }
     let mut keymap = Keymap::default();
     let problem = read_keymap(&mut keymap);
-    let mut app = App::new(keymap);
+    let mut app = App::new(keymap, env::var("HOME").ok());
     if let Some(problem) = problem {
         app.warn(problem);
     }

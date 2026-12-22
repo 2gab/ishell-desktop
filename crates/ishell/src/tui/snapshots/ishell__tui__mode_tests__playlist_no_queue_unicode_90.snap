@@ -1,0 +1,77 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.snapshot(width, height)"
+---
+| 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config   🔈 72% |
+|                                                                                          |
+| (solta)                                                                                  |
+| ┌─ queue · working tree ──────────────────┐ ┌─ playlists ─────────────────────────────┐  |
+| │ fila vazia                              │ │ * maré                                4 │  |
+| └─────────────────────────────────────────┘ │   viagem                             23 │  |
+|                                             └─────────────────────────────────────────┘  |
+|                                             ┌─ commits ───────────────────────────────┐  |
+|                                             │   a41c9 +2 -1                        2d │  |
+|                                             │   77d01 primeira versão             2mo │  |
+|                                             └─────────────────────────────────────────┘  |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+| ana ▶ PLAYLIST ▶                                                     ◀ ● ishelld · local |
+| : 3                                          tab painel · / filtra · : comando · ? ajuda |
+
+abaccccaabaccccccadedeeeeeeeedabacccccccaabaccccccaabacccccccaabacccccaabaccccccaaacfaccca
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ghhhhhhhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+giigjjjjjgjgjjjjjjjgjjjjgiiiiiiiiiiiiiiiiiiigkkgjjjjjjjjjgkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkgg
+gilmmmmlmmmmmlllllllllllllllllllllllllllllligklnlnnnnllllllllllllllllllllllllllllllllmlkgg
+giiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiigkllloooooolllllllllllllllllllllllllllllmmlkgg
+gggggggggggggggggggggggggggggggggggggggggggggkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkgg
+gggggggggggggggggggggggggggggggggggggggggggggkkgjjjjjjjgkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkgg
+gggggggggggggggggggggggggggggggggggggggggggggklllppppplooloollllllllllllllllllllllllmmlkgg
+gggggggggggggggggggggggggggggggggggggggggggggklllppppplooooooooloooooolllllllllllllmmmlkgg
+gggggggggggggggggggggggggggggggggggggggggggggkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkgg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+qrrrqsdeeeeeeeedbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaatuvuwwwwwwwuwuwwwwwu
+acacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccaccccccacacaccccccacacacccccccacacaccccca
+
+a — on #0f1419
+b #2dd4bf on #0f1419
+c #8a9ba6 on #0f1419
+d — on #2dd4bf
+e #0a0f14 on #2dd4bf bold
+f — on Reset
+g — on #0a0f14
+h #8a9ba6 on #0a0f14
+i #2dd4bf on #0a0f14
+j #5c6b75 on #0a0f14
+k #26323c on #0a0f14
+l — on #0e1318
+m #8a9ba6 on #0e1318
+n #2dd4bf on #0e1318
+o #d6e4ea on #0e1318
+p #22d3ee on #0e1318
+q — on #18505a
+r #d6e4ea on #18505a
+s #18505a on #2dd4bf
+t #1a2229 on #0f1419
+u — on #1a2229
+v #86efac on #1a2229
+w #d6e4ea on #1a2229

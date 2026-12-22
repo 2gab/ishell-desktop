@@ -1,0 +1,28 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.rows(width, height).join(\"\\n\")"
+---
+ 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config  vol 72% 
+                                                                                          
+ maré *                                                                                   
+ +- queue · working tree ---------- +1 -1 -+ +- playlists -----------------------------+  
+ | > Farol Aceso                           | | * maré                                4 |  
+ | + Maré de Vidro                         | |   viagem                             23 |  
+ |   Últ| relink · Último Barco                                                 x|-----+  
+ | - Qua| Lia Prado · Ilha · 2:29                                                |-----+  
+ |   Sal| estava em ~/music/antigas/Lia Prado/Ilha/03 Último Barco.mp3           |  2d |  
+ +------|                                                                        | 2mo |  
+ +- prev|  ~/music/Lia Prado/Ilha/03 Último Barco.flac                           |-----+  
+ | Farol|  flac 880k                                                mesmo áudio  |        
+ | Vela |  ~/music/coletânea/Último Barco.mp3                                    |        
+ +------|  mp3 160k · 2:51 · Último Barco (ao vivo) · Coletânea    mesmo título  |        
+        |                                                                        |        
+        | [enter religar]  [esc voltar]                                          |        
+        | = :relink                                                              |        
+        +------------------------------------------------------------------------+        
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+ ana > PLAYLIST > >                                                   < * ishelld · local 
+ : relink     d tira · w salva · enter toca · tab painel · / filtra · : comando · ? ajuda

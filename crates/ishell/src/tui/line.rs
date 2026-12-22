@@ -43,6 +43,7 @@ impl CommandLine {
         Typing {
             before: before.to_owned(),
             after: after.to_owned(),
+            filter: false,
         }
     }
 

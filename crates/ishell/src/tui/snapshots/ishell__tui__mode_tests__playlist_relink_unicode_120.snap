@@ -1,0 +1,118 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.snapshot(width, height)"
+---
+| 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config                                 🔈 72% |
+|────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
+|                                                                                                                        |
+|  maré *                                                                                                                |
+|  ┌─ queue · working tree ──────────────────────── +1 -1 ─┐  ┌─ playlists ───────────────────────────────────────────┐  |
+|  │ ▶ Farol Aceso                                         │  │ * maré                                              4 │  |
+|  │ + Maré de Vidro                                       │  │   viagem                                           23 │  |
+|  │   Último Barco                           indisponível │  └───────────────────────────────────────────────────────┘  |
+|  │ − Quando o Vento Vira                                 │  ┌─ commits ─────────────────────────────────────────────┐  |
+|  │   Sal                                                 │  │   a41c9 +2 -1                                      2d │  |
+|  └───────────────────────────────────────────────────────┘  │   77d01 primeira versão                           2mo │  |
+|  ┌─ preview ─────────────────────────────────────────────┐  └───────────────────────────────────────────────────────┘  |
+|  │ Farol Aceso        ▐ relink · Último Barco                                                 ✕▌                       |
+|  │ Vela Norte · Costa │ Lia Prado · Ilha · 2:29                                                │                       |
+|  └────────────────────│ estava em ~/music/antigas/Lia Prado/Ilha/03 Último Barco.mp3           │                       |
+|                       │                                                                        │                       |
+|                       │  ~/music/Lia Prado/Ilha/03 Último Barco.flac                           │                       |
+|                       │  flac 880k                                                mesmo áudio  │                       |
+|                       │  ~/music/coletânea/Último Barco.mp3                                    │                       |
+|                       │  mp3 160k · 2:51 · Último Barco (ao vivo) · Coletânea    mesmo título  │                       |
+|                       │                                                                        │                       |
+|                       │ [⏎ religar]  [esc voltar]                                              │                       |
+|                       │ = :relink                                                              │                       |
+|                       └────────────────────────────────────────────────────────────────────────┘                       |
+|                                                                                                                        |
+|                                                                                                                        |
+|                                                                                                                        |
+|                                                                                                                        |
+|                                                                                                                        |
+|                                                                                                                        |
+|                                                                                                                        |
+|                                                                                                                        |
+|                                                                                                                        |
+|────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
+| ana ▶ PLAYLIST ▶ ▶                                                                                 ◀ ● ishelld · local |
+| : relink                            J K move · d tira · w salva · ⏎ toca · tab painel · / filtra · : comando · ? ajuda |
+
+abaccccaabaccccccadedeeeeeeeedabacccccccaabaccccccaabacccccccaabacccccaabaccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacfaccca
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhiiiihihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhjjhkkkkkhkhkkkkkkkhkkkkhjjjjjjjjjjjjjjjjjjjjjjjjhllhllhjjhhgghkkkkkkkkkhgggggggggggggggggggggggggggggggggggggggggggghh
+hhjmnonnnnnonnnnnoooooooooooooooooooooooooooooooooooooooomjhhgmpmppppmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmqmghh
+hhjmrmrrrrmrrmrrrrrmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmjhhgmmmssssssmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmqqmghh
+hhjmmmttttttmtttttmmmmmmmmmmmmmmmmmmmmmmmmmmmttttttttttttmjhhggggggggggggggggggggggggggggggggggggggggggggggggggggggggghh
+hhjmumuuuuuumumuuuuumuuuummmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmjhhgghkkkkkkkhgggggggggggggggggggggggggggggggggggggggggggggghh
+hhjmmmsssmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmjhhgmmmvvvvvmssmssmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmqqmghh
+hhjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjhhgmmmvvvvvmssssssssmssssssmmmmmmmmmmmmmmmmmmmmmmmmmmmqqqmghh
+hhgghkkkkkkkhgggggggggggggggggggggggggggggggggggggggggggggghhggggggggggggggggggggggggggggggggggggggggggggggggggggggggghh
+hhgmpppppmpppppmmmmmmmmwxyyyyyyxyxyyyyyyxyyyyyxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxyzhhhhhhhhhhhhhhhhhhhhhhh
+hhgmqqqqmqqqqqmqmqqqqqmwABBBABBBBBABABBBBABABBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzhhhhhhhhhhhhhhhhhhhhhhh
+hhgggggggggggggggggggggzABBBBBBABBABBBBBBBBBBBBBBBBBBBABBBBBBBBBBBBBABBBBBBABBBBBBBBBAAAAAAAAAAAzhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhzAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhzACDDDDDDDDDDDCDDDDDDDDDDDDDCDDDDDDCDDDDDDDDDDCCCCCCCCCCCCCCCCCCCCCCCCCCAzhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhzACDDDDCDDDDCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDDDDDCDDDDDCAzhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhzAAEEEEEEEEEEEEEEEEEEEEEEEEAEEEEEEEEEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhzAABBBABBBBABABBBBABABBBBBBABBBBBABBBABBBBBABABBBBBBBBBAAAABBBBBABBBBBBAAzhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhzAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhzAFFAFFFFFFFFAABBBBABBBBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhzAGAGGGGGGGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+HIIIHJdeeeeeeeedbacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaKLMLNNNNNNNLNLNNNNNL
+acaccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaacacaccccacacaccccacacacccccacacaccccacacccaccccccacacaccccccacacacccccccacacaccccca
+
+a — on #0c1116
+b #154a47 on #0c1116
+c #303940 on #0c1116
+d — on #154a47
+e #0a0f14 on #154a47 bold
+f — on Reset
+g #121a20 on #0a0f14
+h — on #0a0f14
+i #523620 on #0a0f14
+j #154a47 on #0a0f14
+k #232b31 on #0a0f14
+l #303940 on #0a0f14
+m — on #0b1015
+n #0c1116 on #51452e
+o — on #51452e
+p #154a47 on #0b1015
+q #303940 on #0b1015
+r #2f5242 on #0b1015
+s #474f54 on #0b1015
+t #232b31 on #0b1015
+u #522c36 on #0b1015
+v #114a55 on #0b1015
+w #2dd4bf on #0b1015
+x — on #2dd4bf
+y #0f1419 on #2dd4bf bold
+z #2dd4bf on #0a0f14
+A — on #0f1419
+B #8a9ba6 on #0f1419
+C — on #f5c26b
+D #0f1419 on #f5c26b
+E #d6e4ea on #0f1419
+F #2dd4bf on #0f1419
+G #5c6b75 on #0f1419
+H — on #0e2329
+I #474f54 on #0e2329
+J #0e2329 on #154a47
+K #0f151a on #0c1116
+L — on #0f151a
+M #2f5242 on #0f151a
+N #474f54 on #0f151a
