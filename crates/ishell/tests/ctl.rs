@@ -423,7 +423,7 @@ fn a_queue_becomes_a_playlist() {
     assert_eq!(title, song);
     assert_eq!(
         lines.next(),
-        Some("  na fila · 2 playlists · sem candidatos")
+        Some("  na fila · 2 playlists · 1 play · sem candidatos")
     );
     let none = "sem candidatos · qualquer id de 'ishell ctl library' serve";
     assert_eq!(shown(&["relink", identity]), none);

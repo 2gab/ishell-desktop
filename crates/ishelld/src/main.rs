@@ -19,6 +19,7 @@ use std::time::Duration;
 use clap::Parser;
 use ishell_engine::News;
 use ishell_engine::config::Config;
+use ishell_engine::history::{self, History};
 use ishell_engine::library::Library;
 use ishell_engine::player::{Alsa, Null, Player};
 use ishell_engine::queue::{self, Queue};
@@ -86,12 +87,14 @@ fn run(options: &Options) -> Result<(), StartError> {
     let config = xdg::config()?;
     let database = xdg::database()?;
     let hub = Arc::new(Hub::new());
-    // The queue follows the others, and needs them to open.
+    // The queue and the history follow the others, and need them to open.
     let (signals, inbox) = queue::signals();
+    let (plays, played) = history::signals();
     let news = || {
-        let (hub, signals) = (Arc::clone(&hub), signals.clone());
+        let (hub, signals, plays) = (Arc::clone(&hub), signals.clone(), plays.clone());
         move |news: News| {
             signals.hear(&news);
+            plays.hear(&news);
             hub.tell(news);
         }
     };
@@ -99,6 +102,9 @@ fn run(options: &Options) -> Result<(), StartError> {
     let library = Library::open(&database, xdg::home(), news())
         .map_err(|error| StartError::failed(database.display(), error))?;
     let library = Arc::new(library);
+    // What a daemon that died was playing is recorded before anything else plays.
+    let history = History::open(played, &library, xdg::checkpoint()?, news())
+        .map_err(|error| StartError::failed("histórico", error))?;
     let player = match options.audio {
         Audio::Alsa => Player::start(Alsa, news()),
         Audio::Null => Player::start(Null, news()),
@@ -122,6 +128,7 @@ fn run(options: &Options) -> Result<(), StartError> {
         library,
         player,
         queue,
+        history,
     });
     let idle = (options.idle_timeout > 0).then(|| Duration::from_secs(options.idle_timeout));
     tokio::runtime::Builder::new_current_thread()

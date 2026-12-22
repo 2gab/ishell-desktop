@@ -174,7 +174,8 @@ impl Client {
             json!({
                 "effects": ["pure", "playback", "read-file", "write-queue", "write-library",
                     "write-file", "network"],
-                "topics": ["player", "queue", "playlist", "library", "echo", "jobs", "config"],
+                "topics": ["player", "queue", "playlist", "library", "echo", "jobs", "history",
+                    "config"],
             }),
         )
     }
@@ -289,7 +290,7 @@ fn initialize_comes_first_and_only_once() {
     let effects = result["capabilities"]["effects"].as_array().unwrap();
     assert!(!effects.contains(&json!("network")));
     let topics = json!([
-        "player", "queue", "playlist", "library", "echo", "jobs", "config"
+        "player", "queue", "playlist", "library", "echo", "jobs", "history", "config"
     ]);
     assert_eq!(result["capabilities"]["topics"], topics);
     assert_eq!(client.initialize().unwrap_err()["code"], -32600);
@@ -1057,7 +1058,7 @@ fn every_command_of_the_playlists_answers() {
     let mut other = home.connect();
     let only = json!({"effects": ["pure"], "topics": ["queue"]});
     other.initialize_with(1, only).unwrap();
-    for method in ["playlist/list", "library/missing"] {
+    for method in ["playlist/list", "library/missing", "history/recent"] {
         let error = other.call(method, json!({})).unwrap_err();
         assert_eq!(error["code"], -32004, "{method}");
     }
@@ -1151,4 +1152,202 @@ fn the_audio_hash_keeps_nobody_waiting() {
         hashing(&mut client),
         "it ended before the others: {waited:?}"
     );
+}
+
+/// The next event of the history that says something of a play, for who only follows it.
+fn last_play(follower: &mut Client) -> Value {
+    let event = follower.receive();
+    assert_eq!(event["method"], "event/history");
+    event["params"]["last"].clone()
+}
+
+fn follower(home: &Home, topic: &str) -> Client {
+    let mut follower = home.client();
+    let topics = json!({"topics": [topic]});
+    follower.call("subscribe", topics).unwrap();
+    follower
+}
+
+/// What a daemon that died in the middle of a track leaves: 40 of its 60 seconds.
+fn leave_checkpoint(home: &Home, recording_id: &str, started_at: u64) -> PathBuf {
+    let file = home
+        .directory
+        .path()
+        .join("state/ishell/play-checkpoint.txt");
+    let ended_at = started_at + 40_000;
+    let text = format!(
+        "version=1\nrecording_id={recording_id}\nstarted_at={started_at}\n\
+         ended_at={ended_at}\nplayed_ms=40000\ntrack_ms=60000\n"
+    );
+    fs::write(&file, text).unwrap();
+    file
+}
+
+const PLAYED_AT: u64 = 1_798_000_000_000;
+
+#[test]
+fn what_plays_is_recorded_with_nobody_looking() {
+    let home = Home::new();
+    let (_daemon, mut client) = with_queue(&home, &["farol", "cais"]);
+    client.run(":play").unwrap();
+    client.run(":seek 0:59").unwrap();
+    // It ends, and the next one plays, without a client.
+    drop(client);
+    sleep(Duration::from_millis(1_800));
+    let mut client = home.client();
+    let history = client.topic("history");
+    let last = &history["last"];
+    assert_eq!(
+        (&last["title"], &last["end"]),
+        (&json!("farol"), &json!("completed"))
+    );
+    assert_eq!(last["track_ms"], 60_000);
+    // A seek to the end is not a play.
+    let heard = last["played_ms"].as_u64().unwrap();
+    assert!((900..5_000).contains(&heard), "{heard}");
+    assert_eq!(
+        (&last["counted"], &history["plays"]),
+        (&json!(false), &json!(0))
+    );
+    let none = client.call("history/recent", json!({})).unwrap();
+    assert_eq!(none, json!({"tracks": []}));
+
+    let mut follower = follower(&home, "history");
+    client.run(":prev").unwrap();
+    let last = last_play(&mut follower);
+    assert_eq!(
+        (&last["title"], &last["end"]),
+        (&json!("cais"), &json!("skipped"))
+    );
+    client.run(":stop").unwrap();
+    let last = last_play(&mut follower);
+    assert_eq!(
+        (&last["title"], &last["end"]),
+        (&json!("farol"), &json!("stopped"))
+    );
+}
+
+#[test]
+fn a_daemon_that_ends_in_the_middle_of_a_track_records_it_once() {
+    for signal in ["TERM", "KILL"] {
+        let home = Home::new();
+        let (mut daemon, mut client) = with_queue(&home, &["farol"]);
+        client.run(":play").unwrap();
+        sleep(Duration::from_millis(300));
+        let file = home
+            .directory
+            .path()
+            .join("state/ishell/play-checkpoint.txt");
+        if signal == "KILL" {
+            // A pause leaves a checkpoint at once.
+            client.run(":pause").unwrap();
+            let deadline = Instant::now() + PATIENCE;
+            while !file.exists() {
+                assert!(Instant::now() < deadline, "no checkpoint");
+                sleep(Duration::from_millis(5));
+            }
+        }
+        daemon.signal(signal);
+        daemon.wait();
+        assert_eq!(file.exists(), signal == "KILL");
+        let mut daemon = home.start();
+        let last = home.client().topic("history")["last"].take();
+        assert_eq!(last["end"], "stopped", "{signal}");
+        assert!(last["played_ms"].as_u64().unwrap() >= 250, "{last}");
+        assert_eq!(last["counted"], false);
+        assert!(!file.exists());
+        // One more start doesn't record it again.
+        daemon.signal("TERM");
+        daemon.wait();
+        let _daemon = home.start();
+        let clear = json!({"line": ":history clear", "confirm": true});
+        let cleared = home.client().call("command/run", clear).unwrap();
+        assert_eq!(cleared["output"]["deleted"], 1);
+    }
+}
+
+#[test]
+fn the_plays_are_asked_for_and_cleared() {
+    let home = Home::new();
+    let (mut daemon, mut client) = with_queue(&home, &["farol", "cais"]);
+    let id = ids(&mut client, &["farol"]).remove(0);
+    daemon.signal("TERM");
+    daemon.wait();
+    leave_checkpoint(&home, &id, PLAYED_AT);
+    let _daemon = home.start();
+    let mut client = home.client();
+    let track = json!({"recording_id": id});
+    let plays = client.call("history/track", track.clone()).unwrap();
+    assert_eq!(plays, json!({"plays": 1, "last_played_at_ms": PLAYED_AT}));
+    let recent = client.call("history/recent", json!({"limit": 5})).unwrap();
+    let recent = recent["tracks"].as_array().unwrap().clone();
+    assert_eq!(recent.len(), 1);
+    assert_eq!(
+        (&recent[0]["title"], &recent[0]["played_at_ms"]),
+        (&json!("farol"), &json!(PLAYED_AT))
+    );
+
+    let mut follower = follower(&home, "history");
+    assert_eq!(client.refused(":history clear"), -32002);
+    assert_eq!(client.topic("history")["plays"], 1);
+    let clear = json!({"line": ":history clear", "confirm": true});
+    let cleared = client.call("command/run", clear).unwrap();
+    let echo = json!({"text": ": history clear", "level": "ok"});
+    assert_eq!(cleared, json!({"echo": echo, "output": {"deleted": 1}}));
+    assert_eq!(last_play(&mut follower), Value::Null);
+    let plays = client.call("history/track", track).unwrap();
+    assert_eq!(plays, json!({"plays": 0}));
+    // The queue is not the history.
+    assert_eq!(client.queue(), ["farol", "cais"]);
+}
+
+#[test]
+fn with_the_history_off_nothing_is_recorded() {
+    let home = Home::new();
+    let (_daemon, mut client) = with_queue(&home, &["farol"]);
+    assert_eq!(echo(&client.run(":set history=off")), ": set history=off");
+    client.run(":play").unwrap();
+    client.run(":stop").unwrap();
+    client.run(":set history=on").unwrap();
+    let mut follower = follower(&home, "history");
+    client.run(":play").unwrap();
+    client.run(":stop").unwrap();
+    assert_eq!(last_play(&mut follower)["title"], "farol");
+    let clear = json!({"line": ":history clear", "confirm": true});
+    let cleared = client.call("command/run", clear).unwrap();
+    assert_eq!(cleared["output"]["deleted"], 1);
+}
+
+#[test]
+fn the_plays_go_with_the_track_that_is_linked() {
+    let home = Home::new();
+    let (mut daemon, mut client) = with_queue(&home, &["farol", "cais"]);
+    let old = ids(&mut client, &["farol"]).remove(0);
+    daemon.signal("TERM");
+    daemon.wait();
+    leave_checkpoint(&home, &old, PLAYED_AT);
+    let _daemon = home.start();
+    let mut client = home.client();
+    let mut follower = follower(&home, "history");
+
+    // Gone, with the play left behind.
+    fs::remove_file(home.directory.path().join("music/farol.wav")).unwrap();
+    let _ = client.run(":scan");
+    let last = last_play(&mut follower);
+    assert_eq!(
+        (&last["title"], &last["recording_id"]),
+        (&json!("farol"), &Value::Null)
+    );
+    assert_eq!(client.topic("history")["plays"], 1);
+    let missing = client.call("library/missing", json!({})).unwrap()["items"][0].take();
+    assert_eq!(missing["plays"], 1);
+    let gone = client.call("history/recent", json!({})).unwrap();
+    assert_eq!(gone, json!({"tracks": []}));
+
+    let new = ids(&mut client, &["cais"]).remove(0);
+    let args = json!({"identity_id": missing["identity_id"], "recording_id": new});
+    client.command("relink", &args).unwrap();
+    assert_eq!(last_play(&mut follower)["recording_id"], *new);
+    let plays = client.call("history/track", json!({"recording_id": new}));
+    assert_eq!(plays.unwrap()["plays"], 1);
 }

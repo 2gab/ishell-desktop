@@ -167,6 +167,7 @@ pub struct MissingTrack {
     pub in_queue: bool,
     /// How many playlists have it now. Older commits don't count.
     pub playlists: u32,
+    /// How many times it was in the history, even if they don't count as plays.
     pub plays: u32,
     /// How many `library/candidates` answers.
     pub candidates: u32,

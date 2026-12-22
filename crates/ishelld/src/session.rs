@@ -7,6 +7,7 @@ use std::io;
 use std::sync::Arc;
 
 use ishell_engine::config::{self, Config};
+use ishell_engine::history::History;
 use ishell_engine::library::{self, Asked, Library};
 use ishell_engine::player::{self, Player};
 use ishell_engine::queue::{self, Queue};
@@ -17,14 +18,16 @@ use ishell_proto::command::call::{
 use ishell_proto::command::spec::{Effect, commands};
 use ishell_proto::daemon::MAX_LINE_BYTES;
 use ishell_proto::event::{Echo, Level, Topic};
+use ishell_proto::history::{Cleared, RecentParams, TrackPlaysParams};
 use ishell_proto::jsonrpc::{ErrorCode, ErrorObject, Message, Request, Response};
 use ishell_proto::library::{AlbumsParams, CandidatesParams, Folders, SearchParams, TracksParams};
 use ishell_proto::method::{
     Actor, Capabilities, CommandList, CommandListResult, CommandRun, CommandRunParams,
-    CommandRunResult, Empty, Initialize, InitializeParams, InitializeResult, LibraryAlbums,
-    LibraryArtists, LibraryCandidates, LibraryCounts, LibraryMissing, LibraryRecent, LibrarySearch,
-    LibraryTracks, Method, PROTOCOL_VERSION, Peer, PlaylistList, StateGet, StateGetResult,
-    Subscribe, SubscribeParams, SubscribeResult, TopicsParams, Unsubscribe,
+    CommandRunResult, Empty, HistoryRecent, HistoryTrack, Initialize, InitializeParams,
+    InitializeResult, LibraryAlbums, LibraryArtists, LibraryCandidates, LibraryCounts,
+    LibraryMissing, LibraryRecent, LibrarySearch, LibraryTracks, Method, PROTOCOL_VERSION, Peer,
+    PlaylistList, StateGet, StateGetResult, Subscribe, SubscribeParams, SubscribeResult,
+    TopicsParams, Unsubscribe,
 };
 use serde_json::{Value, json};
 use tokio::io::{AsyncRead, AsyncWriteExt};
@@ -48,6 +51,7 @@ pub struct Engine {
     pub library: Arc<Library>,
     pub player: Arc<Player>,
     pub queue: Queue,
+    pub history: History,
 }
 
 pub async fn run(stream: UnixStream, hub: Arc<Hub>, engine: Arc<Engine>) {
@@ -232,6 +236,20 @@ impl Session {
             PlaylistList::NAME => {
                 let playlists = |engine: &Engine, Empty {}| Ok(engine.queue.playlists()?);
                 self.query_of::<PlaylistList>(Topic::Playlist, request, &granted, playlists)
+                    .await
+            }
+            HistoryTrack::NAME => {
+                let track = |engine: &Engine, params: TrackPlaysParams| {
+                    Ok(engine.history.track(&params.recording_id)?)
+                };
+                self.query_of::<HistoryTrack>(Topic::History, request, &granted, track)
+                    .await
+            }
+            HistoryRecent::NAME => {
+                let recent = |engine: &Engine, params: RecentParams| {
+                    Ok(engine.history.recent(params.limit)?)
+                };
+                self.query_of::<HistoryRecent>(Topic::History, request, &granted, recent)
                     .await
             }
             method => Response {
@@ -436,6 +454,10 @@ impl Session {
                 let (engine, relink) = (Arc::clone(&self.engine), relink.clone());
                 blocking(move || run_relink(&engine, &relink)).await
             }
+            Call::ClearHistory(_) => {
+                let engine = Arc::clone(&self.engine);
+                blocking(move || clear_history(&engine.history)).await
+            }
             // The others come in later stages.
             _ => Err(ErrorObject::new(
                 ErrorCode::NOT_AVAILABLE,
@@ -507,10 +529,20 @@ fn run_relink(engine: &Engine, relink: &RelinkArgs) -> Result<Done, ErrorObject>
     } = relink;
     let track = engine.library.relink(identity_id, recording_id)?;
     engine.queue.refresh()?;
+    engine.history.relinked();
     let (text, level) = (format!(": relink {}", track.title), Level::Ok);
     Ok(Done {
         echo: Some(Echo { text, level }),
         output: None,
+    })
+}
+
+fn clear_history(history: &History) -> Result<Done, ErrorObject> {
+    let deleted = history.clear()?;
+    let (text, level) = (": history clear".to_owned(), Level::Ok);
+    Ok(Done {
+        echo: Some(Echo { text, level }),
+        output: Some(json!(Cleared { deleted })),
     })
 }
 

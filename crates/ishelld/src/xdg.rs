@@ -51,7 +51,16 @@ pub fn database() -> Result<PathBuf, StartError> {
 /// What the daemon remembers from one run to the next. The log is in the same directory,
 /// and creates it.
 pub fn state() -> Result<PathBuf, StartError> {
-    Ok(directory("XDG_STATE_HOME", ".local/state")?.join("state.toml"))
+    state_file("state.toml")
+}
+
+/// What is playing, for the history. The name is the same as on Android.
+pub fn checkpoint() -> Result<PathBuf, StartError> {
+    state_file("play-checkpoint.txt")
+}
+
+fn state_file(name: &str) -> Result<PathBuf, StartError> {
+    Ok(directory("XDG_STATE_HOME", ".local/state")?.join(name))
 }
 
 /// The path of the config, created if there is none. One that exists is not touched, nor

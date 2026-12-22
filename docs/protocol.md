@@ -167,6 +167,7 @@ than one, the user chooses, with the command `relink`.
 
 - `reason` is `mbid`, `audio-hash`, `tags`, `place`, `title` or `file-name`, from the
   strongest to the weakest. The candidates come in that order.
+- `plays` is everything that the history has of the track, even what doesn't count as a play.
 - An `identity_id` that is not known has no candidates.
 - `relink` changes the queue, every commit and the history, without making a new commit.
   Any track of the library will do. The wrong one can be fixed by doing it again.
