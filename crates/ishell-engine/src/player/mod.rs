@@ -159,18 +159,6 @@ impl Player {
         self.ask(Core::pause)
     }
 
-    /// Answers whether it is playing now.
-    pub fn toggle(&self) -> Result<bool, Error> {
-        self.ask(|core| {
-            if core.backend.is_playing() {
-                core.pause()?;
-            } else {
-                core.play()?;
-            }
-            Ok(core.backend.is_playing())
-        })
-    }
-
     pub fn stop(&self) -> Result<(), Error> {
         self.ask(|core| {
             core.stop();

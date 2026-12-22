@@ -182,7 +182,6 @@ fn with_nothing_loaded_there_is_nothing_to_play() {
     let nothing = Error::NothingLoaded;
     assert_eq!(player.play(), Err(nothing.clone()));
     assert_eq!(player.pause(), Err(nothing.clone()));
-    assert_eq!(player.toggle(), Err(nothing.clone()));
     assert_eq!(player.seek(0, false), Err(nothing.clone()));
     assert_eq!(nothing.to_string(), "nada tocando");
     // These make sense anyway.
@@ -213,13 +212,13 @@ fn it_plays_pauses_and_goes_on() {
 
     // Asking twice is the same as once.
     player.pause().unwrap();
-    assert_eq!(player.toggle(), Ok(true));
+    player.play().unwrap();
     let state = fixture.state();
     assert!(state.playing);
     assert!((500..=511).contains(&state.position_ms), "{state:?}");
     player.play().unwrap();
     assert!(loudest(&fixture.hear(1_000)) > 0.1);
-    assert_eq!(player.toggle(), Ok(false));
+    player.pause().unwrap();
     assert!(!fixture.state().playing);
     // It was always the same stream.
     assert_eq!(fixture.card.lock().unwrap().opened, 1);

@@ -17,9 +17,11 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use clap::Parser;
+use ishell_engine::News;
 use ishell_engine::config::Config;
 use ishell_engine::library::Library;
 use ishell_engine::player::{Alsa, Null, Player};
+use ishell_engine::queue::{self, Queue};
 use ishell_proto::daemon::EXIT_ALREADY_RUNNING;
 
 use hub::Hub;
@@ -53,10 +55,6 @@ struct Options {
         default_value = "alsa"
     )]
     audio: Audio,
-
-    /// Liga o debug/load, que carrega uma faixa sem fila. TEMPORÁRIO: sai no D6
-    #[arg(long)]
-    debug: bool,
 }
 
 #[derive(Debug, Clone, Copy, clap::ValueEnum)]
@@ -88,23 +86,42 @@ fn run(options: &Options) -> Result<(), StartError> {
     let config = xdg::config()?;
     let database = xdg::database()?;
     let hub = Arc::new(Hub::new());
-    let listener = Arc::clone(&hub);
-    let config = Config::open(config, move |news| listener.tell(news));
-    let listener = Arc::clone(&hub);
-    let library = Library::open(&database, xdg::home(), move |news| listener.tell(news))
+    // The queue follows the others, and needs them to open.
+    let (signals, inbox) = queue::signals();
+    let news = || {
+        let (hub, signals) = (Arc::clone(&hub), signals.clone());
+        move |news: News| {
+            signals.hear(&news);
+            hub.tell(news);
+        }
+    };
+    let config = Arc::new(Config::open(config, news()));
+    let library = Library::open(&database, xdg::home(), news())
         .map_err(|error| StartError::failed(database.display(), error))?;
-    let listener = Arc::clone(&hub);
-    let news = move |news| listener.tell(news);
+    let library = Arc::new(library);
     let player = match options.audio {
-        Audio::Alsa => Player::start(Alsa, news),
-        Audio::Null => Player::start(Null, news),
+        Audio::Alsa => Player::start(Alsa, news()),
+        Audio::Null => Player::start(Null, news()),
     }
     .map_err(|error| StartError::failed("player", error))?;
+    let player = Arc::new(player);
+    let queue = Queue::open(
+        inbox,
+        Arc::clone(&library),
+        Arc::clone(&player),
+        {
+            let config = Arc::clone(&config);
+            move || config.autosave()
+        },
+        xdg::state()?,
+        news(),
+    )
+    .map_err(|error| StartError::failed("fila", error))?;
     let engine = Arc::new(Engine {
         config,
         library,
         player,
-        debug: options.debug,
+        queue,
     });
     let idle = (options.idle_timeout > 0).then(|| Duration::from_secs(options.idle_timeout));
     tokio::runtime::Builder::new_current_thread()

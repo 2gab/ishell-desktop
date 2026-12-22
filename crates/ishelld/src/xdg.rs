@@ -48,6 +48,12 @@ pub fn database() -> Result<PathBuf, StartError> {
     Ok(directory.join(DATABASE))
 }
 
+/// What the daemon remembers from one run to the next. The log is in the same directory,
+/// and creates it.
+pub fn state() -> Result<PathBuf, StartError> {
+    Ok(directory("XDG_STATE_HOME", ".local/state")?.join("state.toml"))
+}
+
 /// The path of the config, created if there is none. One that exists is not touched, nor
 /// the permissions of its directory: it may be a link to somewhere else.
 pub fn config() -> Result<PathBuf, StartError> {

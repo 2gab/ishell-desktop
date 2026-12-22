@@ -13,9 +13,8 @@ use ishell_proto::event::{Event, JobState, JobsState, Level, PlayerState, QueueI
 use ishell_proto::jsonrpc::ErrorCode;
 use ishell_proto::library::{Counts, Folders, Listing, Page, SearchParams, Track};
 use ishell_proto::method::{
-    CommandList, CommandRun, CommandRunParams, CommandRunResult, DaemonState, DebugLoad,
-    DebugLoadParams, Empty, LibraryCounts, LibraryRecent, LibrarySearch, StateGet, Subscribe,
-    SubscribeParams, TopicsParams,
+    CommandList, CommandRun, CommandRunParams, CommandRunResult, DaemonState, Empty, LibraryCounts,
+    LibraryRecent, LibrarySearch, StateGet, Subscribe, SubscribeParams, TopicsParams,
 };
 use serde_json::{Value, json};
 
@@ -54,12 +53,6 @@ enum Action {
     Library {
         /// Mostra as faixas que têm estas palavras no título, no artista ou no álbum
         search: Vec<String>,
-    },
-    /// Carrega uma faixa para o ':play' tocar. TEMPORÁRIO: sai no D6, quando vier a fila
-    #[command(name = "debug-load")]
-    DebugLoad {
-        /// O id que 'library' mostra. O ishelld precisa ter subido com --debug
-        recording_id: String,
     },
     /// Mostra os eventos conforme acontecem, um por linha
     Follow {
@@ -117,9 +110,7 @@ impl Options {
         if matches!(self.action, Action::Shutdown) {
             return self.shutdown();
         }
-        // One that this starts would have no `--debug`.
-        let no_start = self.no_start || matches!(self.action, Action::DebugLoad { .. });
-        let mut client = if no_start {
+        let mut client = if self.no_start {
             start::connect(NAME)?
         } else {
             start::connect_or_start(NAME)?
@@ -140,23 +131,6 @@ impl Options {
                     page: Page::first(FOUND),
                 })?;
                 self.show(&json!(found), || search_result(&found))
-            }
-            Action::DebugLoad { recording_id } => {
-                let recording_id = recording_id.clone();
-                let item = client
-                    .call::<DebugLoad>(&DebugLoadParams { recording_id })
-                    .map_err(|error| match error {
-                        Error::Refused(refused) if refused.code == ErrorCode::METHOD_NOT_FOUND => {
-                            Error::Failed(
-                                "o ishelld subiu sem --debug: encerre e rode 'ishelld --debug'"
-                                    .to_owned(),
-                            )
-                        }
-                        error => error,
-                    })?;
-                self.show(&json!(item), || {
-                    format!("carregada: {} · :play", song(&item))
-                })
             }
             Action::Library { .. } => {
                 let counts = client.call::<LibraryCounts>(&Empty {})?;

@@ -9,9 +9,9 @@ use ishell_proto::command::spec::{Confirm, commands};
 use ishell_proto::event::Event;
 use ishell_proto::jsonrpc::{Id, Message, Request, Response};
 use ishell_proto::method::{
-    CommandList, CommandRun, DebugLoad, Initialize, LibraryAlbums, LibraryArtists,
-    LibraryCandidates, LibraryCounts, LibraryMissing, LibraryRecent, LibrarySearch, LibraryTracks,
-    METHODS, Method, PlaylistList, StateGet, Subscribe, Unsubscribe,
+    CommandList, CommandRun, Initialize, LibraryAlbums, LibraryArtists, LibraryCandidates,
+    LibraryCounts, LibraryMissing, LibraryRecent, LibrarySearch, LibraryTracks, METHODS, Method,
+    PlaylistList, StateGet, Subscribe, Unsubscribe,
 };
 
 const DOCS: &str = include_str!("../../../docs/protocol.md");
@@ -67,7 +67,6 @@ fn the_examples_are_valid_messages() {
                     LibraryMissing::NAME => check::<LibraryMissing>(request, response),
                     LibraryCandidates::NAME => check::<LibraryCandidates>(request, response),
                     PlaylistList::NAME => check::<PlaylistList>(request, response),
-                    DebugLoad::NAME => check::<DebugLoad>(request, response),
                     other => panic!("{other}"),
                 }
                 answered += 1;

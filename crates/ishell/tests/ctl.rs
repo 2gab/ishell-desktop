@@ -186,12 +186,12 @@ fn a_daemon_that_is_leaving_is_replaced() {
 #[test]
 fn run_shows_the_error_and_fails() {
     let home = Home::new();
-    let output = home.run(&["run", ":next"]);
+    let output = home.run(&["run", ":messages"]);
     assert_eq!(output.status.code(), Some(1));
     assert_eq!(output.stdout, b"");
     assert_eq!(
         text(&output.stderr),
-        "next: ainda não disponível nesta versão\n"
+        "messages: ainda não disponível nesta versão\n"
     );
 
     let output = home.run(&["run", ":delete! foco"]);
@@ -203,7 +203,7 @@ fn run_shows_the_error_and_fails() {
     let error = home.json(&["run", ":delete foco"]);
     assert_eq!(error["error"]["code"], -32002);
     let error = home.json(&["run", ":delete foco", "--confirm"]);
-    assert_eq!(error["error"]["code"], -32008);
+    assert_eq!(error["error"]["message"], "foco não encontrada");
 }
 
 #[test]
@@ -222,12 +222,12 @@ fn follow_shows_one_event_per_line() {
     let home = Home::new();
     let mut texts = Follow::start(&home, &[]);
     let mut lines = Follow::start(&home, &["echo", "--json"]);
-    home.run(&["run", ":next"]);
+    home.run(&["run", ":messages"]);
     home.run(&["run", ":nope"]);
 
     assert_eq!(
         texts.line(),
-        "echo  error  next: ainda não disponível nesta versão\n"
+        "echo  error  messages: ainda não disponível nesta versão\n"
     );
     assert_eq!(
         texts.line(),
@@ -332,10 +332,6 @@ fn the_library_from_the_first_folder_to_the_last() {
     assert_eq!(text(&found.stdout), "nenhuma faixa\n");
     assert_eq!(json["counts"]["tracks"], 1);
 
-    // This daemon was started by `ctl`, so without `--debug`.
-    let output = home.run(&["debug-load", id]);
-    assert_eq!(output.status.code(), Some(1));
-    assert!(text(&output.stderr).starts_with("o ishelld subiu sem --debug"));
     assert_eq!(json["recent"][0]["title"], "Farol");
 
     let music = fs::canonicalize(music).unwrap();

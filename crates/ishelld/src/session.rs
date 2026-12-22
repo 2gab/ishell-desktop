@@ -9,20 +9,22 @@ use std::sync::Arc;
 use ishell_engine::config::{self, Config};
 use ishell_engine::library::{self, Asked, Library};
 use ishell_engine::player::{self, Player};
+use ishell_engine::queue::{self, Queue};
 use ishell_proto::command::call::{
-    Call, NumberArgs, PathArgs, PlayArgs, SeekArgs, SetArgs, VolumeArgs,
+    AddToArgs, BranchArgs, Call, CheckoutArgs, MoveArgs, NameArgs, NumberArgs, PathArgs, PlayArgs,
+    QueueAddArgs, QueueItemArgs, RelinkArgs, SeekArgs, SetArgs, VolumeArgs, WriteArgs,
 };
 use ishell_proto::command::spec::{Effect, commands};
 use ishell_proto::daemon::MAX_LINE_BYTES;
-use ishell_proto::event::{Echo, Level, QueueItem, Topic};
+use ishell_proto::event::{Echo, Level, Topic};
 use ishell_proto::jsonrpc::{ErrorCode, ErrorObject, Message, Request, Response};
-use ishell_proto::library::{AlbumsParams, Folders, SearchParams, TracksParams};
+use ishell_proto::library::{AlbumsParams, CandidatesParams, Folders, SearchParams, TracksParams};
 use ishell_proto::method::{
     Actor, Capabilities, CommandList, CommandListResult, CommandRun, CommandRunParams,
-    CommandRunResult, DebugLoad, DebugLoadParams, Empty, Initialize, InitializeParams,
-    InitializeResult, LibraryAlbums, LibraryArtists, LibraryCounts, LibraryRecent, LibrarySearch,
-    LibraryTracks, Method, PROTOCOL_VERSION, Peer, StateGet, StateGetResult, Subscribe,
-    SubscribeParams, SubscribeResult, TopicsParams, Unsubscribe,
+    CommandRunResult, Empty, Initialize, InitializeParams, InitializeResult, LibraryAlbums,
+    LibraryArtists, LibraryCandidates, LibraryCounts, LibraryMissing, LibraryRecent, LibrarySearch,
+    LibraryTracks, Method, PROTOCOL_VERSION, Peer, PlaylistList, StateGet, StateGetResult,
+    Subscribe, SubscribeParams, SubscribeResult, TopicsParams, Unsubscribe,
 };
 use serde_json::{Value, json};
 use tokio::io::{AsyncRead, AsyncWriteExt};
@@ -42,11 +44,10 @@ const MAX_ECHO_CHARS: usize = 500;
 
 /// What the commands act on.
 pub struct Engine {
-    pub config: Config,
-    pub library: Library,
-    pub player: Player,
-    /// TEMPORARY, to be removed in D6: whether `debug/load` exists.
-    pub debug: bool,
+    pub config: Arc<Config>,
+    pub library: Arc<Library>,
+    pub player: Arc<Player>,
+    pub queue: Queue,
 }
 
 pub async fn run(stream: UnixStream, hub: Arc<Hub>, engine: Arc<Engine>) {
@@ -216,13 +217,22 @@ impl Session {
                 let recent = |library: &Library, page| library.recent(page);
                 self.query::<LibraryRecent>(request, &granted, recent).await
             }
-            // TEMPORARY, to be removed in D6. Without `--debug`, it is an unknown method.
-            DebugLoad::NAME if self.engine.debug => {
-                let outcome = self.debug_load(request, &granted).await;
-                Response::new::<DebugLoad>(
-                    request.id.clone(),
-                    outcome.as_ref().map_err(Clone::clone),
-                )
+            LibraryMissing::NAME => {
+                let missing = |library: &Library, page| library.missing(page);
+                self.query::<LibraryMissing>(request, &granted, missing)
+                    .await
+            }
+            LibraryCandidates::NAME => {
+                let candidates = |library: &Library, params: CandidatesParams| {
+                    library.candidates(&params.identity_id)
+                };
+                self.query::<LibraryCandidates>(request, &granted, candidates)
+                    .await
+            }
+            PlaylistList::NAME => {
+                let playlists = |engine: &Engine, Empty {}| Ok(engine.queue.playlists()?);
+                self.query_of::<PlaylistList>(Topic::Playlist, request, &granted, playlists)
+                    .await
             }
             method => Response {
                 id: Some(request.id.clone()),
@@ -307,41 +317,32 @@ impl Session {
         M::Params: Send + 'static,
         M::Result: Send + 'static,
     {
-        let outcome =
-            match check_topics(&[Topic::Library], granted).and_then(|()| request.params::<M>()) {
-                Ok(params) => {
-                    let engine = Arc::clone(&self.engine);
-                    blocking(move || Ok(method(&engine.library, params)?)).await
-                }
-                Err(error) => Err(error),
-            };
-        Response::new::<M>(request.id.clone(), outcome.as_ref().map_err(Clone::clone))
-    }
-
-    /// TEMPORARY, to be removed in D6: what the queue will do.
-    async fn debug_load(
-        &self,
-        request: &Request,
-        granted: &Capabilities,
-    ) -> Result<QueueItem, ErrorObject> {
-        if !granted.effects.contains(&Effect::Playback) {
-            return Err(not_granted(DebugLoad::NAME));
-        }
-        let DebugLoadParams { recording_id } = request.params::<DebugLoad>()?;
-        let engine = Arc::clone(&self.engine);
-        blocking(move || {
-            let (track, path) = engine.library.file(&recording_id)?;
-            let item = QueueItem {
-                item_id: "debug".to_owned(),
-                recording_id: Some(track.recording_id),
-                title: track.title,
-                artist: track.artist,
-                album: track.album,
-                duration_ms: track.duration_ms,
-            };
-            Ok(engine.player.load(item, path)?)
+        self.query_of::<M>(Topic::Library, request, granted, |engine, params| {
+            Ok(method(&engine.library, params)?)
         })
         .await
+    }
+
+    /// A method that only reads, for who may follow `topic`.
+    async fn query_of<M: Method>(
+        &self,
+        topic: Topic,
+        request: &Request,
+        granted: &Capabilities,
+        method: impl FnOnce(&Engine, M::Params) -> Result<M::Result, ErrorObject> + Send + 'static,
+    ) -> Response
+    where
+        M::Params: Send + 'static,
+        M::Result: Send + 'static,
+    {
+        let outcome = match check_topics(&[topic], granted).and_then(|()| request.params::<M>()) {
+            Ok(params) => {
+                let engine = Arc::clone(&self.engine);
+                blocking(move || method(&engine, params)).await
+            }
+            Err(error) => Err(error),
+        };
+        Response::new::<M>(request.id.clone(), outcome.as_ref().map_err(Clone::clone))
     }
 
     async fn run_command(
@@ -400,18 +401,40 @@ impl Session {
                 let (engine, call) = (Arc::clone(&self.engine), call.clone());
                 blocking(move || Ok(run_in_library(&engine.library, &call)?)).await
             }
-            Call::Play(PlayArgs { item: None })
-            | Call::Pause(_)
-            | Call::Toggle(_)
-            | Call::Stop(_)
-            | Call::Seek(_)
-            | Call::SetVolume(_) => {
+            Call::Pause(_) | Call::Stop(_) | Call::Seek(_) => {
                 let (engine, call) = (Arc::clone(&self.engine), call.clone());
                 blocking(move || Ok(run_in_player(&engine.player, &call)?)).await
             }
             Call::Set(set) => {
                 let (engine, set) = (Arc::clone(&self.engine), set.clone());
                 blocking(move || Ok(run_in_config(&engine.config, &set)?)).await
+            }
+            Call::Play(_)
+            | Call::Toggle(_)
+            | Call::Next(_)
+            | Call::Previous(_)
+            | Call::SetVolume(_)
+            | Call::CycleRepeat(_)
+            | Call::ToggleShuffle(_)
+            | Call::QueueAdd(_)
+            | Call::ClearQueue(_)
+            | Call::Remove(_)
+            | Call::Move(_)
+            | Call::AddTo(_)
+            | Call::Write(_)
+            | Call::CreateBranch(_)
+            | Call::Checkout(_)
+            | Call::Log(_)
+            | Call::Diff(_)
+            | Call::Rename(_)
+            | Call::Duplicate(_)
+            | Call::Delete(_) => {
+                let (engine, call) = (Arc::clone(&self.engine), call.clone());
+                blocking(move || Ok(run_in_queue(&engine.queue, &call)?.into())).await
+            }
+            Call::Relink(relink) => {
+                let (engine, relink) = (Arc::clone(&self.engine), relink.clone());
+                blocking(move || run_relink(&engine, &relink)).await
             }
             // The others come in later stages.
             _ => Err(ErrorObject::new(
@@ -428,6 +451,67 @@ struct Done {
     /// Without it, the echo is the command itself.
     echo: Option<Echo>,
     output: Option<Value>,
+}
+
+impl From<queue::Done> for Done {
+    fn from(done: queue::Done) -> Self {
+        Self {
+            echo: Some(done.echo),
+            output: done.output.map(|output| json!(output)),
+        }
+    }
+}
+
+fn run_in_queue(queue: &Queue, call: &Call) -> Result<queue::Done, queue::Error> {
+    match call {
+        Call::Play(PlayArgs { item: None }) => queue.play(),
+        Call::Play(PlayArgs {
+            item: Some(QueueItemArgs { item_id, rev }),
+        }) => queue.play_item(item_id, *rev),
+        Call::Toggle(_) => queue.toggle(),
+        Call::Next(_) => queue.next(),
+        Call::Previous(_) => queue.previous(),
+        Call::SetVolume(VolumeArgs { percent, relative }) => queue.set_volume(*percent, *relative),
+        Call::CycleRepeat(_) => queue.cycle_repeat(),
+        Call::ToggleShuffle(_) => queue.toggle_shuffle(),
+        Call::QueueAdd(QueueAddArgs { recording_ids, rev }) => queue.add(recording_ids, *rev),
+        Call::ClearQueue(_) => queue.clear(),
+        Call::Remove(QueueItemArgs { item_id, rev }) => queue.remove(item_id, *rev),
+        Call::Move(MoveArgs {
+            item_id,
+            rev,
+            direction,
+        }) => queue.shift(item_id, *rev, *direction),
+        Call::AddTo(AddToArgs {
+            target,
+            recording_ids,
+            rev,
+        }) => queue.add_to(target, recording_ids, *rev),
+        Call::Write(WriteArgs { message }) => queue.write(message.as_deref()),
+        Call::CreateBranch(BranchArgs { name, empty: false }) => queue.branch(name),
+        Call::CreateBranch(BranchArgs { name, empty: true }) => queue.create_empty(name),
+        Call::Checkout(CheckoutArgs { target, force }) => queue.checkout(target, *force),
+        Call::Log(_) => queue.log(),
+        Call::Diff(NameArgs { name }) => queue.diff(name),
+        Call::Rename(NameArgs { name }) => queue.rename(name),
+        Call::Duplicate(NameArgs { name }) => queue.duplicate(name),
+        Call::Delete(NameArgs { name }) => queue.delete(name),
+        _ => unreachable!("only the calls of the queue come here"),
+    }
+}
+
+fn run_relink(engine: &Engine, relink: &RelinkArgs) -> Result<Done, ErrorObject> {
+    let RelinkArgs {
+        identity_id,
+        recording_id,
+    } = relink;
+    let track = engine.library.relink(identity_id, recording_id)?;
+    engine.queue.refresh()?;
+    let (text, level) = (format!(": relink {}", track.title), Level::Ok);
+    Ok(Done {
+        echo: Some(Echo { text, level }),
+        output: None,
+    })
 }
 
 fn run_in_library(library: &Library, call: &Call) -> Result<Done, library::Error> {
@@ -475,17 +559,9 @@ fn run_in_config(config: &Config, SetArgs { key, value }: &SetArgs) -> Result<Do
 /// With the echoes of ishell-android: they say what happened, and not what was typed.
 fn run_in_player(player: &Player, call: &Call) -> Result<Done, player::Error> {
     let text = match call {
-        Call::Play(_) => {
-            player.play()?;
-            ": play".to_owned()
-        }
         Call::Pause(_) => {
             player.pause()?;
             ": pause".to_owned()
-        }
-        Call::Toggle(_) => {
-            let playing = player.toggle()?;
-            if playing { ": play" } else { ": pause" }.to_owned()
         }
         Call::Stop(_) => {
             player.stop()?;
@@ -497,9 +573,6 @@ fn run_in_player(player: &Player, call: &Call) -> Result<Done, player::Error> {
         }) => {
             let seconds = player.seek(*position_ms, *relative)? / 1000;
             format!(": seek {}:{:02}", seconds / 60, seconds % 60)
-        }
-        Call::SetVolume(VolumeArgs { percent, relative }) => {
-            format!(": vol {}", player.set_volume(*percent, *relative)?)
         }
         _ => unreachable!("only the calls of the player come here"),
     };

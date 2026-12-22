@@ -201,6 +201,32 @@ impl Client {
         self.run(line).unwrap_err()["code"].as_i64().unwrap()
     }
 
+    /// A command with its arguments, and not as a line.
+    fn command(&mut self, name: &str, args: &Value) -> Result<Value, Value> {
+        self.call("command/run", json!({"name": name, "args": args}))
+    }
+
+    /// What `state/get` says of a topic.
+    fn topic(&mut self, name: &str) -> Value {
+        let state = self.call("state/get", json!({"topics": [name]}));
+        state.unwrap()[name].take()
+    }
+
+    /// The titles in the queue.
+    fn queue(&mut self) -> Vec<String> {
+        let queue = self.topic("queue");
+        let items = queue["items"].as_array().unwrap().iter();
+        items
+            .map(|item| item["title"].as_str().unwrap().to_owned())
+            .collect()
+    }
+
+    /// What a command needs to name the item at this position.
+    fn item(&mut self, at: usize) -> Value {
+        let queue = self.topic("queue");
+        json!({"item_id": queue["items"][at]["item_id"], "rev": queue["rev"]})
+    }
+
     fn clients(&mut self) -> u64 {
         let state = self.call("state/get", json!({"topics": []})).unwrap();
         state["daemon"]["clients"].as_u64().unwrap()
@@ -217,10 +243,10 @@ fn two_clients_get_the_same_echo() {
         assert_eq!(subscribed.unwrap(), json!({"revs": {"echo": 0, "jobs": 0}}));
     }
 
-    assert_eq!(third.refused(":next"), -32008);
+    assert_eq!(third.refused(":export ~/x"), -32008);
     let echo = json!({
         "rev": 1,
-        "text": "next: ainda não disponível nesta versão",
+        "text": "export: ainda não disponível nesta versão",
         "level": "error",
     });
     let event = json!({"jsonrpc": "2.0", "method": "event/echo", "params": echo});
@@ -279,7 +305,7 @@ fn a_client_only_does_what_it_was_granted() {
         .unwrap();
 
     assert_eq!(client.refused(":shutdown"), -32004);
-    assert_eq!(client.refused(":log"), -32008);
+    assert!(client.run(":log").is_ok());
     for method in ["subscribe", "state/get"] {
         let error = client.call(method, json!({"topics": ["jobs"]}));
         assert_eq!(error.unwrap_err()["code"], -32004, "{method}");
@@ -299,16 +325,21 @@ fn commands_follow_the_table() {
     assert_eq!(list["commands"], expected);
 
     // Destructive, with no confirmation. The `!` is not one.
-    for line in [":delete! foco", ":history clear", ":set all&", ":co! foco"] {
+    for line in [
+        ":delete! foco",
+        ":history clear",
+        ":set all&",
+        ":co! foco",
+        ":queue clear",
+    ] {
         assert_eq!(client.refused(line), -32002, "{line}");
     }
     let confirmed = json!({"line": ":delete! foco", "confirm": true});
     let error = client.call("command/run", confirmed).unwrap_err();
+    assert_eq!(error["code"], 1);
+    assert_eq!(error["message"], "foco não encontrada");
+    let error = client.run(":messages").unwrap_err();
     assert_eq!(error["code"], -32008);
-    assert_eq!(
-        error["message"],
-        "delete: ainda não disponível nesta versão"
-    );
 
     // No folder to scan, remove or stop yet.
     for line in [":scan", ":library rm 1", ":kill 1", ":library add nope"] {
@@ -467,7 +498,7 @@ fn the_log_says_who_acts_and_not_the_arguments() {
     let log = home.directory.path().join("state/ishell/ishelld.log");
     let log = fs::read_to_string(log).unwrap();
     assert!(log.contains("actor=Ai"), "{log}");
-    assert!(log.contains("name=\"rename\" code=-32008"), "{log}");
+    assert!(log.contains("name=\"rename\" code=1"), "{log}");
     assert!(!log.contains("segredo"), "{log}");
 }
 
@@ -655,7 +686,7 @@ fn a_track_plays_and_the_followers_know() {
     let home = Home::new();
     let path = home.put("a.wav");
     fs::write(path, silence(60)).unwrap();
-    let _daemon = home.start_with(&["--debug"]);
+    let _daemon = home.start();
     let (mut client, mut follower) = (home.client(), home.client());
     let id = only_track(&mut client);
     for line in [":play", ":pause", ":toggle", ":seek 0:10"] {
@@ -665,8 +696,12 @@ fn a_track_plays_and_the_followers_know() {
     let subscribed = follower.call("subscribe", json!({"topics": ["player"]}));
     assert_eq!(subscribed.unwrap()["revs"]["player"], 1);
 
-    let item = client.call("debug/load", json!({"recording_id": id}));
-    let item = item.unwrap();
+    client
+        .command("queue add", &json!({"recording_ids": [id]}))
+        .unwrap();
+    // With nothing loaded, the next is the first. It waits, as nothing was playing.
+    client.run(":next").unwrap();
+    let item = client.topic("queue")["items"][0].take();
     assert_eq!(item["duration_ms"], 60_000);
     let mut rev = 1;
     let mut next = || {
@@ -702,30 +737,6 @@ fn a_track_plays_and_the_followers_know() {
     let state = state.unwrap()["player"].take();
     assert_eq!(state["volume"], 0);
     assert_eq!(state["position_ms"], 0);
-
-    let unknown = client.call("debug/load", json!({"recording_id": "nope"}));
-    assert_eq!(unknown.unwrap_err()["message"], "faixa desconhecida");
-}
-
-#[test]
-fn there_is_no_debug_load_without_debug() {
-    let home = Home::new();
-    let _daemon = home.start();
-    let mut client = home.client();
-    let error = client.call("debug/load", json!({"recording_id": "x"}));
-    assert_eq!(error.unwrap_err()["code"], -32601);
-}
-
-#[test]
-fn debug_load_needs_the_effect_of_playing() {
-    let home = Home::new();
-    let _daemon = home.start_with(&["--debug"]);
-    let mut client = home.connect();
-    let only = json!({"effects": ["pure"], "topics": ["library"]});
-    client.initialize_with(1, only).unwrap();
-    let error = client.call("debug/load", json!({"recording_id": "x"}));
-    assert_eq!(error.unwrap_err()["code"], -32004);
-    assert_eq!(client.refused(":play"), -32004);
 }
 
 #[test]
@@ -733,11 +744,11 @@ fn it_does_not_stop_by_itself_while_it_plays() {
     let home = Home::new();
     let path = home.put("a.wav");
     fs::write(path, silence(3)).unwrap();
-    let mut daemon = home.start_with(&["--debug", "--idle-timeout", "1"]);
+    let mut daemon = home.start_with(&["--idle-timeout", "1"]);
     let mut client = home.client();
     let id = only_track(&mut client);
     client
-        .call("debug/load", json!({"recording_id": id}))
+        .command("queue add", &json!({"recording_ids": [id]}))
         .unwrap();
     client.run(":play").unwrap();
     let left = Instant::now();
@@ -772,13 +783,372 @@ fn a_theme_is_saved_and_everyone_hears_it() {
         assert_eq!(one.refused(":set theme=nope"), 474);
         assert_eq!(one.refused(":set nope=1"), 518);
         assert_eq!(one.refused(":set viz=wave"), -32008);
+        let answer = one.run(":set autosave_interval=60s").unwrap();
+        assert_eq!(answer["echo"]["text"], ": set autosave_interval=60");
     }
     let text = fs::read_to_string(&path).unwrap();
-    assert_eq!(text, "schema_version = 1\n\n[look]\ntheme = \"gruvbox\"\n");
+    let look = "[look]\ntheme = \"gruvbox\"\n";
+    let playlist = "[playlist]\nautosave_interval = 60\n";
+    assert_eq!(text, format!("schema_version = 1\n\n{look}\n{playlist}"));
 
     let _daemon = home.start();
     let mut client = home.client();
     assert_eq!(theme(&mut client), "gruvbox");
     fs::write(&path, "[look]\ntheme = \"nord\"\n").unwrap();
     assert_eq!(theme(&mut client), "nord");
+}
+
+/// Puts silent tracks in `music`, one of a second more than the other. Without tags, the
+/// title is the name of the file.
+fn put_songs(home: &Home, titles: &[&str]) {
+    for (seconds, title) in (60..).zip(titles) {
+        let path = home.put(&format!("{title}.wav"));
+        fs::write(path, silence(seconds)).unwrap();
+    }
+}
+
+/// The ids of the tracks with these titles, once they are in the library.
+fn ids(client: &mut Client, titles: &[&str]) -> Vec<String> {
+    let deadline = Instant::now() + PATIENCE;
+    let mut id = |title: &str| loop {
+        let page = json!({ "query": title });
+        let found = client.call("library/search", page).unwrap();
+        if let Some(id) = found["items"][0]["recording_id"].as_str() {
+            return id.to_owned();
+        }
+        assert!(Instant::now() < deadline, "{title} didn't enter");
+        sleep(Duration::from_millis(10));
+    };
+    titles.iter().map(|title| id(title)).collect()
+}
+
+/// With these tracks in the library and in the queue.
+fn with_queue(home: &Home, titles: &[&str]) -> (Daemon, Client) {
+    put_songs(home, titles);
+    let daemon = home.start();
+    let mut client = home.client();
+    client.run(":library add ~/music").unwrap();
+    let ids = ids(&mut client, titles);
+    let args = json!({ "recording_ids": ids });
+    client.command("queue add", &args).unwrap();
+    (daemon, client)
+}
+
+fn echo(answer: &Result<Value, Value>) -> &str {
+    let answer = answer.as_ref().unwrap();
+    answer["echo"]["text"].as_str().unwrap()
+}
+
+#[test]
+fn the_queue_is_changed_by_who_sees_it_as_it_is() {
+    let home = Home::new();
+    let (_daemon, mut client) = with_queue(&home, &["farol", "cais", "ponte"]);
+    let mut follower = home.client();
+    let topics = json!({"topics": ["queue", "playlist"]});
+    let revs = follower.call("subscribe", topics).unwrap()["revs"].take();
+    let queue = client.topic("queue");
+    assert_eq!(queue["rev"], revs["queue"]);
+    assert_eq!(client.queue(), ["farol", "cais", "ponte"]);
+
+    let mut args = client.item(0);
+    args["direction"] = json!("down");
+    assert_eq!(echo(&client.command("mv", &args)), ": mv down");
+    let event = follower.receive();
+    assert_eq!(event["method"], "event/queue");
+    assert_eq!(
+        event["params"]["rev"],
+        json!(queue["rev"].as_u64().unwrap() + 1)
+    );
+    assert_eq!(event["params"]["items"][0]["title"], "cais");
+
+    // The same revision again: someone else changed the queue since.
+    for (name, args) in [("mv", &args), ("rm", &queue_item(&args))] {
+        let error = client.command(name, args).unwrap_err();
+        assert_eq!(error["code"], -32003, "{name}");
+        assert_eq!(error["message"], "a fila mudou");
+        assert_eq!(error["data"]["rev"], event["params"]["rev"]);
+    }
+    let item = client.item(0);
+    assert_eq!(echo(&client.command("rm", &item)), ": rm");
+    let unknown = json!({"item_id": "nope", "rev": client.topic("queue")["rev"]});
+    let error = client.command("rm", &unknown).unwrap_err();
+    assert_eq!(
+        (&error["code"], &error["message"]),
+        (&json!(1), &json!("item desconhecido"))
+    );
+
+    let play = json!({"item": client.item(1)});
+    assert_eq!(echo(&client.command("play", &play)), ": play ponte");
+    assert_eq!(echo(&client.run(":prev")), ": prev");
+    let player = client.topic("player");
+    assert_eq!(player["item"]["title"], "farol");
+    assert_eq!(player["playing"], true);
+    assert_eq!(echo(&client.run(":next")), ": next");
+    assert_eq!(client.topic("player")["item"]["title"], "ponte");
+    assert_eq!(echo(&client.run(":repeat")), ": repeat all");
+    assert_eq!(echo(&client.run(":shuffle")), ": shuffle on");
+    let player = client.topic("player");
+    assert_eq!(
+        (&player["repeat"], &player["shuffle"]),
+        (&json!("all"), &json!(true))
+    );
+
+    let clear = json!({"line": ":queue clear", "confirm": true});
+    assert_eq!(client.refused(":queue clear"), -32002);
+    assert_eq!(client.queue().len(), 2);
+    assert_eq!(echo(&client.call("command/run", clear)), ": queue clear");
+    assert_eq!(client.queue(), [""; 0]);
+}
+
+/// Only what names the item.
+fn queue_item(args: &Value) -> Value {
+    json!({"item_id": args["item_id"], "rev": args["rev"]})
+}
+
+#[test]
+fn a_track_that_ends_gives_place_to_the_next() {
+    let home = Home::new();
+    let (_daemon, mut client) = with_queue(&home, &["farol", "cais"]);
+    client.run(":play").unwrap();
+    client.run(":seek 0:59").unwrap();
+    let deadline = Instant::now() + PATIENCE;
+    loop {
+        let player = client.topic("player");
+        if player["item"]["title"] == "cais" && player["playing"] == true {
+            break;
+        }
+        assert!(Instant::now() < deadline, "{player}");
+        sleep(Duration::from_millis(20));
+    }
+}
+
+#[test]
+fn the_queue_is_the_same_after_a_restart() {
+    for signal in ["TERM", "KILL"] {
+        let home = Home::new();
+        let (mut daemon, mut client) = with_queue(&home, &["farol", "cais", "ponte"]);
+        client.run(":branch foco").unwrap();
+        let second = client.item(1);
+        client.command("play", &json!({"item": second})).unwrap();
+        for line in [":vol 40", ":repeat"] {
+            client.run(line).unwrap();
+        }
+        let first = client.item(0);
+        client.command("rm", &first).unwrap();
+        let before = client.topic("queue")["items"].take();
+        daemon.signal(signal);
+        daemon.wait();
+
+        let _daemon = home.start();
+        let mut client = home.client();
+        assert_eq!(client.topic("queue")["items"], before, "{signal}");
+        let playlist = client.topic("playlist");
+        assert_eq!(playlist["checked_out"]["name"], "foco");
+        // The autosave comes before a stop, and not before a kill.
+        assert_eq!(playlist["dirty"], signal == "KILL");
+        let commits = client.run(":log").unwrap()["output"]["commits"].take();
+        let count = if signal == "KILL" { 1 } else { 2 };
+        assert_eq!(commits.as_array().unwrap().len(), count);
+
+        client.run(":play").unwrap();
+        let player = client.topic("player");
+        assert_eq!(player["item"]["title"], "cais");
+        assert_eq!(
+            (&player["volume"], &player["repeat"]),
+            (&json!(40), &json!("all"))
+        );
+    }
+}
+
+#[test]
+fn a_checkout_that_would_lose_changes_asks_first() {
+    let home = Home::new();
+    let (_daemon, mut client) = with_queue(&home, &["farol", "cais"]);
+    client.run(":set autosave=off").unwrap();
+    let empty = json!({"name": "vazia", "empty": true});
+    let created = client.command("branch", &empty);
+    assert_eq!(echo(&created), "playlist vazia criada vazia");
+
+    // A loose queue, and then a playlist with something to save.
+    let loose = client.run(":co vazia").unwrap_err();
+    assert_eq!(loose["code"], 37);
+    assert_eq!(
+        loose["message"],
+        "E37: fila não salva · :branch <nome> ou !"
+    );
+    assert_eq!(client.refused(":w"), 32);
+    assert_eq!(echo(&client.run(":branch foco")), ": branch foco");
+    let item = client.item(0);
+    client.command("rm", &item).unwrap();
+    assert_eq!(client.topic("playlist")["dirty"], true);
+    assert_eq!(client.refused(":co vazia"), 37);
+    // The `!` alone is not enough.
+    assert_eq!(client.refused(":co! vazia"), -32002);
+    assert_eq!(client.queue(), ["cais"]);
+    let force = json!({"line": ":co! vazia", "confirm": true});
+    assert_eq!(echo(&client.call("command/run", force)), ": co vazia");
+    assert_eq!(client.queue(), [""; 0]);
+
+    // What was discarded is not in the playlist, and what is saved needs no question.
+    client.run(":co foco").unwrap();
+    assert_eq!(client.queue(), ["farol", "cais"]);
+    let item = client.item(0);
+    client.command("rm", &item).unwrap();
+    let written = client.run(":w").unwrap()["output"].take();
+    assert_eq!(
+        (&written["added"], &written["removed"]),
+        (&json!(0), &json!(1))
+    );
+    let commits = client.run(":log").unwrap()["output"]["commits"].take();
+    assert_eq!(commits[0], written);
+    assert_eq!(echo(&client.run(":co vazia")), ": co vazia");
+
+    // An old commit is a loose queue.
+    client.run(":co foco").unwrap();
+    let first = commits[1]["short"].as_str().unwrap();
+    client.run(&format!(":co {first}")).unwrap();
+    assert_eq!(client.queue(), ["farol", "cais"]);
+    assert_eq!(client.topic("playlist")["commit"], first);
+}
+
+#[test]
+fn every_command_of_the_playlists_answers() {
+    let home = Home::new();
+    let (_daemon, mut client) = with_queue(&home, &["farol", "cais"]);
+    for (line, message) in [
+        (":rename x", "sem playlist ativa"),
+        (":dup x", "sem playlist ativa"),
+        (":diff x", "playlist desconhecida"),
+        (":co x", "x não encontrado"),
+    ] {
+        let error = client.run(line).unwrap_err();
+        assert_eq!(
+            (&error["code"], &error["message"]),
+            (&json!(1), &json!(message))
+        );
+    }
+    client.run(":branch foco").unwrap();
+    assert_eq!(
+        client.run(":w").unwrap_err()["message"],
+        "nada para commitar"
+    );
+    assert_eq!(echo(&client.run(":rename calma")), ": rename calma");
+    assert_eq!(echo(&client.run(":dup outra")), ": dup outra");
+    let id = ids(&mut client, &["farol"]).remove(0);
+    let args = json!({"target": "outra", "recording_ids": [id]});
+    let added = client.command("add-to", &args);
+    assert_eq!(echo(&added), ": add-to outra");
+    assert_eq!(added.unwrap()["output"]["added"], 1);
+    let diff = client.run(":diff outra").unwrap()["output"].take();
+    assert_eq!(diff["lines"][0], json!({"kind": "added", "title": "farol"}));
+    assert_eq!(diff["unchanged"], 2);
+
+    let playlists = client.call("playlist/list", json!({})).unwrap();
+    let playlists = playlists["playlists"].as_array().unwrap().clone();
+    let shown: Vec<_> = playlists
+        .iter()
+        .map(|p| (p["name"].as_str().unwrap(), p["tracks"].as_u64().unwrap()))
+        .collect();
+    assert_eq!(shown, [("calma", 2), ("outra", 3)]);
+    assert_eq!(client.refused(":delete outra"), -32002);
+    let delete = json!({"line": ":delete outra", "confirm": true});
+    assert_eq!(echo(&client.call("command/run", delete)), ": delete! outra");
+
+    let mut other = home.connect();
+    let only = json!({"effects": ["pure"], "topics": ["queue"]});
+    other.initialize_with(1, only).unwrap();
+    for method in ["playlist/list", "library/missing"] {
+        let error = other.call(method, json!({})).unwrap_err();
+        assert_eq!(error["code"], -32004, "{method}");
+    }
+    for line in [":next", ":w", ":branch x", ":rename x", ":co calma"] {
+        assert_eq!(other.refused(line), -32004, "{line}");
+    }
+    let relink = json!({"identity_id": "x", "recording_id": "y"});
+    let error = other.command("relink", &relink).unwrap_err();
+    assert_eq!(error["code"], -32004);
+}
+
+#[test]
+fn a_moved_track_is_linked_by_hand() {
+    let home = Home::new();
+    let (_daemon, mut client) = with_queue(&home, &["farol", "cais"]);
+    client.run(":branch foco").unwrap();
+    let none = client.call("library/missing", json!({})).unwrap();
+    assert_eq!(none, json!({"total": 0, "items": []}));
+
+    // In another folder, and with other audio too: only the user can tell.
+    let old = home.directory.path().join("music/farol.wav");
+    fs::write(home.put("disco/farol.wav"), silence(61)).unwrap();
+    fs::remove_file(old).unwrap();
+    let _ = client.run(":scan");
+    let deadline = Instant::now() + PATIENCE;
+    let missing = loop {
+        let missing = client.call("library/missing", json!({})).unwrap();
+        if missing["total"] == 1 && missing["items"][0]["candidates"] != 0 {
+            break missing["items"][0].clone();
+        }
+        assert!(Instant::now() < deadline, "{missing}");
+        sleep(Duration::from_millis(10));
+    };
+    assert_eq!(
+        (&missing["title"], &missing["in_queue"]),
+        (&json!("farol"), &json!(true))
+    );
+    let identity = &missing["identity_id"];
+    let candidates = client.call("library/candidates", json!({"identity_id": identity}));
+    let candidate = candidates.unwrap()["candidates"][0].take();
+    let path = candidate["path"].as_str().unwrap();
+    assert!(path.ends_with("music/disco/farol.wav"), "{path}");
+    let new = &candidate["track"]["recording_id"];
+
+    let wrong = json!({"identity_id": identity, "recording_id": "nope"});
+    let error = client.command("relink", &wrong).unwrap_err();
+    assert_eq!(error["message"], "faixa desconhecida");
+    let wrong = json!({"identity_id": "nope", "recording_id": new});
+    let error = client.command("relink", &wrong).unwrap_err();
+    assert_eq!(error["message"], "relink · não foi possível religar");
+    let args = json!({"identity_id": identity, "recording_id": new});
+    assert_eq!(echo(&client.command("relink", &args)), ": relink farol");
+    assert_eq!(client.topic("queue")["items"][0]["recording_id"], *new);
+    assert_eq!(client.topic("playlist")["dirty"], false);
+    let none = client.call("library/missing", json!({})).unwrap();
+    assert_eq!(none["total"], 0);
+}
+
+#[test]
+fn the_audio_hash_keeps_nobody_waiting() {
+    let home = Home::new();
+    // Hours of audio, so that there is always something left to read.
+    for hours in 1..=5 {
+        let path = home.put(&format!("longa {hours}.wav"));
+        fs::write(path, silence(3_600 * hours)).unwrap();
+    }
+    let _daemon = home.start();
+    let mut client = home.client();
+    client.run(":library add ~/music").unwrap();
+    let id = ids(&mut client, &["longa 1"]);
+    let hashing = |client: &mut Client| {
+        let jobs = client.topic("jobs")["jobs"].take();
+        let jobs = jobs.as_array().unwrap().iter();
+        jobs.clone().any(|job| job["kind"] == "audio hash")
+    };
+    let deadline = Instant::now() + PATIENCE;
+    while !hashing(&mut client) {
+        assert!(Instant::now() < deadline, "it never starts");
+        sleep(Duration::from_millis(1));
+    }
+    let asked = Instant::now();
+    client
+        .command("queue add", &json!({"recording_ids": id}))
+        .unwrap();
+    client.run(":play").unwrap();
+    client.run(":branch foco").unwrap();
+    client.call("library/counts", json!({})).unwrap();
+    let waited = asked.elapsed();
+    assert_eq!(client.topic("player")["playing"], true);
+    assert!(
+        hashing(&mut client),
+        "it ended before the others: {waited:?}"
+    );
 }

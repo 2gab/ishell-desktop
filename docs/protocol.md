@@ -46,7 +46,6 @@ A request has an `id` and gets one response with the same `id`. A notification h
 | `library/missing` | page | list of the tracks that are gone |
 | `library/candidates` | `identity_id` | `candidates`: what a missing track may be now |
 | `playlist/list` | none | `playlists` |
-| `debug/load` | `recording_id` | the item; temporary, see below |
 
 `stats/*` is reserved for queries. Until they exist, they answer "method not found".
 
@@ -177,17 +176,6 @@ It needs the topic `playlist`.
 ```json
 {"jsonrpc":"2.0","id":24,"method":"playlist/list","params":{}}
 {"jsonrpc":"2.0","id":24,"result":{"playlists":[{"id":"01JE","name":"foco","tracks":12,"head":"a1f3c","updated_at_ms":1798000000000,"checked_out":true}]}}
-```
-
-### `debug/load`
-
-**Temporary: D6 removes it, when the queue comes.** Until then it is the only way to
-choose the track that `:play` plays. It only exists in a daemon started with
-`ishelld --debug`; any other answers "method not found". It needs the effect `playback`.
-
-```json
-{"jsonrpc":"2.0","id":20,"method":"debug/load","params":{"recording_id":"01JA"}}
-{"jsonrpc":"2.0","id":20,"result":{"item_id":"debug","recording_id":"01JA","title":"Farol","artist":"Lia Prado","album":"Costa Clara","duration_ms":215000}}
 ```
 
 ## Events
