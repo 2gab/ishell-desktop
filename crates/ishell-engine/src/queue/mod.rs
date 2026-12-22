@@ -259,6 +259,53 @@ impl Queue {
         Ok(info(format!(": play {}", item.title)))
     }
 
+    /// Puts tracks of the library in the place of the queue, which stays loose, and plays
+    /// them from `start`. Refused when it would lose something, unless `force`.
+    pub fn play_tracks(
+        &self,
+        recording_ids: &[String],
+        start: u32,
+        force: bool,
+    ) -> Result<Done, Error> {
+        let mut state = self.shared.state();
+        let store = &self.shared.store;
+        let last = recording_ids.len().checked_sub(1);
+        let start = (start as usize).min(last.ok_or(IshellError::UnknownTrack)?);
+        // Before anything changes: the queue is emptied first.
+        for id in recording_ids {
+            self.shared.library.track(id)?;
+        }
+        if (self.shared.autosave)().is_some() {
+            self.shared.save_playlist(&mut state)?;
+        }
+        let before = store.worktree()?;
+        match before.checked_out {
+            _ if force => {}
+            Some(_) if before.dirty => return Err(IshellError::UnsavedChanges.into()),
+            None if state.saved.edited => return Err(IshellError::UnsavedQueue.into()),
+            _ => {}
+        }
+        store.detach()?;
+        // In two steps: to replace one with the other, the core compares every item of
+        // both, and a whole library has too many.
+        store.worktree_replace(Vec::new())?;
+        store.worktree_insert(None, recording_ids.to_vec())?;
+        state.saved.edited = false;
+        state.saved.commit = None;
+        let worktree = store.worktree()?;
+        state.place = Place::default();
+        if state.saved.shuffle {
+            let first = worktree.items.get(start);
+            let first = first.map(|item| item.item_id.as_str());
+            let ids = ids(&worktree);
+            state.order.shuffle(&ids, first, &mut random());
+        }
+        let played = self.shared.play_from(&mut state, &worktree, start);
+        self.shared.settle(&mut state, &worktree);
+        self.shared.schedule(&mut state, &worktree);
+        Ok(info(format!(": play {}", played?)))
+    }
+
     /// At the end of the queue there is nothing to go to, and nothing changes.
     pub fn next(&self) -> Result<Done, Error> {
         self.step(Step::Next)?;
@@ -758,6 +805,29 @@ impl Shared {
             }
         }
         Ok(false)
+    }
+
+    /// Plays this item or, if it can't, the first one after it that can. Answers its title.
+    fn play_from(
+        &self,
+        state: &mut State,
+        worktree: &Worktree,
+        start: usize,
+    ) -> Result<String, Error> {
+        let first = worktree.items.get(start).ok_or(IshellError::UnknownItem)?;
+        let ids = ids(worktree);
+        let mut candidates = vec![first.item_id.clone()];
+        let place = Place::at(&first.item_id, state.order.of(&ids));
+        candidates.extend(place.step(state.order.of(&ids), Step::Next, false));
+        if !self.load_first(state, worktree, &candidates, Why::Pick)? {
+            // What played before is not in the queue any more.
+            self.player.unload()?;
+            return Err(library::Error::TrackUnavailable.into());
+        }
+        self.player.play()?;
+        let current = state.place.current.as_deref();
+        let playing = current.and_then(|id| find(worktree, id)).unwrap_or(first);
+        Ok(playing.title.clone())
     }
 
     fn step(&self, state: &mut State, step: Step, wrap: bool, play: bool) -> Result<bool, Error> {

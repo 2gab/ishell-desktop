@@ -7,7 +7,7 @@
 //!
 //! What the desktop adds: the paths of `:library add`, `:export` and `:import`,
 //! which Android asks for with its own picker, the `+5s` of `:seek` and the `+5` of
-//! `:vol`, `:stop`, `:queue clear` and `:shutdown`.
+//! `:vol`, `:stop`, `:queue clear`, `:library play` and `:shutdown`.
 //!
 //! Pure on purpose: after 1.0 it moves to `ishell-core`.
 
@@ -56,6 +56,10 @@ pub enum Command {
     },
     ListRoots,
     RemoveRoot(u32),
+    /// Puts what is selected in the library in the place of the queue, and plays it.
+    PlaySelection {
+        force: bool,
+    },
     QueueAddSelection,
     ClearQueue,
     /// The missing tracks, and what they may be now.
@@ -191,7 +195,7 @@ pub fn parse(input: &str) -> Result<Command, IshellError> {
         "vol" => parse_volume(rest),
         "set" => parse_set(rest),
         "scan" | "rescan" => Some(Command::Scan),
-        "library" | "lib" => return parse_library(rest),
+        "library" | "lib" => return parse_library(rest, force),
         "add-folder" => Some(Command::AddRoot { path: name() }),
         "sources" => Some(Command::ListRoots),
         "queue" => match rest {
@@ -308,8 +312,9 @@ fn signed(text: &str) -> Option<(i8, &str)> {
     }
 }
 
-/// Alone it opens mode 4; `add`, `ls` and `rm <n>` handle the folders.
-fn parse_library(rest: &str) -> Result<Command, IshellError> {
+/// Alone it opens mode 4; `add`, `ls` and `rm <n>` handle the folders. The `!` of `play`
+/// goes after it or, as in the other commands, after the first word.
+fn parse_library(rest: &str, force: bool) -> Result<Command, IshellError> {
     let words = split_words(rest);
     match words.as_slice() {
         [] => Ok(Command::SwitchMode(LIBRARY)),
@@ -321,6 +326,8 @@ fn parse_library(rest: &str) -> Result<Command, IshellError> {
             })
         }
         ["ls"] => Ok(Command::ListRoots),
+        ["play"] => Ok(Command::PlaySelection { force }),
+        ["play!"] => Ok(Command::PlaySelection { force: true }),
         ["rm"] => Err(IshellError::ArgumentRequired("library rm".to_owned())),
         ["rm", number] if let Some(number) = parse_number(number) => {
             Ok(Command::RemoveRoot(number))

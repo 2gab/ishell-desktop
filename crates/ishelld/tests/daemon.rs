@@ -901,6 +901,32 @@ fn the_queue_is_changed_by_who_sees_it_as_it_is() {
     assert_eq!(client.queue(), [""; 0]);
 }
 
+#[test]
+fn the_library_plays_in_the_place_of_the_queue() {
+    let home = Home::new();
+    let (_daemon, mut client) = with_queue(&home, &["farol", "cais"]);
+    let ids = ids(&mut client, &["cais", "farol"]);
+    let mut args = json!({"recording_ids": ids, "start": 1});
+    let refused = client.command("library play", &args).unwrap_err();
+    assert_eq!(refused["code"], 37);
+    args["force"] = json!(true);
+    let refused = client.command("library play", &args).unwrap_err();
+    assert_eq!(refused["code"], -32002);
+    assert_eq!(client.queue(), ["farol", "cais"]);
+    let run = json!({"name": "library play", "args": args, "confirm": true});
+    assert_eq!(echo(&client.call("command/run", run)), ": play farol");
+    assert_eq!(client.queue(), ["cais", "farol"]);
+    let player = client.topic("player");
+    assert_eq!(player["item"]["title"], "farol");
+    assert_eq!(player["playing"], true);
+    assert_eq!(client.refused(":library play"), -32006);
+
+    let mut folders = client.call("library/folders", json!({})).unwrap();
+    let folder = folders["folders"][0]["path"].take();
+    let all = client.call("library/ids", json!({"folder": folder}));
+    assert_eq!(all.unwrap()["recording_ids"], args["recording_ids"]);
+}
+
 /// Only what names the item.
 fn queue_item(args: &Value) -> Value {
     json!({"item_id": args["item_id"], "rev": args["rev"]})

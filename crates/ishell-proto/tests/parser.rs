@@ -586,3 +586,17 @@ fn a_huge_seek_is_unknown() {
     unknown(":seek 99999999999999999999:00");
     unknown(":seek 18446744073709551615:00");
 }
+
+#[test]
+fn library_play_takes_what_is_selected() {
+    for line in [":library play", ":lib play"] {
+        ok(line, Command::PlaySelection { force: false });
+    }
+    for line in [":library play!", ":lib play!", ":library! play"] {
+        ok(line, Command::PlaySelection { force: true });
+    }
+    error(
+        ":library play farol",
+        "E474: Invalid argument: library play farol",
+    );
+}

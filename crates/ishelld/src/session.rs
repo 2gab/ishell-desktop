@@ -13,7 +13,8 @@ use ishell_engine::player::{self, Player};
 use ishell_engine::queue::{self, Queue};
 use ishell_proto::command::call::{
     AddToArgs, BranchArgs, Call, CheckoutArgs, MoveArgs, NameArgs, NumberArgs, PathArgs, PlayArgs,
-    QueueAddArgs, QueueItemArgs, RelinkArgs, SeekArgs, SetArgs, VolumeArgs, WriteArgs,
+    PlayTracksArgs, QueueAddArgs, QueueItemArgs, RelinkArgs, SeekArgs, SetArgs, VolumeArgs,
+    WriteArgs,
 };
 use ishell_proto::command::spec::{Effect, commands};
 use ishell_proto::daemon::MAX_LINE_BYTES;
@@ -449,6 +450,7 @@ impl Session {
                 blocking(move || Ok(run_in_config(&engine.config, &set)?)).await
             }
             Call::Play(_)
+            | Call::PlayTracks(_)
             | Call::Toggle(_)
             | Call::Next(_)
             | Call::Previous(_)
@@ -511,6 +513,11 @@ fn run_in_queue(queue: &Queue, call: &Call) -> Result<queue::Done, queue::Error>
         Call::Play(PlayArgs {
             item: Some(QueueItemArgs { item_id, rev }),
         }) => queue.play_item(item_id, *rev),
+        Call::PlayTracks(PlayTracksArgs {
+            recording_ids,
+            start,
+            force,
+        }) => queue.play_tracks(recording_ids, *start, *force),
         Call::Toggle(_) => queue.toggle(),
         Call::Next(_) => queue.next(),
         Call::Previous(_) => queue.previous(),

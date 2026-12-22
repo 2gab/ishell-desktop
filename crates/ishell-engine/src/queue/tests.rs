@@ -780,3 +780,70 @@ fn only_who_goes_to_another_track_skips_it() {
     let lap = ended("a", EndReason::Completed, true);
     assert_eq!(laps.into_inner().unwrap()[..2], [lap.clone(), lap]);
 }
+
+impl Fixture {
+    fn play_tracks(&self, titles: &[&str], start: u32, force: bool) -> String {
+        let ids: Vec<_> = titles.iter().map(|t| recording(&self.library, t)).collect();
+        text(self.queue().play_tracks(&ids, start, force))
+    }
+}
+
+#[test]
+fn tracks_of_the_library_take_the_place_of_the_queue() {
+    let fixture = Fixture::new(&["a", "b", "c"]);
+    assert_eq!(fixture.play_tracks(&["a", "b"], 1, false), ": play b");
+    assert_eq!(fixture.titles(), "a b");
+    assert_eq!(fixture.playing(), ("b".to_owned(), true));
+    // Nobody made this queue by hand: there is nothing to lose.
+    assert_eq!(fixture.playlist(), PlaylistState::default());
+    assert_eq!(fixture.play_tracks(&["c", "a"], 9, false), ": play a");
+    assert_eq!(fixture.titles(), "c a");
+
+    fixture.add(&["b"]);
+    assert_eq!(fixture.play_tracks(&["a"], 0, false), LOOSE);
+    assert_eq!(fixture.titles(), "c a b");
+    assert_eq!(fixture.play_tracks(&["a"], 0, true), ": play a");
+    assert_eq!(fixture.titles(), "a");
+
+    // What can't be done changes nothing.
+    let nothing = [vec![], vec!["nope".to_owned()]];
+    for ids in nothing {
+        let done = fixture.queue().play_tracks(&ids, 0, false);
+        assert_eq!(text(done), "faixa desconhecida");
+    }
+    assert_eq!(fixture.titles(), "a");
+}
+
+#[test]
+fn a_playlist_is_not_lost_by_playing_from_the_library() {
+    let fixture = Fixture::saved(&["a", "b", "c"]);
+    fixture.remove("a");
+    assert_eq!(fixture.play_tracks(&["c"], 0, false), DIRTY);
+    assert_eq!(fixture.titles(), "b c");
+    assert_eq!(fixture.play_tracks(&["c"], 0, true), ": play c");
+    assert_eq!(fixture.playlist(), PlaylistState::default());
+    fixture.queue().checkout("foco", false).unwrap();
+    assert_eq!(fixture.titles(), "a b c");
+
+    // With the autosave there is nothing to ask.
+    *fixture.autosave.lock().unwrap() = Some(60_000);
+    fixture.remove("b");
+    assert_eq!(fixture.play_tracks(&["b"], 0, false), ": play b");
+    fixture.queue().checkout("foco", false).unwrap();
+    assert_eq!(fixture.titles(), "a c");
+}
+
+#[test]
+fn shuffled_the_chosen_track_is_still_the_first() {
+    let fixture = Fixture::new(&["a", "b", "c", "d"]);
+    fixture.queue().toggle_shuffle().unwrap();
+    let titles = ["a", "b", "c", "d"];
+    assert_eq!(fixture.play_tracks(&titles, 2, false), ": play c");
+    let mut played = vec![fixture.playing().0];
+    for _ in 0..3 {
+        fixture.queue().next().unwrap();
+        played.push(fixture.playing().0);
+    }
+    played.sort();
+    assert_eq!(played, titles);
+}

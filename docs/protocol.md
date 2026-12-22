@@ -99,7 +99,8 @@ ae. Without `confirm` the command is refused with error -32002 and nothing chang
 - A `!` in the line is not a confirmation: the interface is the one that turns it into
   `confirm`.
 - `:co!`, or `co` with `force: true`, needs it even if there is nothing to discard.
-  `:co` alone doesn't: with unsaved changes, it answers `E37`.
+  `:co` alone doesn't: with unsaved changes, it answers `E37`. The same goes for
+  `library play`.
 
 ```json
 {"jsonrpc":"2.0","id":9,"method":"command/run","params":{"line":":delete! foco"}}
@@ -281,6 +282,10 @@ error -32003 if it has changed: two open interfaces never remove the wrong track
 `play` the `item` is optional and has a `rev` too. `queue add` and `add-to` take tracks
 of the library and only add at the end, so their `rev` is optional.
 
+`library play` puts tracks of the library in the place of the queue, and plays them from
+`start`, which is 0 without it. The queue stays loose, and nobody edited it by hand: playing
+another album asks nothing.
+
 ### What a command answers
 
 The `echo` is for the echo line. These also have an `output`:
@@ -304,7 +309,8 @@ The queue is the working tree, and a playlist is a branch, as on Android.
   the daemon stops. A loose queue is never saved by itself.
 - **`:co`** takes the name of a playlist or the hash of a commit of the current one. It
   answers `E37` if something would be lost: the changes to a playlist, with `autosave` off, or
-  a loose queue edited by hand. `:co!` with `confirm` discards it.
+  a loose queue edited by hand. `:co!` with `confirm` discards it. `library play` answers the
+  same.
 - **`:queue clear`** empties the queue and leaves the playlist checked out.
 - **`branch` with `empty: true`** creates a playlist with no tracks, and changes nothing
   else.
@@ -368,6 +374,7 @@ a `value` is `pure`, and `add-to` with `queue` as the target is `write-queue`.
 | `:library add` | `:lib add` `:add-folder` | `write-library` | `daemon` |  |
 | `:library ls` | `:lib ls` `:sources` | `pure` | `daemon` |  |
 | `:library rm` | `:lib rm` | `write-library` | `daemon` |  |
+| `:library play` | `:lib play` | `write-queue` | `selection` | confirm with `!` |
 | `:relink` |  | `write-library` | `selection` |  |
 | `:messages` |  | `pure` | `daemon` |  |
 | `:lyrics offset` | `:lyr offset` | `write-file` | `daemon` |  |
@@ -394,7 +401,7 @@ What is typed follows the grammar of ishell-android, with these additions:
 - `:seek +5s` and `:seek -5s` move from where the track is, and `:vol +5` and `:vol -5`
   change the volume by that much. By name, they are `relative: true`. The echo has the
   result: `: seek 1:25`, `: vol 75`.
-- `:stop`, `:queue clear` and `:shutdown` are new.
+- `:stop`, `:queue clear`, `:library play` and `:shutdown` are new.
 
 ## Errors
 
