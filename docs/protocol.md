@@ -49,6 +49,8 @@ A request has an `id` and gets one response with the same `id`. A notification h
 | `library/missing` | page | list of the tracks that are gone |
 | `library/candidates` | `identity_id` | `candidates`: what a missing track may be now |
 | `playlist/list` | none | `playlists` |
+| `playlist/log` | none | `commits` of the current playlist, the last one first |
+| `playlist/diff` | `target` | `lines` and `unchanged`, as `:diff` |
 | `history/track` | `recording_id` | `plays`, `last_played_at_ms` |
 | `history/recent` | `limit` | `tracks`, the last played first |
 
@@ -115,7 +117,7 @@ ae. Without `confirm` the command is refused with error -32002 and nothing chang
 {"jsonrpc":"2.0","id":11,"method":"subscribe","params":{"topics":["player","viz"],"viz":{"bars":32,"fps":30}}}
 {"jsonrpc":"2.0","id":11,"result":{"revs":{"player":42,"viz":0}}}
 {"jsonrpc":"2.0","id":12,"method":"state/get","params":{"topics":["playlist"]}}
-{"jsonrpc":"2.0","id":12,"result":{"daemon":{"version":"0.1.0","pid":4242,"uptime_ms":192000,"clients":2},"playlist":{"rev":5,"checked_out":{"id":"01JE","name":"foco","head":"a1f3c"},"dirty":true}}}
+{"jsonrpc":"2.0","id":12,"result":{"daemon":{"version":"0.1.0","pid":4242,"uptime_ms":192000,"clients":2},"playlist":{"rev":5,"checked_out":{"id":"01JE","name":"foco","head":"a1f3c"},"dirty":true,"changes":{"added":["01JF"],"removed":[{"item_id":"01JB","title":"Cais","artist":"Vela Norte","after":"01JA"}]}}}}
 {"jsonrpc":"2.0","id":13,"method":"unsubscribe","params":{"topics":["viz"]}}
 {"jsonrpc":"2.0","id":13,"result":{}}
 ```
@@ -187,14 +189,23 @@ than one, the user chooses, with the command `relink`.
 - `relink` changes the queue, every commit and the history, without making a new commit.
   Any track of the library will do. The wrong one can be fixed by doing it again.
 
-### `playlist/list`
+### `playlist/*`
 
-It needs the topic `playlist`.
+They need the topic `playlist`.
 
 ```json
 {"jsonrpc":"2.0","id":24,"method":"playlist/list","params":{}}
 {"jsonrpc":"2.0","id":24,"result":{"playlists":[{"id":"01JE","name":"foco","tracks":12,"head":"a1f3c","updated_at_ms":1798000000000,"checked_out":true}]}}
+{"jsonrpc":"2.0","id":30,"method":"playlist/log","params":{}}
+{"jsonrpc":"2.0","id":30,"result":{"commits":[{"id":"01JG","short":"a1f3c","message":"+2 -1","created_at_ms":1798000000000,"added":2,"removed":1}]}}
+{"jsonrpc":"2.0","id":31,"method":"playlist/diff","params":{"target":"calma"}}
+{"jsonrpc":"2.0","id":31,"result":{"lines":[{"kind":"added","title":"Vazante","artist":"Vela Norte"},{"kind":"removed","title":"Farol"}],"unchanged":11}}
 ```
+
+- `playlist/log` and `playlist/diff` answer what `:log` and `:diff` do, and echo nothing: they
+  are for a screen that shows them, and not for someone who typed a command.
+- `target` is what `:co` takes: the name of a playlist or the hash of a commit of the current
+  one. What it has and the current playlist, as it was last saved, doesn't is `added`.
 
 ### `history/*`
 
@@ -255,6 +266,12 @@ its `rev`.
 - **History**: there is an event when something that played is recorded, even if it doesn't
   count (`counted` is false), after `:history clear`, and when plays go to another track by
   `relink`. `end` is `completed`, `skipped`, `stopped` or `error`.
+- **Queue**: an item with no `recording_id` has left the library, and can't play. Its
+  `identity_id` is what `library/candidates` and `relink` take.
+- **Playlist**: `changes` is what `:w` would save: the `item_id` of the items that are
+  new, and the ones that were taken out, each with the item of the queue that it came
+  `after`, or none if it was the first. It is missing if there is nothing but a new order,
+  and in a loose queue.
 - **Streams**: `viz` and `levels` are frames. The daemon drops the late ones, and
   `state/get` doesn't have them.
 - **New fields** may appear at any time. Ignore the ones you don't know.

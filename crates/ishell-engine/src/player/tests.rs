@@ -71,6 +71,7 @@ fn item(name: &str) -> QueueItem {
     QueueItem {
         item_id: "i".to_owned(),
         recording_id: Some("r".to_owned()),
+        identity_id: None,
         title: name.to_owned(),
         artist: None,
         album: None,

@@ -847,3 +847,66 @@ fn shuffled_the_chosen_track_is_still_the_first() {
     played.sort();
     assert_eq!(played, titles);
 }
+
+#[test]
+fn the_playlist_says_what_was_not_saved() {
+    let mut fixture = Fixture::saved(&["a", "b", "c", "d"]);
+    // The titles that came in, and the ones that left with what they came after.
+    let changes = |fixture: &Fixture| {
+        let changes = fixture.playlist().changes;
+        let items = fixture.state().items;
+        let title = |id: &String| {
+            let item = items.iter().find(|item| item.item_id == *id);
+            item.unwrap().title.clone()
+        };
+        let removed = changes.removed.iter();
+        let removed = removed.map(|item| {
+            let after = item.after.as_ref().map_or("-".to_owned(), title);
+            format!("{}>{}", after, item.title)
+        });
+        let added: Vec<_> = changes.added.iter().map(title).collect();
+        (added.join(" "), removed.collect::<Vec<_>>().join(" "))
+    };
+    let pair = |added: &str, removed: &str| (added.to_owned(), removed.to_owned());
+    assert_eq!(changes(&fixture), pair("", ""));
+
+    fixture.remove("a");
+    fixture.remove("c");
+    fixture.remove("d");
+    assert_eq!(changes(&fixture), pair("", "->a b>c b>d"));
+    fixture.add(&["d"]);
+    assert_eq!(changes(&fixture), pair("d", "->a b>c b>d"));
+    let queue = fixture.queue();
+    let id = fixture.id("d");
+    queue.shift(&id, fixture.rev(), Direction::Up).unwrap();
+    assert_eq!(changes(&fixture), pair("d", "->a b>c b>d"));
+
+    // After a restart it is not known where they were.
+    fixture.restart();
+    assert_eq!(changes(&fixture), pair("d", "b>a b>c b>d"));
+
+    fixture.queue().write(None).unwrap();
+    assert_eq!(changes(&fixture), pair("", ""));
+    fixture.remove("b");
+    fixture.queue().delete("foco").unwrap();
+    assert!(fixture.playlist().dirty);
+    assert_eq!(changes(&fixture), pair("", ""));
+}
+
+#[test]
+fn an_old_commit_is_compared_with_the_last() {
+    let fixture = Fixture::saved(&["a", "b"]);
+    fixture.remove("a");
+    let queue = fixture.queue();
+    queue.write(None).unwrap();
+    let commits = queue.commits().unwrap().commits;
+    assert_eq!(commits.len(), 2);
+    let diff = queue.compare(&commits[1].short).unwrap();
+    assert_eq!((diff.lines.len(), diff.unchanged), (1, 1));
+    assert_eq!(diff.lines[0].kind, Change::Added);
+    assert_eq!(diff.lines[0].title, "a");
+    assert_eq!(queue.compare("foco").unwrap().lines, []);
+    let unknown = queue.compare("nope").unwrap_err();
+    assert_eq!(unknown.to_string(), "nope não encontrado");
+    assert_eq!(fixture.echoes(), [": scan +2 ~0 -0"]);
+}

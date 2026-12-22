@@ -1007,7 +1007,9 @@ fn a_checkout_that_would_lose_changes_asks_first() {
     assert_eq!(echo(&client.run(":branch foco")), ": branch foco");
     let item = client.item(0);
     client.command("rm", &item).unwrap();
-    assert_eq!(client.topic("playlist")["dirty"], true);
+    let playlist = client.topic("playlist");
+    assert_eq!(playlist["dirty"], true);
+    assert_eq!(playlist["changes"]["removed"][0]["title"], "farol");
     assert_eq!(client.refused(":co vazia"), 37);
     // The `!` alone is not enough.
     assert_eq!(client.refused(":co! vazia"), -32002);
@@ -1028,6 +1030,11 @@ fn a_checkout_that_would_lose_changes_asks_first() {
     );
     let commits = client.run(":log").unwrap()["output"]["commits"].take();
     assert_eq!(commits[0], written);
+    let log = client.call("playlist/log", json!({})).unwrap();
+    assert_eq!(log["commits"], commits);
+    let target = json!({"target": commits[1]["short"]});
+    let diff = client.call("playlist/diff", target).unwrap();
+    assert_eq!(diff["lines"][0]["title"], "farol");
     assert_eq!(echo(&client.run(":co vazia")), ": co vazia");
 
     // An old commit is a loose queue.
@@ -1084,7 +1091,12 @@ fn every_command_of_the_playlists_answers() {
     let mut other = home.connect();
     let only = json!({"effects": ["pure"], "topics": ["queue"]});
     other.initialize_with(1, only).unwrap();
-    for method in ["playlist/list", "library/missing", "history/recent"] {
+    for method in [
+        "playlist/list",
+        "playlist/log",
+        "library/missing",
+        "history/recent",
+    ] {
         let error = other.call(method, json!({})).unwrap_err();
         assert_eq!(error["code"], -32004, "{method}");
     }

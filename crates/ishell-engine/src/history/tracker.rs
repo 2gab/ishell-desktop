@@ -150,6 +150,7 @@ mod tests {
         QueueItem {
             item_id: "i".to_owned(),
             recording_id: recording_id.map(str::to_owned),
+            identity_id: None,
             title: "Farol".to_owned(),
             artist: None,
             album: None,

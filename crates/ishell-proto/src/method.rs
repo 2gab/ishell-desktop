@@ -22,7 +22,7 @@ use crate::library::{
     Album, AlbumsParams, Artist, ArtistsParams, Candidates, CandidatesParams, Counts, Folders, Ids,
     IdsParams, Listing, MissingTrack, Page, SearchParams, Track, TrackParams, TracksParams,
 };
-use crate::playlist::Playlists;
+use crate::playlist::{Commits, Diff, DiffParams, Playlists};
 
 /// The version of the protocol. It grows only when an older client would break; the
 /// rest is negotiated by capabilities.
@@ -82,6 +82,10 @@ methods! {
     LibraryMissing = "library/missing" (Page) -> Listing<MissingTrack>;
     LibraryCandidates = "library/candidates" (CandidatesParams) -> Candidates;
     PlaylistList = "playlist/list" (Empty) -> Playlists;
+    /// The commits of the current playlist. A loose queue has none.
+    PlaylistLog = "playlist/log" (Empty) -> Commits;
+    /// The current playlist, as it was last saved, against another or an old commit.
+    PlaylistDiff = "playlist/diff" (DiffParams) -> Diff;
     /// The plays of one track that count.
     HistoryTrack = "history/track" (TrackPlaysParams) -> TrackPlays;
     /// The last tracks of the library with a play that counts.

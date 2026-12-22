@@ -17,6 +17,7 @@ mod saved;
 #[cfg(test)]
 mod tests;
 
+use std::collections::HashSet;
 use std::fs;
 use std::hash::{BuildHasher, Hasher, RandomState};
 use std::panic::{AssertUnwindSafe, catch_unwind};
@@ -33,7 +34,8 @@ use ishell_core::playlist::{
 use ishell_proto::command::parser::Direction;
 use ishell_proto::error::IshellError;
 use ishell_proto::event::{
-    Echo, Job, JobState, Level, PlaylistHead, PlaylistState, QueueItem, QueueState, Repeat,
+    Changes, Echo, Job, JobState, Level, PlaylistHead, PlaylistState, QueueItem, QueueState,
+    RemovedItem, Repeat,
 };
 use ishell_proto::playlist::{Change, Commit, Commits, Diff, DiffLine, Playlist, Playlists};
 use serde::Serialize;
@@ -131,6 +133,9 @@ struct State {
     rev: u64,
     told_queue: Option<QueueState>,
     told_playlist: Option<PlaylistState>,
+    /// What the playlist had when it was last saved. `None` for a loose queue, and until
+    /// it is needed after a start with changes.
+    base: Option<Vec<ItemRow>>,
     place: Place,
     /// The player has had a track since this started.
     loaded: bool,
@@ -145,6 +150,16 @@ struct State {
 struct Pending {
     number: u32,
     at: Instant,
+}
+
+/// What `:co` and `playlist/diff` take.
+enum Target {
+    Playlist(PlaylistRow),
+    Commit {
+        row: CommitRow,
+        /// The id of the one it is of.
+        playlist: String,
+    },
 }
 
 impl Queue {
@@ -183,6 +198,7 @@ impl Queue {
                 rev: 0,
                 told_queue: None,
                 told_playlist: None,
+                base: None,
                 place: Place::default(),
                 loaded: false,
                 order: Order::default(),
@@ -492,41 +508,32 @@ impl Queue {
         let mut state = self.shared.state();
         let store = &self.shared.store;
         let current = store.worktree()?.checked_out;
-        let playlist = self.shared.playlist(target)?;
-        let row = match (&playlist, &current) {
-            (None, Some(current)) => store
-                .log(&current.id)?
-                .into_iter()
-                .find(|row| row.short.starts_with(target)),
-            _ => None,
-        };
-        if playlist.is_none() && row.is_none() {
-            return Err(Error::TargetNotFound(target.to_owned()));
-        }
+        let target = self.shared.target(target, current.as_ref())?;
 
         if (self.shared.autosave)().is_some() {
             self.shared.save_playlist(&mut state)?;
         }
-        let (label, commit) = if let Some(playlist) = playlist {
-            // To the core, a loose queue has changes even if nobody made them.
-            let unedited = current.is_none() && !state.saved.edited;
-            match store.checkout(&playlist.id, force || unedited) {
-                // `:w` can't save it.
-                Err(PlaylistError::DirtyWorktree) if current.is_none() => {
-                    return Err(IshellError::UnsavedQueue.into());
+        let (label, commit) = match target {
+            Target::Playlist(playlist) => {
+                // To the core, a loose queue has changes even if nobody made them.
+                let unedited = current.is_none() && !state.saved.edited;
+                match store.checkout(&playlist.id, force || unedited) {
+                    // `:w` can't save it.
+                    Err(PlaylistError::DirtyWorktree) if current.is_none() => {
+                        return Err(IshellError::UnsavedQueue.into());
+                    }
+                    outcome => outcome?,
                 }
-                outcome => outcome?,
+                (playlist.name, None)
             }
-            (playlist.name, None)
-        } else if let (Some(row), Some(current)) = (row, current) {
-            if force {
-                // The core has no force for a commit.
-                store.checkout(&current.id, true)?;
+            Target::Commit { row, playlist } => {
+                if force {
+                    // The core has no force for a commit.
+                    store.checkout(&playlist, true)?;
+                }
+                store.checkout_commit(&row.id)?;
+                (row.short.clone(), Some(row.short))
             }
-            store.checkout_commit(&row.id)?;
-            (row.short.clone(), Some(row.short))
-        } else {
-            unreachable!("a commit is only looked for in the current playlist");
         };
         state.saved.edited = false;
         state.saved.commit = commit;
@@ -539,16 +546,21 @@ impl Queue {
 
     /// The commits of the current playlist, the last one first. A loose queue has none.
     pub fn log(&self) -> Result<Done, Error> {
+        Ok(Done {
+            output: Some(Output::Commits(self.commits()?)),
+            ..info(": log")
+        })
+    }
+
+    /// What `:log` answers.
+    pub fn commits(&self) -> Result<Commits, Error> {
         let _state = self.shared.state();
         let commits = match self.shared.store.worktree()?.checked_out {
             Some(playlist) => self.shared.store.log(&playlist.id)?,
             None => Vec::new(),
         };
         let commits = commits.into_iter().map(commit).collect();
-        Ok(Done {
-            output: Some(Output::Commits(Commits { commits })),
-            ..info(": log")
-        })
+        Ok(Commits { commits })
     }
 
     /// What another playlist has that the current one, as it was last saved, doesn't.
@@ -558,27 +570,25 @@ impl Queue {
             .shared
             .playlist(name)?
             .ok_or(IshellError::UnknownPlaylist)?;
-        let from = match self.shared.store.worktree()?.checked_out {
-            Some(current) => PlaylistRef::Head(current.id),
-            None => PlaylistRef::Worktree,
-        };
-        let diff = self.shared.store.diff(from, PlaylistRef::Head(other.id))?;
-        let lines = diff.lines.into_iter().map(|line| DiffLine {
-            kind: match line.kind {
-                DiffLineKind::Added => Change::Added,
-                DiffLineKind::Removed => Change::Removed,
-                DiffLineKind::Moved => Change::Moved,
-            },
-            title: line.item.title,
-            artist: line.item.artist,
-        });
+        let current = self.shared.store.worktree()?.checked_out;
+        let diff = self
+            .shared
+            .compare(current.as_ref(), PlaylistRef::Head(other.id))?;
         Ok(Done {
-            output: Some(Output::Diff(Diff {
-                lines: lines.collect(),
-                unchanged: diff.unchanged,
-            })),
+            output: Some(Output::Diff(diff)),
             ..info(format!(": diff {name}"))
         })
+    }
+
+    /// The same as [`Queue::diff`], with anything that [`Queue::checkout`] takes.
+    pub fn compare(&self, target: &str) -> Result<Diff, Error> {
+        let _state = self.shared.state();
+        let current = self.shared.store.worktree()?.checked_out;
+        let other = match self.shared.target(target, current.as_ref())? {
+            Target::Playlist(playlist) => PlaylistRef::Head(playlist.id),
+            Target::Commit { row, .. } => PlaylistRef::Commit(row.id),
+        };
+        self.shared.compare(current.as_ref(), other)
     }
 
     /// Of the playlist that is checked out.
@@ -666,6 +676,70 @@ impl Shared {
         Ok(playlists.into_iter().find(|row| row.name == name))
     }
 
+    /// The playlist with this name or, by the short hash, a commit of the current one.
+    fn target(&self, name: &str, current: Option<&PlaylistRow>) -> Result<Target, Error> {
+        if let Some(playlist) = self.playlist(name)? {
+            return Ok(Target::Playlist(playlist));
+        }
+        if let Some(current) = current {
+            let mut commits = self.store.log(&current.id)?.into_iter();
+            if let Some(row) = commits.find(|row| row.short.starts_with(name)) {
+                let playlist = current.id.clone();
+                return Ok(Target::Commit { row, playlist });
+            }
+        }
+        Err(Error::TargetNotFound(name.to_owned()))
+    }
+
+    fn compare(&self, current: Option<&PlaylistRow>, other: PlaylistRef) -> Result<Diff, Error> {
+        let from = match current {
+            Some(current) => PlaylistRef::Head(current.id.clone()),
+            None => PlaylistRef::Worktree,
+        };
+        let diff = self.store.diff(from, other)?;
+        let lines = diff.lines.into_iter().map(|line| DiffLine {
+            kind: match line.kind {
+                DiffLineKind::Added => Change::Added,
+                DiffLineKind::Removed => Change::Removed,
+                DiffLineKind::Moved => Change::Moved,
+            },
+            title: line.item.title,
+            artist: line.item.artist,
+        });
+        Ok(Diff {
+            lines: lines.collect(),
+            unchanged: diff.unchanged,
+        })
+    }
+
+    /// What the playlist has now and didn't have when it was last saved, and the opposite.
+    fn changes(&self, state: &mut State, worktree: &Worktree) -> Changes {
+        let Some(playlist) = &worktree.checked_out else {
+            state.base = None;
+            return Changes::default();
+        };
+        if !worktree.dirty {
+            state.base = Some(worktree.items.clone());
+            return Changes::default();
+        }
+        let base = state.base.get_or_insert_with(|| {
+            // It started with changes. The core says which, but not where the removed ones
+            // were: they go to the end.
+            let from = PlaylistRef::Head(playlist.id.clone());
+            let diff = self.store.diff(from, PlaylistRef::Worktree);
+            let lines = diff.map(|diff| diff.lines).unwrap_or_default();
+            let of = |kind| lines.iter().filter(move |line| line.kind == kind);
+            let added: HashSet<_> = of(DiffLineKind::Added)
+                .map(|line| line.item.item_id.as_str())
+                .collect();
+            let mut base = worktree.items.clone();
+            base.retain(|item| !added.contains(item.item_id.as_str()));
+            base.extend(of(DiffLineKind::Removed).map(|line| line.item.clone()));
+            base
+        });
+        changes(base, &worktree.items)
+    }
+
     fn checked_out(&self) -> Result<PlaylistRow, Error> {
         let current = self.store.worktree()?.checked_out;
         Ok(current.ok_or(IshellError::NoPlaylist)?)
@@ -718,6 +792,7 @@ impl Shared {
             (self.news)(News::Queue(queue));
         }
         let playlist = PlaylistState {
+            changes: self.changes(state, worktree),
             checked_out: worktree.checked_out.as_ref().map(|row| PlaylistHead {
                 id: row.id.clone(),
                 name: row.name.clone(),
@@ -1045,10 +1120,39 @@ fn find<'a>(worktree: &'a Worktree, id: &str) -> Option<&'a ItemRow> {
     worktree.items.iter().find(|item| item.item_id == id)
 }
 
+/// By the id of the items, so a new order is not a change.
+fn changes(base: &[ItemRow], now: &[ItemRow]) -> Changes {
+    let ids = |items: &[ItemRow]| -> HashSet<String> {
+        items.iter().map(|item| item.item_id.clone()).collect()
+    };
+    let (before, after) = (ids(base), ids(now));
+    let mut changes = Changes::default();
+    for item in now {
+        if !before.contains(&item.item_id) {
+            changes.added.push(item.item_id.clone());
+        }
+    }
+    let mut last = None;
+    for item in base {
+        if after.contains(&item.item_id) {
+            last = Some(item.item_id.clone());
+        } else {
+            changes.removed.push(RemovedItem {
+                item_id: item.item_id.clone(),
+                title: item.title.clone(),
+                artist: item.artist.clone(),
+                after: last.clone(),
+            });
+        }
+    }
+    changes
+}
+
 fn item(row: &ItemRow) -> QueueItem {
     QueueItem {
         item_id: row.item_id.clone(),
         recording_id: row.recording_id.clone(),
+        identity_id: row.identity_id.clone().filter(|_| !row.available),
         title: row.title.clone(),
         artist: row.artist.clone(),
         album: row.album.clone(),

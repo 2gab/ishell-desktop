@@ -951,6 +951,7 @@ mod tests {
         state.item = Some(QueueItem {
             item_id: "i".to_owned(),
             recording_id: None,
+            identity_id: None,
             title: "Farol".to_owned(),
             artist: Some("Lia Prado".to_owned()),
             album: None,

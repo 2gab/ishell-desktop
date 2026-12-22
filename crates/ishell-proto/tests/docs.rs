@@ -11,8 +11,8 @@ use ishell_proto::jsonrpc::{Id, Message, Request, Response};
 use ishell_proto::method::{
     CommandList, CommandRun, HistoryRecent, HistoryTrack, Initialize, LibraryAlbums,
     LibraryArtists, LibraryCandidates, LibraryCounts, LibraryFolders, LibraryIds, LibraryMissing,
-    LibraryRecent, LibrarySearch, LibraryTrack, LibraryTracks, METHODS, Method, PlaylistList,
-    StateGet, Subscribe, Unsubscribe,
+    LibraryRecent, LibrarySearch, LibraryTrack, LibraryTracks, METHODS, Method, PlaylistDiff,
+    PlaylistList, PlaylistLog, StateGet, Subscribe, Unsubscribe,
 };
 
 const DOCS: &str = include_str!("../../../docs/protocol.md");
@@ -70,6 +70,8 @@ fn the_examples_are_valid_messages() {
                     LibraryRecent::NAME => check::<LibraryRecent>(request, response),
                     LibraryMissing::NAME => check::<LibraryMissing>(request, response),
                     LibraryCandidates::NAME => check::<LibraryCandidates>(request, response),
+                    PlaylistLog::NAME => check::<PlaylistLog>(request, response),
+                    PlaylistDiff::NAME => check::<PlaylistDiff>(request, response),
                     PlaylistList::NAME => check::<PlaylistList>(request, response),
                     HistoryTrack::NAME => check::<HistoryTrack>(request, response),
                     HistoryRecent::NAME => check::<HistoryRecent>(request, response),

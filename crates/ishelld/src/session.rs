@@ -30,9 +30,11 @@ use ishell_proto::method::{
     CommandRunResult, Empty, HistoryRecent, HistoryTrack, Initialize, InitializeParams,
     InitializeResult, LibraryAlbums, LibraryArtists, LibraryCandidates, LibraryCounts,
     LibraryFolders, LibraryIds, LibraryMissing, LibraryRecent, LibrarySearch, LibraryTrack,
-    LibraryTracks, Method, PROTOCOL_VERSION, Peer, PlaylistList, StateGet, StateGetResult,
-    Subscribe, SubscribeParams, SubscribeResult, TopicsParams, Unsubscribe,
+    LibraryTracks, Method, PROTOCOL_VERSION, Peer, PlaylistDiff, PlaylistList, PlaylistLog,
+    StateGet, StateGetResult, Subscribe, SubscribeParams, SubscribeResult, TopicsParams,
+    Unsubscribe,
 };
+use ishell_proto::playlist::DiffParams;
 use serde_json::{Value, json};
 use tokio::io::{AsyncRead, AsyncWriteExt};
 use tokio::net::UnixStream;
@@ -258,6 +260,18 @@ impl Session {
             PlaylistList::NAME => {
                 let playlists = |engine: &Engine, Empty {}| Ok(engine.queue.playlists()?);
                 self.query_of::<PlaylistList>(Topic::Playlist, request, &granted, playlists)
+                    .await
+            }
+            PlaylistLog::NAME => {
+                let log = |engine: &Engine, Empty {}| Ok(engine.queue.commits()?);
+                self.query_of::<PlaylistLog>(Topic::Playlist, request, &granted, log)
+                    .await
+            }
+            PlaylistDiff::NAME => {
+                let diff = |engine: &Engine, params: DiffParams| {
+                    Ok(engine.queue.compare(&params.target)?)
+                };
+                self.query_of::<PlaylistDiff>(Topic::Playlist, request, &granted, diff)
                     .await
             }
             HistoryTrack::NAME => {
