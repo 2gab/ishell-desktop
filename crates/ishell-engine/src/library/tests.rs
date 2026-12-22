@@ -7,10 +7,11 @@ use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::{PermissionsExt, symlink};
 use std::sync::mpsc::{self, Receiver, Sender};
 
+use ishell_core::library::{FileDetails, FileRow};
 use ishell_core::playlist::{PlaylistStore, SqlitePlaylistStore};
 use lofty::config::WriteOptions;
 use lofty::file::TaggedFileExt;
-use lofty::tag::{Accessor, ItemKey, Tag, TagExt};
+use lofty::tag::{Accessor, Tag, TagExt};
 use notify::Watcher as _;
 use tempfile::TempDir;
 
@@ -35,6 +36,20 @@ impl Fixture {
 
     /// With something to do before each file is read.
     fn reading(before: impl Fn(&Path) + Send + Sync + 'static) -> Self {
+        Self::with(before, None)
+    }
+
+    /// With the audio hash too.
+    fn hashing(
+        details: impl Fn(&FileRow, &dyn Fn() -> bool) -> Option<FileDetails> + Send + Sync + 'static,
+    ) -> Self {
+        Self::with(|_| {}, Some(Box::new(details)))
+    }
+
+    fn with(
+        before: impl Fn(&Path) + Send + Sync + 'static,
+        details: Option<Box<details::Reader>>,
+    ) -> Self {
         let directory = tempfile::tempdir().unwrap();
         fs::create_dir(directory.path().join("music")).unwrap();
         let (sender, news) = mpsc::channel();
@@ -49,7 +64,8 @@ impl Fixture {
                 seen.lock().unwrap().push(path.to_owned());
                 tags::read(path)
             }),
-            Box::new(move |news| drop(sender.send(news))),
+            details,
+            Arc::new(move |news| drop(sender.send(news))),
         );
         Self {
             directory,
@@ -150,7 +166,8 @@ fn a_scan_finds_every_format_and_the_next_one_opens_nothing() {
         None,
         watch::QUIET,
         Box::new(read),
-        Box::new(tell),
+        None,
+        Arc::new(tell),
     )
     .unwrap();
     library.scan(true).unwrap();
@@ -181,10 +198,6 @@ fn a_deleted_file_leaves_the_playlist_item_and_a_restored_one_returns_to_it() {
     let fixture = Fixture::new();
     fixture.put("a.flac", "Farol");
     fixture.put("b.flac", "Maré");
-    // The core only links a track again if its artist is also the album artist.
-    retag(&fixture.path("a.flac"), |tag| {
-        tag.insert_text(ItemKey::AlbumArtist, "Lia Prado".to_owned());
-    });
     fixture.add();
     let index = &fixture.library.shared.index;
     let playlists = SqlitePlaylistStore::new(index.shared_connection());
@@ -207,6 +220,30 @@ fn a_deleted_file_leaves_the_playlist_item_and_a_restored_one_returns_to_it() {
         ": scan +1 ~0 -0 · há faixas de volta às playlists"
     );
     assert!(item().available);
+}
+
+#[test]
+fn the_path_and_the_genres_are_in_the_index() {
+    let fixture = Fixture::new();
+    fixture.put("disco/a.flac", "Farol");
+    let genres = |text: &str| {
+        let text = text.to_owned();
+        retag(&fixture.path("disco/a.flac"), |tag| tag.set_genre(text));
+    };
+    genres("Samba; Choro");
+    fixture.add();
+    let index = &fixture.library.shared.index;
+    let file = || index.files(&index.sources().unwrap()[0].id).unwrap();
+    let path = fs::canonicalize(fixture.path("disco/a.flac")).unwrap();
+    assert_eq!(file()[0].path.as_deref(), path.to_str());
+    let of_the_track = || fixture.library.shared.tracks().unwrap()[0].genres.clone();
+    assert_eq!(of_the_track(), ["Samba", "Choro"]);
+
+    fixture.scan();
+    assert_eq!(of_the_track(), ["Samba", "Choro"]);
+    genres("Frevo");
+    fixture.scan();
+    assert_eq!(of_the_track(), ["Frevo"]);
 }
 
 #[test]
@@ -464,7 +501,7 @@ fn a_scan_is_a_job_with_progress() {
             ),
             News::Library(_) => {}
             News::Echo(echo) => break echo,
-            News::Player(_) | News::Config(_) => unreachable!("the library only has its own news"),
+            _ => unreachable!("the library only has its own news"),
         }
     };
     let run = |percent| vec![(1, JobState::Run, percent)];
@@ -522,10 +559,10 @@ fn stopping_waits_for_the_file_that_is_open() {
     arrivals.recv_timeout(PATIENCE).unwrap();
     // It doesn't wait forever.
     fixture.library.stop(Duration::from_millis(10));
-    assert!(!fixture.library.shared.jobs().stopped);
+    assert_eq!(fixture.library.shared.jobs().working, 1);
     drop(go);
     fixture.library.stop(PATIENCE);
-    assert!(fixture.library.shared.jobs().stopped);
+    assert_eq!(fixture.library.shared.jobs().working, 0);
     assert_eq!(fixture.opened(), ["a.flac"]);
 }
 
@@ -595,4 +632,157 @@ fn a_track_has_a_file_to_play() {
     assert_eq!(library.file(&id), Err(Error::TrackUnavailable));
     assert_eq!(library.file("nope"), Err(Error::UnknownTrack));
     assert_eq!(Error::UnknownTrack.to_string(), "faixa desconhecida");
+}
+
+/// The jobs that were told, by kind, until there are none.
+fn jobs_until_quiet(fixture: &Fixture) -> Vec<(String, Option<u8>)> {
+    let mut seen = Vec::new();
+    loop {
+        if let News::Jobs(state) = fixture.next() {
+            if state.jobs.is_empty() && !fixture.library.is_busy() {
+                return seen;
+            }
+            seen.extend(state.jobs.into_iter().map(|job| (job.kind, job.percent)));
+        }
+    }
+}
+
+fn files(fixture: &Fixture) -> Vec<FileRow> {
+    let index = &fixture.library.shared.index;
+    index.files(&index.sources().unwrap()[0].id).unwrap()
+}
+
+#[test]
+fn the_audio_hash_is_calculated_once_after_the_scan() {
+    let read = Arc::new(Mutex::new(Vec::new()));
+    let seen = Arc::clone(&read);
+    let fixture = Fixture::hashing(move |file, cancelled| {
+        seen.lock().unwrap().push(file.title.clone());
+        details::read(file, cancelled)
+    });
+    let read = || std::mem::take(&mut *read.lock().unwrap());
+    fixture.put("a.flac", "Farol");
+    fixture.put("b.flac", "Maré");
+    // Without a hash, the file goes on without it.
+    fs::write(fixture.path("c.mp3"), "not audio").unwrap();
+    fixture.library.add_folder("~/music").unwrap();
+    let jobs = jobs_until_quiet(&fixture);
+    assert!(
+        jobs.contains(&("audio hash".to_owned(), Some(100))),
+        "{jobs:?}"
+    );
+
+    let found = files(&fixture);
+    assert_eq!(read().len(), 3);
+    let hash = found[0].audio_hash.as_deref().unwrap();
+    assert!(hash.starts_with("a1:"), "{hash}");
+    // Of the audio alone: the title is not in it.
+    assert_eq!(found[1].audio_hash.as_deref(), Some(hash));
+    assert_eq!(found[2].audio_hash, None);
+
+    // Only the file that changed.
+    retitle(&fixture.path("b.flac"), "Vazante");
+    fixture.library.scan(true).unwrap();
+    jobs_until_quiet(&fixture);
+    assert_eq!(read(), ["Vazante"]);
+    assert_eq!(files(&fixture)[1].audio_hash.as_deref(), Some(hash));
+}
+
+#[test]
+fn a_file_that_can_not_be_read_now_is_tried_again() {
+    let calls = Arc::new(Mutex::new(0));
+    let count = Arc::clone(&calls);
+    let fixture = Fixture::hashing(move |file, cancelled| {
+        let mut calls = count.lock().unwrap();
+        *calls += 1;
+        (*calls > 1)
+            .then(|| details::read(file, cancelled))
+            .flatten()
+    });
+    fixture.put("a.flac", "Farol");
+    fixture.library.add_folder("~/music").unwrap();
+    jobs_until_quiet(&fixture);
+    assert_eq!(files(&fixture)[0].audio_hash, None);
+    fixture.library.scan(true).unwrap();
+    jobs_until_quiet(&fixture);
+    assert!(files(&fixture)[0].audio_hash.is_some());
+}
+
+#[test]
+fn the_audio_hash_blocks_nobody_and_gives_way_to_a_scan() {
+    let (arrived, arrivals) = mpsc::channel();
+    let fixture = Fixture::hashing(move |_, cancelled| {
+        let _ = arrived.send(());
+        // A file that never ends, until it is told to stop.
+        while !cancelled() {
+            thread::sleep(Duration::from_millis(1));
+        }
+        None
+    });
+    fixture.put("a.flac", "Farol");
+    fixture.library.add_folder("~/music").unwrap();
+    arrivals.recv_timeout(PATIENCE).unwrap();
+
+    // Everything answers meanwhile.
+    let library = &fixture.library;
+    assert!(library.is_busy());
+    let found = library.search("farol", Page::default()).unwrap();
+    assert!(library.file(&found.items[0].recording_id).is_ok());
+    fixture.put("b.flac", "Maré");
+    assert_eq!(library.scan(true), Ok(Asked::Started));
+    arrivals.recv_timeout(PATIENCE).unwrap();
+    assert_eq!(fixture.titles(), ["Farol", "Maré"]);
+
+    // `:kill` stops it until the next scan.
+    let number = loop {
+        if let News::Jobs(state) = fixture.next()
+            && let Some(job) = state.jobs.iter().find(|job| job.kind == "audio hash")
+            && job.number > 2
+        {
+            break job.number;
+        }
+    };
+    library.kill(number).unwrap();
+    while library.is_busy() {
+        thread::sleep(Duration::from_millis(1));
+    }
+    assert_eq!(library.kill(number), Err(Error::UnknownJob(number)));
+    assert_eq!(arrivals.try_iter().count(), 0);
+
+    // And stopping the daemon doesn't wait for the file.
+    library.scan(true).unwrap();
+    arrivals.recv_timeout(PATIENCE).unwrap();
+    library.stop(PATIENCE);
+    assert_eq!(library.shared.jobs().working, 0);
+}
+
+#[test]
+fn a_moved_file_with_other_tags_is_known_by_its_audio() {
+    let fixture = Fixture::hashing(details::read);
+    fixture.put("a.flac", "Farol");
+    fixture.library.add_folder("~/music").unwrap();
+    jobs_until_quiet(&fixture);
+    let index = &fixture.library.shared.index;
+    let playlists = SqlitePlaylistStore::new(index.shared_connection());
+    playlists
+        .worktree_replace(vec![files(&fixture)[0].recording_id.clone()])
+        .unwrap();
+    let available = || playlists.worktree().unwrap().items[0].available;
+
+    let (from, to) = (fixture.path("a.flac"), fixture.path("disco/outro.flac"));
+    fs::create_dir(fixture.path("disco")).unwrap();
+    fs::rename(&from, &to).unwrap();
+    retag(&to, |tag| {
+        tag.set_title("Outro Nome".to_owned());
+        tag.set_artist("Outra Pessoa".to_owned());
+        tag.remove_album();
+        tag.remove_track();
+    });
+    let _ = fixture.library.scan(true);
+    let deadline = std::time::Instant::now() + PATIENCE;
+    while !available() {
+        assert!(std::time::Instant::now() < deadline);
+        thread::sleep(Duration::from_millis(5));
+    }
+    assert_eq!(playlists.worktree().unwrap().items.len(), 1);
 }

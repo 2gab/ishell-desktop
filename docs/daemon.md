@@ -9,12 +9,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 What they say to each other is in [protocol.md](protocol.md), and the why in
 [adr/0001-architecture.md](adr/0001-architecture.md).
 
-> In this stage (D8, ahead of D6 and D7) there is a library and a player, and no queue yet: `ishell ctl
-> debug-load` chooses the track. The commands that run are `:play`, `:pause`, `:toggle`,
-> `:stop`, `:seek`, `:vol`, `:scan`, `:library add`, `:library ls`, `:library rm`, `:kill`,
-> `:set theme` and `:shutdown`. The others that belong to the daemon answer error -32008, "ainda não
-> disponível nesta versão". The topics are `player`, `library`, `jobs`, `config`
-> and `echo`.
+> In this stage (D6) there is a library, a player, a queue and playlists. These commands
+> still answer error -32008, "ainda não disponível nesta versão": `:lyrics offset`,
+> `:history clear`, `:messages`, `:export`, `:import`, `:set all&` and the keys of `:set`
+> that are not in [Config](#config). The topics are `player`, `queue`, `playlist`,
+> `library`, `jobs`, `config` and `echo`.
 
 ## Files
 
@@ -26,6 +25,7 @@ What they say to each other is in [protocol.md](protocol.md), and the why in
 | `$XDG_DATA_HOME/ishell/` | `0700` | |
 | `$XDG_DATA_HOME/ishell/library.sqlite3` | | the database, opened only by the daemon; SQLite keeps a `-wal` and a `-shm` next to it |
 | `$XDG_CONFIG_HOME/ishell/config.toml` | `0600` | created with only its version; see [Config](#config) |
+| `$XDG_STATE_HOME/ishell/state.toml` | `0600` | what a restart keeps; see [Queue](#queue) |
 | `$XDG_STATE_HOME/ishell/ishelld.log` | `0600` | the log |
 | `$XDG_STATE_HOME/ishell/ishelld.log.1` | `0600` | the previous log |
 
@@ -61,8 +61,16 @@ ishell ctl run ':library rm 1'
 - **The result** is an echo, as on Android: `: scan +12 ~1 -2` is new, changed and gone. A
   scan nobody asked for says nothing if nothing changed.
 - **A deleted file** leaves the library, and its playlist items stay as unavailable. If it
-  returns, they are linked to it again, by title, artist, album and duration. In this version
-  of `ishell-core` that only works when the artist of the track is also the album artist.
+  returns, or comes in with another name, they are linked to it again when it is certainly
+  the same track. When more than one could be, none is chosen, and the echo ends with
+  `· 1 em dúvida, :relink`.
+- **The audio hash** (`ishell-audiohash`, prefix `a1`) comes after the scan, in a thread of
+  its own, because it takes reading each file whole. It is the job `audio hash`: one file at
+  a time, first the ones that the queue and the playlists need, and only the new and the
+  changed ones. A scan or `:kill` stops it, and after the next scan it goes on from where it
+  was. The hash is of the audio alone, so a file with another name and other tags is still
+  the same track. A file that has none (a format the core doesn't know, a damaged file)
+  stays without it, and nothing is said.
 - **A disk that is out**: a folder that is missing, or empty when it had music, stays as it
   was, and `:library ls` shows it as `fora do ar`.
 - **Limits**: network folders may not tell about changes, and inotify has a maximum of
@@ -70,43 +78,76 @@ ishell ctl run ':library rm 1'
 
 ## Config
 
-`config.toml` has the format of ishell-android. In this version two keys are read:
+`config.toml` has the format of ishell-android. In this version four keys are read:
 
 ```toml
 [look]
 theme = "gruvbox"     # ishell, tokyonight, gruvbox, catppuccin, nord, dracula, matrix, discovery
 
+[playlist]
+autosave = true         # saves the changes to a playlist by itself
+autosave_interval = 30  # after this many seconds: 10 to 120, in steps of 10
+
 [desktop]
 glyphs = "nerd"       # unicode (the default), nerd, ascii
 ```
 
-- `:set theme=gruvbox` writes the theme and tells every interface. Only that value changes
-  in the file: comments and other keys stay. The other keys of Android come in D15, and so
+- `:set theme=gruvbox` writes the theme and tells every interface, and so do
+  `:set autosave=off` and `:set autosave_interval=60s`. Only that value changes in the
+  file: comments and other keys stay. The other keys of Android come in D15, and so
   does changing `glyphs` with `:set`.
 - **Edited by hand**: it is read again when an interface opens.
 - **A file that is not valid** is never written over. The daemon says which line is wrong,
   and uses the last values it read, or the defaults.
 
-## Audio
+## Queue
 
-```sh
-ishelld --debug                    # in one terminal
-ishell ctl follow player           # in another
-ishell ctl library farol           # the tracks with that word, with their ids
-ishell ctl debug-load 01JA…        # TEMPORARY: it leaves in D6, when the queue comes
-ishell ctl run ':play'
-ishell ctl run ':seek +5s'
-```
+- **It is in the database**, as the worktree of the playlists of `ishell-core`, so it
+  survives a restart and has the same format as on Android. What has no place there is in
+  `state.toml`: the item that was playing, the volume, repeat, shuffle, and whether a loose
+  queue was edited. After a restart that item is loaded, at its start, and waits for
+  `:play`.
+- **Who changes it** says which revision was seen. If someone else changed the queue
+  since, the command is refused with "a fila mudou" (-32003) and nothing happens.
+- **`:next` and `:prev`** stop at the ends, unless everything repeats. Repeating one track
+  counts only for a track that ends by itself.
+- **Shuffle** changes only what plays next: the queue stays in its order. A new track goes
+  somewhere after the current one.
+- **A track that is unavailable** is skipped, and a damaged one too, with an echo.
+- **Removing what plays** doesn't stop it. When it ends, what was after it comes next.
+
+## Playlists
+
+- **A playlist has commits**, as a branch of git. `:branch foco` saves the queue in a new
+  one and `:co foco` puts it in the queue. From then on, `:w` saves what changed.
+- **Autosave**: after `autosave_interval` with no changes, the daemon makes the commit by
+  itself, with the echo `: w (auto)`. It is the job `autosave`. It also does it before a
+  checkout and before the daemon ends. A loose queue is never saved by itself.
+- **What would be lost** is refused with E37: changes with the autosave off, or a loose
+  queue that was edited. `:co! foco`, with `confirm`, discards them. With the autosave
+  on, even `:co!` makes the commit first, as on Android: nothing is discarded.
+- **`:co a1f3c`** puts an old commit of the current playlist in the queue, loose. That is
+  how to go back: there is no other undo.
+
+## Missing tracks
+
+When a file is gone and the scan isn't sure of what it is now, `relink` links it to
+another track of the library, in the queue, the playlists, their old commits and the
+history. No commit is made. If it was the wrong track, the same `relink` with another
+one replaces it.
+
+## Audio
 
 - **Formats**: mp3, flac, ogg/vorbis, opus, m4a/aac, aac and wav. Opus is decoded by the
   libopus of the system, in mono or stereo; the others by symphonia.
 - **Path**: decoder → resampler, if the file has another rate → two seconds of buffer →
   volume → ALSA. On a desktop with PipeWire, ALSA goes through it (`pipewire-alsa` on
   Arch). The device is asked for 48 kHz in stereo.
-- **Volume**: only of ishell, from 0 to 100, on a cubic curve. It starts at 100 each time
-  the daemon starts, until there is a `state.toml` (D6).
+- **Volume**: only of ishell, from 0 to 100, on a cubic curve. A restart
+  keeps it.
 - **Seek**: exact to the sample. Past the end is the end: playing, the track stops.
-- **End**: the track stops at its start, and `player` tells it. There is no echo.
+- **End**: the next of the [queue](#queue) plays. After the last one the track stops at
+  its start, and `player` tells it. There is no echo.
 - **A file that can't be played** is an error in the echo, and what was playing goes on.
 - **The device goes away**: the track pauses, with an echo, and the daemon tries to open
   the device again, after 1 second and then less and less often, up to every 30. When it
@@ -124,8 +165,8 @@ ishell ctl run ':seek +5s'
 - **Only one**: the daemon holds a lock on `ishelld.lock` while it runs. A second one
   ends with status 3 and touches nothing. The kernel releases the lock however the
   process ends, so after a `kill -9` the next daemon takes it and replaces the socket.
-- **End**: `:shutdown`, SIGTERM or SIGINT. The daemon removes the socket, stops the music
-  and the scan, gives the clients one second to read what is left for them, and exits with status 0.
+- **End**: `:shutdown`, SIGTERM or SIGINT. The daemon removes the socket, saves what
+  the autosave had left, stops the music and the scan, gives the clients one second to read what is left for them, and exits with status 0.
 - **Idle**: after 10 minutes with no clients, no music and no scan it ends by itself. An open `ishell ctl
   follow` is a client. The time is `--idle-timeout`, in seconds, or the variable
   `ISHELLD_IDLE_TIMEOUT`, which also reaches a daemon started by `ishell ctl`. 0 turns
@@ -144,7 +185,16 @@ ishell ctl run ':seek +5s'
 | `ishell ctl list` | every command |
 | `ishell ctl library` | how much there is in the library, and the last 10 tracks added |
 | `ishell ctl library <words>` | the tracks that have every word, with their ids |
-| `ishell ctl debug-load <id>` | temporary: chooses the track of `:play`, in a daemon with `--debug` |
+| `ishell ctl queue` | the queue, with the position of each item |
+| `ishell ctl queue add <id>…` | adds tracks to the end, by the ids of `library` |
+| `ishell ctl queue play <n>`, `rm <n>`, `mv <n> up`, `mv <n> down` | plays, removes or moves the item at a position |
+| `ishell ctl queue clear --confirm` | empties the queue |
+| `ishell ctl playlists` | the playlists; `*` is the one that is checked out |
+| `ishell ctl playlists new <name>` | creates an empty one |
+| `ishell ctl add-to <playlist> <id>…` | adds tracks to a playlist without touching the queue |
+| `ishell ctl relink` | the missing tracks, with the id of each |
+| `ishell ctl relink <missing>` | what it may be now, and why |
+| `ishell ctl relink <missing> <id>` | links it to a track of the library |
 | `ishell ctl follow [topics]` | one line per event, until the daemon ends; `echo` and `jobs` by default |
 | `ishell ctl shutdown` | stops the daemon; it never starts one |
 

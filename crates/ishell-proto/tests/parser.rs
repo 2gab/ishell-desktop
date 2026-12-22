@@ -245,8 +245,15 @@ fn library_handles_its_folders_and_alone_goes_to_the_mode() {
 #[test]
 fn queue_add_parses_but_queue_alone_or_with_another_word_does_not() {
     ok(":queue add", Command::QueueAddSelection);
+    ok(":queue clear", Command::ClearQueue);
     unknown(":queue");
     unknown(":queue remove");
+}
+
+#[test]
+fn relink_parses_alone() {
+    ok(":relink", Command::Relink);
+    error(":relink farol", "E474: Invalid argument: relink farol");
 }
 
 #[test]

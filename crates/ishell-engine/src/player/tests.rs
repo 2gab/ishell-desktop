@@ -28,11 +28,16 @@ type Shared = Arc<Mutex<Card>>;
 
 struct Fake(Shared);
 
-struct FakeStream(Shared);
+/// With the number it has in [`Card::opened`].
+struct FakeStream(Shared, usize);
 
 impl Drop for FakeStream {
     fn drop(&mut self) {
-        self.0.lock().unwrap().stream = None;
+        let mut card = self.0.lock().unwrap();
+        // The player closes a lost stream in another thread, maybe after opening the next.
+        if card.opened == self.1 {
+            card.stream = None;
+        }
     }
 }
 
@@ -52,7 +57,7 @@ impl Output for Fake {
         };
         card.stream = Some((mixer(format), lost));
         card.opened += 1;
-        Ok(Box::new(FakeStream(Arc::clone(&self.0))))
+        Ok(Box::new(FakeStream(Arc::clone(&self.0), card.opened)))
     }
 }
 
@@ -114,6 +119,8 @@ impl Fixture {
     fn state(&self) -> PlayerState {
         match self.next() {
             News::Player(state) => state,
+            // What follows it is what matters here.
+            News::Ended => self.state(),
             News::Echo(echo) => panic!("{echo:?}"),
             _ => unreachable!(),
         }
@@ -175,7 +182,6 @@ fn with_nothing_loaded_there_is_nothing_to_play() {
     let nothing = Error::NothingLoaded;
     assert_eq!(player.play(), Err(nothing.clone()));
     assert_eq!(player.pause(), Err(nothing.clone()));
-    assert_eq!(player.toggle(), Err(nothing.clone()));
     assert_eq!(player.seek(0, false), Err(nothing.clone()));
     assert_eq!(nothing.to_string(), "nada tocando");
     // These make sense anyway.
@@ -206,13 +212,13 @@ fn it_plays_pauses_and_goes_on() {
 
     // Asking twice is the same as once.
     player.pause().unwrap();
-    assert_eq!(player.toggle(), Ok(true));
+    player.play().unwrap();
     let state = fixture.state();
     assert!(state.playing);
     assert!((500..=511).contains(&state.position_ms), "{state:?}");
     player.play().unwrap();
     assert!(loudest(&fixture.hear(1_000)) > 0.1);
-    assert_eq!(player.toggle(), Ok(false));
+    player.pause().unwrap();
     assert!(!fixture.state().playing);
     // It was always the same stream.
     assert_eq!(fixture.card.lock().unwrap().opened, 1);
@@ -465,8 +471,9 @@ fn a_position_that_goes_as_expected_is_not() {
     player.shut_down(PATIENCE);
     let states: Vec<_> = news
         .try_iter()
-        .map(|news| match news {
-            News::Player(state) => (state.playing, state.stopped),
+        .filter_map(|news| match news {
+            News::Player(state) => Some((state.playing, state.stopped)),
+            News::Ended => None,
             _ => panic!("only states"),
         })
         .collect();
@@ -509,4 +516,33 @@ fn a_bug_is_an_error_and_not_the_end() {
     player.load(item("x"), PathBuf::new()).unwrap();
     assert_eq!(player.play(), Err(Error::NoAnswer));
     assert_eq!(player.seek(7, false), Ok(0));
+}
+
+#[test]
+fn it_says_once_that_the_track_ended_and_only_if_nothing_came_after() {
+    let fixture = Fixture::with("wav");
+    let end = || {
+        fixture.player.play().unwrap();
+        fixture.hear_the_rest();
+        while !matches!(fixture.next(), News::Ended) {}
+    };
+    end();
+    assert_eq!(fixture.player.take_ended(), Ok(true));
+    assert_eq!(fixture.player.take_ended(), Ok(false));
+    for after in [Player::stop, Player::play] {
+        end();
+        after(&fixture.player).unwrap();
+        assert_eq!(fixture.player.take_ended(), Ok(false));
+    }
+}
+
+#[test]
+fn unloaded_it_has_nothing_to_play() {
+    let fixture = Fixture::with("wav");
+    fixture.player.unload().unwrap();
+    assert_eq!(fixture.state().item, None);
+    assert_eq!(fixture.player.play(), Err(Error::NothingLoaded));
+    fixture.player.set_modes(Repeat::All, true).unwrap();
+    let state = fixture.state();
+    assert_eq!((state.repeat, state.shuffle), (Repeat::All, true));
 }

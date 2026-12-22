@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 //! The config: `config.toml`, in the format of ishell-android. In this version only the
-//! theme changes, and the rest of the file stays as it is.
+//! theme and the autosave change, and the rest of the file stays as it is.
 
 pub mod file;
 
@@ -12,6 +12,7 @@ use std::io::{self, ErrorKind, Write};
 use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::time::Duration;
 
 use ishell_proto::config::THEMES;
 use ishell_proto::error::IshellError;
@@ -20,9 +21,10 @@ use ishell_proto::jsonrpc::{ErrorCode, ErrorObject};
 
 use crate::News;
 use file::Values;
+use toml::Value;
 
 /// The keys of ishell-android that come in D15. They are not unknown options.
-const LATER: [&str; 16] = [
+const LATER: [&str; 14] = [
     "density",
     "viz",
     "cover",
@@ -34,8 +36,6 @@ const LATER: [&str; 16] = [
     "font",
     "panes",
     "fullscreen",
-    "autosave",
-    "autosave_interval",
     "history",
     "lock_on_screen_off",
     "nick",
@@ -118,22 +118,47 @@ impl Config {
         match key {
             "theme" => Ok(values.theme),
             "glyphs" => Ok(values.glyphs),
+            "autosave" => Ok(on_or_off(values.autosave)),
+            "autosave_interval" => Ok(values.autosave_interval.to_string()),
             _ => Err(refused(key)),
         }
     }
 
+    /// How long the changes to a playlist wait before they are saved. `None`: until
+    /// someone does it.
+    pub fn autosave(&self) -> Option<Duration> {
+        let known = self.known();
+        let seconds = known.values.autosave_interval.into();
+        known.values.autosave.then(|| Duration::from_secs(seconds))
+    }
+
     /// Changes a key, in the file first.
     pub fn set(&self, key: &str, value: &str) -> Result<(), Error> {
-        if key != "theme" {
-            return Err(refused(key));
-        }
-        if !THEMES.contains(&value) {
-            let argument = format!("{key}={value}");
-            return Err(Error::Ishell(IshellError::InvalidArgument(argument)));
-        }
+        let (section, new) = match key {
+            "theme" => {
+                let theme = THEMES.contains(&value).then(|| value.to_owned());
+                ("look", theme.map(Value::String))
+            }
+            "autosave" => {
+                let on = match value {
+                    "on" | "true" => Some(true),
+                    "off" | "false" => Some(false),
+                    _ => None,
+                };
+                ("playlist", on.map(Value::Boolean))
+            }
+            "autosave_interval" => {
+                let seconds = value.strip_suffix('s').unwrap_or(value).parse();
+                let seconds = seconds.ok().and_then(file::interval);
+                ("playlist", seconds.map(|s| Value::Integer(s.into())))
+            }
+            _ => return Err(refused(key)),
+        };
+        let new = new
+            .ok_or_else(|| Error::Ishell(IshellError::InvalidArgument(format!("{key}={value}"))))?;
         let mut known = self.known();
         let text = self.text().map_err(Error::File)?;
-        let changed = file::with_theme(&text, value).map_err(Error::File)?;
+        let changed = file::with(&text, section, key, new).map_err(Error::File)?;
         if changed != text {
             replace(&self.path, &changed).map_err(|error| Error::File(error.to_string()))?;
         }
@@ -179,13 +204,20 @@ impl Config {
     }
 
     fn tell(&self, values: &Values) {
-        let values = [("theme", &values.theme), ("glyphs", &values.glyphs)];
+        let values = [
+            ("theme", values.theme.clone()),
+            ("glyphs", values.glyphs.clone()),
+            ("autosave", on_or_off(values.autosave)),
+            ("autosave_interval", values.autosave_interval.to_string()),
+        ];
         (self.listener)(News::Config(ConfigState {
-            values: values
-                .map(|(key, value)| (key.to_owned(), value.clone()))
-                .into(),
+            values: values.map(|(key, value)| (key.to_owned(), value)).into(),
         }));
     }
+}
+
+fn on_or_off(on: bool) -> String {
+    if on { "on" } else { "off" }.to_owned()
 }
 
 fn refused(key: &str) -> Error {
@@ -198,7 +230,7 @@ fn refused(key: &str) -> Error {
 
 /// A crash halfway leaves the old file, whole. If the path is a link, as in a repository
 /// of dotfiles, the file it points to is the one replaced.
-fn replace(path: &Path, text: &str) -> io::Result<()> {
+pub(crate) fn replace(path: &Path, text: &str) -> io::Result<()> {
     let path = match fs::canonicalize(path) {
         Err(error) if error.kind() == ErrorKind::NotFound => path.to_owned(),
         found => found?,
@@ -287,6 +319,25 @@ mod tests {
 
         config.set("theme", "gruvbox").unwrap();
         assert_eq!(bench.told(), [""; 0]);
+    }
+
+    #[test]
+    fn the_autosave_changes_as_on_android() {
+        let bench = Bench::new("");
+        let config = bench.open();
+        assert_eq!(config.autosave(), Some(Duration::from_secs(30)));
+        config.set("autosave_interval", "60s").unwrap();
+        assert_eq!(config.get("autosave_interval").unwrap(), "60");
+        assert_eq!(config.autosave(), Some(Duration::from_secs(60)));
+        config.set("autosave", "false").unwrap();
+        assert_eq!(config.get("autosave").unwrap(), "off");
+        assert_eq!(config.autosave(), None);
+        let expected = "[playlist]\nautosave = false\nautosave_interval = 60\n";
+        assert_eq!(bench.text(), expected);
+        for (key, value) in [("autosave", "maybe"), ("autosave_interval", "15")] {
+            let error = config.set(key, value).unwrap_err().to_string();
+            assert_eq!(error, format!("E474: Invalid argument: {key}={value}"));
+        }
     }
 
     #[test]

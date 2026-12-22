@@ -27,9 +27,12 @@ pub enum Error {
     /// The job that is in the way.
     ScanRunning(u32),
     UnknownJob(u32),
+    /// It ends by itself.
+    NotKillable(u32),
     UnknownTrack,
     /// None of its files is there now.
     TrackUnavailable,
+    CannotRelink,
     Database(String),
     Thread(String),
 }
@@ -59,8 +62,10 @@ impl fmt::Display for Error {
             Self::NoFolders => f.write_str("biblioteca sem pastas · :library add <caminho>"),
             Self::ScanRunning(job) => write!(f, "scan em andamento · espere ou use :kill {job}"),
             Self::UnknownJob(number) => write!(f, "não há job {number}"),
+            Self::NotKillable(number) => write!(f, "job {number} não pode ser parado"),
             Self::UnknownTrack => IshellError::UnknownTrack.fmt(f),
             Self::TrackUnavailable => f.write_str("faixa indisponível"),
+            Self::CannotRelink => f.write_str("relink · não foi possível religar"),
             Self::Database(detail) => IshellError::Database(detail.clone()).fmt(f),
             Self::Thread(reason) => write!(f, "não deu para criar uma thread: {reason}"),
         }

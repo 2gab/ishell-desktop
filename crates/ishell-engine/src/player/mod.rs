@@ -32,7 +32,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::thread;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use ishell_proto::event::{Echo, Level, PlayerState, QueueItem};
+use ishell_proto::event::{Echo, Level, PlayerState, QueueItem, Repeat};
 
 use crate::News;
 use backend::{AudioBackend, Engine, Event};
@@ -84,6 +84,9 @@ impl Player {
             playing: Arc::clone(&playing),
             item: None,
             stopped: true,
+            ended: false,
+            repeat: Repeat::Off,
+            shuffle: false,
             volume: 100,
             told: None,
             quit: false,
@@ -123,24 +126,37 @@ impl Player {
         self.ask(move |core| core.load(item, &path))
     }
 
+    /// Leaves it with no track.
+    pub fn unload(&self) -> Result<(), Error> {
+        self.ask(|core| {
+            core.stop();
+            core.item = None;
+            core.tell(true);
+            Ok(())
+        })
+    }
+
+    /// Whether the track ended by itself since the last time this was asked, with nothing
+    /// asked of the player meanwhile.
+    pub fn take_ended(&self) -> Result<bool, Error> {
+        self.ask(|core| Ok(std::mem::take(&mut core.ended)))
+    }
+
+    /// What the state says about the queue.
+    pub fn set_modes(&self, repeat: Repeat, shuffle: bool) -> Result<(), Error> {
+        self.ask(move |core| {
+            (core.repeat, core.shuffle) = (repeat, shuffle);
+            core.tell(false);
+            Ok(())
+        })
+    }
+
     pub fn play(&self) -> Result<(), Error> {
         self.ask(Core::play)
     }
 
     pub fn pause(&self) -> Result<(), Error> {
         self.ask(Core::pause)
-    }
-
-    /// Answers whether it is playing now.
-    pub fn toggle(&self) -> Result<bool, Error> {
-        self.ask(|core| {
-            if core.backend.is_playing() {
-                core.pause()?;
-            } else {
-                core.play()?;
-            }
-            Ok(core.backend.is_playing())
-        })
     }
 
     pub fn stop(&self) -> Result<(), Error> {
@@ -187,6 +203,11 @@ struct Core {
     playing: Arc<AtomicBool>,
     item: Option<QueueItem>,
     stopped: bool,
+    /// The track played to the end, and nobody asked for anything since.
+    ended: bool,
+    /// Only told: the queue is the one that repeats and shuffles.
+    repeat: Repeat,
+    shuffle: bool,
     volume: u8,
     /// What the last event said.
     told: Option<PlayerState>,
@@ -242,11 +263,16 @@ impl Core {
         item.duration_ms = duration.or(item.duration_ms);
         self.item = Some(item.clone());
         self.stopped = true;
+        self.ended = false;
         self.tell(true);
         Ok(item)
     }
 
     fn play(&mut self) -> Result<(), Error> {
+        if self.item.is_none() {
+            return Err(Error::NothingLoaded);
+        }
+        self.ended = false;
         self.backend.play().map_err(|error| self.name(error))?;
         self.stopped = false;
         self.tell(false);
@@ -264,11 +290,15 @@ impl Core {
 
     fn stop(&mut self) {
         self.backend.stop();
+        self.ended = false;
         self.stopped = true;
         self.tell(false);
     }
 
     fn seek(&mut self, ms: i64, relative: bool) -> Result<u64, Error> {
+        if self.item.is_none() {
+            return Err(Error::NothingLoaded);
+        }
         let from = if relative {
             i64::try_from(self.backend.position_ms()).unwrap_or(i64::MAX)
         } else {
@@ -277,6 +307,7 @@ impl Core {
         let to = u64::try_from(from.saturating_add(ms)).unwrap_or(0);
         self.backend.seek(to).map_err(|error| self.name(error))?;
         self.stopped = false;
+        self.ended = false;
         self.tell(true);
         Ok(self.backend.position_ms())
     }
@@ -293,7 +324,9 @@ impl Core {
         let (text, level) = match event {
             Event::Ended => {
                 self.stopped = true;
+                self.ended = true;
                 self.tell(false);
+                (self.news)(News::Ended);
                 return;
             }
             Event::Failed(error) => {
@@ -331,7 +364,8 @@ impl Core {
             at_ms: now_ms(),
             item: self.item.clone(),
             volume: self.volume,
-            ..PlayerState::default()
+            repeat: self.repeat,
+            shuffle: self.shuffle,
         };
         self.playing.store(state.playing, Ordering::Relaxed);
         if let Some(told) = &self.told

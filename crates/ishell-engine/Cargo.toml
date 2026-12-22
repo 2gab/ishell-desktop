@@ -12,12 +12,14 @@ publish.workspace = true
 
 [dependencies]
 cpal.workspace = true
+ishell-audiohash.workspace = true
 ishell-core.workspace = true
 ishell-proto.workspace = true
 lofty.workspace = true
 notify.workspace = true
 rubato.workspace = true
 serde.workspace = true
+serde_json.workspace = true
 symphonia.workspace = true
 symphonia-adapter-libopus.workspace = true
 toml.workspace = true

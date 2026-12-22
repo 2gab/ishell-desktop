@@ -43,7 +43,9 @@ A request has an `id` and gets one response with the same `id`. A notification h
 | `library/tracks` | `artist`, `album`, page | list of tracks |
 | `library/search` | `query`, page | list of tracks |
 | `library/recent` | page | list of tracks, the last added first |
-| `debug/load` | `recording_id` | the item; temporary, see below |
+| `library/missing` | page | list of the tracks that are gone |
+| `library/candidates` | `identity_id` | `candidates`: what a missing track may be now |
+| `playlist/list` | none | `playlists` |
 
 `stats/*` is reserved for queries. Until they exist, they answer "method not found".
 
@@ -146,15 +148,34 @@ Subscribing again to a topic replaces its options.
   accents don't matter.
 - A field that a track doesn't have is missing.
 
-### `debug/load`
+### `library/missing` and `library/candidates`
 
-**Temporary: D6 removes it, when the queue comes.** Until then it is the only way to
-choose the track that `:play` plays. It only exists in a daemon started with
-`ishelld --debug`; any other answers "method not found". It needs the effect `playback`.
+A track whose files are gone stays in the queue, in the playlists and in the history. When
+a file comes in that is certainly it, the daemon links it by itself. When it may be more
+than one, the user chooses, with the command `relink`.
 
 ```json
-{"jsonrpc":"2.0","id":20,"method":"debug/load","params":{"recording_id":"01JA"}}
-{"jsonrpc":"2.0","id":20,"result":{"item_id":"debug","recording_id":"01JA","title":"Farol","artist":"Lia Prado","album":"Costa Clara","duration_ms":215000}}
+{"jsonrpc":"2.0","id":21,"method":"library/missing","params":{}}
+{"jsonrpc":"2.0","id":21,"result":{"total":1,"items":[{"identity_id":"01JT","title":"Farol","artist":"Lia Prado","duration_ms":215000,"place":"/home/ana/music/farol.flac","in_queue":true,"playlists":2,"plays":14,"candidates":1}]}}
+{"jsonrpc":"2.0","id":22,"method":"library/candidates","params":{"identity_id":"01JT"}}
+{"jsonrpc":"2.0","id":22,"result":{"candidates":[{"track":{"recording_id":"01JB","title":"Farol (ao vivo)","artist":"Lia Prado","added_at_ms":1798000000000},"path":"/home/ana/music/ao vivo/farol.flac","reason":"title"}]}}
+{"jsonrpc":"2.0","id":23,"method":"command/run","params":{"name":"relink","args":{"identity_id":"01JT","recording_id":"01JB"}}}
+{"jsonrpc":"2.0","id":23,"result":{"echo":{"text":": relink Farol","level":"ok"}}}
+```
+
+- `reason` is `mbid`, `audio-hash`, `tags`, `place`, `title` or `file-name`, from the
+  strongest to the weakest. The candidates come in that order.
+- An `identity_id` that is not known has no candidates.
+- `relink` changes the queue, every commit and the history, without making a new commit.
+  Any track of the library will do. The wrong one can be fixed by doing it again.
+
+### `playlist/list`
+
+It needs the topic `playlist`.
+
+```json
+{"jsonrpc":"2.0","id":24,"method":"playlist/list","params":{}}
+{"jsonrpc":"2.0","id":24,"result":{"playlists":[{"id":"01JE","name":"foco","tracks":12,"head":"a1f3c","updated_at_ms":1798000000000,"checked_out":true}]}}
 ```
 
 ## Events
@@ -171,7 +192,7 @@ its `rev`.
 |---|---|
 | `player` | playing or stopped, position, current item, volume, repeat, shuffle |
 | `queue` | the items, in order |
-| `playlist` | the playlist checked out and whether there are unsaved changes |
+| `playlist` | the playlist checked out, whether there are unsaved changes, and the commit that is in a loose queue |
 | `library` | the number of tracks; it says that the library changed |
 | `jobs` | what is running: number, kind, state, percent, whether `:kill` stops it |
 | `lyrics` | the lines of the current track and the offset |
@@ -214,6 +235,33 @@ gruvbox` is a shortcut for `:set theme=gruvbox`, which the daemon runs.
 error -32003 if it has changed: two open interfaces never remove the wrong track. In
 `play` the `item` is optional and has a `rev` too. `queue add` and `add-to` take tracks
 of the library and only add at the end, so their `rev` is optional.
+
+### What a command answers
+
+The `echo` is for the echo line. These also have an `output`:
+
+| Command | `output` |
+|---|---|
+| `:w`, and `add-to` when it makes a commit | the commit: `id`, `short`, `message`, `created_at_ms`, `added`, `removed` |
+| `:log` | `commits`, the last one first |
+| `:diff` | `lines`, each with `kind` (`added`, `removed`, `moved`), `title` and `artist`; and `unchanged` |
+| `:library ls` | `folders` |
+
+### The queue and the playlists
+
+The queue is the working tree, and a playlist is a branch, as on Android.
+
+- **Loose or not**: with a playlist checked out, the queue is that playlist, plus what was
+  not saved yet. Without one, it is loose, and only `:branch` saves it.
+- **Autosave**: with `autosave` on, as it is by default, the changes to a playlist become a
+  commit by themselves after `autosave_interval` seconds with no other, before `:co` and when
+  the daemon stops. A loose queue is never saved by itself.
+- **`:co`** takes the name of a playlist or the hash of a commit of the current one. It
+  answers `E37` if something would be lost: the changes to a playlist, with `autosave` off, or
+  a loose queue edited by hand. `:co!` with `confirm` discards it.
+- **`:queue clear`** empties the queue and leaves the playlist checked out.
+- **`branch` with `empty: true`** creates a playlist with no tracks, and changes nothing
+  else.
 
 ### Effects
 
@@ -258,6 +306,7 @@ a `value` is `pure`, and `add-to` with `queue` as the target is `write-queue`.
 | `:repeat` |  | `playback` | `daemon` |  |
 | `:shuffle` |  | `playback` | `daemon` |  |
 | `:queue add` |  | `write-queue` | `selection` |  |
+| `:queue clear` |  | `write-queue` | `daemon` | confirm |
 | `:rm` |  | `write-queue` | `selection` |  |
 | `:mv` |  | `write-queue` | `selection` |  |
 | `:add-to` |  | `write-library` | `selection` |  |
@@ -273,6 +322,7 @@ a `value` is `pure`, and `add-to` with `queue` as the target is `write-queue`.
 | `:library add` | `:lib add` `:add-folder` | `write-library` | `daemon` |  |
 | `:library ls` | `:lib ls` `:sources` | `pure` | `daemon` |  |
 | `:library rm` | `:lib rm` | `write-library` | `daemon` |  |
+| `:relink` |  | `write-library` | `selection` |  |
 | `:messages` |  | `pure` | `daemon` |  |
 | `:lyrics offset` | `:lyr offset` | `write-file` | `daemon` |  |
 | `:history clear` |  | `write-library` | `daemon` | confirm |
@@ -298,7 +348,7 @@ What is typed follows the grammar of ishell-android, with these additions:
 - `:seek +5s` and `:seek -5s` move from where the track is, and `:vol +5` and `:vol -5`
   change the volume by that much. By name, they are `relative: true`. The echo has the
   result: `: seek 1:25`, `: vol 75`.
-- `:stop` and `:shutdown` are new.
+- `:stop`, `:queue clear` and `:shutdown` are new.
 
 ## Errors
 

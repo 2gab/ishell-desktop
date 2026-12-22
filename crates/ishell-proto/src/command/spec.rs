@@ -11,8 +11,9 @@ use schemars::{JsonSchema, Schema};
 use serde::{Deserialize, Serialize};
 
 use super::call::{
-    AddToArgs, CheckoutArgs, LyricsOffsetArgs, MoveArgs, NameArgs, NoArgs, NumberArgs, PathArgs,
-    PlayArgs, QueueAddArgs, QueueItemArgs, SeekArgs, SetArgs, VolumeArgs, WriteArgs,
+    AddToArgs, BranchArgs, CheckoutArgs, LyricsOffsetArgs, MoveArgs, NameArgs, NoArgs, NumberArgs,
+    PathArgs, PlayArgs, QueueAddArgs, QueueItemArgs, RelinkArgs, SeekArgs, SetArgs, VolumeArgs,
+    WriteArgs,
 };
 use super::parser::{StatsPeriod, StatsTop};
 
@@ -186,11 +187,12 @@ fn table() -> Vec<CommandSpec> {
 
         // Queue and playlists.
         Spec::new::<QueueAddArgs>(Selection, "queue add", &[], WriteQueue, "queue add", "põe a faixa selecionada na fila"),
+        Spec::new::<NoArgs>(Daemon, "queue clear", &[], WriteQueue, "queue clear", "esvazia a fila").confirm(Confirm::Always),
         Spec::new::<QueueItemArgs>(Selection, "rm", &[], WriteQueue, "rm", "tira o item selecionado da fila"),
         Spec::new::<MoveArgs>(Selection, "mv", &[], WriteQueue, "mv up", "move o item selecionado: up ou down"),
         Spec::new::<AddToArgs>(Selection, "add-to", &[], WriteLibrary, "add-to foco", "adiciona a faixa selecionada a uma playlist, ou à fila com queue"),
         Spec::new::<WriteArgs>(Daemon, "w", &["commit"], WriteLibrary, "w noite calma", "commita a playlist; a mensagem é opcional"),
-        Spec::new::<NameArgs>(Daemon, "branch", &[], WriteLibrary, "branch foco", "salva a fila numa playlist nova"),
+        Spec::new::<BranchArgs>(Daemon, "branch", &[], WriteLibrary, "branch foco", "salva a fila numa playlist nova"),
         Spec::new::<CheckoutArgs>(Daemon, "co", &["checkout"], WriteQueue, "co foco", "muda de playlist ou de commit; com ! descarta o que não foi salvo").confirm(Confirm::WithForce),
         Spec::new::<NoArgs>(Daemon, "log", &[], Pure, "log", "mostra os commits da playlist"),
         Spec::new::<NameArgs>(Daemon, "diff", &[], Pure, "diff foco", "compara com outra playlist"),
@@ -203,6 +205,7 @@ fn table() -> Vec<CommandSpec> {
         Spec::new::<PathArgs>(Daemon, "library add", &["lib add", "add-folder"], WriteLibrary, "library add ~/music", "adiciona uma pasta à biblioteca"),
         Spec::new::<NoArgs>(Daemon, "library ls", &["lib ls", "sources"], Pure, "library ls", "lista as pastas da biblioteca"),
         Spec::new::<NumberArgs>(Daemon, "library rm", &["lib rm"], WriteLibrary, "library rm 2", "tira uma pasta da biblioteca; os arquivos continuam lá"),
+        Spec::new::<RelinkArgs>(Selection, "relink", &[], WriteLibrary, "relink", "religa uma faixa que sumiu ao arquivo que ela é agora"),
         Spec::new::<NoArgs>(Daemon, "messages", &[], Pure, "messages", "arquivos que não puderam ser lidos"),
         Spec::new::<LyricsOffsetArgs>(Daemon, "lyrics offset", &["lyr offset"], WriteFile, "lyrics offset +100", "adianta a letra, em ms; sem sinal, define o valor"),
         Spec::new::<NoArgs>(Daemon, "history clear", &[], WriteLibrary, "history clear", "apaga o histórico").confirm(Confirm::Always),

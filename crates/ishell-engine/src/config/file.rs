@@ -7,8 +7,8 @@
 //! Pure on purpose: after 1.0 it moves to `ishell-core`.
 
 use ishell_proto::config::{GLYPHS, THEMES};
-use serde::Deserialize;
-use toml::{Spanned, Table, Value};
+use toml::de::DeTable;
+use toml::{Table, Value};
 
 /// What this version reads. The other keys come in D15.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -16,6 +16,10 @@ pub struct Values {
     pub theme: String,
     /// Of `[desktop]`, which Android keeps and doesn't use.
     pub glyphs: String,
+    /// Whether the changes to a playlist become a commit by themselves.
+    pub autosave: bool,
+    /// After how many seconds with no other change.
+    pub autosave_interval: u8,
 }
 
 impl Default for Values {
@@ -23,8 +27,16 @@ impl Default for Values {
         Self {
             theme: THEMES[0].to_owned(),
             glyphs: GLYPHS[0].to_owned(),
+            autosave: true,
+            autosave_interval: 30,
         }
     }
+}
+
+/// From 10 to 120, in steps of 10, as the stepper of ishell-android.
+pub fn interval(seconds: i64) -> Option<u8> {
+    let valid = (10..=120).contains(&seconds) && seconds % 10 == 0;
+    u8::try_from(seconds).ok().filter(|_| valid)
 }
 
 /// The values, and what to tell about the ones that are not valid and got their default.
@@ -45,35 +57,49 @@ pub fn read(text: &str) -> Result<(Values, Vec<String>), String> {
         }
         options[0].to_owned()
     };
-    let values = Values {
+    let mut values = Values {
         theme: choice("look", "theme", &THEMES),
         glyphs: choice("desktop", "glyphs", &GLYPHS),
+        ..Values::default()
     };
+    let playlist = |key| document.get("playlist").and_then(|table| table.get(key));
+    if let Some(found) = playlist("autosave") {
+        match found.as_bool() {
+            Some(on) => values.autosave = on,
+            None => warnings.push("playlist.autosave inválido, usando true".to_owned()),
+        }
+    }
+    if let Some(found) = playlist("autosave_interval") {
+        match found.as_integer().and_then(interval) {
+            Some(seconds) => values.autosave_interval = seconds,
+            None => warnings.push("playlist.autosave_interval inválido, usando 30".to_owned()),
+        }
+    }
     Ok((values, warnings))
 }
 
-/// The same text with another theme.
-pub fn with_theme(text: &str, theme: &str) -> Result<String, String> {
-    #[derive(Deserialize)]
-    struct Document {
-        look: Option<Look>,
-    }
-    #[derive(Deserialize)]
-    struct Look {
-        theme: Option<Spanned<Value>>,
-    }
-
+/// The same text with another value in a key of this version.
+pub fn with(text: &str, section: &str, key: &str, value: Value) -> Result<String, String> {
     let mut expected = parse(text)?;
-    let document: Document = toml::from_str(text).map_err(|error| reason(text, &error))?;
-    let current = document.look.and_then(|look| look.theme);
-    // The names of the themes have nothing to escape.
+    let document = DeTable::parse(text).map_err(|error| reason(text, &error))?;
+    let table = document.get_ref().get(section);
+    let current = table
+        .and_then(|table| table.get_ref().as_table())
+        .and_then(|table| table.get(key));
+    // The words of this version have nothing to escape.
+    let written = match &value {
+        Value::String(word) => format!("\"{word}\""),
+        Value::Boolean(on) => on.to_string(),
+        Value::Integer(number) => number.to_string(),
+        _ => return Err("tipo sem suporte".to_owned()),
+    };
     let changed = if let Some(current) = current {
         let span = current.span();
-        format!("{}\"{theme}\"{}", &text[..span.start], &text[span.end..])
-    } else if let Some(end) = end_of_header(text, "look") {
+        format!("{}{written}{}", &text[..span.start], &text[span.end..])
+    } else if let Some(end) = end_of_header(text, section) {
         let (before, after) = text.split_at(end);
         let line_break = if before.ends_with('\n') { "" } else { "\n" };
-        format!("{before}{line_break}theme = \"{theme}\"\n{after}")
+        format!("{before}{line_break}{key} = {written}\n{after}")
     } else {
         let line_break = if text.is_empty() || text.ends_with('\n') {
             ""
@@ -81,18 +107,18 @@ pub fn with_theme(text: &str, theme: &str) -> Result<String, String> {
             "\n"
         };
         let blank = if text.is_empty() { "" } else { "\n" };
-        format!("{text}{line_break}{blank}[look]\ntheme = \"{theme}\"\n")
+        format!("{text}{line_break}{blank}[{section}]\n{key} = {written}\n")
     };
 
-    // `look` may be written in ways that the above doesn't foresee, such as
+    // The section may be written in ways that the above doesn't foresee, such as
     // `look = {}`. Better to refuse than to spoil the file.
-    let unexpected = || "a seção look tem uma forma que não sei mudar".to_owned();
+    let unexpected = || format!("a seção {section} tem uma forma que não sei mudar");
     expected
-        .entry("look")
+        .entry(section)
         .or_insert_with(|| Value::Table(Table::new()))
         .as_table_mut()
         .ok_or_else(unexpected)?
-        .insert("theme".to_owned(), Value::String(theme.to_owned()));
+        .insert(key.to_owned(), value);
     match parse(&changed) {
         Ok(document) if document == expected => Ok(changed),
         _ => Err(unexpected()),
@@ -126,6 +152,10 @@ fn reason(text: &str, error: &toml::de::Error) -> String {
 mod tests {
     use super::*;
 
+    fn with_theme(text: &str, theme: &str) -> Result<String, String> {
+        with(text, "look", "theme", Value::String(theme.to_owned()))
+    }
+
     fn theme(text: &str) -> String {
         read(text).unwrap().0.theme
     }
@@ -151,6 +181,30 @@ mod tests {
         ];
         assert_eq!(warnings, expected);
         assert_eq!(read("a = 1\n[look\n"), Err("linha 2".to_owned()));
+    }
+
+    #[test]
+    fn the_autosave_is_a_boolean_and_a_step() {
+        let autosave = |text: &str| {
+            let (values, warnings) = read(&format!("[playlist]\n{text}")).unwrap();
+            (values.autosave, values.autosave_interval, warnings.len())
+        };
+        assert_eq!(autosave(""), (true, 30, 0));
+        let text = "autosave = false\nautosave_interval = 120\n";
+        assert_eq!(autosave(text), (false, 120, 0));
+        let text = "autosave = \"off\"\nautosave_interval = 15\n";
+        assert_eq!(autosave(text), (true, 30, 2));
+    }
+
+    #[test]
+    fn another_section_has_its_own_values() {
+        let before = "[playlist]\nautosave = true # sempre\n[look]\n";
+        let after = with(before, "playlist", "autosave", Value::Boolean(false)).unwrap();
+        assert_eq!(after, "[playlist]\nautosave = false # sempre\n[look]\n");
+        let value = Value::Integer(60);
+        let after = with(&after, "playlist", "autosave_interval", value).unwrap();
+        let expected = "[playlist]\nautosave_interval = 60\nautosave = false # sempre\n[look]\n";
+        assert_eq!(after, expected);
     }
 
     #[test]

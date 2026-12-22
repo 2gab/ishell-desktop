@@ -204,8 +204,13 @@ pub struct PlaylistState {
     /// The playlist checked out. Without one, the queue is loose.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub checked_out: Option<PlaylistHead>,
-    /// The queue has changes that were not saved.
+    /// The queue has changes that were not saved. A loose queue is dirty when it was
+    /// edited by hand.
     pub dirty: bool,
+    /// The short hash of the commit that `:co` put in the loose queue, while it is as it
+    /// came.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub commit: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

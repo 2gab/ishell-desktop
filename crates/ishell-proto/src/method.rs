@@ -13,13 +13,15 @@ use crate::command::call::Call;
 use crate::command::route::call_from_line;
 use crate::command::spec::{CommandSpec, Effect};
 use crate::event::{
-    ConfigState, Echo, JobsState, LibraryState, LyricsState, PlayerState, PlaylistState, QueueItem,
+    ConfigState, Echo, JobsState, LibraryState, LyricsState, PlayerState, PlaylistState,
     QueueState, Rev, Topic,
 };
 use crate::jsonrpc::{ErrorCode, ErrorObject, Id, Request, Response};
 use crate::library::{
-    Album, AlbumsParams, Artist, Counts, Listing, Page, SearchParams, Track, TracksParams,
+    Album, AlbumsParams, Artist, Candidates, CandidatesParams, Counts, Listing, MissingTrack, Page,
+    SearchParams, Track, TracksParams,
 };
+use crate::playlist::Playlists;
 
 /// The version of the protocol. It grows only when an older client would break; the
 /// rest is negotiated by capabilities.
@@ -70,9 +72,10 @@ methods! {
     LibrarySearch = "library/search" (SearchParams) -> Listing<Track>;
     /// The last tracks to enter the library, newest first.
     LibraryRecent = "library/recent" (Page) -> Listing<Track>;
-    /// TEMPORARY, to be removed in D6 along with [`DebugLoadParams`]: until there is a
-    /// queue, the only way to choose what `:play` plays. Only with `ishelld --debug`.
-    DebugLoad = "debug/load" (DebugLoadParams) -> QueueItem;
+    /// The tracks that are gone, those of the queue and of the playlists first.
+    LibraryMissing = "library/missing" (Page) -> Listing<MissingTrack>;
+    LibraryCandidates = "library/candidates" (CandidatesParams) -> Candidates;
+    PlaylistList = "playlist/list" (Empty) -> Playlists;
 }
 
 impl Request {
@@ -267,12 +270,6 @@ pub struct CommandRunResult {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TopicsParams {
     pub topics: Vec<Topic>,
-}
-
-/// TEMPORARY, to be removed in D6. See [`DebugLoad`].
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct DebugLoadParams {
-    pub recording_id: String,
 }
 
 /// The daemon itself. It is not a topic: it has no revision and sends no events.

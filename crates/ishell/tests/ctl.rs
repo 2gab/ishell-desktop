@@ -186,12 +186,12 @@ fn a_daemon_that_is_leaving_is_replaced() {
 #[test]
 fn run_shows_the_error_and_fails() {
     let home = Home::new();
-    let output = home.run(&["run", ":next"]);
+    let output = home.run(&["run", ":messages"]);
     assert_eq!(output.status.code(), Some(1));
     assert_eq!(output.stdout, b"");
     assert_eq!(
         text(&output.stderr),
-        "next: ainda não disponível nesta versão\n"
+        "messages: ainda não disponível nesta versão\n"
     );
 
     let output = home.run(&["run", ":delete! foco"]);
@@ -203,7 +203,7 @@ fn run_shows_the_error_and_fails() {
     let error = home.json(&["run", ":delete foco"]);
     assert_eq!(error["error"]["code"], -32002);
     let error = home.json(&["run", ":delete foco", "--confirm"]);
-    assert_eq!(error["error"]["code"], -32008);
+    assert_eq!(error["error"]["message"], "foco não encontrada");
 }
 
 #[test]
@@ -222,12 +222,12 @@ fn follow_shows_one_event_per_line() {
     let home = Home::new();
     let mut texts = Follow::start(&home, &[]);
     let mut lines = Follow::start(&home, &["echo", "--json"]);
-    home.run(&["run", ":next"]);
+    home.run(&["run", ":messages"]);
     home.run(&["run", ":nope"]);
 
     assert_eq!(
         texts.line(),
-        "echo  error  next: ainda não disponível nesta versão\n"
+        "echo  error  messages: ainda não disponível nesta versão\n"
     );
     assert_eq!(
         texts.line(),
@@ -254,9 +254,9 @@ fn follow_shows_one_event_per_line() {
 #[test]
 fn follow_refuses_a_topic_the_daemon_does_not_have() {
     let home = Home::new();
-    let output = home.run(&["follow", "queue"]);
+    let output = home.run(&["follow", "viz"]);
     assert_eq!(output.status.code(), Some(1));
-    assert_eq!(text(&output.stderr), "tópico não concedido: queue\n");
+    assert_eq!(text(&output.stderr), "tópico não concedido: viz\n");
     assert_eq!(home.run(&["follow", "nope"]).status.code(), Some(2));
 }
 
@@ -332,10 +332,6 @@ fn the_library_from_the_first_folder_to_the_last() {
     assert_eq!(text(&found.stdout), "nenhuma faixa\n");
     assert_eq!(json["counts"]["tracks"], 1);
 
-    // This daemon was started by `ctl`, so without `--debug`.
-    let output = home.run(&["debug-load", id]);
-    assert_eq!(output.status.code(), Some(1));
-    assert!(text(&output.stderr).starts_with("o ishelld subiu sem --debug"));
     assert_eq!(json["recent"][0]["title"], "Farol");
 
     let music = fs::canonicalize(music).unwrap();
@@ -347,4 +343,92 @@ fn the_library_from_the_first_folder_to_the_last() {
     let output = home.run(&["run", ":library add ~/nope"]);
     assert_eq!(output.status.code(), Some(1));
     assert!(text(&output.stderr).starts_with("a pasta não existe: /"));
+}
+
+#[test]
+fn a_queue_becomes_a_playlist() {
+    let home = Home::new();
+    let shown = |args: &[&str]| {
+        let output = home.run(args);
+        assert!(output.status.success(), "{args:?}: {output:?}");
+        text(&output.stdout).trim_end().to_owned()
+    };
+    let refused = |args: &[&str]| {
+        let output = home.run(args);
+        assert_eq!(output.status.code(), Some(1), "{args:?}: {output:?}");
+        text(&output.stderr).trim_end().to_owned()
+    };
+    let empty = "(solta)\nfila vazia · ishell ctl queue add <id>";
+    assert_eq!(shown(&["queue"]), empty);
+    assert_eq!(shown(&["playlists"]), "nenhuma playlist · :branch <nome>");
+    assert_eq!(shown(&["relink"]), "nenhuma faixa sumida");
+    let loose = "fila solta, sem commits · :branch <nome>";
+    assert_eq!(shown(&["run", ":log"]), loose);
+
+    let music = home.directory.path().join("music");
+    fs::create_dir(&music).unwrap();
+    let audio = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../ishell-engine/tests/audio/tone.opus"
+    );
+    fs::copy(audio, music.join("a.opus")).unwrap();
+    let mut follow = Follow::start(&home, &[]);
+    shown(&["run", ":library add ~/music"]);
+    while follow.line() != "echo  ok     : scan +1 ~0 -0\n" {}
+    let id = home.json(&["library"])["recent"][0]["recording_id"].take();
+    let id = id.as_str().unwrap();
+
+    let mut follow = Follow::start(&home, &["queue", "playlist"]);
+    assert_eq!(shown(&["queue", "add", id]), ": queue add Farol");
+    assert_eq!(follow.line(), "queue  1 faixa\n");
+    assert_eq!(follow.line(), "playlist  (solta) · não salva\n");
+    assert_eq!(shown(&["queue", "add", id, id]), ": queue add 2 faixas");
+    assert_eq!(shown(&["queue", "mv", "1", "down"]), ": mv down");
+    assert_eq!(shown(&["queue", "rm", "3"]), ": rm");
+    assert_eq!(refused(&["queue", "rm", "3"]), "não há item 3 na fila");
+    assert_eq!(refused(&["queue", "play", "0"]), "não há item 0 na fila");
+    assert_eq!(shown(&["run", ":branch foco"]), ": branch foco");
+    assert_eq!(shown(&["queue", "play", "2"]), ": play Farol");
+    let log = home.json(&["run", ":log"]);
+    let head = log["output"]["commits"][0]["short"].as_str().unwrap();
+    let song = "Farol — Lia Prado";
+    let queue = format!("foco {head}\n  1  {song}\n▶ 2  {song}");
+    assert_eq!(shown(&["queue"]), queue);
+    assert_eq!(shown(&["run", ":log"]), format!("{head}  +2 -0"));
+
+    let new = "playlist vazia criada vazia";
+    assert_eq!(shown(&["playlists", "new", "vazia"]), new);
+    let diff = format!("- {song}\n- {song}\n+0 -2 ~0 · 0 em comum");
+    assert_eq!(shown(&["run", ":diff vazia"]), diff);
+    let added = shown(&["add-to", "vazia", id]);
+    assert!(added.starts_with(": add-to vazia\n"), "{added}");
+    assert!(added.ends_with("  +1 -0"), "{added}");
+    let list = shown(&["playlists"]);
+    let first = format!("* {head}  foco  2 faixas\n");
+    assert!(list.starts_with(&first), "{list}");
+    assert!(list.ends_with("  vazia  1 faixa"), "{list}");
+    // With it on, `:co!` would save the empty queue first, as on Android.
+    shown(&["run", ":set autosave=off"]);
+    let unconfirmed = refused(&["queue", "clear"]);
+    let hint = "no ishell ctl, a confirmação é --confirm";
+    assert!(unconfirmed.ends_with(hint), "{unconfirmed}");
+    assert_eq!(shown(&["queue", "clear", "--confirm"]), ": queue clear");
+
+    // The file leaves the library, and the playlist still has it.
+    shown(&["run", ":co! foco", "--confirm"]);
+    shown(&["run", ":library rm 1"]);
+    let missing = shown(&["relink"]);
+    let mut lines = missing.lines();
+    let (identity, title) = lines.next().unwrap().split_once("  ").unwrap();
+    assert_eq!(title, song);
+    assert_eq!(
+        lines.next(),
+        Some("  na fila · 2 playlists · sem candidatos")
+    );
+    let none = "sem candidatos · qualquer id de 'ishell ctl library' serve";
+    assert_eq!(shown(&["relink", identity]), none);
+    assert_eq!(refused(&["relink", identity, id]), "faixa desconhecida");
+    assert!(shown(&["queue"]).ends_with(&format!(
+        "▶ 1  {song}  indisponível\n  2  {song}  indisponível"
+    )));
 }

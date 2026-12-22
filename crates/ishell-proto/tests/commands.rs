@@ -4,8 +4,9 @@
 use std::collections::HashSet;
 
 use ishell_proto::command::call::{
-    AddToArgs, Call, CheckoutArgs, LyricsOffsetArgs, MoveArgs, NameArgs, NoArgs, NumberArgs,
-    PathArgs, PlayArgs, QueueAddArgs, QueueItemArgs, SeekArgs, SetArgs, VolumeArgs, WriteArgs,
+    AddToArgs, BranchArgs, Call, CheckoutArgs, LyricsOffsetArgs, MoveArgs, NameArgs, NoArgs,
+    NumberArgs, PathArgs, PlayArgs, QueueAddArgs, QueueItemArgs, RelinkArgs, SeekArgs, SetArgs,
+    VolumeArgs, WriteArgs,
 };
 use ishell_proto::command::parser::{Command, Direction};
 use ishell_proto::command::route::{Route, call_from_line, route};
@@ -62,6 +63,7 @@ fn every_call() -> Vec<Call> {
             recording_ids: ids.clone(),
             rev: None,
         }),
+        Call::ClearQueue(NoArgs {}),
         Call::Remove(item),
         Call::Move(MoveArgs {
             item_id: "i1".into(),
@@ -77,7 +79,14 @@ fn every_call() -> Vec<Call> {
         Call::Write(WriteArgs {
             message: Some("noite calma".into()),
         }),
-        Call::CreateBranch(name("foco")),
+        Call::CreateBranch(BranchArgs {
+            name: "foco".into(),
+            empty: false,
+        }),
+        Call::CreateBranch(BranchArgs {
+            name: "foco".into(),
+            empty: true,
+        }),
         Call::Checkout(CheckoutArgs {
             target: "foco".into(),
             force: true,
@@ -91,6 +100,10 @@ fn every_call() -> Vec<Call> {
         Call::AddRoot(path()),
         Call::ListRoots(NoArgs {}),
         Call::RemoveRoot(NumberArgs { number: 2 }),
+        Call::Relink(RelinkArgs {
+            identity_id: "t1".into(),
+            recording_id: "r1".into(),
+        }),
         Call::Messages(NoArgs {}),
         Call::LyricsOffset(LyricsOffsetArgs {
             ms: -100,
@@ -138,6 +151,7 @@ fn every_command_has_a_description_and_an_effect_and_none_uses_the_network() {
 #[test]
 fn every_command_that_discards_data_needs_confirmation() {
     let discards = [
+        ("queue clear", Confirm::Always),
         ("co", Confirm::WithForce),
         ("delete", Confirm::Always),
         ("history clear", Confirm::Always),
@@ -156,6 +170,8 @@ fn every_command_that_discards_data_needs_confirmation() {
         "dup",
         "library add",
         "library rm",
+        // It can be done again if it was the wrong track.
+        "relink",
         "lyrics offset",
         "set",
         "theme",
@@ -199,6 +215,7 @@ fn the_daemon_refuses_what_was_not_confirmed() {
     assert_eq!(
         refused,
         [
+            "confirme para esvaziar a fila",
             "confirme para descartar o que não foi salvo",
             "use :delete! foco para confirmar",
             "confirme para apagar o histórico",
@@ -324,6 +341,16 @@ fn bad_calls_are_refused() {
         ("seek", json!({"position_ms": -1}), 474),
         ("branch", json!({"name": " "}), 471),
         ("queue add", json!({"recording_ids": []}), 471),
+        (
+            "relink",
+            json!({"identity_id": "t1", "recording_id": ""}),
+            471,
+        ),
+        (
+            "relink",
+            json!({"identity_id": "t1"}),
+            ErrorCode::INVALID_PARAMS.0,
+        ),
         ("rm", json!({"item_id": "i1"}), ErrorCode::INVALID_PARAMS.0),
         ("next", json!({"twice": true}), ErrorCode::INVALID_PARAMS.0),
         ("seek", json!([1]), ErrorCode::INVALID_PARAMS.0),
@@ -394,6 +421,12 @@ fn the_daemon_refuses_the_lines_that_need_a_screen() {
             ErrorCode::SELECTION_REQUIRED.0,
             "rm: falta dizer qual item",
         ),
+        (
+            ":relink",
+            ErrorCode::SELECTION_REQUIRED.0,
+            "relink: falta dizer qual item",
+        ),
+        (":relink farol", 474, "E474: Invalid argument: relink farol"),
         (
             ":lock",
             ErrorCode::NOT_ON_DESKTOP.0,

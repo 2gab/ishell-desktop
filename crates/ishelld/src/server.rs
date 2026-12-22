@@ -21,6 +21,9 @@ const GOODBYE: Duration = Duration::from_secs(1);
 /// even if it doesn't.
 const SCAN_GOODBYE: Duration = Duration::from_secs(2);
 
+/// How long the queue has to save what the autosave had left.
+const QUEUE_GOODBYE: Duration = Duration::from_secs(2);
+
 /// How long the player has to stop. One that hangs in the sound card is left behind.
 const PLAYER_GOODBYE: Duration = Duration::from_secs(1);
 
@@ -85,6 +88,8 @@ pub async fn run(
     place.remove_socket();
     hub.stop();
     let quiet = spawn_blocking(move || {
+        // It may have a commit to make. What it plays next is of no use anymore.
+        engine.queue.stop(QUEUE_GOODBYE);
         engine.player.shut_down(PLAYER_GOODBYE);
         engine.library.stop(SCAN_GOODBYE);
     });
