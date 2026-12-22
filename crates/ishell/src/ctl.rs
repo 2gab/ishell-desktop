@@ -6,6 +6,7 @@
 use std::fmt::Write as _;
 use std::io::{self, ErrorKind, Write};
 use std::process::ExitCode;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use clap::{Args, Subcommand, ValueEnum};
 use ishell_proto::command::call::{
@@ -15,8 +16,11 @@ use ishell_proto::command::call::{
 use ishell_proto::command::parser::Direction;
 use ishell_proto::command::spec::CommandSpec;
 use ishell_proto::event::{
-    Event, JobState, JobsState, Level, PlayerState, PlaylistState, QueueItem, QueueState, Rev,
-    Topic,
+    Event, HistoryState, JobState, JobsState, Level, PlayerState, PlaylistState, QueueItem,
+    QueueState, Rev, Topic,
+};
+use ishell_proto::history::{
+    Cleared, PlayEnd, RecentParams, RecentTrack, TrackPlays, TrackPlaysParams,
 };
 use ishell_proto::jsonrpc::ErrorCode;
 use ishell_proto::library::{
@@ -24,9 +28,9 @@ use ishell_proto::library::{
     SearchParams, Track,
 };
 use ishell_proto::method::{
-    CommandList, CommandRun, CommandRunParams, CommandRunResult, DaemonState, Empty,
-    LibraryCandidates, LibraryCounts, LibraryMissing, LibraryRecent, LibrarySearch, PlaylistList,
-    StateGet, StateGetResult, Subscribe, SubscribeParams, TopicsParams,
+    CommandList, CommandRun, CommandRunParams, CommandRunResult, DaemonState, Empty, HistoryRecent,
+    HistoryTrack, LibraryCandidates, LibraryCounts, LibraryMissing, LibraryRecent, LibrarySearch,
+    PlaylistList, StateGet, StateGetResult, Subscribe, SubscribeParams, TopicsParams,
 };
 use ishell_proto::playlist::{Change, Commit, Commits, Diff, Playlist};
 use serde_json::{Value, json};
@@ -91,6 +95,11 @@ enum Action {
         /// Liga a sumida a esta faixa da biblioteca, candidata ou não
         recording_id: Option<String>,
     },
+    /// Mostra quantos plays há, os da faixa atual e as últimas tocadas
+    History {
+        #[command(subcommand)]
+        action: Option<HistoryAction>,
+    },
     /// Mostra os eventos conforme acontecem, um por linha
     Follow {
         /// echo, jobs, library, player… Sem nenhum, os dois primeiros
@@ -128,6 +137,18 @@ enum PlaylistsAction {
     New { name: String },
 }
 
+#[derive(Debug, Subcommand)]
+enum HistoryAction {
+    /// Mostra os plays de uma faixa, pelo id que 'library' mostra
+    Track { recording_id: String },
+    /// Apaga todo o histórico, e só ele
+    Clear {
+        /// Sem isto, nada acontece
+        #[arg(long)]
+        confirm: bool,
+    },
+}
+
 #[derive(Debug, Clone, Copy, ValueEnum)]
 enum Way {
     Up,
@@ -137,7 +158,7 @@ enum Way {
 /// Who this is, for the daemon.
 const NAME: &str = "ishell ctl";
 
-/// How many tracks `library` shows.
+/// How many tracks `library` and `history` show.
 const RECENT: u32 = 10;
 
 /// How many a search shows.
@@ -236,6 +257,7 @@ impl Options {
                 identity_id,
                 recording_id,
             } => self.relink(&mut client, identity_id.as_deref(), recording_id.as_deref()),
+            Action::History { action } => self.history(&mut client, action.as_ref()),
             Action::Follow { topics } => self.follow(client, topics),
             Action::Shutdown => unreachable!("handled above"),
         }
@@ -320,6 +342,44 @@ impl Options {
         }
         let found = client.call::<LibraryCandidates>(&CandidatesParams { identity_id })?;
         self.show(&json!(found), || candidate_list(&found.candidates))
+    }
+
+    fn history(&self, client: &mut Client, action: Option<&HistoryAction>) -> Result<(), Error> {
+        match action {
+            Some(HistoryAction::Track { recording_id }) => {
+                let recording_id = recording_id.clone();
+                let plays = client.call::<HistoryTrack>(&TrackPlaysParams { recording_id })?;
+                self.show(&json!(plays), || plays_line(&plays, now_ms()))
+            }
+            Some(HistoryAction::Clear { confirm }) => {
+                self.run_call(client, &Call::ClearHistory(NoArgs {}), *confirm)
+            }
+            None => {
+                let topics = vec![Topic::History, Topic::Player];
+                let state = client.call::<StateGet>(&TopicsParams { topics })?;
+                let history = state.history.unwrap_or_default().state;
+                let item = state.player.and_then(|player| player.state.item);
+                let current = match item {
+                    Some(item) => {
+                        let recording_id = item.recording_id.clone().unwrap_or_default();
+                        let params = TrackPlaysParams { recording_id };
+                        Some((item, client.call::<HistoryTrack>(&params)?))
+                    }
+                    None => None,
+                };
+                let limit = Some(RECENT);
+                let recent = client.call::<HistoryRecent>(&RecentParams { limit })?;
+                let shown = current.as_ref();
+                let json = json!({
+                    "plays": history.plays,
+                    "current": shown.map(|(item, plays)| json!({"item": item, "plays": plays})),
+                    "recent": recent.tracks,
+                });
+                self.show(&json, || {
+                    history_table(history.plays, shown, &recent.tracks, now_ms())
+                })
+            }
+        }
     }
 
     /// Never starts a daemon: it would only be to stop it.
@@ -409,6 +469,9 @@ fn command_result(result: &CommandRunResult) -> String {
             let _ = write!(text, "\n{}", commit_line(&commit));
         } else if let Ok(diff) = serde_json::from_value::<Diff>(output.clone()) {
             text = diff_lines(&diff);
+        } else if let Ok(cleared) = serde_json::from_value::<Cleared>(output.clone()) {
+            // As ishell-android says it aloud.
+            text = format!("histórico apagado, {} plays", cleared.deleted);
         } else {
             let _ = write!(text, "\n{output:#}");
         }
@@ -646,6 +709,89 @@ fn search_result(found: &Listing<Track>) -> String {
     lines.join("\n")
 }
 
+fn now_ms() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |now| now.as_millis() as u64)
+}
+
+/// `3h`, `2d`…, as ishell-android writes it.
+fn ago(now_ms: u64, then_ms: u64) -> String {
+    let minutes = now_ms.saturating_sub(then_ms) / 60_000;
+    let (hours, days) = (minutes / 60, minutes / (24 * 60));
+    match (minutes, hours, days) {
+        (0, ..) => "agora".to_owned(),
+        (1..60, ..) => format!("{minutes}min"),
+        (_, 1..24, _) => format!("{hours}h"),
+        (.., 1..30) => format!("{days}d"),
+        _ => format!("{}mo", days / 30),
+    }
+}
+
+/// `plays 9 · last 2d`
+fn plays_line(plays: &TrackPlays, now_ms: u64) -> String {
+    match plays.last_played_at_ms {
+        Some(last) if plays.plays > 0 => {
+            format!("plays {} · last {}", plays.plays, ago(now_ms, last))
+        }
+        _ => "plays 0 · nunca".to_owned(),
+    }
+}
+
+fn history_table(
+    plays: u32,
+    current: Option<&(QueueItem, TrackPlays)>,
+    recent: &[RecentTrack],
+    now_ms: u64,
+) -> String {
+    let mut text = format!("plays  {plays}");
+    if let Some((item, plays)) = current {
+        let _ = write!(
+            text,
+            "\natual  {}  {}",
+            song(item),
+            plays_line(plays, now_ms)
+        );
+    }
+    if !recent.is_empty() {
+        text += "\n\núltimas tocadas";
+    }
+    for track in recent {
+        let (id, ago) = (
+            visible(&track.recording_id),
+            ago(now_ms, track.played_at_ms),
+        );
+        let title = named(&track.title, Some(&track.artist));
+        let _ = write!(text, "\n  {id}  {title}  {ago}");
+    }
+    text
+}
+
+/// `128 plays · Farol — Lia Prado  0:12 / 3:35  pulada · não conta`
+fn history_line(state: &HistoryState) -> String {
+    let word = if state.plays == 1 { "play" } else { "plays" };
+    let mut text = format!("{} {word}", state.plays);
+    if let Some(play) = &state.last {
+        let end = match play.end {
+            PlayEnd::Completed => "até o fim",
+            PlayEnd::Skipped => "pulada",
+            PlayEnd::Stopped => "interrompida",
+            PlayEnd::Error => "erro",
+        };
+        let title = named(&play.title, Some(&play.artist));
+        let (played, track) = (clock(play.played_ms), clock(play.track_ms));
+        let _ = write!(text, " · {title}  {played} / {track}  {end}");
+        if !play.counted {
+            text += " · não conta";
+        }
+    }
+    text
+}
+
+fn clock(ms: u64) -> String {
+    format!("{}:{:02}", ms / 60_000, ms / 1000 % 60)
+}
+
 fn song(item: &QueueItem) -> String {
     named(&item.title, item.artist.as_deref())
 }
@@ -660,11 +806,10 @@ fn player_line(state: &PlayerState) -> String {
     let Some(item) = &state.item else {
         return format!("{icon} nada tocando  vol {}", state.volume);
     };
-    let time = |ms: u64| format!("{}:{:02}", ms / 60_000, ms / 1000 % 60);
-    let total = item.duration_ms.map_or("-:--".to_owned(), time);
+    let total = item.duration_ms.map_or("-:--".to_owned(), clock);
     format!(
         "{icon} {} / {total}  {}  vol {}",
-        time(state.position_ms),
+        clock(state.position_ms),
         song(item),
         state.volume
     )
@@ -720,6 +865,7 @@ fn event_line(event: &Event) -> String {
         }
         Event::Player(player) => format!("player  {}", player_line(&player.state)),
         Event::Jobs(jobs) => format!("jobs  {}", jobs_line(&jobs.state)),
+        Event::History(history) => format!("history  {}", history_line(&history.state)),
         Event::Library(library) => format!("library  {}", tracks(library.state.tracks)),
         Event::Queue(Rev {
             state: QueueState { items },
@@ -761,6 +907,7 @@ fn jobs_line(state: &JobsState) -> String {
 #[cfg(test)]
 mod tests {
     use ishell_proto::event::{Echo, Job, Rev};
+    use ishell_proto::history::Play;
 
     use super::*;
 
@@ -814,6 +961,51 @@ mod tests {
             player_line(&state),
             "▶ 1:20 / 3:35  Farol — Lia Prado  vol 70"
         );
+    }
+
+    #[test]
+    fn the_plays_are_written_as_on_android() {
+        const MINUTE: u64 = 60_000;
+        let line = |plays, minutes: u64| {
+            let last_played_at_ms = Some(1_000_000 * MINUTE - minutes * MINUTE);
+            let plays = TrackPlays {
+                plays,
+                last_played_at_ms,
+            };
+            plays_line(&plays, 1_000_000 * MINUTE)
+        };
+        assert_eq!(line(0, 0), "plays 0 · nunca");
+        for (minutes, ago) in [
+            (0, "agora"),
+            (59, "59min"),
+            (60, "1h"),
+            (23 * 60, "23h"),
+            (48 * 60, "2d"),
+            (29 * 24 * 60, "29d"),
+            (65 * 24 * 60, "2mo"),
+        ] {
+            assert_eq!(line(9, minutes), format!("plays 9 · last {ago}"));
+        }
+
+        let play = Play {
+            recording_id: None,
+            title: "Farol".to_owned(),
+            artist: "Lia Prado".to_owned(),
+            album: None,
+            started_at_ms: 0,
+            ended_at_ms: 12_000,
+            played_ms: 12_000,
+            track_ms: 215_000,
+            end: PlayEnd::Skipped,
+            counted: false,
+        };
+        let state = HistoryState {
+            plays: 1,
+            last: Some(play),
+        };
+        let line = "1 play · Farol — Lia Prado  0:12 / 3:35  pulada · não conta";
+        assert_eq!(history_line(&state), line);
+        assert_eq!(history_line(&HistoryState::default()), "0 plays");
     }
 
     #[test]

@@ -10,20 +10,21 @@ use std::time::Instant;
 
 use ishell_engine::News;
 use ishell_proto::event::{
-    ConfigState, Echo, Event, JobsState, LibraryState, PlayerState, PlaylistState, QueueState, Rev,
-    Topic,
+    ConfigState, Echo, Event, HistoryState, JobsState, LibraryState, PlayerState, PlaylistState,
+    QueueState, Rev, Topic,
 };
 use ishell_proto::jsonrpc::Message;
 use ishell_proto::method::{DaemonState, StateGetResult};
 use tokio::sync::{mpsc, watch};
 
 /// The topics this version has.
-pub const TOPICS: [Topic; 7] = [
+pub const TOPICS: [Topic; 8] = [
     Topic::Player,
     Topic::Queue,
     Topic::Playlist,
     Topic::Library,
     Topic::Jobs,
+    Topic::History,
     Topic::Config,
     Topic::Echo,
 ];
@@ -47,6 +48,7 @@ struct State {
     playlist: Rev<PlaylistState>,
     library: Rev<LibraryState>,
     jobs: Rev<JobsState>,
+    history: Rev<HistoryState>,
     config: Rev<ConfigState>,
 }
 
@@ -102,11 +104,12 @@ impl Hub {
         let mut state = self.state();
         let event = match news {
             News::Player(new) => Event::Player(state.player.next(new)),
-            News::Ended => return,
+            News::Ended | News::Heard(_) | News::Hearing(_) => return,
             News::Queue(new) => Event::Queue(state.queue.next(new)),
             News::Playlist(new) => Event::Playlist(state.playlist.next(new)),
             News::Library(new) => Event::Library(state.library.next(new)),
             News::Jobs(new) => Event::Jobs(state.jobs.next(new)),
+            News::History(new) => Event::History(state.history.next(new)),
             News::Config(new) => Event::Config(state.config.next(new)),
             News::Echo(echo) => {
                 state.echo_rev += 1;
@@ -153,6 +156,9 @@ impl Hub {
         if topics.contains(&Topic::Jobs) {
             result.jobs = Some(state.jobs.clone());
         }
+        if topics.contains(&Topic::History) {
+            result.history = Some(state.history.clone());
+        }
         if topics.contains(&Topic::Config) {
             result.config = Some(state.config.clone());
         }
@@ -175,6 +181,7 @@ impl State {
             Topic::Playlist => self.playlist.rev,
             Topic::Library => self.library.rev,
             Topic::Jobs => self.jobs.rev,
+            Topic::History => self.history.rev,
             Topic::Config => self.config.rev,
             _ => 0,
         }

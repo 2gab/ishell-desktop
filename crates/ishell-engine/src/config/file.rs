@@ -20,6 +20,8 @@ pub struct Values {
     pub autosave: bool,
     /// After how many seconds with no other change.
     pub autosave_interval: u8,
+    /// Whether what plays is recorded.
+    pub history: bool,
 }
 
 impl Default for Values {
@@ -29,6 +31,7 @@ impl Default for Values {
             glyphs: GLYPHS[0].to_owned(),
             autosave: true,
             autosave_interval: 30,
+            history: true,
         }
     }
 }
@@ -62,14 +65,19 @@ pub fn read(text: &str) -> Result<(Values, Vec<String>), String> {
         glyphs: choice("desktop", "glyphs", &GLYPHS),
         ..Values::default()
     };
-    let playlist = |key| document.get("playlist").and_then(|table| table.get(key));
-    if let Some(found) = playlist("autosave") {
-        match found.as_bool() {
-            Some(on) => values.autosave = on,
-            None => warnings.push("playlist.autosave inválido, usando true".to_owned()),
+    let find = |section, key| document.get(section).and_then(|table| table.get(key));
+    for (section, key, value) in [
+        ("playlist", "autosave", &mut values.autosave),
+        ("history", "history", &mut values.history),
+    ] {
+        if let Some(found) = find(section, key) {
+            match found.as_bool() {
+                Some(on) => *value = on,
+                None => warnings.push(format!("{section}.{key} inválido, usando {value}")),
+            }
         }
     }
-    if let Some(found) = playlist("autosave_interval") {
+    if let Some(found) = find("playlist", "autosave_interval") {
         match found.as_integer().and_then(interval) {
             Some(seconds) => values.autosave_interval = seconds,
             None => warnings.push("playlist.autosave_interval inválido, usando 30".to_owned()),
@@ -194,6 +202,19 @@ mod tests {
         assert_eq!(autosave(text), (false, 120, 0));
         let text = "autosave = \"off\"\nautosave_interval = 15\n";
         assert_eq!(autosave(text), (true, 30, 2));
+    }
+
+    #[test]
+    fn the_history_is_on_unless_it_is_off() {
+        let history = |text: &str| {
+            let (values, warnings) = read(text).unwrap();
+            (values.history, warnings.join(" "))
+        };
+        assert_eq!(history(""), (true, String::new()));
+        let text = "[history]\nhistory = false\n";
+        assert_eq!(history(text), (false, String::new()));
+        let warning = "history.history inválido, usando true".to_owned();
+        assert_eq!(history("[history]\nhistory = 0\n"), (true, warning));
     }
 
     #[test]

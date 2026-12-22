@@ -26,6 +26,7 @@ use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError, mpsc};
 use std::thread;
 use std::time::Duration;
 
+use ishell_core::history::ListeningHistory;
 use ishell_core::library::{
     Library as Index, LibraryError, RelinkReason, SourceDescriptor, SourceKind, SourceRow, TrackRow,
 };
@@ -204,6 +205,11 @@ impl Library {
     /// The playlists, which are in the same database.
     pub(crate) fn playlists(&self) -> SqlitePlaylistStore {
         SqlitePlaylistStore::new(self.shared.index.shared_connection())
+    }
+
+    /// The listening history, in the same database too.
+    pub(crate) fn history(&self) -> ListeningHistory {
+        ListeningHistory::new(self.shared.index.shared_connection())
     }
 
     /// Looks for new, changed and deleted files. `asked` is whether someone wants to

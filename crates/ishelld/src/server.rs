@@ -24,6 +24,10 @@ const SCAN_GOODBYE: Duration = Duration::from_secs(2);
 /// How long the queue has to save what the autosave had left.
 const QUEUE_GOODBYE: Duration = Duration::from_secs(2);
 
+/// How long the history has to record what was playing. If it is not enough, the next
+/// daemon does it.
+const HISTORY_GOODBYE: Duration = Duration::from_secs(2);
+
 /// How long the player has to stop. One that hangs in the sound card is left behind.
 const PLAYER_GOODBYE: Duration = Duration::from_secs(1);
 
@@ -92,6 +96,8 @@ pub async fn run(
         engine.queue.stop(QUEUE_GOODBYE);
         engine.player.shut_down(PLAYER_GOODBYE);
         engine.library.stop(SCAN_GOODBYE);
+        // It hears from the player when it stops, and shares the database with the scan.
+        engine.history.stop(HISTORY_GOODBYE);
     });
     let everyone = async { while sessions.join_next().await.is_some() {} };
     if timeout(GOODBYE, everyone).await.is_err() {

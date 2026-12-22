@@ -9,9 +9,12 @@ use std::fmt::Debug;
 use ishell_proto::command::call::{Call, NameArgs, NoArgs, SeekArgs};
 use ishell_proto::command::spec::{Effect, commands};
 use ishell_proto::event::{
-    ChannelLevel, ConfigState, Echo, Event, Job, JobState, JobsState, Level, LevelsFrame,
-    LibraryState, LyricsLine, LyricsState, PlayerState, PlaylistHead, PlaylistState, QueueItem,
-    QueueState, Repeat, Rev, Topic, VizFrame,
+    ChannelLevel, ConfigState, Echo, Event, HistoryState, Job, JobState, JobsState, Level,
+    LevelsFrame, LibraryState, LyricsLine, LyricsState, PlayerState, PlaylistHead, PlaylistState,
+    QueueItem, QueueState, Repeat, Rev, Topic, VizFrame,
+};
+use ishell_proto::history::{
+    Play, PlayEnd, RecentParams, RecentTrack, RecentTracks, TrackPlays, TrackPlaysParams,
 };
 use ishell_proto::jsonrpc::{ErrorCode, ErrorObject, Id, Message, Notification, Request, Response};
 use ishell_proto::library::{
@@ -20,11 +23,11 @@ use ishell_proto::library::{
 };
 use ishell_proto::method::{
     Actor, Capabilities, CommandList, CommandListResult, CommandRun, CommandRunParams,
-    CommandRunResult, DaemonState, Empty, Initialize, InitializeParams, InitializeResult,
-    LibraryAlbums, LibraryArtists, LibraryCandidates, LibraryCounts, LibraryMissing, LibraryRecent,
-    LibrarySearch, LibraryTracks, METHODS, Method, PROTOCOL_VERSION, Peer, PlaylistList,
-    RESERVED_PREFIXES, StateGet, StateGetResult, Subscribe, SubscribeParams, SubscribeResult,
-    TopicsParams, Unsubscribe, VizOptions,
+    CommandRunResult, DaemonState, Empty, HistoryRecent, HistoryTrack, Initialize,
+    InitializeParams, InitializeResult, LibraryAlbums, LibraryArtists, LibraryCandidates,
+    LibraryCounts, LibraryMissing, LibraryRecent, LibrarySearch, LibraryTracks, METHODS, Method,
+    PROTOCOL_VERSION, Peer, PlaylistList, RESERVED_PREFIXES, StateGet, StateGetResult, Subscribe,
+    SubscribeParams, SubscribeResult, TopicsParams, Unsubscribe, VizOptions,
 };
 use ishell_proto::playlist::{Playlist, Playlists};
 use serde_json::json;
@@ -75,6 +78,21 @@ fn player() -> PlayerState {
         volume: 70,
         repeat: Repeat::All,
         shuffle: false,
+    }
+}
+
+fn play(end: PlayEnd) -> Play {
+    Play {
+        recording_id: Some("r1".into()),
+        title: "Farol".into(),
+        artist: "Lia Prado".into(),
+        album: None,
+        started_at_ms: 1_798_000_000_000,
+        ended_at_ms: 1_798_000_200_000,
+        played_ms: 180_000,
+        track_ms: 215_000,
+        end,
+        counted: true,
     }
 }
 
@@ -152,6 +170,17 @@ fn every_event() -> Vec<Event> {
         Event::Jobs(Rev {
             rev: 5,
             state: JobsState { jobs: vec![job] },
+        }),
+        Event::History(Rev {
+            rev: 0,
+            state: HistoryState::default(),
+        }),
+        Event::History(Rev {
+            rev: 6,
+            state: HistoryState {
+                plays: 128,
+                last: Some(play(PlayEnd::Skipped)),
+            },
         }),
         Event::Lyrics(Rev {
             rev: 6,
@@ -264,6 +293,7 @@ fn every_method_survives_a_round_trip() {
             Event::Playlist(value) => state.playlist = Some(value),
             Event::Library(value) => state.library = Some(value),
             Event::Jobs(value) => state.jobs = Some(value),
+            Event::History(value) => state.history = Some(value),
             Event::Lyrics(value) => state.lyrics = Some(value),
             Event::Config(value) => state.config = Some(value),
             Event::Echo(value) => state.echo = Some(value),
@@ -412,6 +442,36 @@ fn the_playlists_survive_a_round_trip() {
 }
 
 #[test]
+fn the_history_survives_a_round_trip() {
+    let params = TrackPlaysParams {
+        recording_id: "r1".into(),
+    };
+    round_trip::<HistoryTrack>(params.clone(), TrackPlays::default());
+    let plays = TrackPlays {
+        plays: 9,
+        last_played_at_ms: Some(1_798_000_000_000),
+    };
+    round_trip::<HistoryTrack>(params, plays);
+    let track = RecentTrack {
+        recording_id: "r1".into(),
+        title: "Farol".into(),
+        artist: "Lia Prado".into(),
+        album: Some("Costa Clara".into()),
+        played_at_ms: 1_798_000_000_000,
+    };
+    let tracks = vec![track];
+    round_trip::<HistoryRecent>(RecentParams { limit: Some(5) }, RecentTracks { tracks });
+    for (end, name) in [
+        (PlayEnd::Completed, "completed"),
+        (PlayEnd::Skipped, "skipped"),
+        (PlayEnd::Stopped, "stopped"),
+        (PlayEnd::Error, "error"),
+    ] {
+        assert_eq!(serde_json::to_value(play(end)).unwrap()["end"], name);
+    }
+}
+
+#[test]
 fn every_topic_has_an_event_that_survives_a_round_trip() {
     let mut topics = Vec::new();
     for event in every_event() {
@@ -467,7 +527,7 @@ fn an_unknown_event_is_an_error_and_a_new_field_is_not() {
 
 #[test]
 fn no_method_uses_a_reserved_name() {
-    assert_eq!(METHODS.len(), 15);
+    assert_eq!(METHODS.len(), 17);
     for method in METHODS {
         assert!(
             !RESERVED_PREFIXES

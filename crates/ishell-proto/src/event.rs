@@ -11,6 +11,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use crate::history::Play;
 use crate::jsonrpc::{ErrorCode, ErrorObject, Notification};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -21,6 +22,7 @@ pub enum Topic {
     Playlist,
     Library,
     Jobs,
+    History,
     Lyrics,
     Config,
     Echo,
@@ -29,12 +31,13 @@ pub enum Topic {
 }
 
 impl Topic {
-    pub const ALL: [Self; 10] = [
+    pub const ALL: [Self; 11] = [
         Self::Player,
         Self::Queue,
         Self::Playlist,
         Self::Library,
         Self::Jobs,
+        Self::History,
         Self::Lyrics,
         Self::Config,
         Self::Echo,
@@ -50,6 +53,7 @@ impl Topic {
             Self::Playlist => "playlist",
             Self::Library => "library",
             Self::Jobs => "jobs",
+            Self::History => "history",
             Self::Lyrics => "lyrics",
             Self::Config => "config",
             Self::Echo => "echo",
@@ -97,6 +101,8 @@ pub enum Event {
     Library(Rev<LibraryState>),
     #[serde(rename = "event/jobs")]
     Jobs(Rev<JobsState>),
+    #[serde(rename = "event/history")]
+    History(Rev<HistoryState>),
     #[serde(rename = "event/lyrics")]
     Lyrics(Rev<LyricsState>),
     #[serde(rename = "event/config")]
@@ -117,6 +123,7 @@ impl Event {
             Self::Playlist(_) => Topic::Playlist,
             Self::Library(_) => Topic::Library,
             Self::Jobs(_) => Topic::Jobs,
+            Self::History(_) => Topic::History,
             Self::Lyrics(_) => Topic::Lyrics,
             Self::Config(_) => Topic::Config,
             Self::Echo(_) => Topic::Echo,
@@ -250,6 +257,17 @@ pub enum JobState {
     Run,
     Wait,
     Done,
+}
+
+/// There is a new one when something that played is recorded, when the history is cleared
+/// and when its plays go to another track. What is in it is asked for with `history/*`.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct HistoryState {
+    /// How many plays count, in all.
+    pub plays: u32,
+    /// The last thing that played, even if it doesn't count.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last: Option<Play>,
 }
 
 /// The lyrics of the current track.

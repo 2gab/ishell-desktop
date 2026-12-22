@@ -106,14 +106,22 @@ impl Fixture {
     }
 
     fn load(&self, extension: &str) {
-        self.player.load(item(extension), audio(extension)).unwrap();
+        self.player
+            .load(item(extension), audio(extension), Why::Pick)
+            .unwrap();
         let state = self.state();
         assert!(state.stopped && !state.playing);
         assert_eq!(state.item.unwrap().title, extension);
     }
 
+    /// The next one that is not for the history.
     fn next(&self) -> News {
-        self.news.recv_timeout(self::PATIENCE).expect("no news")
+        loop {
+            let news = self.news.recv_timeout(self::PATIENCE).expect("no news");
+            if !matches!(news, News::Heard(_) | News::Hearing(_)) {
+                return news;
+            }
+        }
     }
 
     fn state(&self) -> PlayerState {
@@ -133,6 +141,7 @@ impl Fixture {
             match self.next() {
                 News::Player(state) => last = Some(state),
                 News::Echo(echo) => return (echo, last),
+                News::Ended => {}
                 _ => unreachable!(),
             }
         }
@@ -342,7 +351,11 @@ fn a_bad_file_leaves_what_was_playing() {
     fixture.state();
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("x.flac");
-    let load = || player.load(item("Farol"), path.clone()).unwrap_err();
+    let load = || {
+        player
+            .load(item("Farol"), path.clone(), Why::Pick)
+            .unwrap_err()
+    };
     assert_eq!(
         load().to_string(),
         "não deu para tocar Farol: o arquivo não existe"
@@ -369,11 +382,14 @@ fn a_file_damaged_in_the_middle_is_not_the_end_of_the_player() {
         fs::write(&path, bytes).unwrap();
         let fixture = Fixture::new();
         // The index of an m4a is at its end, so that one may not even load.
-        if fixture.player.load(item("Farol"), path).is_ok() {
+        if fixture.player.load(item("Farol"), path, Why::Pick).is_ok() {
             fixture.player.play().unwrap();
             fixture.hear_the_rest();
         }
-        fixture.player.load(item("wav"), audio("wav")).unwrap();
+        fixture
+            .player
+            .load(item("wav"), audio("wav"), Why::Pick)
+            .unwrap();
         fixture.player.play().unwrap();
         assert!(loudest(&fixture.hear(4_800)) > 0.1, "{extension}");
     }
@@ -386,7 +402,7 @@ fn a_file_that_goes_away_while_stopped_is_an_error() {
     fs::copy(audio("mp3"), &path).unwrap();
     let fixture = Fixture::new();
     let player = &fixture.player;
-    player.load(item("Farol"), path.clone()).unwrap();
+    player.load(item("Farol"), path.clone(), Why::Pick).unwrap();
     player.stop().unwrap();
     fs::remove_file(&path).unwrap();
     let error = player.play().unwrap_err().to_string();
@@ -461,7 +477,7 @@ fn a_position_that_drifts_is_told_again() {
 fn a_position_that_goes_as_expected_is_not() {
     let (sender, news) = mpsc::channel();
     let player = Player::start(Null, move |news| drop(sender.send(news))).unwrap();
-    player.load(item("wav"), audio("wav")).unwrap();
+    player.load(item("wav"), audio("wav"), Why::Pick).unwrap();
     player.play().unwrap();
     let deadline = Instant::now() + PATIENCE;
     while player.is_playing() {
@@ -473,7 +489,7 @@ fn a_position_that_goes_as_expected_is_not() {
         .try_iter()
         .filter_map(|news| match news {
             News::Player(state) => Some((state.playing, state.stopped)),
-            News::Ended => None,
+            News::Ended | News::Heard(_) | News::Hearing(_) => None,
             _ => panic!("only states"),
         })
         .collect();
@@ -509,11 +525,42 @@ impl AudioBackend for Buggy {
     }
 }
 
+/// A backend that plays, and can't go on.
+struct Failing(bool);
+
+impl AudioBackend for Failing {
+    fn load(&mut self, _: &Path) -> Result<Option<u64>, Error> {
+        Ok(None)
+    }
+    fn play(&mut self) -> Result<(), Error> {
+        self.0 = true;
+        Ok(())
+    }
+    fn pause(&mut self) {}
+    fn seek(&mut self, _: u64) -> Result<(), Error> {
+        Ok(())
+    }
+    fn set_volume(&mut self, _: u8) {}
+    fn stop(&mut self) {
+        self.0 = false;
+    }
+    fn is_playing(&self) -> bool {
+        self.0
+    }
+    fn position_ms(&self) -> u64 {
+        0
+    }
+    fn work(&mut self) -> (Option<Event>, Option<Duration>) {
+        let failed = std::mem::take(&mut self.0);
+        (failed.then_some(Event::Failed(Error::NoAnswer)), None)
+    }
+}
+
 #[test]
 fn a_bug_is_an_error_and_not_the_end() {
     let tap = Arc::new(Tap::new());
     let player = Player::with_backend(Box::new(Buggy), tap, Box::new(|_| {})).unwrap();
-    player.load(item("x"), PathBuf::new()).unwrap();
+    player.load(item("x"), PathBuf::new(), Why::Pick).unwrap();
     assert_eq!(player.play(), Err(Error::NoAnswer));
     assert_eq!(player.seek(7, false), Ok(0));
 }
@@ -545,4 +592,46 @@ fn unloaded_it_has_nothing_to_play() {
     fixture.player.set_modes(Repeat::All, true).unwrap();
     let state = fixture.state();
     assert_eq!((state.repeat, state.shuffle), (Repeat::All, true));
+}
+
+#[test]
+fn what_is_heard_ends_with_the_track_the_error_or_the_player() {
+    let heard = |fixture: &Fixture| loop {
+        if let News::Heard(record) = fixture.news.recv_timeout(PATIENCE).unwrap() {
+            return (record.end_reason, record.track_ms);
+        }
+    };
+    let fixture = Fixture::with("wav");
+    let player = &fixture.player;
+    player.play().unwrap();
+    fixture.hear_the_rest();
+    assert_eq!(heard(&fixture), (EndReason::Completed, 1_000));
+
+    // Losing the device is a pause, and what is heard after it is the same play.
+    player.play().unwrap();
+    fixture.lose(false);
+    fixture.echo();
+    player.play().unwrap();
+    player.stop().unwrap();
+    assert_eq!(heard(&fixture).0, EndReason::Stopped);
+    // Loaded and never played.
+    player.load(item("mp3"), audio("mp3"), Why::Skip).unwrap();
+    player.play().unwrap();
+    player.shut_down(PATIENCE);
+    assert_eq!(heard(&fixture).0, EndReason::Stopped);
+    let more = fixture.news.try_iter();
+    assert!(!more.into_iter().any(|news| matches!(news, News::Heard(_))));
+
+    let (sender, news) = mpsc::channel();
+    let tell = Box::new(move |news| drop(sender.send(news)));
+    let failing = Box::new(Failing(false));
+    let player = Player::with_backend(failing, Arc::new(Tap::new()), tell).unwrap();
+    player.load(item("x"), PathBuf::new(), Why::Pick).unwrap();
+    player.play().unwrap();
+    let reason = loop {
+        if let News::Heard(record) = news.recv_timeout(PATIENCE).unwrap() {
+            break record.end_reason;
+        }
+    };
+    assert_eq!(reason, EndReason::Error);
 }

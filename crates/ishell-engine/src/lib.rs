@@ -7,13 +7,16 @@
 //! Only `ishelld` uses this crate: it is the only process that opens the database.
 
 pub mod config;
+pub mod history;
 pub mod jobs;
 pub mod library;
 pub mod player;
 pub mod queue;
 
+use ishell_core::history::PlayRecord;
 use ishell_proto::event::{
-    ConfigState, Echo, JobsState, LibraryState, PlayerState, PlaylistState, QueueState,
+    ConfigState, Echo, HistoryState, JobsState, LibraryState, PlayerState, PlaylistState,
+    QueueState,
 };
 
 /// What changed, for whoever is following. It is told from other threads, in the order
@@ -22,10 +25,16 @@ pub enum News {
     Player(PlayerState),
     /// The track played to the end. It is for the queue, and not for the clients.
     Ended,
+    /// What was heard of a track, once it is over. This and the next are for the history,
+    /// and not for the clients.
+    Heard(PlayRecord),
+    /// The same, so far.
+    Hearing(PlayRecord),
     Queue(QueueState),
     Playlist(PlaylistState),
     Jobs(JobsState),
     Library(LibraryState),
+    History(HistoryState),
     Config(ConfigState),
     Echo(Echo),
 }
