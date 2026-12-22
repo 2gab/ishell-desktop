@@ -15,7 +15,8 @@ pub mod queue;
 
 use ishell_core::history::PlayRecord;
 use ishell_proto::event::{
-    ConfigState, Echo, JobsState, LibraryState, PlayerState, PlaylistState, QueueState,
+    ConfigState, Echo, HistoryState, JobsState, LibraryState, PlayerState, PlaylistState,
+    QueueState,
 };
 
 /// What changed, for whoever is following. It is told from other threads, in the order
@@ -33,6 +34,7 @@ pub enum News {
     Playlist(PlaylistState),
     Jobs(JobsState),
     Library(LibraryState),
+    History(HistoryState),
     Config(ConfigState),
     Echo(Echo),
 }
