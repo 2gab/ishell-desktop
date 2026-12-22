@@ -9,11 +9,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 What they say to each other is in [protocol.md](protocol.md), and the why in
 [adr/0001-architecture.md](adr/0001-architecture.md).
 
-> In this stage (D6) there is a library, a player, a queue and playlists. These commands
-> still answer error -32008, "ainda não disponível nesta versão": `:lyrics offset`,
-> `:history clear`, `:messages`, `:export`, `:import`, `:set all&` and the keys of `:set`
+> In this stage (D7) there is a library, a player, a queue, playlists and the listening
+> history. These commands still answer error -32008, "ainda não disponível nesta versão":
+> `:lyrics offset`, `:messages`, `:export`, `:import`, `:set all&` and the keys of `:set`
 > that are not in [Config](#config). The topics are `player`, `queue`, `playlist`,
-> `library`, `jobs`, `config` and `echo`.
+> `library`, `jobs`, `history`, `config` and `echo`.
 
 ## Files
 
@@ -26,6 +26,7 @@ What they say to each other is in [protocol.md](protocol.md), and the why in
 | `$XDG_DATA_HOME/ishell/library.sqlite3` | | the database, opened only by the daemon; SQLite keeps a `-wal` and a `-shm` next to it |
 | `$XDG_CONFIG_HOME/ishell/config.toml` | `0600` | created with only its version; see [Config](#config) |
 | `$XDG_STATE_HOME/ishell/state.toml` | `0600` | what a restart keeps; see [Queue](#queue) |
+| `$XDG_STATE_HOME/ishell/play-checkpoint.txt` | `0600` | what is playing, while it plays; see [History](#history) |
 | `$XDG_STATE_HOME/ishell/ishelld.log` | `0600` | the log |
 | `$XDG_STATE_HOME/ishell/ishelld.log.1` | `0600` | the previous log |
 
@@ -78,7 +79,7 @@ ishell ctl run ':library rm 1'
 
 ## Config
 
-`config.toml` has the format of ishell-android. In this version four keys are read:
+`config.toml` has the format of ishell-android. In this version five keys are read:
 
 ```toml
 [look]
@@ -88,12 +89,15 @@ theme = "gruvbox"     # ishell, tokyonight, gruvbox, catppuccin, nord, dracula, 
 autosave = true         # saves the changes to a playlist by itself
 autosave_interval = 30  # after this many seconds: 10 to 120, in steps of 10
 
+[history]
+history = true          # records what plays
+
 [desktop]
 glyphs = "nerd"       # unicode (the default), nerd, ascii
 ```
 
 - `:set theme=gruvbox` writes the theme and tells every interface, and so do
-  `:set autosave=off` and `:set autosave_interval=60s`. Only that value changes in the
+  `:set autosave=off`, `:set autosave_interval=60s` and `:set history=off`. Only that value changes in the
   file: comments and other keys stay. The other keys of Android come in D15, and so
   does changing `glyphs` with `:set`.
 - **Edited by hand**: it is read again when an interface opens.
@@ -128,6 +132,32 @@ glyphs = "nerd"       # unicode (the default), nerd, ascii
   on, even `:co!` makes the commit first, as on Android: nothing is discarded.
 - **`:co a1f3c`** puts an old commit of the current playlist in the queue, loose. That is
   how to go back: there is no other undo.
+
+## History
+
+- **Who records it** is the daemon, whatever is open. The history is in the database, as on
+  Android, and never leaves this machine.
+- **What is recorded** is everything that plays, however short: when it started and ended, how
+  long it was heard, why it ended and the playlist that was checked out. The time heard is
+  the time playing: a pause adds nothing, nor does what a seek skips, and what is heard
+  again counts again. Each lap of a track that repeats is recorded apart.
+- **What counts as a play** is decided when it is read, by `ishell-core`: a track of 30
+  seconds or more, of which half, or 4 minutes, was heard. The numbers and the last tracks
+  have only that.
+- **How it ended**: `completed` got to its end, `skipped` is only when someone goes to
+  another track, `stopped` is everything else (`:stop`, a checkout, the end of the
+  daemon) and `error` is a file that broke. Choosing the track that is already playing
+  starts it over, and it is the same play.
+- **If the daemon dies**, the next one records what was playing, as `stopped`, from
+  `play-checkpoint.txt`. That file is written every 30 seconds, at a pause and as soon as
+  the track counts, so a play that counted is not lost. When the daemon ends normally,
+  what was playing is recorded right then.
+- **`:set history=off`** stops recording and deletes nothing. What matters is how it is when
+  the track ends. A checkpoint left by a daemon that died is then dropped.
+- **`:history clear`**, with `confirm`, deletes everything, what doesn't count too. The
+  playlists, the library and the config stay. What is playing is recorded when it ends.
+- **A track that leaves the library** keeps its plays, and gets them back when it returns or
+  with `relink`.
 
 ## Missing tracks
 
@@ -166,7 +196,7 @@ one replaces it.
   ends with status 3 and touches nothing. The kernel releases the lock however the
   process ends, so after a `kill -9` the next daemon takes it and replaces the socket.
 - **End**: `:shutdown`, SIGTERM or SIGINT. The daemon removes the socket, saves what
-  the autosave had left, stops the music and the scan, gives the clients one second to read what is left for them, and exits with status 0.
+  the autosave had left, stops the music and the scan, records what was playing, gives the clients one second to read what is left for them, and exits with status 0.
 - **Idle**: after 10 minutes with no clients, no music and no scan it ends by itself. An open `ishell ctl
   follow` is a client. The time is `--idle-timeout`, in seconds, or the variable
   `ISHELLD_IDLE_TIMEOUT`, which also reaches a daemon started by `ishell ctl`. 0 turns
@@ -195,6 +225,9 @@ one replaces it.
 | `ishell ctl relink` | the missing tracks, with the id of each |
 | `ishell ctl relink <missing>` | what it may be now, and why |
 | `ishell ctl relink <missing> <id>` | links it to a track of the library |
+| `ishell ctl history` | how many plays there are, those of the current track, and the last 10 tracks played |
+| `ishell ctl history track <id>` | the plays of a track |
+| `ishell ctl history clear --confirm` | deletes the history |
 | `ishell ctl follow [topics]` | one line per event, until the daemon ends; `echo` and `jobs` by default |
 | `ishell ctl shutdown` | stops the daemon; it never starts one |
 
