@@ -5,10 +5,11 @@
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum Glyphs {
-    /// A Nerd Font, with the arrows of powerline.
+    /// Works with any font.
     #[default]
-    Nerd,
     Unicode,
+    /// A Nerd Font, with the arrows of powerline.
+    Nerd,
     Ascii,
 }
 
@@ -16,9 +17,9 @@ impl Glyphs {
     /// From the value in the config. An unknown one is the default.
     pub fn named(name: &str) -> Self {
         match name {
-            "unicode" => Self::Unicode,
+            "nerd" => Self::Nerd,
             "ascii" => Self::Ascii,
-            _ => Self::Nerd,
+            _ => Self::Unicode,
         }
     }
 
@@ -110,5 +111,21 @@ impl Glyphs {
         } else {
             ["┌", "┐", "└", "┘"]
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use ishell_proto::config::GLYPHS;
+
+    use super::*;
+
+    #[test]
+    fn the_default_is_the_one_of_the_config() {
+        assert_eq!(
+            GLYPHS.map(Glyphs::named),
+            [Glyphs::Unicode, Glyphs::Nerd, Glyphs::Ascii]
+        );
+        assert_eq!(Glyphs::named(GLYPHS[0]), Glyphs::default());
     }
 }

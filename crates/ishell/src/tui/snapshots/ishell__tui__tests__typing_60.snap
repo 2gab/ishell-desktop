@@ -20,7 +20,7 @@ expression: "bench.snapshot(60, 20)"
 |                                                            |
 |                                                            |
 |                                                            |
-| 2gab  CMD  ⎇ daft-mix*  ⟳ scan 42% ▶ ● ishelld · local |
+| 2gab ▶ CMD ▶ ⎇ daft-mix* ▶ ⟳ scan 42% ▶◀ ● ishelld · local |
 | :library add ~/Music                                       |
 
 abaabaabacdcabaabaabaabaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaefaeeea

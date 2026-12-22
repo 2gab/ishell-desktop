@@ -147,7 +147,7 @@ mod tests {
         assert_eq!(values, Values::default());
         let expected = [
             "look.theme inválido, usando ishell",
-            "desktop.glyphs inválido, usando nerd",
+            "desktop.glyphs inválido, usando unicode",
         ];
         assert_eq!(warnings, expected);
         assert_eq!(read("a = 1\n[look\n"), Err("linha 2".to_owned()));

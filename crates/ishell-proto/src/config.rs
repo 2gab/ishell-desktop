@@ -15,6 +15,6 @@ pub const THEMES: [&str; 8] = [
     "discovery",
 ];
 
-/// The values of `glyphs`, from the font that has the most symbols to the one that has
-/// the fewest. The first is the default.
-pub const GLYPHS: [&str; 3] = ["nerd", "unicode", "ascii"];
+/// The values of `glyphs`. The first is the default, and works with any font; `nerd` needs
+/// a Nerd Font.
+pub const GLYPHS: [&str; 3] = ["unicode", "nerd", "ascii"];

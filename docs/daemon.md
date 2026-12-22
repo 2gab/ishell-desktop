@@ -77,7 +77,7 @@ ishell ctl run ':library rm 1'
 theme = "gruvbox"     # ishell, tokyonight, gruvbox, catppuccin, nord, dracula, matrix, discovery
 
 [desktop]
-glyphs = "unicode"    # nerd, unicode, ascii
+glyphs = "nerd"       # unicode (the default), nerd, ascii
 ```
 
 - `:set theme=gruvbox` writes the theme and tells every interface. Only that value changes

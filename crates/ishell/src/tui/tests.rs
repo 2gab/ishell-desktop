@@ -249,7 +249,7 @@ fn the_pickers_and_the_command_line() {
 
 #[test]
 fn the_symbols_follow_the_font() {
-    for glyphs in ["unicode", "ascii"] {
+    for glyphs in ["nerd", "ascii"] {
         let mut bench = Bench::playing();
         let values = json!({"theme": "ishell", "glyphs": glyphs, "nick": "2gab"});
         bench.event("config", json!({ "values": values }));

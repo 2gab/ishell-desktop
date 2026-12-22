@@ -51,9 +51,9 @@ write only those in `~/.config/ishell/keymap.toml`, which is read when the inter
 
 - **Colors**: true color if `COLORTERM` says so, or if `TERM` is `xterm-kitty` or ends in
   `-direct`. Otherwise, the nearest of 256.
-- **Symbols**: `[desktop] glyphs` in `config.toml`. `nerd`, the default, needs a
-  [Nerd Font](https://www.nerdfonts.com) for the arrows of the modeline; `unicode` and
-  `ascii` don't.
+- **Symbols**: `[desktop] glyphs` in `config.toml`. `unicode`, the default, works with any
+  font. `nerd` has the arrows of powerline in the modeline, and needs a
+  [Nerd Font](https://www.nerdfonts.com). `ascii` is for terminals without the others.
 
 ## The daemon goes away
 

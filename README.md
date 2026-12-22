@@ -52,6 +52,18 @@ cargo build
 cargo test
 ```
 
+## Powerline arrows
+
+The interface works with any font. If your terminal uses a
+[Nerd Font](https://www.nerdfonts.com), the modeline can have the arrows of powerline: put
+this in `~/.config/ishell/config.toml` and open `ishell` again. If the file already has a
+`[desktop]` section, add only the second line to it.
+
+```toml
+[desktop]
+glyphs = "nerd"
+```
+
 ## License
 
 The code is GPL-3.0-or-later: see [LICENSE](LICENSE). The repository follows
