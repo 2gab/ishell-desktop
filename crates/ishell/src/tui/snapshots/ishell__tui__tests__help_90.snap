@@ -1,0 +1,77 @@
+---
+source: crates/ishell/src/tui/tests.rs
+expression: "bench.snapshot(90, 24)"
+---
+| 1 h  help                                                                          ✕ 72% |
+|    │ ›                                                                              │    |
+| ┌─ │  :home           abre a home                                                 █ │─┐  |
+| │ F│  :player         abre o player                                               █ │ │  |
+| │ a│  :playlist       abre a playlist                                             █ │ │  |
+| │ a│  :library        abre a biblioteca                                           █ │ │  |
+| │ t│  :lyrics         abre a letra                                                █ │ │  |
+| └──│  :monitor        abre o monitor                                              █ │ │  |
+|    │  :stats          estatísticas do período: week, month, year ou all; top art… █ │─┘  |
+|    │  :config         abre a configuração                                         █ │    |
+|    │  :q              volta para a home; na home, fecha a interface e a música s… █ │    |
+|    │  :play           toca; com um item da fila selecionado, toca ele             █ │    |
+|    │  :pause          pausa                                                       █ │    |
+|    │  :toggle         toca ou pausa                                               █ │    |
+|    │  :stop           para e volta ao começo da faixa                             █ │    |
+|    │  :next           próxima faixa                                               █ │    |
+|    │  :prev           faixa anterior                                              █ │    |
+|    │  :seek           vai para um ponto da faixa; +5s e -5s avançam e voltam      █ │    |
+|    │  :vol            volume do ishell, de 0 a 100; +5 e -5 somam e tiram; o do…  █ │    |
+|    │  :repeat         muda a repetição: desligada, tudo, uma faixa                █ │    |
+|    │                                                                                │    |
+|    │ [⏎ escolher]  [esc fechar]                                                     │    |
+| 2ga│ = :home                                                                        │cal |
+| : h└────────────────────────────────────────────────────────────────────────────────┘uda |
+
+ababccddddccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccdceeef
+gggghihiciiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihgggg
+gjjkhilmmmmmlllllllllllmmmmlmlmmmmllllllllllllllllllllllllllllllllllllllllllllllllihihjjgg
+gjknhiioooooooiiiiiiiiippppipippppppiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihihkjgg
+gjkqhiioooooooooiiiiiiippppipippppppppiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihihkjgg
+gjkqhiiooooooooiiiiiiiippppipippppppppppiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihihkjgg
+gjkqhiioooooooiiiiiiiiippppipipppppiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihihkjgg
+gjjjhiiooooooooiiiiiiiippppipipppppppiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihihkjgg
+gggghiiooooooiiiiiiiiiippppppppppppippippppppppipppppippppppippppippippppipppippppirihjjgg
+gggghiioooooooiiiiiiiiippppipippppppppppppiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiirihgggg
+gggghiiooiiiiiiiiiiiiiipppppippppipipppppippipppppipppppipipppppppppipipippppppippirihgggg
+gggghiioooooiiiiiiiiiiipppppipppippippppippippppippppppppppppippppipppiiiiiiiiiiiiirihgggg
+gggghiiooooooiiiiiiiiiipppppiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiirihgggg
+gggghiioooooooiiiiiiiiippppippipppppiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiirihgggg
+gggghiioooooiiiiiiiiiiippppipipppppippippppppippipppppiiiiiiiiiiiiiiiiiiiiiiiiiiiiirihgggg
+gggghiioooooiiiiiiiiiiipppppppipppppiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiirihgggg
+gggghiioooooiiiiiiiiiiipppppippppppppiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiirihgggg
+gggghiioooooiiiiiiiiiiipppippppippipppppippippppppipppipipppipppppppipippppppiiiiiirihgggg
+gggghiiooooiiiiiiiiiiiippppppippipppppppippipipippppippipippipppppipippppppipipppiirihgggg
+gggghiioooooooiiiiiiiiippppipippppppppppippppppppppipppppipppipppppiiiiiiiiiiiiiiiirihgggg
+gggghiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihgggg
+gggghihhihhhhhhhhhiippppipppppppiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihgggg
+sttthiuiuuuuuiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihvvvw
+fefehhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhheeef
+
+a — on #154a47
+b #0a0f14 on #154a47 bold
+c — on #2dd4bf
+d #0f1419 on #2dd4bf bold
+e #303940 on #0c1116
+f — on #0c1116
+g — on #0a0f14
+h #2dd4bf on #0f1419
+i — on #0f1419
+j #121a20 on #0b1015
+k — on #0b1015
+l — on #f5c26b
+m #0f1419 on #f5c26b
+n #154a47 on #0b1015 bold
+o #d6e4ea on #0f1419
+p #8a9ba6 on #0f1419
+q #303940 on #0b1015
+r #1a2229 on #0f1419
+s — on #0e2329
+t #474f54 on #0e2329
+u #5c6b75 on #0f1419
+v #474f54 on #0f151a
+w — on #0f151a

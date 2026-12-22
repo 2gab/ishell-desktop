@@ -5,6 +5,12 @@
 # file next to them (https://reuse.software/spec-3.3/).
 version = 1
 
+# insta writes these files, and drops any comment added to them.
+[[annotations]]
+path = "crates/ishell/src/tui/snapshots/*.snap"
+SPDX-FileCopyrightText = "2026 Gabriel da Silva"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
 # Cargo rewrites this file and drops any comment added to it.
 [[annotations]]
 path = "Cargo.lock"

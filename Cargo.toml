@@ -17,9 +17,13 @@ clap = { version = "4.6.10", default-features = false, features = ["std", "deriv
 # Only ALSA, which on a desktop with PipeWire goes through it. The `pipewire` feature
 # needs libclang to build.
 cpal = "0.18.2"
+# Without `colors`, which only paints the differences in the terminal.
+insta = { version = "1.49.0", default-features = false }
 lofty = "0.26.0"
 # Not 9: it brings xxhash-rust, under a license (BSL-1.0) that deny.toml does not have.
 notify = "8.2.0"
+# It brings crossterm, and exports it: a second version would not understand the first.
+ratatui = { version = "0.30.2", default-features = false, features = ["crossterm"] }
 rubato = "5.1.1"
 schemars = "1.2.3"
 serde = { version = "1.0.230", features = ["derive"] }
@@ -36,6 +40,7 @@ walkdir = "2.5.0"
 
 ishell-engine = { path = "crates/ishell-engine" }
 ishell-proto = { path = "crates/ishell-proto" }
+ishell-view = { path = "crates/ishell-view" }
 
 # Always the commit that ishell-android has in third_party/ishell-core, never a
 # branch. To work against a local checkout, see "ishell-core" in CLAUDE.md.

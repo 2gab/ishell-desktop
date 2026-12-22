@@ -28,8 +28,9 @@ pub struct Picker {
     selected: usize,
 }
 
-/// The tallest list, and the widest box.
+/// The tallest list, and the narrowest and the widest box.
 const MOST_ROWS: usize = 20;
+const NARROWEST: usize = 48;
 const WIDEST: usize = 100;
 
 /// Below this many rows on the screen, the footer gives its place to the list.
@@ -99,7 +100,7 @@ impl Picker {
         let footer = if height >= FOOTER_NEEDS { 3 } else { 0 };
         // The title, the filter and the bottom border.
         let around = 3 + footer;
-        let wide = (width * 92 / 100).min(WIDEST);
+        let wide = (width * 92 / 100).min(self.width(look));
         let room = height.saturating_sub(around);
         if wide < 16 || room == 0 {
             return Vec::new();
@@ -116,6 +117,19 @@ impl Picker {
                 line,
             })
             .collect()
+    }
+
+    /// As wide as its longest entry needs, whatever the filter.
+    fn width(&self, look: &Look) -> usize {
+        let longest = |text: fn(&Entry) -> &str| {
+            let widths = self.entries.iter().map(|entry| (look.measure)(text(entry)));
+            widths.max().unwrap_or_default()
+        };
+        let sample = self.entries.iter().any(|entry| entry.sample.is_some());
+        let sample = if sample { SAMPLE.len() * 2 + 2 } else { 0 };
+        // The borders, the scroll bar and the spaces between the columns.
+        let text = longest(|entry| &entry.label) + longest(|entry| &entry.detail);
+        (text + sample + 10).clamp(NARROWEST, WIDEST)
     }
 
     fn lines(&self, width: usize, rows: usize, footer: bool, look: &Look) -> Vec<Line> {

@@ -71,6 +71,9 @@ enum Action {
     Shutdown,
 }
 
+/// Who this is, for the daemon.
+const NAME: &str = "ishell ctl";
+
 /// How many tracks `library` shows.
 const RECENT: u32 = 10;
 
@@ -117,9 +120,9 @@ impl Options {
         // One that this starts would have no `--debug`.
         let no_start = self.no_start || matches!(self.action, Action::DebugLoad { .. });
         let mut client = if no_start {
-            start::connect()?
+            start::connect(NAME)?
         } else {
-            start::connect_or_start()?
+            start::connect_or_start(NAME)?
         };
         match &self.action {
             Action::Status => self.status(&mut client),
@@ -181,7 +184,7 @@ impl Options {
 
     /// Never starts a daemon: it would only be to stop it.
     fn shutdown(&self) -> Result<(), Error> {
-        let was_running = match start::connect() {
+        let was_running = match start::connect(NAME) {
             Ok(mut client) => {
                 run_line(&mut client, ":shutdown", false)?;
                 client.wait_for_the_end()?;
