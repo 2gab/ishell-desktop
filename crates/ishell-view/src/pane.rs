@@ -21,6 +21,9 @@ impl Pane {
     }
 
     /// Every line of the pane, or nothing if it doesn't fit: a pane is never cut.
+    ///
+    /// The border has no background: its line is in the middle of the cell, and the color
+    /// of the pane would show on the other side of it.
     pub fn draw(self, width: usize, height: usize, look: &Look) -> Vec<Line> {
         if width < NARROWEST || height < self.height() {
             return Vec::new();
@@ -39,9 +42,10 @@ impl Pane {
             border(format!("{}{top_right}", horizontal(rest))),
         ]];
         for line in self.lines {
-            let mut row = vec![border(format!("{} ", glyphs.vertical()))];
+            let space = || span(" ", Token::Fg).on(Token::Panel);
+            let mut row = vec![border(glyphs.vertical().to_owned()), space()];
             row.extend(look.fill(line, inside - 2, Token::Panel));
-            row.push(border(format!(" {}", glyphs.vertical())));
+            row.extend([space(), border(glyphs.vertical().to_owned())]);
             lines.push(row);
         }
         lines.push(vec![border(format!(
@@ -49,9 +53,6 @@ impl Pane {
             horizontal(inside)
         ))]);
         lines
-            .into_iter()
-            .map(|line| look.fill(line, width, Token::Panel))
-            .collect()
     }
 }
 
@@ -60,4 +61,30 @@ pub fn field(key: &str, value: impl IntoIterator<Item = Span>) -> Line {
     let mut line = vec![span(format!("{key:<9}"), Token::Dim)];
     line.extend(value);
     line
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::text::tests::LOOK;
+
+    #[test]
+    fn the_background_stays_inside_the_border() {
+        let pane = Pane {
+            label: "library",
+            lines: vec![field("tracks", [span("1204", Token::Fg)])],
+        };
+        let lines = pane.draw(30, 3, &LOOK);
+        assert!(lines.iter().all(|line| LOOK.width(line) == 30));
+        let [top, row, bottom] = &lines[..] else {
+            panic!("{lines:?}");
+        };
+        assert!(top.iter().chain(bottom).all(|span| span.bg.is_none()));
+        let [left, inside @ .., right] = &row[..] else {
+            panic!("{row:?}");
+        };
+        assert_eq!((left.bg, right.bg), (None, None));
+        assert_eq!((&*left.text, &*right.text), ("│", "│"));
+        assert!(inside.iter().all(|span| span.bg == Some(Token::Panel)));
+    }
 }
