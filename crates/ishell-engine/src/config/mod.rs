@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 //! The config: `config.toml`, in the format of ishell-android. In this version only the
-//! theme and the autosave change, and the rest of the file stays as it is.
+//! theme, the autosave and the history change, and the rest of the file stays as it is.
 
 pub mod file;
 
@@ -24,7 +24,7 @@ use file::Values;
 use toml::Value;
 
 /// The keys of ishell-android that come in D15. They are not unknown options.
-const LATER: [&str; 14] = [
+const LATER: [&str; 13] = [
     "density",
     "viz",
     "cover",
@@ -36,7 +36,6 @@ const LATER: [&str; 14] = [
     "font",
     "panes",
     "fullscreen",
-    "history",
     "lock_on_screen_off",
     "nick",
 ];
@@ -120,6 +119,7 @@ impl Config {
             "glyphs" => Ok(values.glyphs),
             "autosave" => Ok(on_or_off(values.autosave)),
             "autosave_interval" => Ok(values.autosave_interval.to_string()),
+            "history" => Ok(on_or_off(values.history)),
             _ => Err(refused(key)),
         }
     }
@@ -139,14 +139,8 @@ impl Config {
                 let theme = THEMES.contains(&value).then(|| value.to_owned());
                 ("look", theme.map(Value::String))
             }
-            "autosave" => {
-                let on = match value {
-                    "on" | "true" => Some(true),
-                    "off" | "false" => Some(false),
-                    _ => None,
-                };
-                ("playlist", on.map(Value::Boolean))
-            }
+            "autosave" => ("playlist", toggle(value)),
+            "history" => ("history", toggle(value)),
             "autosave_interval" => {
                 let seconds = value.strip_suffix('s').unwrap_or(value).parse();
                 let seconds = seconds.ok().and_then(file::interval);
@@ -209,10 +203,19 @@ impl Config {
             ("glyphs", values.glyphs.clone()),
             ("autosave", on_or_off(values.autosave)),
             ("autosave_interval", values.autosave_interval.to_string()),
+            ("history", on_or_off(values.history)),
         ];
         (self.listener)(News::Config(ConfigState {
             values: values.map(|(key, value)| (key.to_owned(), value)).into(),
         }));
+    }
+}
+
+fn toggle(value: &str) -> Option<Value> {
+    match value {
+        "on" | "true" => Some(Value::Boolean(true)),
+        "off" | "false" => Some(Value::Boolean(false)),
+        _ => None,
     }
 }
 
@@ -338,6 +341,18 @@ mod tests {
             let error = config.set(key, value).unwrap_err().to_string();
             assert_eq!(error, format!("E474: Invalid argument: {key}={value}"));
         }
+    }
+
+    #[test]
+    fn the_history_is_turned_off() {
+        let bench = Bench::new("");
+        let config = bench.open();
+        assert_eq!(config.get("history").unwrap(), "on");
+        config.set("history", "off").unwrap();
+        assert_eq!(config.get("history").unwrap(), "off");
+        assert_eq!(bench.text(), "[history]\nhistory = false\n");
+        let error = config.set("history", "clear").unwrap_err().to_string();
+        assert_eq!(error, "E474: Invalid argument: history=clear");
     }
 
     #[test]
