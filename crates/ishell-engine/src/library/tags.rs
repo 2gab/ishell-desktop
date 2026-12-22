@@ -30,6 +30,8 @@ pub struct Tags {
     /// In bits per second.
     pub bitrate: Option<i64>,
     pub sample_rate: Option<i64>,
+    /// In the order of the tag.
+    pub genres: Vec<String>,
 }
 
 #[derive(Debug)]
@@ -100,6 +102,7 @@ fn parse(file: File, path: &Path) -> Result<Tags, Unreadable> {
             .audio_bitrate()
             .and_then(|kilobits| known(kilobits.saturating_mul(1000))),
         sample_rate: properties.sample_rate().and_then(known),
+        genres: genres(&file),
     })
 }
 
@@ -128,9 +131,29 @@ fn number(file: &TaggedFile, key: ItemKey) -> Option<i64> {
     })
 }
 
+/// One by one, also when the tag has them in one text: `Samba; Choro`. Not split at `/`,
+/// which is part of names. The numbers of ID3, such as `(17)`, come as names already.
+fn genres(file: &TaggedFile) -> Vec<String> {
+    first(file, |tag| {
+        let mut genres: Vec<String> = Vec::new();
+        for text in tag.get_strings(ItemKey::Genre) {
+            for genre in text.split([';', '\0']).map(str::trim) {
+                if !genre.is_empty() && !genres.iter().any(|known| known == genre) {
+                    genres.push(genre.to_owned());
+                }
+            }
+        }
+        (!genres.is_empty()).then_some(genres)
+    })
+    .unwrap_or_default()
+}
+
 #[cfg(test)]
 mod tests {
     use std::fs;
+
+    use lofty::config::WriteOptions;
+    use lofty::tag::{ItemValue, TagExt, TagItem};
 
     use super::*;
     use crate::library::testing::{AUDIO, audio};
@@ -157,8 +180,28 @@ mod tests {
                 codec: Some(codec),
                 bitrate: tags.bitrate,
                 sample_rate: tags.sample_rate,
+                genres: tags.genres.clone(),
             };
             assert_eq!(tags, expected, "{extension}");
+        }
+    }
+
+    #[test]
+    fn every_genre_is_read_one_by_one() {
+        let directory = tempfile::tempdir().unwrap();
+        for extension in ["mp3", "flac", "ogg", "opus", "m4a"] {
+            let path = directory.path().join("a").with_extension(extension);
+            fs::copy(audio(extension), &path).unwrap();
+            let mut file = lofty::read_from_path(&path).unwrap();
+            let tag = file.primary_tag_mut().unwrap();
+            tag.remove_key(ItemKey::Genre);
+            for genre in ["Samba; Choro", "Rock/Pop", "Samba", " "] {
+                let value = ItemValue::Text(genre.to_owned());
+                tag.push(TagItem::new(ItemKey::Genre, value));
+            }
+            tag.save_to_path(&path, WriteOptions::default()).unwrap();
+            let genres = read(&path).unwrap().genres;
+            assert_eq!(genres, ["Samba", "Choro", "Rock/Pop"], "{extension}");
         }
     }
 

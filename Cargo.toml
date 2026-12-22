@@ -44,4 +44,4 @@ ishell-view = { path = "crates/ishell-view" }
 
 # Always the commit that ishell-android has in third_party/ishell-core, never a
 # branch. To work against a local checkout, see "ishell-core" in CLAUDE.md.
-ishell-core = { git = "https://github.com/2gab/ishell-core", rev = "4b5e87f09de8c1674d80b65114d972a705b41bb4" }
+ishell-core = { git = "https://github.com/2gab/ishell-core", rev = "92dd58f437a91ce982496d2c88199ec826822a1e" }

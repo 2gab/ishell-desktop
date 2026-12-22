@@ -625,7 +625,7 @@ dependencies = [
 [[package]]
 name = "ishell-core"
 version = "0.1.0"
-source = "git+https://github.com/2gab/ishell-core?rev=4b5e87f09de8c1674d80b65114d972a705b41bb4#4b5e87f09de8c1674d80b65114d972a705b41bb4"
+source = "git+https://github.com/2gab/ishell-core?rev=92dd58f437a91ce982496d2c88199ec826822a1e#92dd58f437a91ce982496d2c88199ec826822a1e"
 dependencies = [
  "getrandom",
  "rusqlite",

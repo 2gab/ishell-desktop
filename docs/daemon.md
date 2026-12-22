@@ -61,8 +61,9 @@ ishell ctl run ':library rm 1'
 - **The result** is an echo, as on Android: `: scan +12 ~1 -2` is new, changed and gone. A
   scan nobody asked for says nothing if nothing changed.
 - **A deleted file** leaves the library, and its playlist items stay as unavailable. If it
-  returns, they are linked to it again, by title, artist, album and duration. In this version
-  of `ishell-core` that only works when the artist of the track is also the album artist.
+  returns, or comes in with another name, they are linked to it again when it is certainly
+  the same track. When more than one could be, none is chosen, and the echo ends with
+  `· 1 em dúvida, :relink`.
 - **A disk that is out**: a folder that is missing, or empty when it had music, stays as it
   was, and `:library ls` shows it as `fora do ar`.
 - **Limits**: network folders may not tell about changes, and inotify has a maximum of

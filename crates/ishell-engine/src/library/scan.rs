@@ -15,7 +15,7 @@ use ishell_core::library::{
 };
 use walkdir::WalkDir;
 
-use super::rules::{Stamp, file_uri, is_audio, is_hidden, is_inside};
+use super::rules::{Stamp, file_path, file_uri, is_audio, is_hidden, is_inside};
 use super::tags::{Tags, Unreadable};
 
 /// How many files go to the index at a time. Its lock is free between two batches.
@@ -39,6 +39,8 @@ pub struct Summary {
     pub removed: u32,
     /// Playlist items that got their track back, in every commit that has them.
     pub relinked: u32,
+    /// Missing tracks that more than one file could be: the user has to say.
+    pub doubtful: u32,
     /// Files opened in this scan whose tags could not be read.
     pub unreadable: u32,
     /// Folders that are not there now. Their tracks stay as they were.
@@ -47,7 +49,7 @@ pub struct Summary {
 
 impl Summary {
     pub fn changed(&self) -> bool {
-        self.added + self.updated + self.removed > 0
+        self.added + self.updated + self.removed + self.relinked > 0
     }
 }
 
@@ -126,6 +128,8 @@ pub fn scan(
         summary.updated += result.updated;
         summary.removed += result.removed;
         summary.relinked += result.relinked;
+        // Of the whole library, and not only of this folder.
+        summary.doubtful = result.doubtful;
     }
     caller.progress(Some(100));
     Ok(Some(summary))
@@ -178,6 +182,10 @@ fn track(
         size: Some(file.stamp.size),
         mtime: Some(file.stamp.mtime),
         mbid: None,
+        path: Some(file.path.to_string_lossy().into_owned()),
+        // It takes reading the whole file, and comes after the scan.
+        audio_hash: None,
+        genres: Some(tags.genres),
     })
 }
 
@@ -274,6 +282,10 @@ fn known(index: &Index) -> Result<HashMap<String, Known>, LibraryError> {
                 size: location.size,
                 mtime: location.mtime,
                 mbid: track.mbid,
+                path: file_path(&location.uri).map(|path| path.to_string_lossy().into_owned()),
+                // The index keeps both while the file is the same.
+                audio_hash: None,
+                genres: None,
             };
             folders
                 .entry(location.source_id)

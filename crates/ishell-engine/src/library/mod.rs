@@ -38,6 +38,9 @@ use watch::Watch;
 
 type Listener = dyn Fn(News) + Send + Sync;
 
+/// What an echo ends with when tracks that were missing are found.
+const BACK: &str = " · há faixas de volta às playlists";
+
 /// What asking for a scan did.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Asked {
@@ -179,13 +182,10 @@ impl Library {
                 Some(Overlap::Contains) => return Err(Error::ContainsOther(other.root)),
             }
         }
-        // The core only creates a source by scanning it.
         let kind = SourceKind::File;
-        let scan = self
-            .shared
+        self.shared
             .index
-            .begin_scan(SourceDescriptor { kind, root })?;
-        self.shared.index.finish_scan(scan)?;
+            .add_source(SourceDescriptor { kind, root })?;
         self.shared.enqueue(&mut jobs, true);
         Ok(())
     }
@@ -582,13 +582,17 @@ fn describe(summary: &Summary) -> (String, Level) {
         updated,
         removed,
         relinked,
+        doubtful,
         unreadable,
         offline,
     } = summary;
     let mut text = format!(": scan +{added} ~{updated} -{removed}");
     if *relinked > 0 {
-        // Not how many: the core counts each track once per commit that has it.
-        text += " · há faixas de volta às playlists";
+        // Not how many: the core counts rows of the database, several for each track.
+        text += BACK;
+    }
+    if *doubtful > 0 {
+        text += &format!(" · {doubtful} em dúvida, :relink");
     }
     if *unreadable > 0 {
         text += &format!(" · sem tags legíveis: {unreadable}");

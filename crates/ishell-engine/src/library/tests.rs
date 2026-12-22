@@ -10,7 +10,7 @@ use std::sync::mpsc::{self, Receiver, Sender};
 use ishell_core::playlist::{PlaylistStore, SqlitePlaylistStore};
 use lofty::config::WriteOptions;
 use lofty::file::TaggedFileExt;
-use lofty::tag::{Accessor, ItemKey, Tag, TagExt};
+use lofty::tag::{Accessor, Tag, TagExt};
 use notify::Watcher as _;
 use tempfile::TempDir;
 
@@ -181,10 +181,6 @@ fn a_deleted_file_leaves_the_playlist_item_and_a_restored_one_returns_to_it() {
     let fixture = Fixture::new();
     fixture.put("a.flac", "Farol");
     fixture.put("b.flac", "Maré");
-    // The core only links a track again if its artist is also the album artist.
-    retag(&fixture.path("a.flac"), |tag| {
-        tag.insert_text(ItemKey::AlbumArtist, "Lia Prado".to_owned());
-    });
     fixture.add();
     let index = &fixture.library.shared.index;
     let playlists = SqlitePlaylistStore::new(index.shared_connection());
@@ -207,6 +203,30 @@ fn a_deleted_file_leaves_the_playlist_item_and_a_restored_one_returns_to_it() {
         ": scan +1 ~0 -0 · há faixas de volta às playlists"
     );
     assert!(item().available);
+}
+
+#[test]
+fn the_path_and_the_genres_are_in_the_index() {
+    let fixture = Fixture::new();
+    fixture.put("disco/a.flac", "Farol");
+    let genres = |text: &str| {
+        let text = text.to_owned();
+        retag(&fixture.path("disco/a.flac"), |tag| tag.set_genre(text));
+    };
+    genres("Samba; Choro");
+    fixture.add();
+    let index = &fixture.library.shared.index;
+    let file = || index.files(&index.sources().unwrap()[0].id).unwrap();
+    let path = fs::canonicalize(fixture.path("disco/a.flac")).unwrap();
+    assert_eq!(file()[0].path.as_deref(), path.to_str());
+    let of_the_track = || fixture.library.shared.tracks().unwrap()[0].genres.clone();
+    assert_eq!(of_the_track(), ["Samba", "Choro"]);
+
+    fixture.scan();
+    assert_eq!(of_the_track(), ["Samba", "Choro"]);
+    genres("Frevo");
+    fixture.scan();
+    assert_eq!(of_the_track(), ["Frevo"]);
 }
 
 #[test]
