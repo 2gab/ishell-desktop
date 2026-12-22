@@ -124,7 +124,8 @@ glyphs = "nerd"       # unicode (the default), nerd, ascii
   itself, with the echo `: w (auto)`. It is the job `autosave`. It also does it before a
   checkout and before the daemon ends. A loose queue is never saved by itself.
 - **What would be lost** is refused with E37: changes with the autosave off, or a loose
-  queue that was edited. `:co! foco`, with `confirm`, discards them.
+  queue that was edited. `:co! foco`, with `confirm`, discards them. With the autosave
+  on, even `:co!` makes the commit first, as on Android: nothing is discarded.
 - **`:co a1f3c`** puts an old commit of the current playlist in the queue, loose. That is
   how to go back: there is no other undo.
 
@@ -184,6 +185,16 @@ one replaces it.
 | `ishell ctl list` | every command |
 | `ishell ctl library` | how much there is in the library, and the last 10 tracks added |
 | `ishell ctl library <words>` | the tracks that have every word, with their ids |
+| `ishell ctl queue` | the queue, with the position of each item |
+| `ishell ctl queue add <id>…` | adds tracks to the end, by the ids of `library` |
+| `ishell ctl queue play <n>`, `rm <n>`, `mv <n> up`, `mv <n> down` | plays, removes or moves the item at a position |
+| `ishell ctl queue clear --confirm` | empties the queue |
+| `ishell ctl playlists` | the playlists; `*` is the one that is checked out |
+| `ishell ctl playlists new <name>` | creates an empty one |
+| `ishell ctl add-to <playlist> <id>…` | adds tracks to a playlist without touching the queue |
+| `ishell ctl relink` | the missing tracks, with the id of each |
+| `ishell ctl relink <missing>` | what it may be now, and why |
+| `ishell ctl relink <missing> <id>` | links it to a track of the library |
 | `ishell ctl follow [topics]` | one line per event, until the daemon ends; `echo` and `jobs` by default |
 | `ishell ctl shutdown` | stops the daemon; it never starts one |
 

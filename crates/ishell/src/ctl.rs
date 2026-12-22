@@ -7,15 +7,28 @@ use std::fmt::Write as _;
 use std::io::{self, ErrorKind, Write};
 use std::process::ExitCode;
 
-use clap::{Args, Subcommand};
-use ishell_proto::command::spec::CommandSpec;
-use ishell_proto::event::{Event, JobState, JobsState, Level, PlayerState, QueueItem, Topic};
-use ishell_proto::jsonrpc::ErrorCode;
-use ishell_proto::library::{Counts, Folders, Listing, Page, SearchParams, Track};
-use ishell_proto::method::{
-    CommandList, CommandRun, CommandRunParams, CommandRunResult, DaemonState, Empty, LibraryCounts,
-    LibraryRecent, LibrarySearch, StateGet, Subscribe, SubscribeParams, TopicsParams,
+use clap::{Args, Subcommand, ValueEnum};
+use ishell_proto::command::call::{
+    AddToArgs, BranchArgs, Call, MoveArgs, NoArgs, PlayArgs, QueueAddArgs, QueueItemArgs,
+    RelinkArgs,
 };
+use ishell_proto::command::parser::Direction;
+use ishell_proto::command::spec::CommandSpec;
+use ishell_proto::event::{
+    Event, JobState, JobsState, Level, PlayerState, PlaylistState, QueueItem, QueueState, Rev,
+    Topic,
+};
+use ishell_proto::jsonrpc::ErrorCode;
+use ishell_proto::library::{
+    Candidate, CandidatesParams, Counts, Folders, Listing, MissingTrack, Page, Reason,
+    SearchParams, Track,
+};
+use ishell_proto::method::{
+    CommandList, CommandRun, CommandRunParams, CommandRunResult, DaemonState, Empty,
+    LibraryCandidates, LibraryCounts, LibraryMissing, LibraryRecent, LibrarySearch, PlaylistList,
+    StateGet, StateGetResult, Subscribe, SubscribeParams, TopicsParams,
+};
+use ishell_proto::playlist::{Change, Commit, Commits, Diff, Playlist};
 use serde_json::{Value, json};
 
 use crate::client::{Client, Error};
@@ -54,6 +67,30 @@ enum Action {
         /// Mostra as faixas que têm estas palavras no título, no artista ou no álbum
         search: Vec<String>,
     },
+    /// Mostra a fila, ou mexe nela pelas posições que ela mostra
+    Queue {
+        #[command(subcommand)]
+        action: Option<QueueAction>,
+    },
+    /// Lista as playlists; para usar uma, 'run ":co <nome>"'
+    Playlists {
+        #[command(subcommand)]
+        action: Option<PlaylistsAction>,
+    },
+    /// Põe faixas numa playlist, ou na fila com o nome 'queue'
+    AddTo {
+        target: String,
+        /// Os ids que 'library' mostra
+        #[arg(required = true)]
+        recording_ids: Vec<String>,
+    },
+    /// Lista as faixas sumidas; com o id de uma, o que ela pode ser agora
+    Relink {
+        /// O id que 'relink' mostra
+        identity_id: Option<String>,
+        /// Liga a sumida a esta faixa da biblioteca, candidata ou não
+        recording_id: Option<String>,
+    },
     /// Mostra os eventos conforme acontecem, um por linha
     Follow {
         /// echo, jobs, library, player… Sem nenhum, os dois primeiros
@@ -62,6 +99,39 @@ enum Action {
     },
     /// Encerra o ishelld, se houver um rodando
     Shutdown,
+}
+
+#[derive(Debug, Subcommand)]
+enum QueueAction {
+    /// Põe faixas no fim, pelos ids que 'library' mostra
+    Add {
+        #[arg(required = true)]
+        recording_ids: Vec<String>,
+    },
+    /// Toca o item desta posição
+    Play { position: usize },
+    /// Tira o item desta posição
+    Rm { position: usize },
+    /// Move o item desta posição uma para cima ou para baixo
+    Mv { position: usize, direction: Way },
+    /// Esvazia a fila
+    Clear {
+        /// Sem isto, nada acontece
+        #[arg(long)]
+        confirm: bool,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+enum PlaylistsAction {
+    /// Cria uma playlist vazia; a fila continua como está
+    New { name: String },
+}
+
+#[derive(Debug, Clone, Copy, ValueEnum)]
+enum Way {
+    Up,
+    Down,
 }
 
 /// Who this is, for the daemon.
@@ -139,6 +209,33 @@ impl Options {
                     library(&counts, &recent)
                 })
             }
+            Action::Queue { action } => self.queue(&mut client, action.as_ref()),
+            Action::Playlists { action: None } => {
+                let playlists = client.call::<PlaylistList>(&Empty {})?.playlists;
+                self.show(&json!(playlists), || playlist_table(&playlists))
+            }
+            Action::Playlists {
+                action: Some(PlaylistsAction::New { name }),
+            } => {
+                let (name, empty) = (name.clone(), true);
+                let call = Call::CreateBranch(BranchArgs { name, empty });
+                self.run_call(&mut client, &call, false)
+            }
+            Action::AddTo {
+                target,
+                recording_ids,
+            } => {
+                let call = Call::AddTo(AddToArgs {
+                    target: target.clone(),
+                    recording_ids: recording_ids.clone(),
+                    rev: None,
+                });
+                self.run_call(&mut client, &call, false)
+            }
+            Action::Relink {
+                identity_id,
+                recording_id,
+            } => self.relink(&mut client, identity_id.as_deref(), recording_id.as_deref()),
             Action::Follow { topics } => self.follow(client, topics),
             Action::Shutdown => unreachable!("handled above"),
         }
@@ -154,6 +251,75 @@ impl Options {
             .daemon
             .ok_or_else(|| Error::Failed("o ishelld não disse o estado dele".to_owned()))?;
         self.show(&json!(daemon), || status(&daemon))
+    }
+
+    fn run_call(&self, client: &mut Client, call: &Call, confirm: bool) -> Result<(), Error> {
+        let result = client.call::<CommandRun>(&CommandRunParams::new(call, confirm))?;
+        self.show(&json!(result), || command_result(&result))
+    }
+
+    fn queue(&self, client: &mut Client, action: Option<&QueueAction>) -> Result<(), Error> {
+        let (call, confirm) = match action {
+            None => {
+                let topics = vec![Topic::Queue, Topic::Playlist, Topic::Player];
+                let state = client.call::<StateGet>(&TopicsParams { topics })?;
+                return self.show(&json!(state), || queue_table(&state));
+            }
+            Some(QueueAction::Add { recording_ids }) => {
+                let recording_ids = recording_ids.clone();
+                let add = QueueAddArgs {
+                    recording_ids,
+                    rev: None,
+                };
+                (Call::QueueAdd(add), false)
+            }
+            Some(QueueAction::Play { position }) => {
+                let item = Some(item_at(client, *position)?);
+                (Call::Play(PlayArgs { item }), false)
+            }
+            Some(QueueAction::Rm { position }) => {
+                (Call::Remove(item_at(client, *position)?), false)
+            }
+            Some(QueueAction::Mv {
+                position,
+                direction,
+            }) => {
+                let QueueItemArgs { item_id, rev } = item_at(client, *position)?;
+                let direction = match direction {
+                    Way::Up => Direction::Up,
+                    Way::Down => Direction::Down,
+                };
+                let shift = MoveArgs {
+                    item_id,
+                    rev,
+                    direction,
+                };
+                (Call::Move(shift), false)
+            }
+            Some(QueueAction::Clear { confirm }) => (Call::ClearQueue(NoArgs {}), *confirm),
+        };
+        self.run_call(client, &call, confirm)
+    }
+
+    fn relink(
+        &self,
+        client: &mut Client,
+        identity_id: Option<&str>,
+        recording_id: Option<&str>,
+    ) -> Result<(), Error> {
+        let Some(identity_id) = identity_id.map(str::to_owned) else {
+            let missing = client.call::<LibraryMissing>(&Page::first(Page::MAX_LIMIT))?;
+            return self.show(&json!(missing), || missing_list(&missing));
+        };
+        if let Some(recording_id) = recording_id.map(str::to_owned) {
+            let call = Call::Relink(RelinkArgs {
+                identity_id,
+                recording_id,
+            });
+            return self.run_call(client, &call, false);
+        }
+        let found = client.call::<LibraryCandidates>(&CandidatesParams { identity_id })?;
+        self.show(&json!(found), || candidate_list(&found.candidates))
     }
 
     /// Never starts a daemon: it would only be to stop it.
@@ -200,6 +366,22 @@ fn run_line(client: &mut Client, line: &str, confirm: bool) -> Result<CommandRun
     })
 }
 
+/// The item at a position of the queue as it is now. If someone changes it before the
+/// command arrives, the daemon refuses the command.
+fn item_at(client: &mut Client, position: usize) -> Result<QueueItemArgs, Error> {
+    let topics = vec![Topic::Queue];
+    let state = client.call::<StateGet>(&TopicsParams { topics })?;
+    let queue = state.queue.unwrap_or_default();
+    let item = position
+        .checked_sub(1)
+        .and_then(|at| queue.state.items.into_iter().nth(at))
+        .ok_or_else(|| Error::Failed(format!("não há item {position} na fila")))?;
+    Ok(QueueItemArgs {
+        item_id: item.item_id,
+        rev: queue.rev,
+    })
+}
+
 /// Prints a line, or ends quietly if whoever was reading has left (`| head`).
 fn print(text: &str) -> Result<(), Error> {
     match writeln!(io::stdout(), "{text}") {
@@ -219,12 +401,181 @@ fn visible(text: &str) -> String {
 fn command_result(result: &CommandRunResult) -> String {
     let mut text = visible(&result.echo.text);
     if let Some(output) = &result.output {
-        match serde_json::from_value::<Folders>(output.clone()) {
-            Ok(list) => text = folders(&list),
-            Err(_) => {
-                let _ = write!(text, "\n{output:#}");
+        if let Ok(list) = serde_json::from_value::<Folders>(output.clone()) {
+            text = folders(&list);
+        } else if let Ok(log) = serde_json::from_value::<Commits>(output.clone()) {
+            text = commit_table(&log.commits);
+        } else if let Ok(commit) = serde_json::from_value::<Commit>(output.clone()) {
+            let _ = write!(text, "\n{}", commit_line(&commit));
+        } else if let Ok(diff) = serde_json::from_value::<Diff>(output.clone()) {
+            text = diff_lines(&diff);
+        } else {
+            let _ = write!(text, "\n{output:#}");
+        }
+    }
+    text
+}
+
+fn commit_table(commits: &[Commit]) -> String {
+    if commits.is_empty() {
+        return "fila solta, sem commits · :branch <nome>".to_owned();
+    }
+    let lines: Vec<_> = commits.iter().map(commit_line).collect();
+    lines.join("\n")
+}
+
+fn commit_line(commit: &Commit) -> String {
+    let message = visible(&commit.message);
+    let mut text = format!("{}  {message}", visible(&commit.short));
+    // It is the message, when nobody writes one.
+    let changes = format!("+{} -{}", commit.added, commit.removed);
+    if message != changes {
+        let _ = write!(text, "  ({changes})");
+    }
+    text
+}
+
+fn diff_lines(diff: &Diff) -> String {
+    let lines = diff.lines.iter().map(|line| {
+        let sign = match line.kind {
+            Change::Added => '+',
+            Change::Removed => '-',
+            Change::Moved => '~',
+        };
+        format!("{sign} {}\n", named(&line.title, line.artist.as_deref()))
+    });
+    let mut text: String = lines.collect();
+    let _ = write!(
+        text,
+        "+{} -{} ~{} · {} em comum",
+        diff.count(Change::Added),
+        diff.count(Change::Removed),
+        diff.count(Change::Moved),
+        diff.unchanged,
+    );
+    text
+}
+
+/// `▶` is the item that is playing, or that will.
+fn queue_table(state: &StateGetResult) -> String {
+    let empty = PlaylistState::default();
+    let playlist = state.playlist.as_ref().map_or(&empty, |rev| &rev.state);
+    let mut text = playlist_line(playlist);
+    let items = state.queue.as_ref().map_or(&[][..], |rev| &rev.state.items);
+    if items.is_empty() {
+        text += "\nfila vazia · ishell ctl queue add <id>";
+    }
+    let current = state
+        .player
+        .as_ref()
+        .and_then(|rev| rev.state.item.as_ref());
+    let width = items.len().to_string().len();
+    for (number, item) in (1..).zip(items) {
+        let playing = current.is_some_and(|current| current.item_id == item.item_id);
+        let icon = if playing { '▶' } else { ' ' };
+        let away = if item.recording_id.is_none() {
+            "  indisponível"
+        } else {
+            ""
+        };
+        let _ = write!(text, "\n{icon} {number:width$}  {}{away}", song(item));
+    }
+    text
+}
+
+/// `foco a1f3c · não salva`
+fn playlist_line(state: &PlaylistState) -> String {
+    let mut text = match (&state.checked_out, &state.commit) {
+        (Some(playlist), _) => {
+            format!("{} {}", visible(&playlist.name), visible(&playlist.head))
+        }
+        (None, Some(commit)) => format!("(solta) {}", visible(commit)),
+        (None, None) => "(solta)".to_owned(),
+    };
+    if state.dirty {
+        text += " · não salva";
+    }
+    text
+}
+
+fn playlist_table(playlists: &[Playlist]) -> String {
+    if playlists.is_empty() {
+        return "nenhuma playlist · :branch <nome>".to_owned();
+    }
+    let lines: Vec<_> = playlists
+        .iter()
+        .map(|playlist| {
+            let icon = if playlist.checked_out { '*' } else { ' ' };
+            let (name, head) = (visible(&playlist.name), visible(&playlist.head));
+            format!("{icon} {head}  {name}  {}", tracks(playlist.tracks.into()))
+        })
+        .collect();
+    lines.join("\n")
+}
+
+fn missing_list(missing: &Listing<MissingTrack>) -> String {
+    if missing.items.is_empty() {
+        return "nenhuma faixa sumida".to_owned();
+    }
+    let mut lines = Vec::new();
+    for track in &missing.items {
+        let title = named(&track.title, track.artist.as_deref());
+        lines.push(format!("{}  {title}", visible(&track.identity_id)));
+        let mut details = Vec::new();
+        if track.in_queue {
+            details.push("na fila".to_owned());
+        }
+        for (count, one, many) in [
+            (track.playlists, "playlist", "playlists"),
+            (track.plays, "play", "plays"),
+        ] {
+            if count > 0 {
+                details.push(format!("{count} {}", if count == 1 { one } else { many }));
             }
         }
+        details.push(match track.candidates {
+            0 => "sem candidatos".to_owned(),
+            1 => "1 candidato".to_owned(),
+            count => format!("{count} candidatos"),
+        });
+        lines.push(format!("  {}", details.join(" · ")));
+        if let Some(place) = &track.place {
+            lines.push(format!("  estava em {}", visible(place)));
+        }
+    }
+    let more = (missing.total as usize).saturating_sub(missing.items.len());
+    if more > 0 {
+        lines.push(format!("e mais {more}"));
+    }
+    lines.join("\n")
+}
+
+fn candidate_list(candidates: &[Candidate]) -> String {
+    if candidates.is_empty() {
+        return "sem candidatos · qualquer id de 'ishell ctl library' serve".to_owned();
+    }
+    let mut lines = Vec::new();
+    for candidate in candidates {
+        let reason = match candidate.reason {
+            Reason::Mbid => "mesmo mbid",
+            Reason::AudioHash => "mesmo áudio",
+            Reason::Tags => "mesmas tags",
+            Reason::Place => "mesmo lugar",
+            Reason::Title => "mesmo título",
+            Reason::FileName => "mesmo arquivo",
+        };
+        lines.push(format!("{}  ({reason})", track_line(&candidate.track)));
+        if let Some(path) = &candidate.path {
+            lines.push(format!("  {}", visible(path)));
+        }
+    }
+    lines.join("\n")
+}
+
+fn named(title: &str, artist: Option<&str>) -> String {
+    let mut text = visible(title);
+    if let Some(artist) = artist {
+        let _ = write!(text, " — {}", visible(artist));
     }
     text
 }
@@ -296,11 +647,7 @@ fn search_result(found: &Listing<Track>) -> String {
 }
 
 fn song(item: &QueueItem) -> String {
-    let mut text = visible(&item.title);
-    if let Some(artist) = &item.artist {
-        let _ = write!(text, " — {}", visible(artist));
-    }
-    text
+    named(&item.title, item.artist.as_deref())
 }
 
 /// `▶ 1:20 / 3:35  Farol — Lia Prado  vol 70`
@@ -374,6 +721,11 @@ fn event_line(event: &Event) -> String {
         Event::Player(player) => format!("player  {}", player_line(&player.state)),
         Event::Jobs(jobs) => format!("jobs  {}", jobs_line(&jobs.state)),
         Event::Library(library) => format!("library  {}", tracks(library.state.tracks)),
+        Event::Queue(Rev {
+            state: QueueState { items },
+            ..
+        }) => format!("queue  {}", tracks(items.len() as u64)),
+        Event::Playlist(playlist) => format!("playlist  {}", playlist_line(&playlist.state)),
         // The others get their own form in the stage that brings them.
         other => format!("{}  {}", other.topic().name(), json!(other)["params"]),
     }
