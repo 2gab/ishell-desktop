@@ -460,7 +460,8 @@ fn run_in_config(config: &Config, SetArgs { key, value }: &SetArgs) -> Result<Do
     let text = match value {
         Some(value) => {
             config.set(key, value)?;
-            format!(": set {key}={value}")
+            // `60s` and `true` are written in another way.
+            format!(": set {key}={}", config.get(key)?)
         }
         None => format!(": {key}={}", config.get(key)?),
     };

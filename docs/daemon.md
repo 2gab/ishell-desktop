@@ -78,11 +78,15 @@ ishell ctl run ':library rm 1'
 
 ## Config
 
-`config.toml` has the format of ishell-android. In this version two keys are read:
+`config.toml` has the format of ishell-android. In this version four keys are read:
 
 ```toml
 [look]
 theme = "gruvbox"     # ishell, tokyonight, gruvbox, catppuccin, nord, dracula, matrix, discovery
+
+[playlist]
+autosave = true         # saves the changes to a playlist by itself
+autosave_interval = 30  # after this many seconds: 10 to 120, in steps of 10
 
 [desktop]
 glyphs = "nerd"       # unicode (the default), nerd, ascii
