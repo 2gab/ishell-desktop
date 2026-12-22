@@ -11,6 +11,7 @@ pub mod config;
 pub mod daemon;
 pub mod error;
 pub mod event;
+pub mod history;
 pub mod jsonrpc;
 pub mod library;
 pub mod method;

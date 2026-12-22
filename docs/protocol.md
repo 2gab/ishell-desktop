@@ -46,6 +46,8 @@ A request has an `id` and gets one response with the same `id`. A notification h
 | `library/missing` | page | list of the tracks that are gone |
 | `library/candidates` | `identity_id` | `candidates`: what a missing track may be now |
 | `playlist/list` | none | `playlists` |
+| `history/track` | `recording_id` | `plays`, `last_played_at_ms` |
+| `history/recent` | `limit` | `tracks`, the last played first |
 
 `stats/*` is reserved for queries. Until they exist, they answer "method not found".
 
@@ -178,6 +180,29 @@ It needs the topic `playlist`.
 {"jsonrpc":"2.0","id":24,"result":{"playlists":[{"id":"01JE","name":"foco","tracks":12,"head":"a1f3c","updated_at_ms":1798000000000,"checked_out":true}]}}
 ```
 
+### `history/*`
+
+They need the topic `history`.
+
+```json
+{"jsonrpc":"2.0","id":25,"method":"history/track","params":{"recording_id":"01JA"}}
+{"jsonrpc":"2.0","id":25,"result":{"plays":9,"last_played_at_ms":1798000000000}}
+{"jsonrpc":"2.0","id":26,"method":"history/recent","params":{"limit":1}}
+{"jsonrpc":"2.0","id":26,"result":{"tracks":[{"recording_id":"01JA","title":"Farol","artist":"Lia Prado","album":"Costa Clara","played_at_ms":1798000000000}]}}
+```
+
+- The history keeps everything that played, and only some of it **counts as a play**: a
+  track of 30 seconds or more, of which half, or 4 minutes, was heard. Both methods only
+  look at the plays that count.
+- `artist` is the album artist or, without one, the artist, as in `library/artists`.
+- `history/track` answers 0 `plays`, with no `last_played_at_ms`, for a track that never
+  played or that is not known.
+- `history/recent` has each track once, and only the ones that are in the library. `limit`
+  is 100 without it, and never more than 500. The track that is playing is there too, if it
+  has played before.
+- For the plays of the current track, as in `plays 9`, ask `history/track` when the track
+  changes and at each event of `history`.
+
 ## Events
 
 The method is `event/` and the topic; the params are the whole state of the topic and
@@ -185,6 +210,7 @@ its `rev`.
 
 ```json
 {"jsonrpc":"2.0","method":"event/player","params":{"rev":43,"playing":true,"position_ms":80000,"at_ms":1798000000000,"item":{"item_id":"01JF","recording_id":"01JA","title":"Farol","artist":"Maré Cheia","duration_ms":215000},"volume":70,"repeat":"off","shuffle":false}}
+{"jsonrpc":"2.0","method":"event/history","params":{"rev":7,"plays":128,"last":{"recording_id":"01JA","title":"Farol","artist":"Lia Prado","started_at_ms":1798000000000,"ended_at_ms":1798000215000,"played_ms":215000,"track_ms":215000,"end":"completed","counted":true}}}
 {"jsonrpc":"2.0","method":"event/viz","params":{"rev":1,"bars":[120,480,1000,310]}}
 ```
 
@@ -195,6 +221,7 @@ its `rev`.
 | `playlist` | the playlist checked out, whether there are unsaved changes, and the commit that is in a loose queue |
 | `library` | the number of tracks; it says that the library changed |
 | `jobs` | what is running: number, kind, state, percent, whether `:kill` stops it |
+| `history` | how many plays count, and the last thing that played |
 | `lyrics` | the lines of the current track and the offset |
 | `config` | every key, with its value as `:set` writes it |
 | `echo` | the last text for the echo line, from any client |
@@ -209,6 +236,9 @@ its `rev`.
   sleeps, there is a new event.
 - **Player**: with `playing` false, the track is paused, or stopped if there is `stopped`:
   at the start, with the file closed. A track that ends is stopped.
+- **History**: there is an event when something that played is recorded, even if it doesn't
+  count (`counted` is false), after `:history clear`, and when plays go to another track by
+  `relink`. `end` is `completed`, `skipped`, `stopped` or `error`.
 - **Streams**: `viz` and `levels` are frames. The daemon drops the late ones, and
   `state/get` doesn't have them.
 - **New fields** may appear at any time. Ignore the ones you don't know.
@@ -246,6 +276,7 @@ The `echo` is for the echo line. These also have an `output`:
 | `:log` | `commits`, the last one first |
 | `:diff` | `lines`, each with `kind` (`added`, `removed`, `moved`), `title` and `artist`; and `unchanged` |
 | `:library ls` | `folders` |
+| `:history clear` | `deleted`: how many plays, with the ones that didn't count |
 
 ### The queue and the playlists
 

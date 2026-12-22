@@ -13,9 +13,10 @@ use crate::command::call::Call;
 use crate::command::route::call_from_line;
 use crate::command::spec::{CommandSpec, Effect};
 use crate::event::{
-    ConfigState, Echo, JobsState, LibraryState, LyricsState, PlayerState, PlaylistState,
-    QueueState, Rev, Topic,
+    ConfigState, Echo, HistoryState, JobsState, LibraryState, LyricsState, PlayerState,
+    PlaylistState, QueueState, Rev, Topic,
 };
+use crate::history::{RecentParams, RecentTracks, TrackPlays, TrackPlaysParams};
 use crate::jsonrpc::{ErrorCode, ErrorObject, Id, Request, Response};
 use crate::library::{
     Album, AlbumsParams, Artist, Candidates, CandidatesParams, Counts, Listing, MissingTrack, Page,
@@ -76,6 +77,10 @@ methods! {
     LibraryMissing = "library/missing" (Page) -> Listing<MissingTrack>;
     LibraryCandidates = "library/candidates" (CandidatesParams) -> Candidates;
     PlaylistList = "playlist/list" (Empty) -> Playlists;
+    /// The plays of one track that count.
+    HistoryTrack = "history/track" (TrackPlaysParams) -> TrackPlays;
+    /// The last tracks of the library with a play that counts.
+    HistoryRecent = "history/recent" (RecentParams) -> RecentTracks;
 }
 
 impl Request {
@@ -298,6 +303,8 @@ pub struct StateGetResult {
     pub library: Option<Rev<LibraryState>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub jobs: Option<Rev<JobsState>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub history: Option<Rev<HistoryState>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub lyrics: Option<Rev<LyricsState>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
