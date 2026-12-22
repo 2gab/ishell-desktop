@@ -11,10 +11,14 @@ repository.workspace = true
 publish.workspace = true
 
 [dependencies]
+cpal.workspace = true
 ishell-core.workspace = true
 ishell-proto.workspace = true
 lofty.workspace = true
 notify.workspace = true
+rubato.workspace = true
+symphonia.workspace = true
+symphonia-adapter-libopus.workspace = true
 tracing.workspace = true
 walkdir.workspace = true
 

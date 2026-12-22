@@ -9,10 +9,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 What they say to each other is in [protocol.md](protocol.md), and the why in
 [adr/0001-architecture.md](adr/0001-architecture.md).
 
-> In this stage (D4) there is a library, and no queue or audio yet. The commands that run
-> are `:scan`, `:library add`, `:library ls`, `:library rm`, `:kill` and `:shutdown`. The
-> others that belong to the daemon answer error -32008, "ainda não disponível nesta
-> versão". The topics are `library`, `jobs` and `echo`.
+> In this stage (D5) there is a library and a player, and no queue yet: `ishell ctl
+> debug-load` chooses the track. The commands that run are `:play`, `:pause`, `:toggle`,
+> `:stop`, `:seek`, `:vol`, `:scan`, `:library add`, `:library ls`, `:library rm`, `:kill`
+> and `:shutdown`. The others that belong to the daemon answer error -32008, "ainda não
+> disponível nesta versão". The topics are `player`, `library`, `jobs` and `echo`.
 
 ## Files
 
@@ -66,6 +67,36 @@ ishell ctl run ':library rm 1'
 - **Limits**: network folders may not tell about changes, and inotify has a maximum of
   folders (`fs.inotify.max_user_watches`). In both cases, use `:scan`.
 
+## Audio
+
+```sh
+ishelld --debug                    # in one terminal
+ishell ctl follow player           # in another
+ishell ctl library farol           # the tracks with that word, with their ids
+ishell ctl debug-load 01JA…        # TEMPORARY: it leaves in D6, when the queue comes
+ishell ctl run ':play'
+ishell ctl run ':seek +5s'
+```
+
+- **Formats**: mp3, flac, ogg/vorbis, opus, m4a/aac, aac and wav. Opus is decoded by the
+  libopus of the system, in mono or stereo; the others by symphonia.
+- **Path**: decoder → resampler, if the file has another rate → two seconds of buffer →
+  volume → ALSA. On a desktop with PipeWire, ALSA goes through it (`pipewire-alsa` on
+  Arch). The device is asked for 48 kHz in stereo.
+- **Volume**: only of ishell, from 0 to 100, on a cubic curve. It starts at 100 each time
+  the daemon starts, until there is a `state.toml` (D6).
+- **Seek**: exact to the sample. Past the end is the end: playing, the track stops.
+- **End**: the track stops at its start, and `player` tells it. There is no echo.
+- **A file that can't be played** is an error in the echo, and what was playing goes on.
+- **The device goes away**: the track pauses, with an echo, and the daemon tries to open
+  the device again, after 1 second and then less and less often, up to every 30. When it
+  is back there is another echo, and the track waits for `:play`: music never starts by
+  itself on another speaker. With PipeWire, changing the output only moves the stream, and
+  the music goes on.
+- **Nothing playing** for 5 seconds closes the device.
+- `--audio null` (or `ISHELLD_AUDIO=null`) drops the sound, at the pace of a sound card.
+  The tests use it.
+
 ## Life cycle
 
 - **Start**: `ishell ctl` starts a daemon when there is none and waits up to 10 seconds
@@ -73,9 +104,9 @@ ishell ctl run ':library rm 1'
 - **Only one**: the daemon holds a lock on `ishelld.lock` while it runs. A second one
   ends with status 3 and touches nothing. The kernel releases the lock however the
   process ends, so after a `kill -9` the next daemon takes it and replaces the socket.
-- **End**: `:shutdown`, SIGTERM or SIGINT. The daemon removes the socket, stops the scan,
-  gives the clients one second to read what is left for them, and exits with status 0.
-- **Idle**: after 10 minutes with no clients and no scan it ends by itself. An open `ishell ctl
+- **End**: `:shutdown`, SIGTERM or SIGINT. The daemon removes the socket, stops the music
+  and the scan, gives the clients one second to read what is left for them, and exits with status 0.
+- **Idle**: after 10 minutes with no clients, no music and no scan it ends by itself. An open `ishell ctl
   follow` is a client. The time is `--idle-timeout`, in seconds, or the variable
   `ISHELLD_IDLE_TIMEOUT`, which also reaches a daemon started by `ishell ctl`. 0 turns
   it off.
@@ -92,6 +123,8 @@ ishell ctl run ':library rm 1'
 | `ishell ctl run ':seek 1:20'` | runs a command, with or without the `:` |
 | `ishell ctl list` | every command |
 | `ishell ctl library` | how much there is in the library, and the last 10 tracks added |
+| `ishell ctl library <words>` | the tracks that have every word, with their ids |
+| `ishell ctl debug-load <id>` | temporary: chooses the track of `:play`, in a daemon with `--debug` |
 | `ishell ctl follow [topics]` | one line per event, until the daemon ends; `echo` and `jobs` by default |
 | `ishell ctl shutdown` | stops the daemon; it never starts one |
 

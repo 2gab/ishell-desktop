@@ -9,12 +9,13 @@ use std::process::ExitCode;
 
 use clap::{Args, Subcommand};
 use ishell_proto::command::spec::CommandSpec;
-use ishell_proto::event::{Event, JobState, JobsState, Level, Topic};
+use ishell_proto::event::{Event, JobState, JobsState, Level, PlayerState, QueueItem, Topic};
 use ishell_proto::jsonrpc::ErrorCode;
-use ishell_proto::library::{Counts, Folders, Page, Track};
+use ishell_proto::library::{Counts, Folders, Listing, Page, SearchParams, Track};
 use ishell_proto::method::{
-    CommandList, CommandRun, CommandRunParams, CommandRunResult, DaemonState, Empty, LibraryCounts,
-    LibraryRecent, StateGet, Subscribe, SubscribeParams, TopicsParams,
+    CommandList, CommandRun, CommandRunParams, CommandRunResult, DaemonState, DebugLoad,
+    DebugLoadParams, Empty, LibraryCounts, LibraryRecent, LibrarySearch, StateGet, Subscribe,
+    SubscribeParams, TopicsParams,
 };
 use serde_json::{Value, json};
 
@@ -49,11 +50,20 @@ enum Action {
     },
     /// Lista os comandos
     List,
-    /// Mostra quanto há na biblioteca e as últimas faixas adicionadas
-    Library,
+    /// Mostra quanto há na biblioteca e as últimas faixas adicionadas, com o id de cada
+    Library {
+        /// Mostra as faixas que têm estas palavras no título, no artista ou no álbum
+        search: Vec<String>,
+    },
+    /// Carrega uma faixa para o ':play' tocar. TEMPORÁRIO: sai no D6, quando vier a fila
+    #[command(name = "debug-load")]
+    DebugLoad {
+        /// O id que 'library' mostra. O ishelld precisa ter subido com --debug
+        recording_id: String,
+    },
     /// Mostra os eventos conforme acontecem, um por linha
     Follow {
-        /// echo, jobs, library… Sem nenhum, os dois primeiros
+        /// echo, jobs, library, player… Sem nenhum, os dois primeiros
         #[arg(value_parser = topic)]
         topics: Vec<Topic>,
     },
@@ -63,6 +73,9 @@ enum Action {
 
 /// How many tracks `library` shows.
 const RECENT: u32 = 10;
+
+/// How many a search shows.
+const FOUND: u32 = 50;
 
 fn topic(name: &str) -> Result<Topic, String> {
     Topic::ALL
@@ -101,7 +114,9 @@ impl Options {
         if matches!(self.action, Action::Shutdown) {
             return self.shutdown();
         }
-        let mut client = if self.no_start {
+        // One that this starts would have no `--debug`.
+        let no_start = self.no_start || matches!(self.action, Action::DebugLoad { .. });
+        let mut client = if no_start {
             start::connect()?
         } else {
             start::connect_or_start()?
@@ -116,7 +131,31 @@ impl Options {
                 let commands = client.call::<CommandList>(&Empty {})?.commands;
                 self.show(&json!(commands), || command_table(&commands))
             }
-            Action::Library => {
+            Action::Library { search } if !search.is_empty() => {
+                let found = client.call::<LibrarySearch>(&SearchParams {
+                    query: search.join(" "),
+                    page: Page::first(FOUND),
+                })?;
+                self.show(&json!(found), || search_result(&found))
+            }
+            Action::DebugLoad { recording_id } => {
+                let recording_id = recording_id.clone();
+                let item = client
+                    .call::<DebugLoad>(&DebugLoadParams { recording_id })
+                    .map_err(|error| match error {
+                        Error::Refused(refused) if refused.code == ErrorCode::METHOD_NOT_FOUND => {
+                            Error::Failed(
+                                "o ishelld subiu sem --debug: encerre e rode 'ishelld --debug'"
+                                    .to_owned(),
+                            )
+                        }
+                        error => error,
+                    })?;
+                self.show(&json!(item), || {
+                    format!("carregada: {} · :play", song(&item))
+                })
+            }
+            Action::Library { .. } => {
                 let counts = client.call::<LibraryCounts>(&Empty {})?;
                 let recent = client.call::<LibraryRecent>(&Page::first(RECENT))?.items;
                 self.show(&json!({"counts": counts, "recent": recent}), || {
@@ -252,14 +291,59 @@ fn library(counts: &Counts, recent: &[Track]) -> String {
         text += "\n\núltimas adicionadas";
     }
     for track in recent {
-        let _ = write!(text, "\n  {}", visible(&track.title));
-        for (separator, field) in [(" — ", &track.artist), (" · ", &track.album)] {
-            if let Some(field) = field {
-                let _ = write!(text, "{separator}{}", visible(field));
-            }
+        let _ = write!(text, "\n  {}", track_line(track));
+    }
+    text
+}
+
+fn track_line(track: &Track) -> String {
+    let id = visible(&track.recording_id);
+    let mut text = format!("{id}  {}", visible(&track.title));
+    for (separator, field) in [(" — ", &track.artist), (" · ", &track.album)] {
+        if let Some(field) = field {
+            let _ = write!(text, "{separator}{}", visible(field));
         }
     }
     text
+}
+
+fn search_result(found: &Listing<Track>) -> String {
+    let mut lines: Vec<_> = found.items.iter().map(track_line).collect();
+    let more = found.total as usize - found.items.len().min(found.total as usize);
+    if lines.is_empty() {
+        lines.push("nenhuma faixa".to_owned());
+    } else if more > 0 {
+        lines.push(format!("e mais {more}"));
+    }
+    lines.join("\n")
+}
+
+fn song(item: &QueueItem) -> String {
+    let mut text = visible(&item.title);
+    if let Some(artist) = &item.artist {
+        let _ = write!(text, " — {}", visible(artist));
+    }
+    text
+}
+
+/// `▶ 1:20 / 3:35  Farol — Lia Prado  vol 70`
+fn player_line(state: &PlayerState) -> String {
+    let icon = match (state.playing, state.stopped) {
+        (true, _) => "▶",
+        (false, false) => "⏸",
+        (false, true) => "■",
+    };
+    let Some(item) = &state.item else {
+        return format!("{icon} nada tocando  vol {}", state.volume);
+    };
+    let time = |ms: u64| format!("{}:{:02}", ms / 60_000, ms / 1000 % 60);
+    let total = item.duration_ms.map_or("-:--".to_owned(), time);
+    format!(
+        "{icon} {} / {total}  {}  vol {}",
+        time(state.position_ms),
+        song(item),
+        state.volume
+    )
 }
 
 fn status(daemon: &DaemonState) -> String {
@@ -310,6 +394,7 @@ fn event_line(event: &Event) -> String {
             };
             format!("echo  {level:5}  {}", visible(&echo.state.text))
         }
+        Event::Player(player) => format!("player  {}", player_line(&player.state)),
         Event::Jobs(jobs) => format!("jobs  {}", jobs_line(&jobs.state)),
         Event::Library(library) => format!("library  {}", tracks(library.state.tracks)),
         // The others get their own form in the stage that brings them.
@@ -376,6 +461,29 @@ mod tests {
         assert_eq!(
             event_line(&Event::Jobs(Rev { rev: 1, state })),
             "jobs  ⟳ scan 40% (:kill 1) · scan na fila (:kill 2)"
+        );
+    }
+
+    #[test]
+    fn the_player_is_one_line() {
+        let mut state = PlayerState {
+            stopped: true,
+            volume: 70,
+            ..PlayerState::default()
+        };
+        assert_eq!(player_line(&state), "■ nada tocando  vol 70");
+        state.item = Some(QueueItem {
+            item_id: "i".to_owned(),
+            recording_id: None,
+            title: "Farol".to_owned(),
+            artist: Some("Lia Prado".to_owned()),
+            album: None,
+            duration_ms: Some(215_000),
+        });
+        (state.playing, state.stopped, state.position_ms) = (true, false, 80_999);
+        assert_eq!(
+            player_line(&state),
+            "▶ 1:20 / 3:35  Farol — Lia Prado  vol 70"
         );
     }
 

@@ -176,10 +176,11 @@ fn table() -> Vec<CommandSpec> {
         Spec::new::<PlayArgs>(Daemon, "play", &[], Playback, "play", "toca; com um item da fila selecionado, toca ele"),
         Spec::new::<NoArgs>(Daemon, "pause", &[], Playback, "pause", "pausa"),
         Spec::new::<NoArgs>(Daemon, "toggle", &[], Playback, "toggle", "toca ou pausa"),
+        Spec::new::<NoArgs>(Daemon, "stop", &[], Playback, "stop", "para e volta ao começo da faixa"),
         Spec::new::<NoArgs>(Daemon, "next", &[], Playback, "next", "próxima faixa"),
         Spec::new::<NoArgs>(Daemon, "prev", &[], Playback, "prev", "faixa anterior"),
-        Spec::new::<SeekArgs>(Daemon, "seek", &[], Playback, "seek 1:20", "vai para um ponto da faixa"),
-        Spec::new::<VolumeArgs>(Daemon, "vol", &[], Playback, "vol 70", "volume do ishell, de 0 a 100; o do sistema não muda"),
+        Spec::new::<SeekArgs>(Daemon, "seek", &[], Playback, "seek 1:20", "vai para um ponto da faixa; +5s e -5s avançam e voltam"),
+        Spec::new::<VolumeArgs>(Daemon, "vol", &[], Playback, "vol 70", "volume do ishell, de 0 a 100; +5 e -5 somam e tiram; o do sistema não muda"),
         Spec::new::<NoArgs>(Daemon, "repeat", &[], Playback, "repeat", "muda a repetição: desligada, tudo, uma faixa"),
         Spec::new::<NoArgs>(Daemon, "shuffle", &[], Playback, "shuffle", "liga ou desliga o embaralhar"),
 

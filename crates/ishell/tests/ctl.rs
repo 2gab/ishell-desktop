@@ -37,6 +37,8 @@ impl Home {
             .env("XDG_DATA_HOME", self.directory.path().join("data"))
             .env("XDG_CONFIG_HOME", self.directory.path().join("config"))
             .env("HOME", self.directory.path())
+            // No test makes a sound, or needs a sound card.
+            .env("ISHELLD_AUDIO", "null")
             // Whatever goes wrong here, no daemon is left behind for long.
             .env("ISHELLD_IDLE_TIMEOUT", "20");
         command
@@ -252,9 +254,9 @@ fn follow_shows_one_event_per_line() {
 #[test]
 fn follow_refuses_a_topic_the_daemon_does_not_have() {
     let home = Home::new();
-    let output = home.run(&["follow", "player"]);
+    let output = home.run(&["follow", "queue"]);
     assert_eq!(output.status.code(), Some(1));
-    assert_eq!(text(&output.stderr), "tópico não concedido: player\n");
+    assert_eq!(text(&output.stderr), "tópico não concedido: queue\n");
     assert_eq!(home.run(&["follow", "nope"]).status.code(), Some(2));
 }
 
@@ -313,14 +315,27 @@ fn the_library_from_the_first_folder_to_the_last() {
         assert!(lines.contains(&format!("jobs  {line}\n")), "{lines:?}");
     }
 
+    let json = home.json(&["library"]);
+    let id = json["recent"][0]["recording_id"].as_str().unwrap();
+    let track = format!("{id}  Farol — Lia Prado · Costa Clara\n");
     let shown = home.run(&["library"]);
     assert_eq!(
         text(&shown.stdout),
-        "pastas    1\nartistas  1\nálbuns    1\nfaixas    1 (1s)\n\n\
-         últimas adicionadas\n  Farol — Lia Prado · Costa Clara\n"
+        format!(
+            "pastas    1\nartistas  1\nálbuns    1\nfaixas    1 (1s)\n\n\
+             últimas adicionadas\n  {track}"
+        )
     );
-    let json = home.json(&["library"]);
+    let found = home.run(&["library", "farol", "lia"]);
+    assert_eq!(text(&found.stdout), track);
+    let found = home.run(&["library", "nope"]);
+    assert_eq!(text(&found.stdout), "nenhuma faixa\n");
     assert_eq!(json["counts"]["tracks"], 1);
+
+    // This daemon was started by `ctl`, so without `--debug`.
+    let output = home.run(&["debug-load", id]);
+    assert_eq!(output.status.code(), Some(1));
+    assert!(text(&output.stderr).starts_with("o ishelld subiu sem --debug"));
     assert_eq!(json["recent"][0]["title"], "Farol");
 
     let music = fs::canonicalize(music).unwrap();

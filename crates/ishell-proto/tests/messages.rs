@@ -65,6 +65,7 @@ fn item(recording_id: Option<&str>) -> QueueItem {
 fn player() -> PlayerState {
     PlayerState {
         playing: true,
+        stopped: false,
         position_ms: 80_000,
         at_ms: 1_798_000_000_000,
         item: Some(item(Some("r1"))),
@@ -209,6 +210,7 @@ fn every_method_survives_a_round_trip() {
     };
     let seek = Call::Seek(SeekArgs {
         position_ms: 80_000,
+        relative: false,
     });
     round_trip::<CommandRun>(
         CommandRunParams {
@@ -404,7 +406,7 @@ fn an_unknown_event_is_an_error_and_a_new_field_is_not() {
 
 #[test]
 fn no_method_uses_a_reserved_name() {
-    assert_eq!(METHODS.len(), 12);
+    assert_eq!(METHODS.len(), 13);
     for method in METHODS {
         assert!(
             !RESERVED_PREFIXES
@@ -463,6 +465,7 @@ fn run(params: serde_json::Value) -> Result<Call, ErrorObject> {
 fn a_command_runs_by_line_or_by_name() {
     let seek = Call::Seek(SeekArgs {
         position_ms: 80_000,
+        relative: false,
     });
     assert_eq!(run(json!({"line": ":seek 1:20"})), Ok(seek.clone()));
     assert_eq!(

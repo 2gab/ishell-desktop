@@ -6,7 +6,8 @@
 //! is selected or which modes exist.
 //!
 //! What the desktop adds: the paths of `:library add`, `:export` and `:import`,
-//! which Android asks for with its own picker, and `:shutdown`.
+//! which Android asks for with its own picker, the `+5s` of `:seek` and the `+5` of
+//! `:vol`, `:stop` and `:shutdown`.
 //!
 //! Pure on purpose: after 1.0 it moves to `ishell-core`.
 
@@ -32,12 +33,19 @@ pub enum Command {
     Play,
     Pause,
     Toggle,
+    Stop,
     Next,
     Previous,
     Seek {
         ms: u64,
     },
+    /// Forwards or, when negative, back.
+    SeekBy {
+        ms: i64,
+    },
     SetVolume(u8),
+    /// Louder or, when negative, lower.
+    ChangeVolume(i8),
     CycleRepeat,
     ToggleShuffle,
     Quit,
@@ -164,6 +172,7 @@ pub fn parse(input: &str) -> Result<Command, IshellError> {
         "play" => Some(Command::Play),
         "pause" => Some(Command::Pause),
         "toggle" => Some(Command::Toggle),
+        "stop" => Some(Command::Stop),
         "next" => Some(Command::Next),
         "prev" => Some(Command::Previous),
         "q" => Some(Command::Quit),
@@ -237,8 +246,18 @@ fn invalid(word: &str, rest: &str) -> IshellError {
     IshellError::InvalidArgument(format!("{word} {rest}"))
 }
 
-/// `m:ss`. One digit of seconds is accepted, 60 seconds or more are not.
+/// `m:ss`. One digit of seconds is accepted, 60 seconds or more are not. `+5s` and `-5s`
+/// are relative, and the `s` is optional.
 fn parse_seek(rest: &str) -> Option<Command> {
+    if let Some((sign, seconds)) = signed(rest) {
+        let seconds = digits(seconds.strip_suffix('s').unwrap_or(seconds))
+            .filter(|text| text.len() <= 6)?
+            .parse::<i64>()
+            .ok()?;
+        return Some(Command::SeekBy {
+            ms: i64::from(sign) * seconds * 1000,
+        });
+    }
     let (minutes, seconds) = rest.split_once(':')?;
     let minutes = digits(minutes)?.parse::<u64>().ok()?;
     let seconds = digits(seconds)
@@ -255,11 +274,30 @@ fn parse_seek(rest: &str) -> Option<Command> {
     Some(Command::Seek { ms })
 }
 
+/// `+5` and `-5` are relative. On Android, `+5` is 5.
 fn parse_volume(rest: &str) -> Option<Command> {
-    rest.parse::<u8>()
-        .ok()
-        .filter(|percent| *percent <= 100)
-        .map(Command::SetVolume)
+    let percent = |text| {
+        digits(text)?
+            .parse::<u8>()
+            .ok()
+            .filter(|percent| *percent <= 100)
+    };
+    match signed(rest) {
+        Some((sign, rest)) => {
+            let percent = i8::try_from(percent(rest)?).ok()?;
+            Some(Command::ChangeVolume(sign * percent))
+        }
+        None => percent(rest).map(Command::SetVolume),
+    }
+}
+
+/// The sign that `text` starts with, as 1 or -1, and what comes after it.
+fn signed(text: &str) -> Option<(i8, &str)> {
+    match text.as_bytes().first()? {
+        b'+' => Some((1, &text[1..])),
+        b'-' => Some((-1, &text[1..])),
+        _ => None,
+    }
 }
 
 /// Alone it opens mode 4; `add`, `ls` and `rm <n>` handle the folders.

@@ -13,7 +13,7 @@ use crate::command::call::Call;
 use crate::command::route::call_from_line;
 use crate::command::spec::{CommandSpec, Effect};
 use crate::event::{
-    ConfigState, Echo, JobsState, LibraryState, LyricsState, PlayerState, PlaylistState,
+    ConfigState, Echo, JobsState, LibraryState, LyricsState, PlayerState, PlaylistState, QueueItem,
     QueueState, Rev, Topic,
 };
 use crate::jsonrpc::{ErrorCode, ErrorObject, Id, Request, Response};
@@ -70,6 +70,9 @@ methods! {
     LibrarySearch = "library/search" (SearchParams) -> Listing<Track>;
     /// The last tracks to enter the library, newest first.
     LibraryRecent = "library/recent" (Page) -> Listing<Track>;
+    /// TEMPORARY, to be removed in D6 along with [`DebugLoadParams`]: until there is a
+    /// queue, the only way to choose what `:play` plays. Only with `ishelld --debug`.
+    DebugLoad = "debug/load" (DebugLoadParams) -> QueueItem;
 }
 
 impl Request {
@@ -264,6 +267,12 @@ pub struct CommandRunResult {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TopicsParams {
     pub topics: Vec<Topic>,
+}
+
+/// TEMPORARY, to be removed in D6. See [`DebugLoad`].
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DebugLoadParams {
+    pub recording_id: String,
 }
 
 /// The daemon itself. It is not a topic: it has no revision and sends no events.

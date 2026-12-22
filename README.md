@@ -8,9 +8,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 ishell for Linux: a music player for your own files that lives in the terminal
 and is driven by `:` commands, with playlists that are versioned like git.
 
-> **Status: pre-alpha.** It doesn't play anything yet: there is a daemon that
-> keeps the library and `ishell ctl` to talk to it, described in
-> [docs/daemon.md](docs/daemon.md). What comes next is in [docs/roadmap.md](docs/roadmap.md).
+> **Status: pre-alpha.** There is a daemon that keeps the library and plays one
+> track at a time, and `ishell ctl` to talk to it, described in
+> [docs/daemon.md](docs/daemon.md). There is no queue yet. What comes next is in [docs/roadmap.md](docs/roadmap.md).
 
 ## How it works
 
@@ -41,7 +41,9 @@ ishell plays files you already have. It has no downloader.
 ## Building
 
 Needs [rustup](https://rustup.rs), which installs the version pinned in
-`rust-toolchain.toml`, and a C compiler, for the bundled SQLite.
+`rust-toolchain.toml`, a C compiler, for the bundled SQLite, and `pkg-config` with
+ALSA and libopus from the system: `alsa-lib` and `opus` on Arch, `libasound2-dev` and
+`libopus-dev` on Debian and Ubuntu.
 
 ```sh
 cargo build
@@ -51,7 +53,9 @@ cargo test
 ## License
 
 The code is GPL-3.0-or-later: see [LICENSE](LICENSE). The repository follows
-[REUSE](https://reuse.software), so every file states its own license.
+[REUSE](https://reuse.software), so every file states its own license. The one that
+decodes audio comes from the older ishell, a fork of
+[termusic](https://github.com/tramhao/termusic), and also carries its MIT notice.
 
 The name "ishell" and the logo are not covered by the GPL: see
 [TRADEMARKS.md](TRADEMARKS.md).

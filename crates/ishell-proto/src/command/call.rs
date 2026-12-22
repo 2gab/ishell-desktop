@@ -26,6 +26,8 @@ pub enum Call {
     Pause(NoArgs),
     #[serde(rename = "toggle")]
     Toggle(NoArgs),
+    #[serde(rename = "stop")]
+    Stop(NoArgs),
     #[serde(rename = "next")]
     Next(NoArgs),
     #[serde(rename = "prev")]
@@ -122,14 +124,22 @@ pub struct MoveArgs {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct SeekArgs {
-    pub position_ms: u64,
+    /// Negative only when relative.
+    pub position_ms: i64,
+    /// Added to the current position instead of replacing it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub relative: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct VolumeArgs {
-    #[schemars(range(max = 100))]
-    pub percent: u8,
+    /// Negative only when relative.
+    #[schemars(range(min = -100, max = 100))]
+    pub percent: i16,
+    /// Added to the current volume instead of replacing it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub relative: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -242,10 +252,19 @@ impl Call {
 
     /// What the schema says and the types don't.
     fn check(&self, args: &Value) -> Result<(), IshellError> {
-        if let Self::SetVolume(VolumeArgs { percent }) = self
-            && *percent > 100
-        {
-            return Err(IshellError::InvalidArgument(format!("vol {percent}")));
+        match self {
+            Self::SetVolume(VolumeArgs { percent, relative })
+                if !(if *relative { -100 } else { 0 }..=100).contains(percent) =>
+            {
+                return Err(IshellError::InvalidArgument(format!("vol {percent}")));
+            }
+            Self::Seek(SeekArgs {
+                position_ms: position_ms @ ..0,
+                relative: false,
+            }) => {
+                return Err(IshellError::InvalidArgument(format!("seek {position_ms}")));
+            }
+            _ => {}
         }
         let empty = |value: &Value| match value {
             Value::String(text) => text.trim().is_empty(),

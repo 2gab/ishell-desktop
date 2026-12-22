@@ -6,14 +6,13 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use ishell_engine::library::Library;
 use tokio::signal::unix::{SignalKind, signal};
 use tokio::task::{JoinSet, spawn_blocking};
 use tokio::time::{Instant, sleep, sleep_until, timeout};
 
 use crate::hub::Hub;
 use crate::place::{Place, StartError};
-use crate::session;
+use crate::session::{self, Engine};
 
 /// How long the clients have to read what is left for them.
 const GOODBYE: Duration = Duration::from_secs(1);
@@ -22,11 +21,14 @@ const GOODBYE: Duration = Duration::from_secs(1);
 /// even if it doesn't.
 const SCAN_GOODBYE: Duration = Duration::from_secs(2);
 
+/// How long the player has to stop. One that hangs in the sound card is left behind.
+const PLAYER_GOODBYE: Duration = Duration::from_secs(1);
+
 pub async fn run(
     place: &Place,
     idle: Option<Duration>,
     hub: Arc<Hub>,
-    library: Arc<Library>,
+    engine: Arc<Engine>,
 ) -> Result<(), StartError> {
     // Before the socket: whoever sees it can already ask the daemon to stop.
     let handler = |kind| signal(kind).map_err(|error| StartError::failed("signal", error));
@@ -41,7 +43,7 @@ pub async fn run(
         "started"
     );
     // What changed while there was no daemon.
-    if let Err(error) = library.scan(false) {
+    if let Err(error) = engine.library.scan(false) {
         tracing::error!(%error, "could not scan");
     }
 
@@ -55,7 +57,7 @@ pub async fn run(
                     sessions.spawn(session::run(
                         stream,
                         Arc::clone(&hub),
-                        Arc::clone(&library),
+                        Arc::clone(&engine),
                     ));
                 }
                 Err(error) => {
@@ -66,7 +68,7 @@ pub async fn run(
             },
             Some(_) = sessions.join_next() => empty_since = Instant::now(),
             () = sleep_until(idle_at.unwrap_or(empty_since)), if idle_at.is_some() => {
-                if !library.is_busy() {
+                if !engine.library.is_busy() && !engine.player.is_playing() {
                     break "idle";
                 }
                 empty_since = Instant::now();
@@ -82,12 +84,15 @@ pub async fn run(
     drop(listener);
     place.remove_socket();
     hub.stop();
-    let scan = spawn_blocking(move || library.stop(SCAN_GOODBYE));
+    let quiet = spawn_blocking(move || {
+        engine.player.shut_down(PLAYER_GOODBYE);
+        engine.library.stop(SCAN_GOODBYE);
+    });
     let everyone = async { while sessions.join_next().await.is_some() {} };
     if timeout(GOODBYE, everyone).await.is_err() {
         tracing::warn!("a client did not read its last messages");
     }
-    let _ = scan.await;
+    let _ = quiet.await;
     tracing::info!("stopped");
     Ok(())
 }

@@ -464,6 +464,7 @@ fn a_scan_is_a_job_with_progress() {
             ),
             News::Library(_) => {}
             News::Echo(echo) => break echo,
+            News::Player(_) => unreachable!("the library has no player"),
         }
     };
     let run = |percent| vec![(1, JobState::Run, percent)];
@@ -575,4 +576,23 @@ fn the_queries_answer_in_pages() {
     fixture.put("nova.flac", "Recife");
     fixture.scan();
     assert_eq!(library.recent(all).unwrap().items[0].title, "Recife");
+}
+
+#[test]
+fn a_track_has_a_file_to_play() {
+    let fixture = Fixture::new();
+    fixture.put("50% #1.flac", "Farol");
+    fixture.add();
+    let library = &fixture.library;
+    let id = library.recent(Page::first(1)).unwrap().items[0]
+        .recording_id
+        .clone();
+    let (track, path) = library.file(&id).unwrap();
+    assert_eq!(track.title, "Farol");
+    assert_eq!(path, fs::canonicalize(fixture.path("50% #1.flac")).unwrap());
+
+    fs::remove_file(path).unwrap();
+    assert_eq!(library.file(&id), Err(Error::TrackUnavailable));
+    assert_eq!(library.file("nope"), Err(Error::UnknownTrack));
+    assert_eq!(Error::UnknownTrack.to_string(), "faixa desconhecida");
 }

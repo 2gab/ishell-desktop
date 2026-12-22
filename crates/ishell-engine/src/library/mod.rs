@@ -11,7 +11,7 @@ pub mod rules;
 mod scan;
 pub mod tags;
 #[cfg(test)]
-mod testing;
+pub(crate) mod testing;
 #[cfg(test)]
 mod tests;
 mod watch;
@@ -30,18 +30,11 @@ use ishell_core::library::{
 use ishell_proto::event::{Echo, Job, JobState, JobsState, Level, LibraryState};
 use ishell_proto::library::{Album, Artist, Counts, Folder, Listing, Page, Track};
 
+use crate::News;
 pub use error::Error;
 use rules::Overlap;
 use scan::{Reader, Summary};
 use watch::Watch;
-
-/// What changed, for whoever is following. It is called from other threads, in the
-/// order things happen, and must not call the library back.
-pub enum News {
-    Jobs(JobsState),
-    Library(LibraryState),
-    Echo(Echo),
-}
 
 type Listener = dyn Fn(News) + Send + Sync;
 
@@ -334,6 +327,24 @@ impl Library {
         let mut tracks: Vec<_> = tracks.iter().collect();
         tracks.sort_by_key(|track| std::cmp::Reverse(track.added_at));
         Ok(page.of(tracks.into_iter().map(track)))
+    }
+}
+
+impl Library {
+    /// A track and the file to play it from.
+    pub fn file(&self, recording_id: &str) -> Result<(Track, PathBuf), Error> {
+        let index = &self.shared.index;
+        let row = index.track(recording_id)?.ok_or(Error::UnknownTrack)?;
+        // The same track may be in more than one folder, and one of them on a disk that is
+        // out.
+        let path = index
+            .locations(recording_id)?
+            .into_iter()
+            .filter(|location| location.source_kind == SourceKind::File)
+            .filter_map(|location| rules::file_path(&location.uri))
+            .find(|path| path.is_file())
+            .ok_or(Error::TrackUnavailable)?;
+        Ok((track(&row), path))
     }
 }
 

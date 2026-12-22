@@ -152,6 +152,10 @@ impl Event {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PlayerState {
     pub playing: bool,
+    /// Neither playing nor paused: at the start, with the file closed. Never along with
+    /// `playing`.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub stopped: bool,
     pub position_ms: u64,
     /// When the position was read, in Unix milliseconds.
     pub at_ms: u64,
