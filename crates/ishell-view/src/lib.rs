@@ -5,4 +5,12 @@
 //!
 //! Must not depend on ratatui: the TUI and ae use different versions of it.
 
+pub mod bars;
+pub mod glyphs;
+pub mod home;
+pub mod mode;
+pub mod pane;
+pub mod picker;
+pub mod screen;
+pub mod text;
 pub mod theme;
