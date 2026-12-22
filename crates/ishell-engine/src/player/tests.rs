@@ -28,11 +28,16 @@ type Shared = Arc<Mutex<Card>>;
 
 struct Fake(Shared);
 
-struct FakeStream(Shared);
+/// With the number it has in [`Card::opened`].
+struct FakeStream(Shared, usize);
 
 impl Drop for FakeStream {
     fn drop(&mut self) {
-        self.0.lock().unwrap().stream = None;
+        let mut card = self.0.lock().unwrap();
+        // The player closes a lost stream in another thread, maybe after opening the next.
+        if card.opened == self.1 {
+            card.stream = None;
+        }
     }
 }
 
@@ -52,7 +57,7 @@ impl Output for Fake {
         };
         card.stream = Some((mixer(format), lost));
         card.opened += 1;
-        Ok(Box::new(FakeStream(Arc::clone(&self.0))))
+        Ok(Box::new(FakeStream(Arc::clone(&self.0), card.opened)))
     }
 }
 
