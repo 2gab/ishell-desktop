@@ -77,6 +77,15 @@ impl Playlists {
 
     pub fn set_state(&mut self, state: PlaylistState) {
         self.state = state;
+        if self.focus == Focus::Commits && !self.has_commits() {
+            self.set_filter("");
+            self.focus = Focus::Queue;
+        }
+    }
+
+    /// Only a playlist has them: a loose queue has nothing to show there.
+    pub fn has_commits(&self) -> bool {
+        self.state.checked_out.is_some()
     }
 
     pub fn filter(&self) -> &str {
@@ -105,6 +114,8 @@ impl Playlists {
     pub fn next_pane(&mut self, back: bool) {
         self.set_filter("");
         self.focus = match (self.focus, back) {
+            (Focus::Queue, _) if !self.has_commits() => Focus::Playlists,
+            (Focus::Playlists, _) if !self.has_commits() => Focus::Queue,
             (Focus::Queue, false) | (Focus::Commits, true) => Focus::Playlists,
             (Focus::Playlists, false) | (Focus::Queue, true) => Focus::Commits,
             (Focus::Commits, false) | (Focus::Playlists, true) => Focus::Queue,
@@ -139,9 +150,10 @@ impl Playlists {
             };
             vec![[list].into_iter().chain(context).collect()]
         } else {
+            let commits = self.has_commits().then(|| self.commits(stage));
             vec![
                 [self.queue(stage)].into_iter().chain(context).collect(),
-                vec![self.playlists(stage), self.commits(stage)],
+                [self.playlists(stage)].into_iter().chain(commits).collect(),
             ]
         };
         let count = columns.len();
@@ -469,6 +481,26 @@ mod tests {
             format!("{play} Faixa c"),
         ];
         assert_eq!(titles, expected);
+    }
+
+    #[test]
+    fn a_loose_queue_has_no_commits() {
+        let mut playlists = playlists();
+        let shown = |playlists: &Playlists| {
+            let rows = draw(playlists, 2, 90, 20);
+            rows.iter().any(|row| plain(&row.line).contains("commits"))
+        };
+        assert!(shown(&playlists));
+        playlists.next_pane(true);
+        assert_eq!(playlists.focus, Focus::Commits);
+        // The keys don't stay on what is gone, nor go there.
+        playlists.set_state(PlaylistState::default());
+        assert_eq!(playlists.focus, Focus::Queue);
+        assert!(!shown(&playlists));
+        for expected in [Focus::Playlists, Focus::Queue] {
+            playlists.next_pane(true);
+            assert_eq!(playlists.focus, expected);
+        }
     }
 
     #[test]

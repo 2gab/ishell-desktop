@@ -33,6 +33,7 @@ on is in the accent color.
 folder, it opens at the artists. The other column has the list that this one came from and,
 for a track, its preview.
 
+- An artist without any album in the tags has no list of albums: `enter` goes to the tracks.
 - `/` filters the open list as it is typed, without minding case and accents. Beside it is
   what the whole library has with the same words, from the search of the core: `tab` goes
   to it.
@@ -47,7 +48,7 @@ for a track, its preview.
 ## Playlist
 
 `3`. On the left, the queue, which is what the playlist has now; on the right, the other
-playlists and the commits of this one.
+playlists and the commits of this one, which a loose queue doesn't have.
 
 - The name in the first line has a `*` when there is something to save. A queue that is not
   of a playlist is `(solta)`, and one that came from a commit has its hash.

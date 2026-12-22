@@ -228,7 +228,7 @@ impl App {
         if let Ok(list) = response.result::<LibraryFolders>() {
             self.shell.library.set_folders(list.folders);
             for level in [Level::Artists, Level::Albums, Level::Tracks] {
-                if level <= self.shell.library.level() {
+                if self.shell.library.passes(level) {
                     self.load(level);
                 }
             }
@@ -299,7 +299,10 @@ impl App {
                 self.browse.wanted = Some(target);
                 self.reach();
             }
-            None => self.shell.playlists.focus = Focus::Commits,
+            None if self.shell.playlists.has_commits() => {
+                self.shell.playlists.focus = Focus::Commits;
+            }
+            None => {}
         }
     }
 

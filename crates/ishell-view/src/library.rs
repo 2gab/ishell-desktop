@@ -6,10 +6,11 @@
 //! What is in it comes from the daemon. Here is where the user is, and how it is drawn.
 
 use ishell_proto::history::TrackPlays;
-use ishell_proto::library::{Album, AlbumTitle, Artist, Folder, IdsParams, Track};
+use ishell_proto::library::{Album, AlbumTitle, Artist, Folder, IdsParams, Track, fold};
 
 use crate::home::Area;
 use crate::list::{Block, Highlight, Row, stack};
+use crate::pane::NARROWEST;
 use crate::screen::Stage;
 use crate::shelf::{Item, Shelf};
 use crate::text::{Placed, span};
@@ -92,6 +93,8 @@ pub struct Library {
     folder: Option<String>,
     artist: String,
     album: Option<String>,
+    /// The artist has no album with a name: from it, straight to the tracks.
+    no_albums: bool,
     pub folders: Shelf<Folder>,
     pub artists: Shelf<Artist>,
     pub albums: Shelf<Album>,
@@ -126,6 +129,11 @@ impl Library {
 
     pub fn filter(&self) -> &str {
         &self.filter
+    }
+
+    /// Whether the level is on the way to the open one.
+    pub fn passes(&self, level: Level) -> bool {
+        level <= self.level && !(level == Level::Albums && self.no_albums)
     }
 
     /// The folders of the library. With more than one, they are the first list.
@@ -221,8 +229,15 @@ impl Library {
             Level::Artists => {
                 if let Some(artist) = self.artists.selected() {
                     self.artist.clone_from(&artist.name);
+                    self.no_albums = artist.albums == 0;
+                    self.album = None;
                     self.albums.clear();
-                    self.go(Level::Albums);
+                    self.tracks.clear();
+                    self.go(if self.no_albums {
+                        Level::Tracks
+                    } else {
+                        Level::Albums
+                    });
                 }
             }
             Level::Albums => {
@@ -237,19 +252,25 @@ impl Library {
         true
     }
 
+    /// The level that the open one came from.
+    fn before(&self) -> Option<Level> {
+        match self.level {
+            Level::Tracks if !self.no_albums => Some(Level::Albums),
+            Level::Tracks | Level::Albums => Some(Level::Artists),
+            Level::Artists if self.folder.is_some() => Some(Level::Folders),
+            Level::Artists | Level::Folders => None,
+        }
+    }
+
     /// Out of the filter or, without one, back to the list before.
     pub fn back(&mut self) {
         if !self.filter.is_empty() {
             return self.set_filter("");
         }
-        let level = match self.level {
-            Level::Tracks => Level::Albums,
-            Level::Albums => Level::Artists,
-            Level::Artists if self.folder.is_some() => Level::Folders,
-            Level::Artists | Level::Folders => return,
-        };
-        self.go(level);
-        self.known = true;
+        if let Some(level) = self.before() {
+            self.go(level);
+            self.known = true;
+        }
     }
 
     /// The track that is selected, if it is one.
@@ -329,7 +350,7 @@ impl Library {
         if self.level >= Level::Albums {
             rest = format!("/{}", self.artist);
         }
-        if self.level >= Level::Tracks {
+        if self.level >= Level::Tracks && !self.no_albums {
             rest = format!("{rest}/{}", album_name(self.album.as_ref()));
         }
         [folder, rest]
@@ -364,13 +385,9 @@ impl Library {
         if !self.filter.is_empty() {
             open.corner = format!("/{}", self.filter);
         }
-        let before = match self.level {
-            Level::Tracks => Some(Level::Albums),
-            Level::Albums => Some(Level::Artists),
-            Level::Artists if self.folder.is_some() => Some(Level::Folders),
-            _ => None,
-        };
-        let before = before.map(|level| self.list(level, Highlight::Open, stage));
+        let before = self
+            .before()
+            .map(|level| self.list(level, Highlight::Open, stage));
         let found = (!self.filter.trim().is_empty()).then(|| {
             let corner = self.found.items().len().to_string();
             let track = |at| {
@@ -409,17 +426,41 @@ impl Library {
         };
         // The first list starts on the left: there is nothing before it.
         let columns = columns.into_iter().filter(|column| !column.is_empty());
-        let width = area.width.saturating_sub(stage.gap * (stage.columns - 1)) / stage.columns;
-        for (at, blocks) in columns.enumerate() {
+        let widths = self.widths(area, room, stage);
+        let mut x = area.x;
+        for (blocks, width) in columns.zip(widths) {
             let column = Area {
-                x: area.x + at * (width + stage.gap),
+                x,
                 y: area.y + 1,
                 width,
                 height: room,
             };
             placed.extend(stack(blocks, column, look));
+            x += width + stage.gap;
         }
         placed
+    }
+
+    /// The columns are all the same, but the one of the search takes from the others what
+    /// its longest row needs, down to the narrowest pane.
+    fn widths(&self, area: Area, room: usize, stage: &Stage) -> Vec<usize> {
+        let count = stage.columns;
+        let all = area.width.saturating_sub(stage.gap * (count - 1));
+        let same = all / count;
+        if count == 1 || self.filter.trim().is_empty() {
+            return vec![same; count];
+        }
+        // All of them, and not only the ones in view: it must not change while it scrolls.
+        let rows = self.found.items().iter();
+        let rows = rows.map(|track| track_row(track, true, stage).pane_width(stage.look));
+        // Below it there may be the preview, and then the scroll bar comes sooner.
+        let scrolls = self.found.len() + 2 + if count == 2 { 6 } else { 0 } > room;
+        let needs = rows.max().unwrap_or_default() + if scrolls { 2 } else { 0 };
+        let most = all.saturating_sub((count - 1) * NARROWEST).max(same);
+        let search = needs.clamp(same, most);
+        let mut widths = vec![(all - search) / (count - 1); count];
+        widths[1] = search;
+        widths
     }
 
     /// There is only one selected item on the screen.
@@ -467,10 +508,10 @@ impl Library {
                 move |at| {
                     self.artists.get(at).map(|artist| {
                         let same = current.is_some_and(|track| same(shelved(track), &artist.name));
-                        playing(
-                            same,
-                            Row::new(&artist.name, format!("{} al", artist.albums)),
-                        )
+                        let albums = artist.albums;
+                        let albums = (albums > 0).then(|| format!("{albums} al"));
+                        let tracks = count(artist.tracks, "faixa");
+                        playing(same, Row::new(&artist.name, join([albums, Some(tracks)])))
                     })
                 },
             ),
@@ -520,7 +561,11 @@ impl Library {
         if let Some((id, known)) = &self.plays
             && *id == track.recording_id
         {
-            say(plays(known, stage.now_ms));
+            say(if known.plays == 0 {
+                "nunca tocada".to_owned()
+            } else {
+                plays(known, stage.now_ms)
+            });
         }
         Some(Block::text("preview", lines))
     }
@@ -552,13 +597,21 @@ fn list<'a, T: Item>(
 }
 
 fn track_row(track: &Track, with_artist: bool, stage: &Stage) -> Row {
-    let artist = track.artist.clone().filter(|_| with_artist);
+    let artist = track.artist.clone();
+    let artist = artist.filter(|artist| with_artist && !starts_with(&track.title, artist));
     let text = join([Some(track.title.clone()), artist]);
     let row = Row::new(text, track.duration_ms.map_or(String::new(), time));
     match stage.playing(|item| item.recording_id.as_ref() == Some(&track.recording_id)) {
         Some(mark) => row.mark(mark, Token::Accent),
         None => row,
     }
+}
+
+/// Whether the title already says the artist: `Vela Norte - Farol`. Only whole words count.
+fn starts_with(title: &str, artist: &str) -> bool {
+    let (title, artist) = (fold(title.trim()), fold(artist.trim()));
+    let rest = title.strip_prefix(&artist).filter(|_| !artist.is_empty());
+    rest.is_some_and(|rest| !rest.starts_with(char::is_alphanumeric))
 }
 
 /// The artist that the library has the track under.
@@ -571,7 +624,6 @@ fn shelved(track: &Track) -> &str {
 
 /// The library puts together names that only differ in case and accents.
 fn same(one: &str, other: &str) -> bool {
-    use ishell_proto::library::fold;
     fold(one.trim()) == fold(other.trim())
 }
 
@@ -730,6 +782,69 @@ mod tests {
         library.back();
         assert_eq!(library.level(), Level::Tracks);
         assert_eq!(library.track().unwrap().title, "Farol");
+    }
+
+    #[test]
+    fn an_artist_with_no_album_opens_at_the_tracks() {
+        let mut library = open_at_tracks();
+        library.back();
+        library.back();
+        let artist = |name: &str, albums, tracks| Artist {
+            name: name.to_owned(),
+            albums,
+            tracks,
+        };
+        let artists = vec![artist("Lia Prado", 2, 14), artist("Vela Norte", 0, 1)];
+        library.artists.set(artists);
+        let rows = draw(&library, 2, AREA).join("\n");
+        assert!(rows.contains("2 al · 14 faixas"));
+        assert!(rows.contains(" 1 faixa ") && !rows.contains("0 al"));
+        assert!(library.open());
+        assert_eq!((library.level(), library.album()), (Level::Tracks, None));
+        assert!(!library.passes(Level::Albums));
+        // The list before is the one of the artists, and `back` goes to it.
+        let rows = draw(&library, 2, AREA);
+        assert_eq!(rows[0], "~/music/Vela Norte");
+        assert!(rows.join("\n").contains("artists"));
+        library.back();
+        assert_eq!(library.level(), Level::Artists);
+        assert_eq!(library.artists.selected().unwrap().name, "Vela Norte");
+        library.step(-1);
+        library.open();
+        assert_eq!(library.level(), Level::Albums);
+    }
+
+    #[test]
+    fn the_search_is_as_wide_as_what_it_found() {
+        let mut library = open_at_tracks();
+        library.set_filter("v");
+        let long = "Vela Norte - Quando o Vento Vira no Fim da Tarde (ao vivo)";
+        library.found.set(vec![track(long, "Vela Norte")]);
+        let rows = |width, columns| {
+            let area = Area { width, ..AREA };
+            draw(&library, columns, area).join("\n")
+        };
+        // Not `… · Vela Norte`.
+        assert!(rows(160, 3).contains(&format!("{long}  2:29")));
+        assert!(rows(100, 2).contains(&format!("{long}  2:29")));
+        // There is no more room to take.
+        assert!(rows(80, 2).contains("…  2:29"));
+        let short = track("Sal", "Vela Norte");
+        library.found.set(vec![short]);
+        let area = Area { width: 160, ..AREA };
+        assert!(
+            draw(&library, 3, area)
+                .join("\n")
+                .contains("Sal · Vela Norte")
+        );
+    }
+
+    #[test]
+    fn the_artist_is_said_once() {
+        assert!(starts_with("VELA NORTE — Maré", "Vela Norte"));
+        assert!(starts_with("Ícaro", "icaro"));
+        assert!(!starts_with("Marejada", "Maré"));
+        assert!(!starts_with("Farol", " "));
     }
 
     #[test]

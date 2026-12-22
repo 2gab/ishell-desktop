@@ -7,7 +7,7 @@ use crate::text::{Line, Look, Span, span};
 use crate::theme::Token;
 
 /// The narrowest pane that still says something.
-const NARROWEST: usize = 24;
+pub const NARROWEST: usize = 24;
 
 #[derive(Debug, Clone, Default)]
 pub struct Pane {

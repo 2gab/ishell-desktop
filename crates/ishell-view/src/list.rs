@@ -54,6 +54,15 @@ impl Row {
         self
     }
 
+    /// The columns that the pane of a list needs to show the row whole.
+    pub fn pane_width(&self, look: &Look) -> usize {
+        let code = (look.measure)(&self.code);
+        let detail = (look.measure)(&self.detail);
+        let apart = |width: usize, space: usize| if width > 0 { width + space } else { 0 };
+        // The borders with their spaces, and the mark with its own.
+        4 + 2 + apart(code, 1) + (look.measure)(&self.text) + apart(detail, 2)
+    }
+
     fn line(&self, highlight: Highlight, width: usize, look: &Look) -> Line {
         let (under, over) = match highlight {
             Highlight::Selected => (Token::Selection, Some(Token::SelectionText)),

@@ -54,6 +54,7 @@ fn answer(method: &str, params: &Value) -> Option<Value> {
         "library/artists" => listing(vec![
             json!({"name": "Bruma Lenta", "albums": 2, "tracks": 19}),
             json!({"name": "Lia Prado", "albums": 1, "tracks": 9}),
+            json!({"name": "Maré Alta", "albums": 0, "tracks": 14}),
             json!({"name": "Vela Norte", "albums": 3, "tracks": 31}),
         ]),
         "library/albums" => listing(vec![
@@ -62,7 +63,14 @@ fn answer(method: &str, params: &Value) -> Option<Value> {
             json!({"tracks": 2, "duration_ms": 1}),
         ]),
         "library/tracks" => listing(tracks()),
-        "library/search" => listing(vec![track("r2", "Maré de Vidro", 215_000)]),
+        "library/search" => listing(vec![
+            track("r2", "Maré de Vidro", 215_000),
+            track(
+                "r5",
+                "Vela Norte - Quando o Vento Vira no Fim da Tarde",
+                251_000,
+            ),
+        ]),
         "library/track" => tracks()[0].clone(),
         "library/ids" => json!({"recording_ids": ["r1", "r2", "r3", "r4"]}),
         "history/track" if params["recording_id"] == "r1" => {
@@ -486,6 +494,53 @@ fn a_picker_closes_without_a_daemon() {
     bench.app.lost();
     bench.press(KeyCode::Esc);
     assert!(!bench.screen().contains("estava em"));
+}
+
+#[test]
+fn an_artist_with_no_album_goes_straight_to_the_tracks() {
+    let mut bench = Bench::at("4");
+    bench.keys("jj");
+    insta::assert_snapshot!("artists_120", bench.snapshot(120, 36));
+    bench.press(KeyCode::Enter);
+    let asked = bench.requests();
+    assert_eq!(asked.len(), 1);
+    assert_eq!(asked[0]["method"], "library/tracks");
+    assert_eq!(asked[0]["params"]["artist"], "Maré Alta");
+    assert_eq!(asked[0]["params"]["album"], Value::Null);
+    let result = answer("library/tracks", &Value::Null).unwrap();
+    bench.answer(&asked[0], &result);
+    bench.serve();
+    // `r1` was played, and this one never.
+    bench.keys("j");
+    bench.serve();
+    insta::assert_snapshot!("no_albums_120", bench.snapshot(120, 36));
+    // A change in the library doesn't ask for the level that is not there.
+    bench.event("library", json!({"tracks": 1205}));
+    let folders = bench.requests();
+    let folders = folders.iter().find(|r| r["method"] == "library/folders");
+    bench.answer(
+        folders.unwrap(),
+        &answer("library/folders", &Value::Null).unwrap(),
+    );
+    let asked = bench.requests();
+    assert!(asked.iter().all(|r| r["method"] != "library/albums"));
+    assert!(asked.iter().any(|r| r["method"] == "library/tracks"));
+    bench.keys("h");
+    assert!(bench.screen().contains("14 faixas"));
+}
+
+#[test]
+fn the_search_has_the_room_it_needs() {
+    let mut bench = Bench::at("4");
+    bench.keys("/vela");
+    bench.serve();
+    bench.press(KeyCode::Enter);
+    bench.press(KeyCode::Tab);
+    bench.serve();
+    for (width, height) in [(90, 24), (120, 36), (190, 50)] {
+        let name = format!("search_{width}");
+        insta::assert_snapshot!(name, bench.rows(width, height).join("\n"));
+    }
 }
 
 #[test]

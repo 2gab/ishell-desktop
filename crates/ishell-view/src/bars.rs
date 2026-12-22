@@ -28,7 +28,7 @@ pub fn tabs(mode: Mode, volume: Option<u8>, width: usize, look: &Look) -> Line {
         shown.iter().flat_map(tab).collect()
     };
     let volume = volume.map(|volume| {
-        let text = format!("{} {volume}% ", look.glyphs.volume());
+        let text = format!("{} {volume}% ", look.glyphs.volume(volume));
         vec![span(text, Token::Dim)]
     });
     let volume = volume.unwrap_or_default();
@@ -264,9 +264,9 @@ mod tests {
         let names =
             " 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config";
         assert!(tabs(120).starts_with(names));
-        assert!(tabs(120).ends_with("  🔈 72%"));
+        assert!(tabs(120).ends_with("  🔊 72%"));
         assert!(tabs(80).starts_with(" 1  2  3  4  6  7  8  c  "));
-        assert!(tabs(80).ends_with(" 🔈 72%"));
+        assert!(tabs(80).ends_with(" 🔊 72%"));
         assert_eq!(tabs(28), " 1  2  3  4  6  7  8  c");
         assert_eq!(tabs(10), " 4");
     }
