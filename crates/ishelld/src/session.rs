@@ -6,9 +6,12 @@
 use std::io;
 use std::sync::Arc;
 
+use ishell_engine::config::{self, Config};
 use ishell_engine::library::{self, Asked, Library};
 use ishell_engine::player::{self, Player};
-use ishell_proto::command::call::{Call, NumberArgs, PathArgs, PlayArgs, SeekArgs, VolumeArgs};
+use ishell_proto::command::call::{
+    Call, NumberArgs, PathArgs, PlayArgs, SeekArgs, SetArgs, VolumeArgs,
+};
 use ishell_proto::command::spec::{Effect, commands};
 use ishell_proto::daemon::MAX_LINE_BYTES;
 use ishell_proto::event::{Echo, Level, QueueItem, Topic};
@@ -39,6 +42,7 @@ const MAX_ECHO_CHARS: usize = 500;
 
 /// What the commands act on.
 pub struct Engine {
+    pub config: Config,
     pub library: Library,
     pub player: Player,
     /// TEMPORARY, to be removed in D6: whether `debug/load` exists.
@@ -170,7 +174,10 @@ impl Session {
                     outcome.as_ref().map_err(Clone::clone),
                 )
             }
-            StateGet::NAME => reply::<StateGet>(request, |params| self.state(&params, &granted)),
+            StateGet::NAME => {
+                self.reload_config(request).await;
+                reply::<StateGet>(request, |params| self.state(&params, &granted))
+            }
             Subscribe::NAME => {
                 reply::<Subscribe>(request, |params| self.subscribe(&params, &granted))
             }
@@ -261,6 +268,21 @@ impl Session {
     ) -> Result<StateGetResult, ErrorObject> {
         check_topics(&params.topics, granted)?;
         Ok(self.hub.get(&params.topics))
+    }
+
+    /// Whoever asks for the config gets what is in the file now, even if it was edited by
+    /// hand.
+    async fn reload_config(&self, request: &Request) {
+        let asked = request.params::<StateGet>();
+        if asked.is_ok_and(|params| params.topics.contains(&Topic::Config)) {
+            let engine = Arc::clone(&self.engine);
+            // It only fails if it panics, and then the config is the last one.
+            let _ = blocking(move || {
+                engine.config.reload();
+                Ok(())
+            })
+            .await;
+        }
     }
 
     fn subscribe(
@@ -387,6 +409,10 @@ impl Session {
                 let (engine, call) = (Arc::clone(&self.engine), call.clone());
                 blocking(move || Ok(run_in_player(&engine.player, &call)?)).await
             }
+            Call::Set(set) => {
+                let (engine, set) = (Arc::clone(&self.engine), set.clone());
+                blocking(move || Ok(run_in_config(&engine.config, &set)?)).await
+            }
             // The others come in later stages.
             _ => Err(ErrorObject::new(
                 ErrorCode::NOT_AVAILABLE,
@@ -427,6 +453,22 @@ fn run_in_library(library: &Library, call: &Call) -> Result<Done, library::Error
         _ => unreachable!("only the calls of the library come here"),
     }
     Ok(done)
+}
+
+/// With the echoes of ishell-android.
+fn run_in_config(config: &Config, SetArgs { key, value }: &SetArgs) -> Result<Done, config::Error> {
+    let text = match value {
+        Some(value) => {
+            config.set(key, value)?;
+            format!(": set {key}={value}")
+        }
+        None => format!(": {key}={}", config.get(key)?),
+    };
+    let level = Level::Info;
+    Ok(Done {
+        echo: Some(Echo { text, level }),
+        output: None,
+    })
 }
 
 /// With the echoes of ishell-android: they say what happened, and not what was typed.

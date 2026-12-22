@@ -52,10 +52,13 @@ impl From<io::Error> for Error {
 pub struct Client {
     stream: BufReader<UnixStream>,
     last_id: i64,
+    /// What the daemon lets this client do.
+    pub granted: Capabilities,
 }
 
 impl Client {
-    pub fn connect(socket: &Path) -> Result<Self, Error> {
+    /// `name` is who is connecting, for the log of the daemon.
+    pub fn connect(socket: &Path, name: &str) -> Result<Self, Error> {
         let stream = UnixStream::connect(socket).map_err(|error| match error.kind() {
             // Refused is a socket left by a daemon that died.
             ErrorKind::NotFound | ErrorKind::ConnectionRefused => Error::NoDaemon,
@@ -66,16 +69,17 @@ impl Client {
         let mut client = Self {
             stream: BufReader::new(stream),
             last_id: 0,
+            granted: Capabilities::default(),
         };
-        client.initialize()?;
+        client.initialize(name)?;
         Ok(client)
     }
 
-    fn initialize(&mut self) -> Result<(), Error> {
+    fn initialize(&mut self, name: &str) -> Result<(), Error> {
         let params = InitializeParams {
             protocol: PROTOCOL_VERSION,
             client: Peer {
-                name: "ishell ctl".to_owned(),
+                name: name.to_owned(),
                 version: env!("CARGO_PKG_VERSION").to_owned(),
             },
             actor: Actor::User,
@@ -84,7 +88,8 @@ impl Client {
                 topics: Topic::ALL.to_vec(),
             },
         };
-        self.call::<Initialize>(&params).map(|_| ())
+        self.granted = self.call::<Initialize>(&params)?.capabilities;
+        Ok(())
     }
 
     pub fn call<M: Method>(&mut self, params: &M::Params) -> Result<M::Result, Error> {
@@ -121,6 +126,14 @@ impl Client {
         Ok(None)
     }
 
+    /// The two directions of the connection, for whoever sends without waiting for the
+    /// answers. Reading waits for as long as it takes.
+    pub fn split(self) -> Result<(Reader, UnixStream), Error> {
+        self.stream.get_ref().set_read_timeout(None)?;
+        let writer = self.stream.get_ref().try_clone()?;
+        Ok((Reader(self), writer))
+    }
+
     /// Waits for the daemon to close the connection.
     pub fn wait_for_the_end(mut self) -> Result<(), Error> {
         while self.read()?.is_some() {}
@@ -136,6 +149,25 @@ impl Client {
                 .map_err(|rejected| Error::Failed(rejected.error.message)),
             Err(error) if error.kind() == ErrorKind::ConnectionReset => Ok(None),
             Err(error) => Err(error.into()),
+        }
+    }
+}
+
+pub struct Reader(Client);
+
+impl Reader {
+    /// The next message, or `None` when the connection is over. One that this version
+    /// doesn't understand is skipped.
+    pub fn next(&mut self) -> Option<Message> {
+        loop {
+            let mut line = String::new();
+            match self.0.stream.read_line(&mut line) {
+                Ok(0) | Err(_) => return None,
+                Ok(_) => {}
+            }
+            if let Ok(message) = Message::from_line(&line) {
+                return Some(message);
+            }
         }
     }
 }

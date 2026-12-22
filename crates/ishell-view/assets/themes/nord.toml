@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 Gabriel da Silva
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Nord (nordtheme/nord, MIT, (c) Arctic Ice Studio & Sven Greb). `faint`, `err` and
+# `warn` are lightened until they read.
+bg = "#2e3440"
+panel = "#3b4252"
+border = "#4c566a"
+surface = "#434c5e"
+fg = "#eceff4"
+dim = "#d8dee9"
+faint = "#6f7d98"
+accent = "#88c0d0"
+accent2 = "#8fbcbb"
+deep = "#5e81ac"
+deep_dark = "#4b6080"
+selection = "#ebcb8b"
+selection_text = "#2e3440"
+warn = "#d99f8c"
+ok = "#a3be8c"
+err = "#d89da3"

@@ -19,19 +19,19 @@ use crate::client::{Client, Error};
 const PATIENCE: Duration = Duration::from_secs(10);
 const PAUSE: Duration = Duration::from_millis(20);
 
-pub fn connect() -> Result<Client, Error> {
-    Client::connect(&socket()?)
+pub fn connect(name: &str) -> Result<Client, Error> {
+    Client::connect(&socket()?, name)
 }
 
 /// Connects, starting a daemon if there is none. Two of these at the same time may
 /// start two, but only one gets the lock; the other ends and both connect to the
 /// first.
-pub fn connect_or_start() -> Result<Client, Error> {
+pub fn connect_or_start(name: &str) -> Result<Client, Error> {
     let socket = socket()?;
     let deadline = Instant::now() + PATIENCE;
     let mut started: Option<Child> = None;
     loop {
-        match Client::connect(&socket) {
+        match Client::connect(&socket, name) {
             Err(Error::NoDaemon) => {}
             outcome => return outcome,
         }
@@ -45,6 +45,17 @@ pub fn connect_or_start() -> Result<Client, Error> {
             Some(child) => still_starting(child)?,
         };
         sleep(PAUSE);
+    }
+}
+
+/// Connects again after the daemon went away. One that was told to stop took its socket
+/// with it, and is not started behind the back of whoever stopped it. One that died left
+/// the socket, and is replaced.
+pub fn reconnect(name: &str) -> Result<Client, Error> {
+    let socket = socket()?;
+    match Client::connect(&socket, name) {
+        Err(Error::NoDaemon) if socket.exists() => connect_or_start(name),
+        outcome => outcome,
     }
 }
 

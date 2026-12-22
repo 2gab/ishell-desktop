@@ -1,0 +1,41 @@
+# SPDX-FileCopyrightText: 2026 Gabriel da Silva
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# The keys of ishell. To change some, write only those in ~/.config/ishell/keymap.toml:
+# the others stay as they are here.
+#
+# A key is a character or one of: space, enter, tab, backtab, backspace, delete, insert,
+# esc, up, down, left, right, home, end, pageup, pagedown, f1 to f12. It may have ctrl+ or
+# alt+ before it, and keys pressed in sequence are separated by a space.
+#
+# What it does is a command, with the ':', or one of:
+#   command         types a command
+#   next-mode       the tab on the right
+#   previous-mode   the tab on the left
+#   quit            closes the interface; the music goes on
+#   none            nothing
+#
+# While a command is typed, or a list is open, the keys are the ones of a text field.
+
+[normal]
+"1" = ":1"
+"2" = ":2"
+"3" = ":3"
+"4" = ":4"
+"6" = ":6"
+"7" = ":7"
+"8" = ":8"
+"c" = ":c"
+"g t" = "next-mode"
+"g T" = "previous-mode"
+
+":" = "command"
+"?" = ":help"
+"q" = "quit"
+"ctrl+c" = "quit"
+
+"space" = ":toggle"
+"left" = ":seek -5s"
+"right" = ":seek +5s"
+"-" = ":vol -5"
+"+" = ":vol +5"

@@ -1,0 +1,81 @@
+---
+source: crates/ishell/src/tui/tests.rs
+expression: "bench.snapshot(width, height)"
+---
+| 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config   🔈 72% |
+|                                                                                          |
+| ┌─ now playing ───────────────────────────┐ ┌─ library ───────────────────────────────┐  |
+| │ Farol Aceso                             │ │ folders  1                              │  |
+| │ artist   Vela Norte                     │ │ artists  87                             │  |
+| │ album    Costa Clara                    │ │ albums   112                            │  |
+| │ time     ▶ 1:01 / 2:42                  │ │ tracks   1204                           │  |
+| └─────────────────────────────────────────┘ │ time     78h 2min                       │  |
+|                                             └─────────────────────────────────────────┘  |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+| 2gab ▶ HOME ▶ ⎇ daft-mix* ▶ ⟳ scan 42%                               ◀ ● ishelld · local |
+| :                                                                    : comando · ? ajuda |
+
+ababbbbacdceeeeeeccdceeeeeeeeccdceeeeeeeccdceeeeeeccdceeeeeeeccdceeeeeccdceeeeeecccefceeec
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ghhgiiigiiiiiiighhhhhhhhhhhhhhhhhhhhhhhhhhhhghhgiiiiiiighhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgg
+ghjkkkkkjkkkkkjjjjjjjjjjjjjjjjjjjjjjjjjjjjjhghjllllllljjmjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjhgg
+ghjlllllljjjmmmmjmmmmmjjjjjjjjjjjjjjjjjjjjjhghjllllllljjmmjjjjjjjjjjjjjjjjjjjjjjjjjjjjjhgg
+ghjllllljjjjmmmmmjmmmmmjjjjjjjjjjjjjjjjjjjjhghjlllllljjjmmmjjjjjjjjjjjjjjjjjjjjjjjjjjjjhgg
+ghjlllljjjjjnjmmmmjmjmmmmjjjjjjjjjjjjjjjjjjhghjlllllljjjmmmmjjjjjjjjjjjjjjjjjjjjjjjjjjjhgg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhghjlllljjjjjmmmjmmmmjjjjjjjjjjjjjjjjjjjjjjjhgg
+ggggggggggggggggggggggggggggggggggggggggggggghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+oppppoqabbbbarstsuuuuuuuuvswcxcxxxxcxxxcccccccccccccccccccccccccccccccwsyszzzzzzzszszzzzzs
+cAcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccceceeeeeeecececeeeeec
+
+a — on #c99a2e
+b #0f0c11 on #c99a2e bold
+c — on #1b151f
+d #c99a2e on #1b151f
+e #a3907c on #1b151f
+f — on Reset
+g — on #0f0c11
+h #2c2534 on #0f0c11
+i #6b5c4b on #0f0c11
+j — on #19141d
+k #c99a2e on #19141d bold
+l #a3907c on #19141d
+m #d9cbbb on #19141d
+n #c99a2e on #19141d
+o — on #4a3a1a
+p #d9cbbb on #4a3a1a
+q #4a3a1a on #c99a2e
+r #c99a2e on #17121b
+s — on #17121b
+t #6b5c4b on #17121b
+u #9fbe84 on #17121b italic
+v #e2591a on #17121b
+w #17121b on #1b151f
+x #e2591a on #1b151f
+y #9fbe84 on #17121b
+z #d9cbbb on #17121b
+A #6b5c4b on #1b151f

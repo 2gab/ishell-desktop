@@ -1,0 +1,73 @@
+---
+source: crates/ishell/src/tui/tests.rs
+expression: "bench.snapshot(width, height)"
+---
+| 1  2  3  4  6  7  8  c                              🔈 72% |
+|                                                            |
+| ┌─ now playing ──────────────────────────────────────────┐ |
+| │ Farol Aceso                                            │ |
+| │ artist   Vela Norte                                    │ |
+| │ album    Costa Clara                                   │ |
+| │ time     ▶ 1:01 / 2:42                                 │ |
+| └────────────────────────────────────────────────────────┘ |
+| ┌─ library ──────────────────────────────────────────────┐ |
+| │ folders  1                                             │ |
+| │ artists  87                                            │ |
+| │ albums   112                                           │ |
+| │ tracks   1204                                          │ |
+| │ time     78h 2min                                      │ |
+| └────────────────────────────────────────────────────────┘ |
+|                                                            |
+|                                                            |
+|                                                            |
+| 2gab ▶ HOME ▶ ⎇ daft-mix* ▶ ⟳ scan 42% ◀ ● ishelld · local |
+| :                                      : comando · ? ajuda |
+
+abacdccdccdccdccdccdccdccccccccccccccccccccccccccccccefceeec
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ghhgiiigiiiiiiighhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
+ghjkkkkkjkkkkkjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjhg
+ghjlllllljjjmmmmjmmmmmjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjhg
+ghjllllljjjjmmmmmjmmmmmjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjhg
+ghjlllljjjjjnjmmmmjmjmmmmjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjhg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
+ghhgiiiiiiighhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
+ghjllllllljjmjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjhg
+ghjllllllljjmmjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjhg
+ghjlllllljjjmmmjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjhg
+ghjlllllljjjmmmmjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjhg
+ghjlllljjjjjmmmjmmmmjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjhg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+oppppoqabbbbarstsuuuuuuuuvswcxcxxxxcxxxcwsyszzzzzzzszszzzzzs
+cAcccccccccccccccccccccccccccccccccccccceceeeeeeecececeeeeec
+
+a — on #88c0d0
+b #2e3440 on #88c0d0 bold
+c — on #3a4151
+d #88c0d0 on #3a4151
+e #d8dee9 on #3a4151
+f — on Reset
+g — on #2e3440
+h #4c566a on #2e3440
+i #6f7d98 on #2e3440
+j — on #383f4e
+k #88c0d0 on #383f4e bold
+l #d8dee9 on #383f4e
+m #eceff4 on #383f4e
+n #88c0d0 on #383f4e
+o — on #4b6080
+p #eceff4 on #4b6080
+q #4b6080 on #88c0d0
+r #88c0d0 on #3f4758
+s — on #3f4758
+t #6f7d98 on #3f4758
+u #a3be8c on #3f4758 italic
+v #d99f8c on #3f4758
+w #3f4758 on #3a4151
+x #d99f8c on #3a4151
+y #a3be8c on #3f4758
+z #eceff4 on #3f4758
+A #6f7d98 on #3a4151

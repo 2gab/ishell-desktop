@@ -1,17 +1,18 @@
 // SPDX-FileCopyrightText: 2026 Gabriel da Silva
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! The ishell command line. The terminal interface arrives in stage D8.
+//! The ishell terminal interface, and `ishell ctl`.
 
 mod client;
 mod ctl;
 mod start;
+mod tui;
 
 use std::process::ExitCode;
 
 use clap::{Parser, Subcommand};
 
-/// O ishell no terminal
+/// O ishell no terminal. Sem nenhum comando, abre a interface
 #[derive(Debug, Parser)]
 #[command(version)]
 struct Options {
@@ -28,9 +29,6 @@ enum Command {
 fn main() -> ExitCode {
     match Options::parse().command {
         Some(Command::Ctl(options)) => ctl::run(&options),
-        None => {
-            println!("{} {}", env!("CARGO_PKG_NAME"), env!("CARGO_PKG_VERSION"));
-            ExitCode::SUCCESS
-        }
+        None => tui::run(),
     }
 }

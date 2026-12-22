@@ -1,0 +1,131 @@
+// SPDX-FileCopyrightText: 2026 Gabriel da Silva
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! From the lines of `ishell-view` to the cells of ratatui.
+
+use ishell_view::glyphs::Glyphs;
+use ishell_view::screen::Screen;
+use ishell_view::text::{Look, Placed};
+use ishell_view::theme::{Rgb, Theme, Token};
+use ratatui::buffer::Buffer;
+use ratatui::style::{Color, Modifier, Style};
+use ratatui::text::Span;
+
+/// How much of the screen is hidden behind a picker, as on Android.
+const SCRIM: f64 = 0.7;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Depth {
+    TrueColor,
+    Colors256,
+}
+
+impl Depth {
+    /// From the variables `COLORTERM` and `TERM`. A terminal that doesn't say it has true
+    /// color gets 256.
+    pub fn of(colorterm: Option<&str>, term: Option<&str>) -> Self {
+        let says_so = matches!(colorterm, Some("truecolor" | "24bit"));
+        // Over ssh, only TERM arrives.
+        let known = term.is_some_and(|term| term.ends_with("-direct") || term == "xterm-kitty");
+        if says_so || known {
+            Self::TrueColor
+        } else {
+            Self::Colors256
+        }
+    }
+}
+
+pub fn look(glyphs: Glyphs) -> Look {
+    Look {
+        glyphs,
+        measure: |text| Span::raw(text).width(),
+    }
+}
+
+pub fn paint(buffer: &mut Buffer, screen: &Screen, theme: &Theme, depth: Depth) {
+    let base = Style::new()
+        .fg(rgb(theme.color(Token::Fg)))
+        .bg(rgb(theme.color(Token::Bg)));
+    buffer.set_style(buffer.area, base);
+    place(buffer, &screen.lines, theme);
+    if !screen.over.is_empty() {
+        let bg = theme.color(Token::Bg);
+        let darker = |color: &mut Color| {
+            if let Color::Rgb(r, g, b) = *color {
+                *color = rgb(bg.over(Rgb(r, g, b), SCRIM));
+            }
+        };
+        for cell in &mut buffer.content {
+            darker(&mut cell.fg);
+            darker(&mut cell.bg);
+        }
+        place(buffer, &screen.over, theme);
+    }
+    if depth == Depth::Colors256 {
+        let fewer = |color: &mut Color| {
+            if let Color::Rgb(r, g, b) = *color {
+                *color = Color::Indexed(Rgb(r, g, b).to_256());
+            }
+        };
+        for cell in &mut buffer.content {
+            fewer(&mut cell.fg);
+            fewer(&mut cell.bg);
+        }
+    }
+}
+
+fn place(buffer: &mut Buffer, lines: &[Placed], theme: &Theme) {
+    let area = buffer.area;
+    for placed in lines {
+        let (Ok(x), Ok(y)) = (u16::try_from(placed.x), u16::try_from(placed.y)) else {
+            continue;
+        };
+        if x >= area.width || y >= area.height {
+            continue;
+        }
+        // Half of a wide character would push the rest of the row.
+        if let Some(before) = x.checked_sub(1)
+            && Span::raw(buffer[(before, y)].symbol()).width() > 1
+        {
+            buffer[(before, y)].set_symbol(" ");
+        }
+        let mut at = x;
+        for span in &placed.line {
+            let theme = span.theme.unwrap_or(theme);
+            let mut style = Style::new().fg(rgb(theme.color(span.fg)));
+            if let Some(bg) = span.bg {
+                style = style.bg(rgb(theme.color(bg)));
+            }
+            style = style.remove_modifier(Modifier::BOLD | Modifier::ITALIC);
+            if span.bold {
+                style = style.add_modifier(Modifier::BOLD);
+            }
+            if span.italic {
+                style = style.add_modifier(Modifier::ITALIC);
+            }
+            let room = usize::from(area.width - at);
+            (at, _) = buffer.set_stringn(at, y, &span.text, room, style);
+            if at >= area.width {
+                break;
+            }
+        }
+    }
+}
+
+fn rgb(Rgb(r, g, b): Rgb) -> Color {
+    Color::Rgb(r, g, b)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn true_color_only_where_it_is_known() {
+        let depth = |colorterm, term| Depth::of(colorterm, term);
+        assert_eq!(depth(Some("truecolor"), None), Depth::TrueColor);
+        assert_eq!(depth(None, Some("xterm-kitty")), Depth::TrueColor);
+        assert_eq!(depth(None, Some("xterm-256color")), Depth::Colors256);
+        assert_eq!(depth(Some(""), None), Depth::Colors256);
+    }
+}

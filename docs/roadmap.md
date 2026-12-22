@@ -29,6 +29,7 @@ The road to 1.0, in stages. Each one is a branch and a PR. The architecture is i
 | **D17** 1.0 rc | performance, docs, man page, proposed `PKGBUILD` | a week of real use |
 | **D18** ae | `ishell-ae` | only after ae has packages |
 
+- **D8 came before D6 and D7**, to have something on the screen sooner.
 - **D9 is the first version for daily use**, and a stop: real use decides what comes
   next. Until D7, everything is tested through `ishell ctl`.
 - **D5** has the highest technical risk, and **D15** the highest risk for the data.
