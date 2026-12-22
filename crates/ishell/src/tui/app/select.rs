@@ -4,15 +4,18 @@
 //! The commands that act on what is selected, and the pickers they open.
 
 use ishell_proto::command::call::{
-    AddToArgs, Call, CheckoutArgs, MoveArgs, PlayTracksArgs, QueueAddArgs, QueueItemArgs,
-    RelinkArgs,
+    AddToArgs, Call, MoveArgs, PlayTracksArgs, QueueAddArgs, QueueItemArgs, RelinkArgs,
 };
 use ishell_proto::command::parser::Command;
 use ishell_proto::daemon::MAX_LINE_BYTES;
+use ishell_proto::error::IshellError;
 use ishell_proto::event::Level;
 use ishell_proto::jsonrpc::Response;
 use ishell_proto::library::{Candidate, CandidatesParams, MissingTrack, Page, Track, fold};
-use ishell_proto::method::{Empty, LibraryCandidates, LibraryIds, LibraryMissing, PlaylistList};
+use ishell_proto::method::{
+    CommandRun, CommandRunParams, Empty, LibraryCandidates, LibraryIds, LibraryMissing,
+    PlaylistList,
+};
 use ishell_view::library::Chosen;
 use ishell_view::mode::Mode;
 use ishell_view::picker::{Entry, Picker};
@@ -31,6 +34,17 @@ pub(super) enum Then {
     To(String),
     /// Adds them to the queue, and runs the line that makes a playlist of it.
     Branch(String),
+}
+
+/// What to do with a queue that was not saved, before something takes its place.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Unsaved {
+    /// `:w`
+    Write,
+    /// `:branch`, with a name that is typed.
+    Branch,
+    Discard,
+    Cancel,
 }
 
 impl App {
@@ -131,32 +145,73 @@ impl App {
 
     // `:co` and `:library play` when they would lose something.
 
-    /// The same with `!`, which the picker that asks for it sends.
-    pub(super) fn ask_to_discard(&mut self, call: Call, reason: String) {
-        let (call, command) = match call {
-            Call::Checkout(CheckoutArgs { target, .. }) => {
-                let command = format!(":co! {target}");
-                let force = true;
-                (Call::Checkout(CheckoutArgs { target, force }), command)
-            }
-            Call::PlayTracks(args) => {
-                let args = PlayTracksArgs {
-                    force: true,
-                    ..args
-                };
-                (Call::PlayTracks(args), ":library play!".to_owned())
-            }
+    /// Nothing was done yet. The first entry loses nothing.
+    pub(super) fn ask_to_save(&mut self, call: Call, reason: String) {
+        let (title, force) = match &call {
+            Call::Checkout(args) => (
+                format!("co {}", args.target),
+                format!("co! {}", args.target),
+            ),
+            Call::PlayTracks(_) => ("library play".to_owned(), "library play!".to_owned()),
             _ => return,
         };
-        let entry = Entry {
-            label: "descartar o que não foi salvo".to_owned(),
-            command: command.clone(),
-            ..Entry::default()
+        // `:w` has nowhere to save a loose queue.
+        let loose = reason == IshellError::UnsavedQueue.to_string();
+        let save = if loose {
+            (
+                "salvar antes numa playlist…",
+                ":branch <nome>",
+                Unsaved::Branch,
+            )
+        } else {
+            ("salvar antes", ":w", Unsaved::Write)
         };
-        let mut picker = Picker::new(command.trim_start_matches(':'), vec![entry]).short();
+        let discard = format!(":{force}");
+        let options = [
+            save,
+            ("descartar o que não foi salvo", &discard, Unsaved::Discard),
+            ("cancelar", "", Unsaved::Cancel),
+        ];
+        let entries = options.iter().map(|(label, command, _)| Entry {
+            label: (*label).to_owned(),
+            command: (*command).to_owned(),
+            ..Entry::default()
+        });
+        let mut picker = Picker::new(title, entries.collect()).short();
         picker.notes = vec![[reason, String::new()]];
-        picker.keys = ["descartar", "cancelar"];
-        self.open_picker(picker, Purpose::Discard(call));
+        picker.keys = ["escolher", "cancelar"];
+        let ways = options.iter().map(|(_, _, way)| *way).collect();
+        self.open_picker(picker, Purpose::Unsaved(call, ways));
+    }
+
+    pub(super) fn settle_unsaved(&mut self, mut call: Call, way: Unsaved, command: &str) {
+        match way {
+            Unsaved::Write => self.save_before(command, call),
+            Unsaved::Branch => {
+                self.line = Some(CommandLine::new("branch "));
+                self.after_branch = Some(call);
+            }
+            Unsaved::Discard => {
+                match &mut call {
+                    Call::Checkout(args) => args.force = true,
+                    Call::PlayTracks(args) => args.force = true,
+                    _ => return,
+                }
+                self.say(command);
+                self.call(call, true);
+            }
+            Unsaved::Cancel => {}
+        }
+    }
+
+    /// Runs the line that saves the queue and, only if it does, the call.
+    pub(super) fn save_before(&mut self, line: &str, call: Call) {
+        self.say(line);
+        let params = CommandRunParams {
+            line: Some(line.to_owned()),
+            ..CommandRunParams::default()
+        };
+        self.ask_or_say::<CommandRun>(Asked::SaveBefore(call), &params);
     }
 
     // Adding to a playlist.

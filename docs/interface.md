@@ -39,8 +39,9 @@ for a track, its preview.
 - `▶` is the current track, and `•` the artist and the album it is in.
 - `:queue add`, `:add-to <nome>` and `:library play` act on the selected track, album,
   artist or folder.
-- `enter` on a track plays the list it is in from there, in the place of the queue. When
-  that would lose something that was not saved, it asks first.
+- `enter` on a track plays the list it is in from there, in the place of the queue. With
+  `autosave`, the playlist is saved before. Without it, when there is something that was
+  not saved, a picker asks: to save it first with `:w`, to discard it, or to cancel.
 - A scan, or the hashing of the audio, is in the modeline while it runs.
 
 ## Playlist
@@ -57,8 +58,9 @@ playlists and the commits of this one.
 - `:mv up`, `:mv down` and `:rm` act on the selected item. `:rm` doesn't ask:
   the commits still have the track.
 - Selecting a playlist or a commit shows its diff against the current one, and `enter`
-  checks it out. A queue that was not saved, and that `autosave` can't save, is only
-  discarded after the picker of `:co!` confirms it.
+  checks it out. When the queue has something that was not saved, it asks as `enter`
+  does in the library. A queue of no playlist is saved with `:branch <nome>`, which
+  `autosave` doesn't do.
 - `:log` goes to the commits, and `:diff <nome>` to the diff.
 
 Everything here follows the events of the daemon: what `ishell ctl` or another interface

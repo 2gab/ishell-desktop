@@ -37,7 +37,7 @@ use super::draw::look;
 use super::keymap::{self, Action, Found, Keymap, Move};
 use super::line::{CommandLine, History, Motion};
 use browse::Browse;
-use select::Then;
+use select::{Then, Unsaved};
 
 /// What this interface follows, when the daemon has it.
 const TOPICS: [Topic; 8] = [
@@ -68,6 +68,8 @@ enum Asked {
     Theme,
     /// `:co` or `:library play`, which may be refused for what was not saved.
     Risky(Call),
+    /// The save that comes before a risky call.
+    SaveBefore(Call),
     /// `:diff`, and of what.
     Diff(String),
     Log,
@@ -102,8 +104,8 @@ enum Purpose {
     Theme,
     /// Only a list to read.
     Read,
-    /// Sends the call, which discards what was not saved.
-    Discard(Call),
+    /// The call was refused for what was not saved: saves that first, or discards it.
+    Unsaved(Call, Vec<Unsaved>),
     /// What each entry does with what was chosen. The one that does nothing makes a new
     /// playlist.
     AddTo(Chosen, Vec<Option<Then>>),
@@ -126,6 +128,8 @@ pub struct App {
     filtering: Option<CommandLine>,
     /// What goes in the playlist that is being named in the line.
     for_branch: Option<Chosen>,
+    /// What comes after the queue is saved in the playlist that is being named.
+    after_branch: Option<Call>,
     browse: Browse,
     history: History,
     purpose: Purpose,
@@ -158,6 +162,7 @@ impl App {
             line: None,
             filtering: None,
             for_branch: None,
+            after_branch: None,
             browse: Browse::default(),
             history: History::default(),
             purpose: Purpose::Read,
@@ -438,6 +443,7 @@ impl App {
             Asked::Run
             | Asked::Theme
             | Asked::Risky(_)
+            | Asked::SaveBefore(_)
             | Asked::Diff(_)
             | Asked::Log
             | Asked::Relink => self.answer_run(asked, response),
@@ -461,6 +467,8 @@ impl App {
                         }
                     }
                     Asked::Relink => self.ask_missing(None, false, true),
+                    // Not forced: if the queue changed since, it asks again.
+                    Asked::SaveBefore(call) => self.call(call, false),
                     _ => {
                         if let Ok(list) = serde_json::from_value::<Folders>(output) {
                             self.show_folders(&list);
@@ -484,7 +492,7 @@ impl App {
                     && self.shell.picker.is_none()
                     && self.line.is_none()
                 {
-                    self.ask_to_discard(call, error.message);
+                    self.ask_to_save(call, error.message);
                 }
             }
         }
@@ -696,13 +704,14 @@ impl App {
                 let text = line.text().trim().to_owned();
                 self.line = None;
                 let chosen = self.for_branch.take();
+                let after = self.after_branch.take();
                 if !text.is_empty() {
                     self.history.add(&text);
-                    match chosen {
-                        // Another command may have been typed over it.
-                        Some(chosen) if text.starts_with("branch ") => {
-                            self.branch_with(chosen, text);
-                        }
+                    // Another command may have been typed over it.
+                    let is_branch = text.starts_with("branch ");
+                    match (chosen, after) {
+                        (Some(chosen), _) if is_branch => self.branch_with(chosen, text),
+                        (_, Some(call)) if is_branch => self.save_before(&text, call),
                         _ => self.run(&text),
                     }
                 }
@@ -720,6 +729,7 @@ impl App {
     fn close_line(&mut self) {
         self.line = None;
         self.for_branch = None;
+        self.after_branch = None;
     }
 
     fn key_in_picker(&mut self, key: KeyEvent) {
@@ -798,10 +808,7 @@ impl App {
                     self.preview = None;
                 }
             }
-            Purpose::Discard(call) => {
-                self.say(command);
-                self.call(call, true);
-            }
+            Purpose::Unsaved(call, ways) => self.settle_unsaved(call, ways[at], command),
             Purpose::AddTo(chosen, mut thens) => {
                 self.add_to(chosen, thens.swap_remove(at), command);
             }

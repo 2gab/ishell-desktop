@@ -825,6 +825,16 @@ fn a_playlist_is_not_lost_by_playing_from_the_library() {
     fixture.queue().checkout("foco", false).unwrap();
     assert_eq!(fixture.titles(), "a b c");
 
+    // Saved first, nothing is lost.
+    fixture.remove("c");
+    assert_eq!(fixture.play_tracks(&["c"], 0, false), DIRTY);
+    fixture.queue().write(None).unwrap();
+    assert_eq!(fixture.play_tracks(&["c"], 0, false), ": play c");
+    fixture.queue().checkout("foco", false).unwrap();
+    assert_eq!(fixture.titles(), "a b");
+    fixture.add(&["c"]);
+    fixture.queue().write(None).unwrap();
+
     // With the autosave there is nothing to ask.
     *fixture.autosave.lock().unwrap() = Some(60_000);
     fixture.remove("b");

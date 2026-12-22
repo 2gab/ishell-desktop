@@ -339,31 +339,108 @@ fn a_playlist_is_chosen_from_a_list() {
     assert_eq!(commands[1]["params"], json!({"line": "branch noite"}));
 }
 
+/// Both of what `enter` does that puts something in the place of the queue: a track of the
+/// library and a playlist. Answers with the call, already refused.
+fn refused(library: bool, reason: &str) -> (Bench, Value) {
+    let mut bench = if library {
+        Bench::at_tracks()
+    } else {
+        let mut bench = Bench::at("3");
+        bench.press(KeyCode::Tab);
+        bench.keys("j");
+        bench
+    };
+    bench.press(KeyCode::Enter);
+    let request = bench.serve().remove(0);
+    assert_eq!(request["params"]["args"]["force"], false);
+    assert_eq!(request["params"]["confirm"], Value::Null);
+    bench.refuse(&request, reason);
+    // Nothing else is sent until something is chosen.
+    assert!(bench.serve().is_empty());
+    (bench, request["params"].clone())
+}
+
+const DIRTY: &str = "E37: No write since last change (add ! to override)";
+const LOOSE: &str = "E37: fila não salva · :branch <nome> ou !";
+
 #[test]
-fn what_was_not_saved_is_only_lost_when_confirmed() {
-    let mut bench = Bench::at("3");
-    bench.press(KeyCode::Tab);
-    bench.keys("j");
-    let refused = "E37: fila não salva · :branch <nome> ou !";
-    for confirm in [false, true] {
+fn what_was_not_saved_can_be_saved_first() {
+    for library in [true, false] {
+        let (mut bench, call) = refused(library, DIRTY);
+        assert!(bench.screen().contains("= :w"));
         bench.press(KeyCode::Enter);
-        let request = bench.serve().remove(0);
-        bench.refuse(&request, refused);
-        assert!(bench.screen().contains("= :co! viagem"));
-        bench.press(if confirm {
-            KeyCode::Enter
-        } else {
-            KeyCode::Esc
-        });
-        if !confirm {
+        let write = bench.serve();
+        assert_eq!(write.len(), 1);
+        assert_eq!(write[0]["params"], json!({"line": "w"}));
+        // The same call, that still loses nothing: it is not forced.
+        let echo = json!({"echo": {"text": ": w", "level": "info"}});
+        bench.answer(&write[0], &echo);
+        assert_eq!(bench.command(), call);
+    }
+    // What could not be saved is not lost.
+    let (mut bench, _) = refused(true, DIRTY);
+    bench.press(KeyCode::Enter);
+    let write = bench.serve().remove(0);
+    bench.refuse(&write, "erro de banco de dados: cheio");
+    assert!(bench.serve().is_empty());
+    assert_eq!(bench.echo(), "erro de banco de dados: cheio");
+}
+
+#[test]
+fn what_was_not_saved_is_only_discarded_when_chosen() {
+    for (library, command) in [(true, ":library play!"), (false, ":co! viagem")] {
+        let (mut bench, mut call) = refused(library, DIRTY);
+        bench.press(KeyCode::Down);
+        assert!(bench.screen().contains(&format!("= {command}")));
+        bench.press(KeyCode::Enter);
+        call["args"]["force"] = true.into();
+        call["confirm"] = true.into();
+        assert_eq!(bench.command(), call);
+    }
+}
+
+#[test]
+fn cancelling_leaves_the_queue_as_it_was() {
+    for library in [true, false] {
+        for keys in [&[KeyCode::Esc][..], &[KeyCode::End, KeyCode::Enter]] {
+            let (mut bench, _) = refused(library, DIRTY);
+            for key in keys {
+                bench.press(*key);
+            }
+            assert!(!bench.screen().contains("descartar"));
             assert!(bench.serve().is_empty());
-            assert_eq!(bench.echo(), refused);
+            assert_eq!(bench.echo(), DIRTY);
         }
     }
-    let expected = json!({
-        "name": "co", "args": {"target": "viagem", "force": true}, "confirm": true,
-    });
-    assert_eq!(bench.command(), expected);
+}
+
+#[test]
+fn a_loose_queue_is_saved_in_a_new_playlist_first() {
+    let (mut bench, call) = refused(true, LOOSE);
+    assert!(bench.screen().contains("= :branch <nome>"));
+    bench.press(KeyCode::Enter);
+    bench.keys("noite");
+    bench.press(KeyCode::Enter);
+    let branch = bench.serve();
+    assert_eq!(branch.len(), 1);
+    assert_eq!(branch[0]["params"], json!({"line": "branch noite"}));
+    let echo = json!({"echo": {"text": ": branch noite", "level": "info"}});
+    bench.answer(&branch[0], &echo);
+    assert_eq!(bench.command(), call);
+    // Without a name, nothing goes on, not even with a later branch.
+    let (mut bench, _) = refused(true, LOOSE);
+    bench.press(KeyCode::Enter);
+    bench.press(KeyCode::Esc);
+    bench.run("branch noite");
+    let branch = bench.serve().remove(0);
+    bench.answer(&branch, &echo);
+    assert!(bench.serve().is_empty());
+}
+
+#[test]
+fn the_picker_of_what_was_not_saved() {
+    let (mut bench, _) = refused(true, DIRTY);
+    insta::assert_snapshot!("unsaved_90", bench.rows(90, 24).join("\n"));
 }
 
 #[test]
