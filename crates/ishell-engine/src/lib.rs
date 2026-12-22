@@ -7,6 +7,7 @@
 //! Only `ishelld` uses this crate: it is the only process that opens the database.
 
 pub mod config;
+pub mod jobs;
 pub mod library;
 pub mod player;
 
@@ -21,6 +22,9 @@ pub enum News {
     Config(ConfigState),
     Echo(Echo),
 }
+
+/// Who hears the news.
+pub type Listener = dyn Fn(News) + Send + Sync;
 
 #[cfg(test)]
 mod tests {

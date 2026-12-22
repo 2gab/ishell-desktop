@@ -4,8 +4,10 @@
 //! The folders of the library and what is in them.
 //!
 //! The index is the database of `ishell-core`. Here is what fills it: one scan at a
-//! time, in a thread of its own, as a job that everyone can follow and stop.
+//! time, in a thread of its own, as a job that everyone can follow and stop. When there is
+//! no scan, another thread reads the files whose audio hash is missing.
 
+mod details;
 mod error;
 pub mod rules;
 mod scan;
@@ -27,16 +29,18 @@ use std::time::Duration;
 use ishell_core::library::{
     Library as Index, LibraryError, SourceDescriptor, SourceKind, SourceRow, TrackRow,
 };
-use ishell_proto::event::{Echo, Job, JobState, JobsState, Level, LibraryState};
+use ishell_proto::event::{Echo, Job, JobState, Level, LibraryState};
 use ishell_proto::library::{Album, Artist, Counts, Folder, Listing, Page, Track};
 
-use crate::News;
+use crate::jobs::{JobList, Owner};
+use crate::{Listener, News};
 pub use error::Error;
 use rules::Overlap;
 use scan::{Reader, Summary};
 use watch::Watch;
 
-type Listener = dyn Fn(News) + Send + Sync;
+/// How many files are read before what was found is written: what stopping can waste.
+const DETAILS_BATCH: usize = 16;
 
 /// What an echo ends with when tracks that were missing are found.
 const BACK: &str = " · há faixas de volta às playlists";
@@ -58,7 +62,11 @@ pub struct Library {
 struct Shared {
     index: Index,
     read: Box<Reader>,
-    news: Box<Listener>,
+    /// `None` leaves the audio hash out.
+    details: Option<Box<details::Reader>>,
+    news: Arc<Listener>,
+    /// What everyone sees of the jobs, along with those of the queue.
+    list: Arc<JobList>,
     /// Held while the list of folders changes, so that no scan starts meanwhile.
     jobs: Mutex<Jobs>,
     jobs_changed: Condvar,
@@ -71,12 +79,28 @@ struct Shared {
 
 #[derive(Default)]
 struct Jobs {
-    last_number: u32,
     running: Option<Scan>,
     /// What was asked for during a scan, all in one.
     waiting: Option<Scan>,
+    /// A scan ended since the last time the details were read.
+    details_wanted: bool,
+    details: Option<Details>,
     stopping: bool,
-    stopped: bool,
+    /// How many of the threads that work are still there.
+    working: usize,
+}
+
+impl Jobs {
+    fn scanning(&self) -> bool {
+        self.running.is_some() || self.waiting.is_some()
+    }
+}
+
+/// The job that reads what is missing in [`FileDetails`](ishell_core::library::FileDetails).
+struct Details {
+    number: u32,
+    percent: u8,
+    cancelled: bool,
 }
 
 struct Scan {
@@ -106,8 +130,9 @@ impl Library {
         home: Option<PathBuf>,
         news: impl Fn(News) + Send + Sync + 'static,
     ) -> Result<Self, Error> {
-        let read = Box::new(tags::read);
-        Self::open_with(database, home, watch::QUIET, read, Box::new(news))
+        let (read, details) = (Box::new(tags::read), Box::new(details::read));
+        let news = Arc::new(news);
+        Self::open_with(database, home, watch::QUIET, read, Some(details), news)
     }
 
     fn open_with(
@@ -115,7 +140,8 @@ impl Library {
         home: Option<PathBuf>,
         quiet: Duration,
         read: Box<Reader>,
-        news: Box<Listener>,
+        details: Option<Box<details::Reader>>,
+        news: Arc<Listener>,
     ) -> Result<Self, Error> {
         let database = database
             .to_str()
@@ -127,6 +153,8 @@ impl Library {
         let shared = Arc::new(Shared {
             index: Index::open(database)?,
             read,
+            details,
+            list: Arc::new(JobList::new(Arc::clone(&news))),
             news,
             jobs: Mutex::default(),
             jobs_changed: Condvar::new(),
@@ -145,9 +173,28 @@ impl Library {
                 }
             });
         })?;
-        let worker = Arc::clone(&shared);
-        spawn("scan", move || worker.work())?;
-        Ok(Self { shared, home })
+        let library = Self { shared, home };
+        library.start("scan", Shared::work)?;
+        if library.shared.details.is_some() {
+            library.start("audio-hash", Shared::work_on_details)?;
+        }
+        Ok(library)
+    }
+
+    fn start(&self, name: &str, work: fn(&Shared)) -> Result<(), Error> {
+        let worker = Arc::clone(&self.shared);
+        self.shared.jobs().working += 1;
+        spawn(name, move || {
+            work(&worker);
+            worker.jobs().working -= 1;
+            worker.jobs_changed.notify_all();
+        })
+        .inspect_err(|_| self.shared.jobs().working -= 1)
+    }
+
+    /// The list that has the jobs of the library, for whoever has others.
+    pub fn jobs(&self) -> Arc<JobList> {
+        Arc::clone(&self.shared.list)
     }
 
     /// Looks for new, changed and deleted files. `asked` is whether someone wants to
@@ -235,16 +282,23 @@ impl Library {
             self.shared.tell_jobs(&jobs);
             return Ok(());
         }
+        if let Some(details) = jobs.details.as_mut().filter(|job| job.number == number) {
+            details.cancelled = true;
+            return Ok(());
+        }
+        if self.shared.list.has(number) {
+            return Err(Error::NotKillable(number));
+        }
         Err(Error::UnknownJob(number))
     }
 
-    /// Whether there is a scan running or about to.
+    /// Whether there is a job running or about to.
     pub fn is_busy(&self) -> bool {
         let jobs = self.shared.jobs();
-        jobs.running.is_some() || jobs.waiting.is_some()
+        jobs.scanning() || jobs.details.is_some() || jobs.details_wanted
     }
 
-    /// Stops the scan and waits for it, up to `patience`. No other starts.
+    /// Stops the jobs and waits for them, up to `patience`. No other starts.
     pub fn stop(&self, patience: Duration) {
         let mut jobs = self.shared.jobs();
         jobs.stopping = true;
@@ -252,7 +306,7 @@ impl Library {
         let waited = self
             .shared
             .jobs_changed
-            .wait_timeout_while(jobs, patience, |jobs| !jobs.stopped);
+            .wait_timeout_while(jobs, patience, |jobs| jobs.working > 0);
         drop(waited);
     }
 
@@ -423,9 +477,13 @@ impl Shared {
     /// With the lock held, so that nobody sees them out of order.
     fn tell_jobs(&self, jobs: &Jobs) {
         let running = jobs.running.iter().map(|scan| scan.job(JobState::Run));
+        self.show_scans(running, jobs);
+    }
+
+    fn show_scans(&self, current: impl Iterator<Item = Job>, jobs: &Jobs) {
         let waiting = jobs.waiting.iter().map(|scan| scan.job(JobState::Wait));
-        let jobs = running.chain(waiting).collect();
-        (self.news)(News::Jobs(JobsState { jobs }));
+        self.list
+            .show(Owner::Scan, current.chain(waiting).collect());
     }
 
     fn echo(&self, text: String, level: Level) {
@@ -453,9 +511,8 @@ impl Shared {
             waiting.asked |= asked;
             return;
         }
-        jobs.last_number += 1;
         jobs.waiting = Some(Scan {
-            number: jobs.last_number,
+            number: self.list.next_number(),
             asked,
             percent: None,
             cancelled: false,
@@ -477,8 +534,6 @@ impl Shared {
                     .wait_while(jobs, |jobs| jobs.waiting.is_none() && !jobs.stopping)
                     .unwrap_or_else(PoisonError::into_inner);
                 if jobs.stopping {
-                    jobs.stopped = true;
-                    self.jobs_changed.notify_all();
                     return;
                 }
                 jobs.running = jobs.waiting.take();
@@ -512,12 +567,11 @@ impl Shared {
             if matches!(result, Ok(Some(_)))
                 && let Some(scan) = &ended
             {
-                let waiting = jobs.waiting.iter().map(|scan| scan.job(JobState::Wait));
-                let done = std::iter::once(scan.job(JobState::Done));
-                let jobs = done.chain(waiting).collect();
-                (self.news)(News::Jobs(JobsState { jobs }));
+                self.show_scans(std::iter::once(scan.job(JobState::Done)), &jobs);
             }
             self.tell_jobs(&jobs);
+            jobs.details_wanted = self.details.is_some();
+            self.jobs_changed.notify_all();
             (ended.is_some_and(|scan| scan.asked), jobs.stopping)
         };
         match result {
@@ -542,6 +596,113 @@ impl Shared {
                 tracing::error!(%error, "the scan failed");
                 self.echo(format!("scan: {}", Error::from(error)), Level::Error);
             }
+        }
+    }
+}
+
+/// The audio hash.
+impl Shared {
+    /// Its thread. A scan comes first: it may change which files there are.
+    fn work_on_details(&self) {
+        loop {
+            {
+                let mut jobs = self
+                    .jobs_changed
+                    .wait_while(self.jobs(), |jobs| {
+                        !jobs.stopping && (!jobs.details_wanted || jobs.scanning())
+                    })
+                    .unwrap_or_else(PoisonError::into_inner);
+                if jobs.stopping {
+                    return;
+                }
+                jobs.details_wanted = false;
+                // Busy from here on, even before it is known if there is something to do.
+                jobs.details = Some(Details {
+                    number: 0,
+                    percent: 0,
+                    cancelled: false,
+                });
+            }
+            let result = catch_unwind(AssertUnwindSafe(|| self.read_details()));
+            match result {
+                Ok(Ok(())) => {}
+                // Nothing depends on this, and it is tried again after the next scan.
+                Ok(Err(error)) => tracing::error!(%error, "could not keep the audio hashes"),
+                Err(_) => tracing::error!("the job of the audio hash failed"),
+            }
+            let mut jobs = self.jobs();
+            jobs.details = None;
+            self.list.show(Owner::Details, Vec::new());
+        }
+    }
+
+    /// Reads the files one at a time, with no lock held. What was read stays when it is
+    /// stopped, and the next time goes on from there.
+    fn read_details(&self) -> Result<(), LibraryError> {
+        let Some(read) = &self.details else {
+            return Ok(());
+        };
+        let mut pending = Vec::new();
+        for folder in self.folders()? {
+            let files = self.index.files_needing_details(&folder.id, u32::MAX)?;
+            pending.push((folder.id, files));
+        }
+        let total: usize = pending.iter().map(|(_, files)| files.len()).sum();
+        if total == 0 {
+            return Ok(());
+        }
+        if let Some(details) = &mut self.jobs().details {
+            details.number = self.list.next_number();
+        }
+        self.details_progress(0);
+        let cancelled = || {
+            let jobs = self.jobs();
+            let killed = jobs.details.as_ref().is_some_and(|job| job.cancelled);
+            jobs.stopping || killed || jobs.scanning()
+        };
+        let (mut done, mut hashed) = (0, 0);
+        for (folder, files) in pending {
+            for batch in files.chunks(DETAILS_BATCH) {
+                let mut found = Vec::new();
+                for file in batch {
+                    if cancelled() {
+                        break;
+                    }
+                    found.extend(read(file, &cancelled));
+                    done += 1;
+                    self.details_progress((done * 100 / total) as u8);
+                }
+                hashed += found
+                    .iter()
+                    .filter(|file| file.audio_hash.is_some())
+                    .count();
+                if !found.is_empty() && self.index.add_file_details(&folder, found)? > 0 {
+                    // As a scan would.
+                    self.forget_tracks();
+                    self.tell_library()?;
+                }
+                if cancelled() {
+                    tracing::info!(done, total, hashed, "the audio hash stopped");
+                    return Ok(());
+                }
+            }
+        }
+        tracing::info!(total, hashed, "the audio hash ended");
+        Ok(())
+    }
+
+    fn details_progress(&self, percent: u8) {
+        let mut jobs = self.jobs();
+        if let Some(details) = &mut jobs.details {
+            details.percent = percent;
+            let job = Job {
+                number: details.number,
+                kind: "audio hash".to_owned(),
+                state: JobState::Run,
+                percent: Some(percent),
+                killable: true,
+            };
+            self.list.show(Owner::Details, vec![job]);
         }
     }
 }

@@ -64,6 +64,13 @@ ishell ctl run ':library rm 1'
   returns, or comes in with another name, they are linked to it again when it is certainly
   the same track. When more than one could be, none is chosen, and the echo ends with
   `· 1 em dúvida, :relink`.
+- **The audio hash** (`ishell-audiohash`, prefix `a1`) comes after the scan, in a thread of
+  its own, because it takes reading each file whole. It is the job `audio hash`: one file at
+  a time, first the ones that the queue and the playlists need, and only the new and the
+  changed ones. A scan or `:kill` stops it, and after the next scan it goes on from where it
+  was. The hash is of the audio alone, so a file with another name and other tags is still
+  the same track. A file that has none (a format the core doesn't know, a damaged file)
+  stays without it, and nothing is said.
 - **A disk that is out**: a folder that is missing, or empty when it had music, stays as it
   was, and `:library ls` shows it as `fora do ar`.
 - **Limits**: network folders may not tell about changes, and inotify has a maximum of

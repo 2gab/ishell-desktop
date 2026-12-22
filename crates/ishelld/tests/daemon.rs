@@ -553,8 +553,9 @@ fn one_client_adds_a_folder_and_another_follows_the_scan() {
         "number": 1, "kind": "scan", "state": "run", "percent": 50, "killable": true,
     });
     assert!(jobs.contains(&&running), "{jobs:?}");
-    assert_eq!(jobs[jobs.len() - 2]["state"], "done");
-    assert_eq!(*jobs[jobs.len() - 1], Value::Null);
+    // The audio hash may have started before the echo.
+    let done = jobs.iter().position(|job| job["state"] == "done").unwrap();
+    assert_eq!(*jobs[done + 1], Value::Null);
     let changed =
         |event: &Value| event["method"] == "event/library" && event["params"]["tracks"] == json!(2);
     assert!(events.iter().any(changed));
