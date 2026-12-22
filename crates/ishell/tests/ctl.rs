@@ -432,3 +432,70 @@ fn a_queue_becomes_a_playlist() {
         "▶ 1  {song}  indisponível\n  2  {song}  indisponível"
     )));
 }
+
+#[test]
+fn the_history_is_shown_and_cleared() {
+    let home = Home::new();
+    let shown = |args: &[&str]| {
+        let output = home.run(args);
+        assert!(output.status.success(), "{args:?}: {output:?}");
+        text(&output.stdout).trim_end().to_owned()
+    };
+    assert_eq!(shown(&["history"]), "plays  0");
+    let music = home.directory.path().join("music");
+    fs::create_dir(&music).unwrap();
+    let audio = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../ishell-engine/tests/audio/tone.opus"
+    );
+    fs::copy(audio, music.join("a.opus")).unwrap();
+    let mut follow = Follow::start(&home, &[]);
+    shown(&["run", ":library add ~/music"]);
+    while follow.line() != "echo  ok     : scan +1 ~0 -0\n" {}
+    let id = home.json(&["library"])["recent"][0]["recording_id"].take();
+    let id = id.as_str().unwrap();
+    shown(&["queue", "add", id]);
+
+    // One second is too short to count.
+    let mut follow = Follow::start(&home, &["history"]);
+    shown(&["run", ":play"]);
+    let line = follow.line();
+    // The history has the artist of the album, and the queue the one of the track.
+    let played = "history  0 plays · Farol — Maré Cheia  0:0";
+    assert!(line.starts_with(played), "{line}");
+    assert!(line.ends_with("  até o fim · não conta\n"), "{line}");
+    let song = "Farol — Lia Prado";
+    let current = format!("plays  0\natual  {song}  plays 0 · nunca");
+    assert_eq!(shown(&["history"]), current);
+
+    // As a daemon that died leaves it.
+    shown(&["shutdown"]);
+    let file = home
+        .directory
+        .path()
+        .join("state/ishell/play-checkpoint.txt");
+    let checkpoint = format!(
+        "version=1\nrecording_id={id}\nstarted_at=1798000000000\n\
+         ended_at=1798000100000\nplayed_ms=100000\ntrack_ms=200000\n"
+    );
+    fs::write(file, checkpoint).unwrap();
+    let history = shown(&["history"]);
+    let current = format!("plays  1\natual  {song}  plays 1 · last ");
+    assert!(history.starts_with(&current), "{history}");
+    let recent = format!("\n\núltimas tocadas\n  {id}  Farol — Maré Cheia  ");
+    assert!(history.contains(&recent), "{history}");
+    assert!(shown(&["history", "track", id]).starts_with("plays 1 · last "));
+    let json = home.json(&["history"]);
+    assert_eq!(
+        (&json["plays"], &json["current"]["plays"]["plays"]),
+        (&json!(1), &json!(1))
+    );
+
+    let output = home.run(&["history", "clear"]);
+    assert_eq!(output.status.code(), Some(1));
+    let refused = "confirme para apagar o histórico\nno ishell ctl, a confirmação é --confirm\n";
+    assert_eq!(text(&output.stderr), refused);
+    let cleared = shown(&["history", "clear", "--confirm"]);
+    assert_eq!(cleared, "histórico apagado, 2 plays");
+    assert_eq!(shown(&["history", "track", id]), "plays 0 · nunca");
+}
