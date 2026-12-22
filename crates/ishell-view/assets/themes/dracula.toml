@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: 2026 Gabriel da Silva
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Dracula (dracula/dracula-theme, MIT, (c) Zeno Rocha / Dracula Theme).
+bg = "#282a36"
+panel = "#21222c"
+border = "#44475a"
+surface = "#343746"
+fg = "#f8f8f2"
+dim = "#a4aac6"
+faint = "#6272a4"
+accent = "#bd93f9"
+accent2 = "#8be9fd"
+deep = "#6272a4"
+deep_dark = "#44475a"
+selection = "#f1fa8c"
+selection_text = "#282a36"
+warn = "#ffb86c"
+ok = "#50fa7b"
+err = "#ff5555"

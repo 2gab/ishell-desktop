@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: 2026 Gabriel da Silva
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# The default theme.
+bg = "#0a0f14"
+panel = "#0f1419"
+border = "#26323c"
+surface = "#1a2229"
+fg = "#d6e4ea"
+dim = "#8a9ba6"
+faint = "#5c6b75"
+accent = "#2dd4bf"
+accent2 = "#22d3ee"
+deep = "#1e8a9a"
+deep_dark = "#18505a"
+selection = "#f5c26b"
+selection_text = "#0f1419"
+warn = "#fb923c"
+ok = "#86efac"
+err = "#fb7185"

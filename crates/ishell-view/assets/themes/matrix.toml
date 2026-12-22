@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: 2026 Gabriel da Silva
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Inspired by iruzo/matrix-nvim (MIT): #00ff41, #008f11 and #003b00 are from there.
+bg = "#020702"
+panel = "#061206"
+border = "#0f2a12"
+surface = "#0a1d0c"
+fg = "#b6f5c0"
+dim = "#5fbf6f"
+faint = "#2f6b38"
+accent = "#00ff41"
+accent2 = "#22b14c"
+deep = "#008f11"
+deep_dark = "#003b00"
+selection = "#b6f5c0"
+selection_text = "#020702"
+warn = "#ff9f1c"
+ok = "#00ff41"
+err = "#ff3b3b"

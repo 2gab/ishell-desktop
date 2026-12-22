@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 Gabriel da Silva
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Gruvbox dark, with the hard background (morhetz/gruvbox, MIT/X11). `err` is
+# bright_red (#fb4934), lightened until it reads on the bars.
+bg = "#1d2021"
+panel = "#282828"
+border = "#504945"
+surface = "#3c3836"
+fg = "#ebdbb2"
+dim = "#a89984"
+faint = "#7c6f64"
+accent = "#fe8019"
+accent2 = "#fabd2f"
+deep = "#b8bb26"
+deep_dark = "#79740e"
+selection = "#8ec07c"
+selection_text = "#1d2021"
+warn = "#fabd2f"
+ok = "#b8bb26"
+err = "#fb513d"

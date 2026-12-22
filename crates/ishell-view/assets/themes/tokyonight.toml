@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 Gabriel da Silva
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Tokyo Night, night style (folke/tokyonight.nvim, Apache-2.0). `faint` is `dark5`:
+# `comment` (#565f89) has too little contrast.
+bg = "#16161e"
+panel = "#1a1b26"
+border = "#414868"
+surface = "#292e42"
+fg = "#c0caf5"
+dim = "#a9b1d6"
+faint = "#737aa2"
+accent = "#7aa2f7"
+accent2 = "#bb9af7"
+deep = "#9ece6a"
+deep_dark = "#394b70"
+selection = "#e0af68"
+selection_text = "#16161e"
+warn = "#ff9e64"
+ok = "#9ece6a"
+err = "#f7768e"

@@ -460,6 +460,11 @@ dependencies = [
 [[package]]
 name = "ishell-view"
 version = "0.1.0"
+dependencies = [
+ "ishell-proto",
+ "serde",
+ "toml",
+]
 
 [[package]]
 name = "ishelld"

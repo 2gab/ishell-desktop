@@ -4,3 +4,5 @@
 //! Layout and content of the panes, as lines of text with theme tokens.
 //!
 //! Must not depend on ratatui: the TUI and ae use different versions of it.
+
+pub mod theme;

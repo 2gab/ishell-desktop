@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 Gabriel da Silva
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# The veridis-quo palette of 2gab-themes (2gab, GPL-3.0-or-later). `faint` and `err`
+# are lightened until they read.
+bg = "#0f0c11"
+panel = "#1c1620"
+border = "#2c2534"
+surface = "#17121b"
+fg = "#d9cbbb"
+dim = "#a3907c"
+faint = "#6b5c4b"
+accent = "#c99a2e"
+accent2 = "#8ca3c7"
+deep = "#8a6b24"
+deep_dark = "#4a3a1a"
+selection = "#3d3454"
+selection_text = "#d9cbbb"
+warn = "#e2591a"
+ok = "#9fbe84"
+err = "#cc5b70"
