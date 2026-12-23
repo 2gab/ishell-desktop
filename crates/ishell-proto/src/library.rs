@@ -172,6 +172,9 @@ pub struct Track {
     /// In kbit/s.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bitrate: Option<u32>,
+    /// In Hz.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sample_rate: Option<u32>,
     /// When it entered the library, in Unix milliseconds.
     pub added_at_ms: u64,
 }

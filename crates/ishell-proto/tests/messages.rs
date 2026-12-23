@@ -80,6 +80,7 @@ fn player() -> PlayerState {
         position_ms: 80_000,
         at_ms: 1_798_000_000_000,
         item: Some(item(Some("r1"))),
+        next: Some(item(Some("r2"))),
         volume: 70,
         repeat: Repeat::All,
         shuffle: false,
@@ -351,6 +352,7 @@ fn the_library_methods_survive_a_round_trip() {
         duration_ms: Some(215_000),
         codec: Some("flac".into()),
         bitrate: None,
+        sample_rate: Some(44_100),
         added_at_ms: 1_798_000_000_000,
     };
     let tracks = Listing {
@@ -562,6 +564,7 @@ fn every_topic_has_an_event_that_survives_a_round_trip() {
 fn an_event_is_flat() {
     let state = PlayerState {
         item: None,
+        next: None,
         ..player()
     };
     let line = Message::Notification(Event::Player(Rev { rev: 42, state }).to_notification());

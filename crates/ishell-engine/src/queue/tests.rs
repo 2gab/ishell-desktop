@@ -385,6 +385,47 @@ fn a_shuffle_plays_everything_once_and_leaves_the_queue_as_it_is() {
 }
 
 #[test]
+fn the_player_says_what_comes_next() {
+    let mut fixture = Fixture::with(&["a", "b", "c"]);
+    // Whoever hears it gets the track and the one after it together.
+    let next = |fixture: &Fixture| {
+        // The queue only leaves what is next with the player: this waits for it.
+        fixture.player.take_ended().unwrap();
+        let news = fixture.news.lock().unwrap();
+        let mut states = news.iter().rev().filter_map(|news| match news {
+            News::Player(state) => Some(state.clone()),
+            _ => None,
+        });
+        let state = states.next()?;
+        state.next.map(|item| item.title)
+    };
+    assert_eq!(next(&fixture), None);
+    fixture.play("b");
+    assert_eq!(next(&fixture).as_deref(), Some("c"));
+    for news in fixture.news.lock().unwrap().iter() {
+        if let News::Player(state) = news
+            && state.item.is_some()
+        {
+            assert_eq!(state.next.as_ref().unwrap().title, "c");
+        }
+    }
+    fixture.remove("c");
+    assert_eq!(next(&fixture), None);
+    fixture.queue().cycle_repeat().unwrap();
+    assert_eq!(next(&fixture).as_deref(), Some("a"));
+    fixture.queue().cycle_repeat().unwrap();
+    assert_eq!(next(&fixture).as_deref(), Some("b"));
+    fixture.queue().cycle_repeat().unwrap();
+    assert_eq!(next(&fixture), None);
+    // Shuffled, the current one is the first.
+    fixture.queue().toggle_shuffle().unwrap();
+    assert_eq!(next(&fixture).as_deref(), Some("a"));
+
+    fixture.restart();
+    fixture.wait("the last track", |fixture| next(fixture).is_some());
+}
+
+#[test]
 fn a_restart_keeps_everything_and_plays_nothing() {
     let mut fixture = Fixture::with(&["a", "b"]);
     fixture.play("b");

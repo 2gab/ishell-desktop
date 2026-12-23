@@ -169,6 +169,10 @@ pub struct PlayerState {
     /// The current track. Without one, nothing is loaded.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub item: Option<QueueItem>,
+    /// What plays when the current track ends, with what repeats and what is shuffled.
+    /// Missing at the end of the queue.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub next: Option<QueueItem>,
     /// 0 to 100. The volume of ishell, not of the system.
     pub volume: u8,
     pub repeat: Repeat,

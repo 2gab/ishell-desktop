@@ -578,6 +578,7 @@ fn track(row: &TrackRow) -> Track {
         duration_ms: row.duration_ms.map(unsigned),
         codec: row.codec.clone(),
         bitrate: row.bitrate.and_then(|rate| u32::try_from(rate / 1000).ok()),
+        sample_rate: row.sample_rate.and_then(|rate| u32::try_from(rate).ok()),
         added_at_ms: unsigned(row.added_at),
     }
 }
