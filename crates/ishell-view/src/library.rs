@@ -109,8 +109,6 @@ pub struct Library {
     filter: String,
     /// The keys act on what was found, and not on the open list.
     in_found: bool,
-    /// The current track of the player, with the artist and the album it is under.
-    pub current: Option<Track>,
     /// Of the track in the preview, by its id.
     pub plays: Option<(String, TrackPlays)>,
 }
@@ -519,7 +517,7 @@ impl Library {
     }
 
     fn list<'a>(&'a self, level: Level, highlight: Highlight, stage: &'a Stage) -> Block<'a> {
-        let current = self.current.as_ref();
+        let current = stage.current;
         let playing = |same: bool, row: Row| {
             if same {
                 row.mark(stage.look.glyphs.bullet(), Token::Dim)
@@ -757,6 +755,7 @@ mod tests {
     fn draw(library: &Library, columns: usize, area: Area) -> Vec<String> {
         let stage = Stage {
             look: &LOOK,
+            current: None,
             player: None,
             now_ms: 0,
             scanning: false,

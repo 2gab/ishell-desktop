@@ -1,0 +1,90 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.snapshot(width, height)"
+---
+| 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config   🔊 72% |
+|                                                                                          |
+|                                                                                          |
+| ┌─ ● now playing ──────────────────┐                                                     |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                                     |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                     Farol Aceso                     |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │           Vela Norte · Costa Clara · 2019           |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │              flac 912k 44.1k · plays 9              |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                                     |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │ ┌─────────────────────────────────────────────────┐ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │ │ 1:00 ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 2:42 │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │ └─────────────────────────────────────────────────┘ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │ ┌────────────┐ ┌───────────────────┐ ┌────────────┐ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │ │     ⏮      │ │         ▶         │ │     ⏭      │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │ └────────────┘ └───────────────────┘ └────────────┘ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │ ┌─────────────────────────────────────────────────┐ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │ │ next Sal                         · ⇄ on · ↻ all │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │ └─────────────────────────────────────────────────┘ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                                     |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                                     |
+| └────────────────────────── 1 / 3 ─┘                                                     |
+|                                                                                          |
+| ana ▶ PLAYER ▶ ⎇ maré* ▶                                             ◀ ● ishelld · local |
+| : 2    s shuffle · r repeat · p anterior · n próxima · espaço toca · : comando · ? ajuda |
+
+abaccccadedeeeeeedabaccccccccaabacccccccaabaccccccaabacccccccaabacccccaabaccccccaaacfaccca
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ghhgigiiigiiiiiiighhhhhhhhhhhhhhhhhhhggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ghjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjhggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ghjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjhgggggggggjjjjjjjjjjjjllllljllllljjjjjjjjjjjjggggggggg
+ghjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjhgggggggggjjmmmmjmmmmmjnjmmmmmjmmmmmjnjoooojjggggggggg
+ghjkkkkkkkkkkkkkkkkppkkkkkkkkkkkkkkjhgggggggggjjjjjoooojoooojooooojojooooojojjjjjggggggggg
+ghjkkkkkkkkkkkkppppppppppkkkkkkkkkkjhggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ghjkkkkkkkkkkkkppppppppppkkkkkkkkkkjhgqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqg
+ghjkkkkkkkkkkppppppppppppppkkkkkkkkjhgqjmmmmjrrrrrrrrrrrrrrsssssssssssssssssssssssjoooojqg
+ghjkkkkkkkkkkkkppppppppppkkkkkkkkkkjhgqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqg
+ghjkkkkkkkkkkkkppppppppppkkkkkkkkkkjhgqqqqqqqqqqqqqqghhhhhhhhhhhhhhhhhhhhhgqqqqqqqqqqqqqqg
+ghjttuuttttttttuuttttttttuuttttttttjhgqjjjjjmjjjjjjqghvvvvvvvvvwvvvvvvvvvhgqjjjjjmjjjjjjqg
+ghjuuttttttttuuttttttttuuttttttttuujhgqqqqqqqqqqqqqqghhhhhhhhhhhhhhhhhhhhhgqqqqqqqqqqqqqqg
+ghjttttttttuuttttttttuuttttttttuuttjhgqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqg
+ghjttttttuuttttttttuuttttttttuuttttjhgqjoooojmmmjjjjjjjjjjjjjjjjjjjjjjjjjnjojxxjnjojxxxjqg
+ghjttttuuttttttttuuttttttttuuttttttjhgqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqg
+ghjttuuttttttttuuttttttttuuttttttttjhggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ghjuuttttttttuuttttttttuuttttttttuujhggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhgygygyghhggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+zAAAzBdeeeeeedCDEDFFFFGDHaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaHDIDJJJJJJJDJDJJJJJD
+acacaaaacacccccccacacaccccccacacaccccccccacacacccccccacaccccccaccccacacacccccccacacaccccca
+
+a — on #22232d
+b #bd93f9 on #22232d
+c #a4aac6 on #22232d
+d — on #bd93f9
+e #282a36 on #bd93f9 bold
+f — on Reset
+g — on #282a36
+h #bd93f9 on #282a36
+i #6272a4 on #282a36
+j — on #22242e
+k #2b1f4a on #2b1f4a
+l #bd93f9 on #22242e bold
+m #f8f8f2 on #22242e
+n #6272a4 on #22242e
+o #a4aac6 on #22242e
+p #f5a35c on #f5a35c
+q #44475a on #282a36
+r #bd93f9 on #22242e
+s #343746 on #22242e
+t #103a5c on #103a5c
+u #3fa7d6 on #3fa7d6
+v — on #413a57
+w #bd93f9 on #413a57
+x #50fa7b on #22242e
+y #a4aac6 on #282a36
+z — on #44475a
+A #f8f8f2 on #44475a
+B #44475a on #bd93f9
+C #bd93f9 on #343746
+D — on #343746
+E #6272a4 on #343746
+F #50fa7b on #343746 italic
+G #ffb86c on #343746
+H #343746 on #22232d
+I #50fa7b on #343746
+J #f8f8f2 on #343746

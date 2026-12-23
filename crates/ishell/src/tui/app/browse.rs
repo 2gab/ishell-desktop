@@ -11,8 +11,8 @@ use ishell_proto::library::{
     AlbumsParams, ArtistsParams, Listing, Page, SearchParams, TrackParams, TracksParams,
 };
 use ishell_proto::method::{
-    Empty, HistoryTrack, LibraryAlbums, LibraryArtists, LibraryFolders, LibrarySearch,
-    LibraryTrack, LibraryTracks, PlaylistDiff, PlaylistList, PlaylistLog,
+    Empty, HistoryTrack, LibraryAlbums, LibraryArtists, LibraryCover, LibraryFolders,
+    LibrarySearch, LibraryTrack, LibraryTracks, PlaylistDiff, PlaylistList, PlaylistLog,
 };
 use ishell_proto::playlist::{Diff, DiffParams};
 use ishell_view::bars::Connection;
@@ -72,6 +72,7 @@ pub(super) struct Browse {
     folders_again: bool,
     /// For which track, playlist or commit each was asked.
     current: Option<String>,
+    current_plays: Option<String>,
     plays: Option<String>,
     diff: Option<String>,
     /// A playlist or a commit to select when the lists come.
@@ -93,7 +94,6 @@ impl App {
         }
         match self.shell.modeline.mode {
             Mode::Library => {
-                self.browse.current = None;
                 if self.is_waiting(&Asked::Folders) {
                     self.browse.folders_again = true;
                 } else {
@@ -111,6 +111,14 @@ impl App {
 
     pub(super) fn history_changed(&mut self) {
         self.browse.plays = None;
+        self.browse.current_plays = None;
+    }
+
+    /// The tags of the current track, or its cover, may be others. What is known stays until
+    /// the answer comes.
+    pub(super) fn forget_current(&mut self) {
+        self.browse.current = None;
+        self.browse.current_plays = None;
     }
 
     /// What was asked of a daemon that is gone.
@@ -123,19 +131,9 @@ impl App {
         if self.shell.modeline.connection != Connection::Connected {
             return;
         }
+        self.follow_current();
         match self.shell.modeline.mode {
             Mode::Library => {
-                let item = self.player.item.as_ref();
-                let current = item.and_then(|item| item.recording_id.clone());
-                if current.is_none() {
-                    self.shell.library.current = None;
-                }
-                if current != self.browse.current {
-                    self.browse.current.clone_from(&current);
-                    if let Some(recording_id) = current {
-                        self.ask::<LibraryTrack>(Asked::Current, &TrackParams { recording_id });
-                    }
-                }
                 let track = self.shell.library.track();
                 let track = track.map(|track| track.recording_id.clone());
                 if track.is_some() && track != self.browse.plays {
@@ -155,6 +153,33 @@ impl App {
                 }
             }
             _ => {}
+        }
+    }
+
+    /// Once for each track, whatever the mode: the next one that shows it has it ready. While
+    /// an answer about it is coming, what changed waits.
+    fn follow_current(&mut self) {
+        let item = self.player.item.as_ref();
+        let current = item.and_then(|item| item.recording_id.clone());
+        let Some(id) = current else {
+            self.browse.current = None;
+            self.browse.current_plays = None;
+            return;
+        };
+        let params = || TrackParams {
+            recording_id: id.clone(),
+        };
+        let (track, cover) = (Asked::Current(id.clone()), Asked::CurrentCover(id.clone()));
+        let waiting = self.is_waiting(&track) || self.is_waiting(&cover);
+        if self.browse.current.as_ref() != Some(&id) && !waiting {
+            self.browse.current = Some(id.clone());
+            self.ask::<LibraryTrack>(track, &params());
+            self.ask::<LibraryCover>(cover, &params());
+        }
+        let plays = Asked::CurrentPlays(id.clone());
+        if self.browse.current_plays.as_ref() != Some(&id) && !self.is_waiting(&plays) {
+            self.browse.current_plays = Some(id.clone());
+            self.ask::<HistoryTrack>(plays, &TrackPlaysParams { recording_id: id });
         }
     }
 

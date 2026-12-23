@@ -40,6 +40,10 @@ pub enum Token {
     UserSegment,
     /// The segments of the playlist and of the daemon, in the modeline.
     SurfaceSegment,
+    /// The background of the main button: a little of `Accent` over `Panel`.
+    AccentPanel,
+    /// Of no theme: a pixel of a cover.
+    Exact(Rgb),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize)]
@@ -192,6 +196,8 @@ impl Theme {
             Token::Bar => colors.panel.over(colors.bg, 0.92),
             Token::UserSegment => self.darkened(colors.deep_dark, colors.fg),
             Token::SurfaceSegment => self.darkened(colors.surface, colors.ok),
+            Token::AccentPanel => colors.accent.over(self.color(Token::Panel), 0.2),
+            Token::Exact(color) => color,
         }
     }
 
@@ -241,6 +247,8 @@ mod tests {
             (Fg, SurfaceSegment, 4.5),
             (Warn, SurfaceSegment, 3.0),
             (Err, SurfaceSegment, 3.0),
+            // An icon.
+            (Accent, AccentPanel, 3.0),
         ];
         let mut failures = Vec::new();
         for theme in Theme::all() {

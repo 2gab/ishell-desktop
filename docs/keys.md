@@ -24,6 +24,15 @@ the commands.
 | `left` `right` | `:seek -5s`, `:seek +5s` |
 | `-` `+` | `:vol -5`, `:vol +5` |
 
+## In the player (`2`)
+
+| Key | What it does |
+|---|---|
+| `n` | `:next` |
+| `p` | `:prev` |
+| `s` | `:shuffle` |
+| `r` | `:repeat` |
+
 ## In a list
 
 They work in the library and in the playlist.

@@ -191,6 +191,7 @@ impl<'a> Block<'a> {
             label: self.label,
             corner: self.corner,
             focused: self.focused,
+            ..Pane::default()
         };
         pane.draw(width, height, look)
     }

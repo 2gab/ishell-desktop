@@ -12,6 +12,11 @@ pub fn time(ms: u64) -> String {
     format!("{}:{:02}", seconds / 60, seconds % 60)
 }
 
+/// `44.1k`, from the number in Hz.
+pub fn sample_rate(hertz: u32) -> String {
+    format!("{:.1}k", f64::from(hertz) / 1000.0)
+}
+
 /// `3h 2min`
 pub fn long_time(ms: u64) -> String {
     let seconds = ms / 1000;
@@ -112,6 +117,13 @@ mod tests {
         ] {
             assert_eq!(line(9, minutes), format!("plays 9 · last {ago}"));
         }
+    }
+
+    #[test]
+    fn a_sample_rate_has_one_decimal() {
+        assert_eq!(sample_rate(44_100), "44.1k");
+        assert_eq!(sample_rate(48_000), "48.0k");
+        assert_eq!(sample_rate(11_025), "11.0k");
     }
 
     #[test]

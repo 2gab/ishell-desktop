@@ -4,13 +4,15 @@
 //! The whole screen: the tabs, the mode, the modeline and the echo, and what is over them.
 
 use ishell_proto::event::{Echo, PlayerState, QueueItem};
-use ishell_proto::library::Counts;
+use ishell_proto::library::{Counts, Track};
 
 use crate::bars::{Modeline, Typing, echo, tabs};
 use crate::home::{self, Area, arrange};
 use crate::library::Library;
 use crate::mode::Mode;
+use crate::now::{Details, Now};
 use crate::picker::Picker;
+use crate::player;
 use crate::playlist::{Focus, Playlists};
 use crate::text::{Look, Placed, span};
 use crate::theme::Token;
@@ -24,6 +26,7 @@ pub struct Shell {
     pub player: Option<PlayerState>,
     /// Where the track is now.
     pub position_ms: u64,
+    pub details: Details,
     /// In Unix milliseconds.
     pub now_ms: u64,
     pub counts: Option<Counts>,
@@ -43,6 +46,8 @@ pub struct Screen {
 pub struct Stage<'a> {
     pub look: &'a Look,
     pub player: Option<&'a PlayerState>,
+    /// The current track, with the artist and the album it is under.
+    pub current: Option<&'a Track>,
     pub now_ms: u64,
     /// The library may still get what it doesn't have.
     pub scanning: bool,
@@ -135,9 +140,11 @@ impl Shell {
             width: width.saturating_sub(margin * 2),
             height: height.saturating_sub(bars * 2),
         };
+        let now = self.now();
         let stage = Stage {
             look,
             player: self.player.as_ref(),
+            current: now.as_ref().and_then(Now::track),
             now_ms: self.now_ms,
             scanning: self.modeline.job.is_some(),
             columns: if size == Size::Wide { 3 } else { columns },
@@ -151,6 +158,11 @@ impl Shell {
                     .into_iter()
                     .chain(self.counts.as_ref().map(home::library));
                 lines.extend(arrange(panes.collect(), columns, margin, area, look));
+            }
+            Mode::Player => {
+                if let Some(now) = &now {
+                    lines.extend(player::draw(now, area, margin, columns > 1, look));
+                }
             }
             Mode::Library => lines.extend(self.library.draw(area, &stage)),
             Mode::Playlist => lines.extend(self.playlists.draw(area, &stage)),
@@ -167,6 +179,23 @@ impl Shell {
         }
 
         Screen { lines, over }
+    }
+
+    fn now(&self) -> Option<Now<'_>> {
+        let player = self.player.as_ref()?;
+        let queue = self.playlists.queue.items();
+        // The ones that can't play don't count.
+        let mut playable = queue.iter().filter(|item| item.recording_id.is_some());
+        let count = playable.clone().count();
+        let current = player.item.as_ref();
+        let at = playable.position(|item| Some(&item.item_id) == current.map(|c| &c.item_id));
+        Some(Now {
+            player,
+            position_ms: self.position_ms,
+            details: &self.details,
+            place: at.map(|at| (at + 1, count)),
+            queue_is_empty: queue.is_empty(),
+        })
     }
 
     /// What the keys do now, the most useful last.
@@ -195,9 +224,17 @@ impl Shell {
                 hints.push(text("tab painel"));
                 hints
             }
+            Mode::Player => {
+                let playing = self.player.as_ref().is_some_and(|player| player.playing);
+                let does = if playing { "pausa" } else { "toca" };
+                let keys = ["s shuffle", "r repeat", "p anterior", "n próxima"];
+                let mut hints = keys.map(text).to_vec();
+                hints.push(format!("espaço {does}"));
+                hints
+            }
             _ => Vec::new(),
         };
-        if !hints.is_empty() {
+        if !hints.is_empty() && self.modeline.mode != Mode::Player {
             hints.push(text("/ filtra"));
         }
         hints.extend([text(": comando"), text("? ajuda")]);
@@ -243,7 +280,13 @@ mod tests {
     /// Whatever the size, nothing is drawn outside the screen.
     #[test]
     fn it_fits_in_any_size() {
-        for mode in [Mode::Home, Mode::Stats, Mode::Library, Mode::Playlist] {
+        for mode in [
+            Mode::Home,
+            Mode::Player,
+            Mode::Stats,
+            Mode::Library,
+            Mode::Playlist,
+        ] {
             let mut shell = Shell {
                 player: Some(PlayerState::default()),
                 counts: Some(Counts::default()),

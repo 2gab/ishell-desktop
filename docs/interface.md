@@ -8,7 +8,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 `ishell` with no arguments opens the terminal interface. It connects to `ishelld`, or
 starts one. `q` closes it, and the music goes on.
 
-> In this stage (D9) there are the home, the library and the playlist. The other modes say
+> In this stage (D10) there are the home, the player, the library and the playlist. The other modes say
 > in which stage of the [roadmap](roadmap.md) their content comes.
 
 The look and the texts are the ones of ishell-android (`docs/design.md` and
@@ -26,6 +26,21 @@ The look and the texts are the ones of ishell-android (`docs/design.md` and
 
 The selected item is the only thing in yellow, and the border of the list that the keys act
 on is in the accent color.
+
+## Player
+
+`2`. The cover, the track, where it is, the buttons, what plays next, and the shuffle and the
+repeat. The dot of `now playing` is green while it plays.
+
+- The cover is the one in the tags of the file or, without it, `cover` or `folder` (`.jpg`,
+  `.jpeg` or `.png`) in its folder. The daemon reduces it once to 16×16 pixels, and each
+  cell has two of them with `▀`. A track without a cover has a mosaic in the colors of the
+  theme, the same as on Android for the same title. With `glyphs = "ascii"`, the pixels are
+  the background of the cells.
+- The cover is as large as the screen allows, always with pixels of the same size. Below 80
+  columns it is over the rest, when there is room for it.
+- On a short screen the parts go away whole, first the ones that say the least.
+- `3 / 14` is the place of the track among the ones of the queue that can play.
 
 ## Library
 
@@ -98,8 +113,8 @@ The list is in [keys.md](keys.md). To change some, write only those in
 "x" = ":rm"
 ```
 
-`[normal]` has the keys of every mode, and `[library]` and `[playlist]` the ones of a single
-mode, which come first.
+`[normal]` has the keys of every mode, and `[player]`, `[library]` and `[playlist]` the ones
+of a single mode, which come first.
 
 ## Terminal
 

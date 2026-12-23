@@ -83,6 +83,49 @@ impl Glyphs {
         self.pick("■", "#")
     }
 
+    pub fn previous(self) -> &'static str {
+        match self {
+            Self::Nerd => "\u{f04ae}",
+            Self::Unicode => "⏮",
+            Self::Ascii => "|<",
+        }
+    }
+
+    pub fn next(self) -> &'static str {
+        match self {
+            Self::Nerd => "\u{f04ad}",
+            Self::Unicode => "⏭",
+            Self::Ascii => ">|",
+        }
+    }
+
+    pub fn shuffle(self) -> &'static str {
+        self.pick("⇄", "shuffle")
+    }
+
+    pub fn repeat(self) -> &'static str {
+        self.pick("↻", "repeat")
+    }
+
+    /// In the place of what there isn't.
+    pub fn nothing(self) -> &'static str {
+        self.pick("—", "-")
+    }
+
+    /// The upper half of a cell. ASCII has none.
+    pub fn upper_half(self) -> Option<&'static str> {
+        (self != Self::Ascii).then_some("▀")
+    }
+
+    /// A block of a meter, lit and not lit. Without the color, only ASCII tells them apart.
+    pub fn blocks(self) -> [&'static str; 2] {
+        if self == Self::Ascii {
+            ["#", "-"]
+        } else {
+            ["■"; 2]
+        }
+    }
+
     /// Before an artist or an album with the current track.
     pub fn bullet(self) -> &'static str {
         self.pick("•", ".")

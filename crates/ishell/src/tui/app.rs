@@ -20,11 +20,12 @@ use ishell_proto::jsonrpc::{Id, Message, Request, Response};
 use ishell_proto::library::{Candidate, Folders, MissingTrack};
 use ishell_proto::method::{
     Capabilities, CommandList, CommandRun, CommandRunParams, Empty, HistoryTrack, LibraryCounts,
-    LibraryTrack, Method, PlaylistList, PlaylistLog, StateGet, StateGetResult, Subscribe,
-    SubscribeParams, TopicsParams,
+    LibraryCover, LibraryTrack, Method, PlaylistList, PlaylistLog, StateGet, StateGetResult,
+    Subscribe, SubscribeParams, TopicsParams,
 };
 use ishell_proto::playlist::Diff;
 use ishell_view::bars::{Connection, Playlist, Typing};
+use ishell_view::cover::Picture;
 use ishell_view::glyphs::Glyphs;
 use ishell_view::library::{Chosen, Level as Shelves};
 use ishell_view::mode::Mode;
@@ -78,7 +79,10 @@ enum Asked {
     Folders,
     List(Shelves),
     Found(String),
-    Current,
+    // What the home and the player say of the current track.
+    Current(String),
+    CurrentPlays(String),
+    CurrentCover(String),
     Plays(String),
     Ids(Then),
     // What the playlist shows.
@@ -214,7 +218,8 @@ impl App {
 
     /// How long until the screen changes by itself: when the clock of the track does.
     pub fn next_change_ms(&self, now_ms: u64) -> Option<u64> {
-        let shown = self.shell.modeline.mode == Mode::Home && self.shell.player.is_some();
+        let shown = matches!(self.shell.modeline.mode, Mode::Home | Mode::Player);
+        let shown = shown && self.shell.player.is_some();
         (shown && self.player.playing).then(|| 1000 - self.position(now_ms) % 1000)
     }
 
@@ -379,8 +384,14 @@ impl App {
         }
     }
 
+    fn is_current(&self, id: &str) -> bool {
+        let item = self.player.item.as_ref();
+        item.and_then(|item| item.recording_id.as_deref()) == Some(id)
+    }
+
     fn library_changed(&mut self) {
         self.ask_counts();
+        self.forget_current();
         if self.shell.modeline.mode == Mode::Library {
             self.refresh();
         }
@@ -414,8 +425,21 @@ impl App {
             Asked::Folders => self.answer_folders(response),
             Asked::List(level) => self.answer_list(level, id, response),
             Asked::Found(query) => self.answer_found(&query, response),
-            Asked::Current => {
-                self.shell.library.current = response.result::<LibraryTrack>().ok();
+            // The answer about a track that is over says nothing of the one that plays now.
+            Asked::Current(id) | Asked::CurrentPlays(id) | Asked::CurrentCover(id)
+                if !self.is_current(&id) => {}
+            Asked::Current(_) => {
+                self.shell.details.track = response.result::<LibraryTrack>().ok();
+            }
+            Asked::CurrentPlays(id) => {
+                let plays = response.result::<HistoryTrack>().ok();
+                self.shell.details.plays = plays.map(|plays| (id, plays));
+            }
+            Asked::CurrentCover(id) => {
+                let answer = response.result::<LibraryCover>().ok();
+                let cover = answer.and_then(|answer| answer.cover);
+                let picture = cover.and_then(|cover| Picture::read(&cover));
+                self.shell.details.cover = picture.map(|picture| (id, picture));
             }
             Asked::Plays(id) => {
                 let plays = response.result::<HistoryTrack>().ok();

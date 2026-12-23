@@ -11,6 +11,7 @@ use ishell_proto::command::spec::commands;
 use ishell_proto::event::Topic;
 use ishell_proto::jsonrpc::Message;
 use ishell_proto::method::Capabilities;
+use ishell_view::mode::Mode;
 use ishell_view::theme::Theme;
 use ratatui::buffer::Buffer;
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
@@ -302,7 +303,9 @@ fn every_key_shows_its_command() {
         }
         let expected = match action {
             // There is nothing to act on.
-            Action::Run(line) if mode.is_some() && line != "w" => {
+            Action::Run(line)
+                if matches!(mode, Some(Mode::Library | Mode::Playlist)) && line != "w" =>
+            {
                 format!("{line}: nada selecionado")
             }
             Action::Run(line) => format!(": {line}"),
@@ -317,7 +320,7 @@ fn every_key_shows_its_command() {
         assert_eq!(bench.echo(), expected, "{keys}");
         checked += 1;
     }
-    assert_eq!(checked, 23);
+    assert_eq!(checked, 27);
 }
 
 #[test]
