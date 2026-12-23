@@ -12,7 +12,7 @@ expression: "bench.snapshot(width, height)"
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  codec    flac 912k     │ │                                         │ |
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  queue    2 / 3         │ │                                         │ |
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                         │ │                                         │ |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                         │ │                                         │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                         │ │ ⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀ │ |
 | └──────────────────────────────────────────┘ └─────────────────────────────────────────┘ |
 | ┌─ library ────────────────────────────────┐                                             |
 | │ folders  1                               │                                             |
@@ -37,7 +37,7 @@ ghkttxyzzABssAsCClmkkvvvvkkkkkwwwwkwkwwwwkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
 ghkoolnmmlmmmnmoonmkkvvvvvkkkkwwwwkwwwwkkkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
 ghkqqmCDDnooosoAAmAkkvvvvvkkkkwkwkwkkkkkkkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
 ghkmmlmllonllmoooomkkkkkkkkkkkkkkkkkkkkkkkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
-ghkyyllmmBEzzqFFFmmkkGGHHIIJJaaKKLLMMkkkkkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
+ghkyyllmmBEzzqFFFmmkkGGHHIIJJaaKKLLMMkkkkkkkhghkNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNkhg
 ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
 ghhgjjjjjjjghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhggggggggggggggggggggggggggggggggggggggggggggg
 ghkvvvvvvvkkwkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhggggggggggggggggggggggggggggggggggggggggggggg
@@ -49,7 +49,7 @@ ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-HNNNHtabbbbaOPQPRRRRSPTcccccccccccccccccccccccccccccccccccccccccccccccTPUPVVVVVVVPVPVVVVVP
+HOOOHtabbbbaPQRQSSSSTQUcccccccccccccccccccccccccccccccccccccccccccccccUQVQWWWWWWWQWQWWWWWQ
 cececccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccceceeeeeeecececeeeeec
 
 a — on #bd93f9
@@ -91,12 +91,13 @@ J — on #f8f8f2
 K — on #8be9fd
 L — on #6272a4
 M — on #f1fa8c
-N #f8f8f2 on #44475a
-O #bd93f9 on #343746
-P — on #343746
-Q #6272a4 on #343746
-R #50fa7b on #343746 italic
-S #ffb86c on #343746
-T #343746 on #22232d
-U #50fa7b on #343746
-V #f8f8f2 on #343746
+N #6272a4 on #22242e
+O #f8f8f2 on #44475a
+P #bd93f9 on #343746
+Q — on #343746
+R #6272a4 on #343746
+S #50fa7b on #343746 italic
+T #ffb86c on #343746
+U #343746 on #22232d
+V #50fa7b on #343746
+W #f8f8f2 on #343746

@@ -15,8 +15,8 @@ expression: "bench.snapshot(width, height)"
 |  │       ⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿ │  │ fmt      44.1k 16b st        │  │ buffer  ■■■■■■■■       1.3s │  |
 |  │       ⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⡿⠻⠿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⢿⠿⠿ │  │ size     18.5 MB             │  │ cpu       ⢀⣀⣀⣀         3.1% │  |
 |  │       ⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠟⠉     ⠉⠻⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠋⠁    │  │ mbid     ✓ tag               │  └─────────────────────────────┘  |
-|  │       ⠙⠿⣿⣿⣿⣿⣿⣿⣿⡟⠏          ⠈⠛⢿⣿⣿⣿⣿⣿⣿⣿⡟⠋       │  │ acoustid —                   │                                   |
-|  │         ⠙⠙⠿⠿⠿⠛⠉               ⠉⠻⠻⠟⠿⠛⠁         │  └──────────────────────────────┘                                   |
+|  │       ⠙⠿⣿⣿⣿⣿⣿⣿⣿⡟⠏          ⠈⠛⢿⣿⣿⣿⣿⣿⣿⣿⡟⠋       │  └──────────────────────────────┘                                   |
+|  │         ⠙⠙⠿⠿⠿⠛⠉               ⠉⠻⠻⠟⠿⠛⠁         │                                                                     |
 |  │                                               │                                                                     |
 |  │ −30s                −15s                  now │                                                                     |
 |  └───────────────────────────────────────────────┘                                                                     |
@@ -52,8 +52,8 @@ hhgksssssstttttttttttttttttttttttttttttttttttttttkghhgkllllkkkkkppppkkkkkkkkkkkk
 hhgkkkkkkktttttttttttttttttttttttttttttttttttttttkghhgklllkkkkkkpppppkpppkppkkkkkkkkghhgkllllllkkqqqqqoookkkkkkkppppkghh
 hhgkkkkkkkrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrkghhgkllllkkkkkppppkppkkkkkkkkkkkkkghhgklllkkkkkkkmmmmkkkkkkkkkppppkghh
 hhgkkkkkkkrrrrrrrrrrrrrrkkkkkrrrrrrrrrrrrrrrrrkkkkghhgkllllkkkkkmkmmmkkkkkkkkkkkkkkkghhggggggggggggggggggggggggggggggghh
-hhgkkkkkkkqqqqqqqqqqqkkkkkkkkkkqqqqqqqqqqqqkkkkkkkghhgkllllllllkskkkkkkkkkkkkkkkkkkkghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhgkkkkkkkkkmmmmmmmkkkkkkkkkkkkkkkmmmmmmmkkkkkkkkkghhgggggggggggggggggggggggggggggggghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhgkkkkkkkqqqqqqqqqqqkkkkkkkkkkqqqqqqqqqqqqkkkkkkkghhgggggggggggggggggggggggggggggggghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhgkkkkkkkkkmmmmmmmkkkkkkkkkkkkkkkmmmmmmmkkkkkkkkkghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 hhgkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 hhgksssskkkkkkkkkkkkkkkksssskkkkkkkkkkkkkkkkkkssskghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 hhggggggggggggggggggggggggggggggggggggggggggggggggghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh

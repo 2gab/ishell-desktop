@@ -197,12 +197,49 @@ pub(super) mod tests {
     /// The cases of `LogBandsTest` in ishell-android.
     #[test]
     fn the_tones_of_android_are_in_the_same_bars() {
+        // What the code of Android gives for the same samples. At 48 kHz, two bins are farther
+        // apart than the low bars, and a tone may be highest in the one beside its own.
+        let tones = [40.0, 60.0, 100.0, 1_000.0, 5_000.0, 10_000.0];
+        let android = [
+            (44_100, 32, [1, 3, 6, 17, 26, 29]),
+            (48_000, 32, [2, 4, 5, 17, 26, 29]),
+            (44_100, 44, [2, 5, 8, 24, 35, 40]),
+        ];
         let mut transform = Transform::new();
-        for hertz in [100.0, 1_000.0, 10_000.0] {
-            let magnitudes = transform.magnitudes(sine(hertz, 44_100));
-            let bars = bands(magnitudes, &edges(32), 44_100);
-            assert_eq!(highest(&bars), bar_of(hertz, 32), "{hertz}: {bars:?}");
+        for (rate, count, expected) in android {
+            let bars = tones.map(|hertz| {
+                let magnitudes = transform.magnitudes(sine(hertz, rate));
+                let bar = highest(&bands(magnitudes, &edges(count), rate));
+                assert!(
+                    bar.abs_diff(bar_of(hertz, count)) <= 1,
+                    "{hertz} {rate}: {bar}"
+                );
+                bar
+            });
+            assert_eq!(bars, expected, "{rate} {count}");
         }
+    }
+
+    /// A kick under a melody: the left moves, and not only the middle.
+    #[test]
+    fn a_strong_bass_is_highest_at_the_left() {
+        let rate = 48_000;
+        let mut transform = Transform::new();
+        let mut bars = Bars::new(32);
+        let mut heights = Vec::new();
+        for frame in 0..60 {
+            // One kick every half a second, of 15 frames.
+            let kick = 0.8 * (-((frame % 15) as f32) / 4.0).exp();
+            let low = sine(55.0, rate).map(move |sample| sample * kick);
+            let high = sine(1_200.0, rate).map(|sample| sample * 0.1);
+            let samples = low.zip(high).map(|(low, high)| low + high);
+            let magnitudes = transform.magnitudes(samples);
+            heights.push(bars.next(magnitudes, rate, Duration::from_millis(33)));
+        }
+        let of = |bar: usize| heights[30..].iter().map(move |bars| bars[bar]);
+        let low = bar_of(55.0, 32);
+        assert!(of(low).max() > of(bar_of(1_200.0, 32)).max());
+        assert!(of(low).max().unwrap() - of(low).min().unwrap() > 300);
     }
 
     #[test]

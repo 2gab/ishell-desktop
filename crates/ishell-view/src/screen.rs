@@ -181,7 +181,7 @@ impl Shell {
             width,
             height: height.saturating_sub(edge * 2 + 1),
         };
-        let (under, mut bars) = self.under(behind, look);
+        let (mut under, mut bars) = self.under(behind, look);
         match mode {
             Mode::Home => {
                 let (panes, widths, count) = self.home(now, columns > 1, margin, area, look);
@@ -190,7 +190,11 @@ impl Shell {
             }
             Mode::Player => {
                 if let Some(now) = &now {
-                    lines.extend(player::draw(now, area, margin, columns > 1, look));
+                    let (placed, free) = player::draw(now, area, margin, columns > 1, look);
+                    lines.extend(placed);
+                    let (placed, count) = self.player_bars(free, look);
+                    under.extend(placed);
+                    bars = count;
                 }
             }
             Mode::Library => lines.extend(self.library.draw(area, &stage)),
@@ -226,13 +230,14 @@ impl Shell {
         }
     }
 
-    /// The wallpaper of the mode, and how many bars it has.
+    /// The wallpaper of the mode, and how many bars it has. The ones of the player are apart, in
+    /// `player_bars`.
     fn under(&self, area: Area, look: &Look) -> (Vec<Placed>, Option<usize>) {
         let Looks {
             viz: style,
             wallpaper,
             player_wallpaper,
-            player_cava,
+            ..
         } = self.looks;
         let is_player = self.modeline.mode == Mode::Player;
         let chosen = if is_player {
@@ -245,12 +250,24 @@ impl Shell {
         if chosen == Wallpaper::Mountains {
             placed.extend(wallpaper::mountains(area, look));
         }
-        let has_bars = chosen == Wallpaper::Cava || (is_player && player_cava);
-        let has_bars = has_bars && style != Style::Off && area.width > 0 && area.height > 0;
+        let has_bars = chosen == Wallpaper::Cava && !is_player;
+        let has_bars = has_bars && area.width > 0 && area.height > 0;
         if has_bars {
             placed.extend(wallpaper::cava(&self.bars, style, area, look));
         }
         (placed, has_bars.then(|| viz::count(area.width)))
+    }
+
+    /// The bars of the player, in what its parts leave free, and how many there are.
+    fn player_bars(&self, free: Area, look: &Look) -> (Vec<Placed>, Option<usize>) {
+        let looks = &self.looks;
+        let is_chosen = looks.player_wallpaper == Wallpaper::Cava || looks.player_cava;
+        let fits = free.width > 0 && free.height > 0;
+        if !is_chosen || looks.viz == Style::Off || !fits {
+            return (Vec::new(), None);
+        }
+        let placed = wallpaper::cava(&self.bars, looks.viz, free, look);
+        (placed, Some(viz::count(free.width)))
     }
 
     /// The panes of the home, how wide each column is, and how many bars there are in `cava`:

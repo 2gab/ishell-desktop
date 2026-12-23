@@ -29,7 +29,6 @@ expression: "bench.snapshot(width, height)"
 | │ fmt      44.1k 16b st     │ │ buffer  ■■■■■■■■    1.3s │ |
 | │ size     18.5 MB          │ │ cpu       ⢀⣀⣀⣀      3.1% │ |
 | │ mbid     ✓ tag            │ └──────────────────────────┘ |
-| │ acoustid —                │                              |
 | └───────────────────────────┘                              |
 | ┌─ jobs ───────────────────────────────────── :kill <n> ─┐ |
 | │  id job                              state           % │ |
@@ -39,6 +38,7 @@ expression: "bench.snapshot(width, height)"
 | │   7 backup                           done  ⣿⣿⣿⣿⣿⣿  100 │ |
 | │                                     1 run · 1 wait · 4 │ |
 | └────────────────────────────────────────────────────────┘ |
+|                                                            |
 |                                                            |
 | ana ▶ MONITOR ▶ ⎇ maré* ▶ ▶            ◀ ● ishelld · local |
 | : 7                                    : comando · ? ajuda |
@@ -70,7 +70,6 @@ ghkqqqqkkkkkttttkkkkkkkkkkkkkhghkqqqqqqqktttkttkkkkkkkkkkkhg
 ghkqqqkkkkkktttttktttkttkkkkkhghkqqqqqqkkmmmmmssskkkkttttkhg
 ghkqqqqkkkkkttttkttkkkkkkkkkkhghkqqqkkkkkkkllllkkkkkkttttkhg
 ghkqqqqkkkkklklllkkkkkkkkkkkkhghhhhhhhhhhhhhhhhhhhhhhhhhhhhg
-ghkqqqqqqqqkokkkkkkkkkkkkkkkkhgggggggggggggggggggggggggggggg
 ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhgggggggggggggggggggggggggggggg
 guugiiiiguuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuugjjjjjgjjjguug
 gukkookoookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoooookkkkkkkkkkkokug
@@ -80,6 +79,7 @@ gukkkvkvvvvvvkkkkkkkkkkkkkkkkkkkkkkkkkkkvvvvkkppppppkkvvvkug
 gukkkvkvvvvvvkkkkkkkkkkkkkkkkkkkkkkkkkkkvvvvkkppppppkkvvvkug
 gukkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkvkvvvkvkvkvvvvkvktkug
 guuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuug
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 wxxxwycdddddddczABACCCCDAEaeaaaaaaaaaaaaEAFAGGGGGGGAGAGGGGGA
 aeaeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeaeeeeeeeaeaeaeeeeea

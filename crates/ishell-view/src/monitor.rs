@@ -115,13 +115,16 @@ impl Monitor {
         let fields = |width: usize| {
             let track = track_pane(title, &facts, look);
             let half = width.saturating_sub(gap) / 2;
-            let widths = if half >= SHARED {
+            let widths = if half >= SHARED && !track.lines.is_empty() {
                 vec![width.saturating_sub(gap + half), half]
             } else {
                 vec![width]
             };
             let output = self.output_pane(widths[widths.len() - 1], look);
-            (vec![track, output], widths)
+            // One with nothing to say isn't there.
+            let mut panes = vec![track, output];
+            panes.retain(|pane| !pane.lines.is_empty());
+            (panes, widths)
         };
         let below = |area: Area, taken: usize| Area {
             y: area.y + taken,
@@ -292,12 +295,12 @@ impl Monitor {
         (!squares.is_empty()).then(|| (squares.iter().sum::<f64>() / count).sqrt())
     }
 
+    /// Only what is known.
     fn output_pane(&self, width: usize, look: &Look) -> Pane {
         const KEY: usize = 8;
         const BLOCKS: usize = 8;
         let inside = width.saturating_sub(4);
         let glyphs = look.glyphs;
-        let nothing = || glyphs.nothing().to_owned();
         let output = self.last.output.as_ref();
         let field = |name: &str, value: String| vec![key(name, KEY), span(value, Token::Fg)];
         // The graph gives way to the number.
@@ -315,9 +318,12 @@ impl Monitor {
             let lit = lit.clamp(usize::from(now > 0), BLOCKS);
             (lit, format!("{:.1}s", f64::from(output.buffer_ms) / 1000.0))
         });
-        let (lit, buffer) = buffer.unwrap_or_else(|| (0, nothing()));
+        let buffer = buffer.map(|(lit, value)| {
+            let graph_of = blocks(lit, BLOCKS, look, |_| Token::Accent);
+            graph("buffer", graph_of, value)
+        });
         let cpu = self.last.cpu;
-        let cpu = cpu.map_or_else(nothing, |cpu| format!("{}.{}%", cpu / 10, cpu % 10));
+        let cpu = cpu.map(|cpu| format!("{}.{}%", cpu / 10, cpu % 10));
         let mut dots = Dots::new(GRAPH, 1, glyphs);
         let heights = sparkline(self.cpu.iter().copied(), GRAPH * Dots::COLUMNS);
         for (column, height) in heights.into_iter().enumerate() {
@@ -326,19 +332,15 @@ impl Monitor {
         let route = output.map_or(&[][..], |output| &output.route);
         Pane {
             label: "output".to_owned(),
-            lines: vec![
+            lines: [
                 route_line(route, inside, look),
-                field(
-                    "latency",
-                    latency.map_or_else(nothing, |ms| format!("~{ms} ms")),
-                ),
-                graph(
-                    "buffer",
-                    blocks(lit, BLOCKS, look, |_| Token::Accent),
-                    buffer,
-                ),
-                graph("cpu", dots.line(0, |_| Token::Ok), cpu),
-            ],
+                latency.map(|ms| field("latency", format!("~{ms} ms"))),
+                buffer,
+                cpu.map(|cpu| graph("cpu", dots.line(0, |_| Token::Ok), cpu)),
+            ]
+            .into_iter()
+            .flatten()
+            .collect(),
             ..Pane::default()
         }
     }
@@ -454,10 +456,8 @@ fn blocks(lit: usize, cells: usize, look: &Look, color: impl Fn(usize) -> Token)
 }
 
 /// `ishelld → alsa → pipewire`. The last one is what changes: the first ones give way.
-fn route_line(route: &[String], width: usize, look: &Look) -> Line {
-    let Some(last) = route.last() else {
-        return vec![span(look.glyphs.nothing(), Token::Fg)];
-    };
+fn route_line(route: &[String], width: usize, look: &Look) -> Option<Line> {
+    let last = route.last()?;
     let lines = (0..route.len()).map(|from| {
         let mut line = Line::new();
         for step in &route[from..route.len() - 1] {
@@ -469,7 +469,7 @@ fn route_line(route: &[String], width: usize, look: &Look) -> Line {
     });
     let mut lines = lines.filter(|line| look.width(line) <= width);
     let cut = || vec![span(look.fit(last, width), Token::Accent)];
-    lines.next().unwrap_or_else(cut)
+    Some(lines.next().unwrap_or_else(cut))
 }
 
 /// What is known of the current track and of its file.
@@ -524,29 +524,26 @@ impl Facts {
     }
 }
 
+/// Only what is known: a file without an id has no line for it.
 fn track_pane(title: &str, facts: &Facts, look: &Look) -> Pane {
     let field = |name: &str, value: &str, color| vec![key(name, 9), span(value, color)];
-    let text = |name: &str, value: Option<&str>| {
-        field(name, value.unwrap_or(look.glyphs.nothing()), Token::Fg)
-    };
-    let tag = |name: &str, is_there: bool| {
-        if is_there {
-            field(name, look.glyphs.tagged(), Token::Ok)
-        } else {
-            field(name, look.glyphs.nothing(), Token::Faint)
-        }
-    };
+    let text = |name: &str, value: Option<&str>| Some(field(name, value?, Token::Fg));
+    let tag =
+        |name: &str, is_there: bool| is_there.then(|| field(name, look.glyphs.tagged(), Token::Ok));
     let format = facts.format.join(" ");
     Pane {
         label: format!("track · {title}"),
-        lines: vec![
+        lines: [
             text("codec", facts.codec.as_deref()),
             text("rate", facts.rate.as_deref()),
             text("fmt", Some(format.as_str()).filter(|text| !text.is_empty())),
             text("size", facts.size.as_deref()),
             tag("mbid", facts.mbid),
             tag("acoustid", facts.acoustid),
-        ],
+        ]
+        .into_iter()
+        .flatten()
+        .collect(),
         ..Pane::default()
     }
 }
@@ -721,11 +718,11 @@ mod tests {
     #[test]
     fn the_route_keeps_its_end() {
         let route = ["ishelld", "alsa", "pipewire"].map(str::to_owned);
-        let line = |width| plain(&route_line(&route, width, &LOOK));
+        let line = |width| plain(&route_line(&route, width, &LOOK).unwrap());
         assert_eq!(line(40), "ishelld → alsa → pipewire");
         assert_eq!(line(20), "alsa → pipewire");
         assert_eq!(line(6), "pipew…");
-        assert_eq!(plain(&route_line(&[], 20, &LOOK)), "—");
+        assert_eq!(route_line(&[], 20, &LOOK), None);
     }
 
     #[test]
@@ -752,7 +749,39 @@ mod tests {
         let facts = Facts::of(Some(&track), Some(&file));
         assert_eq!(facts.rate.as_deref(), Some("~256k"));
         assert_eq!(facts.format, ["48k", "6ch"]);
-        let nothing = track_pane("—", &Facts::default(), &LOOK);
-        assert!(nothing.lines.iter().all(|line| plain(line).ends_with('—')));
+    }
+
+    #[test]
+    fn what_is_not_known_has_no_line() {
+        let track = Track {
+            codec: Some("flac".to_owned()),
+            ..Track::default()
+        };
+        let mut file = TrackFile::default();
+        let lines = |file: &TrackFile| {
+            let pane = track_pane("—", &Facts::of(Some(&track), Some(file)), &LOOK);
+            pane.lines
+                .iter()
+                .map(|line| plain(line))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(lines(&file), ["codec    flac"]);
+        file.mbid = Some("id".to_owned());
+        assert_eq!(lines(&file), ["codec    flac", "mbid     ✓ tag"]);
+
+        let mut monitor = Monitor::default();
+        assert!(monitor.output_pane(40, &LOOK).lines.is_empty());
+        monitor.last.cpu = Some(12);
+        assert_eq!(monitor.output_pane(40, &LOOK).lines.len(), 1);
+        // And a pane without lines isn't there.
+        let area = Area {
+            x: 0,
+            y: 0,
+            width: 60,
+            height: 40,
+        };
+        let placed = monitor.draw(None, None, false, 1, area, &LOOK);
+        let text: String = placed.iter().map(|placed| plain(&placed.line)).collect();
+        assert!(!text.contains("track") && text.contains("output"), "{text}");
     }
 }

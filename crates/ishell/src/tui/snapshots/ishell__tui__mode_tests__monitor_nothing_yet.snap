@@ -14,14 +14,14 @@ expression: "bench.snapshot(90, 24)"
 | │                                   │ │ fmt      44.1k 16b st                          │ |
 | │                                   │ │ size     18.5 MB                               │ |
 | │                                   │ │ mbid     ✓ tag                                 │ |
-| │                                   │ │ acoustid —                                     │ |
 | │                                   │ └────────────────────────────────────────────────┘ |
-| │                                   │ ┌─ output ───────────────────────────────────────┐ |
-| │ −30s          −15s            now │ │ —                                              │ |
-| └───────────────────────────────────┘ │ latency —                                      │ |
-| ┌─ jobs ────────────────────────────┐ │ buffer  ■■■■■■■■                             — │ |
-| │  id job         state           % │ │ cpu                                          — │ |
-| └───────────────────────────────────┘ └────────────────────────────────────────────────┘ |
+| │                                   │                                                    |
+| │                                   │                                                    |
+| │ −30s          −15s            now │                                                    |
+| └───────────────────────────────────┘                                                    |
+| ┌─ jobs ────────────────────────────┐                                                    |
+| │  id job         state           % │                                                    |
+| └───────────────────────────────────┘                                                    |
 |                                                                                          |
 |                                                                                          |
 | 2gab ▶ MONITOR ▶ ⎇ maré* ▶ ▶                                         ◀ ● ishelld · local |
@@ -39,14 +39,14 @@ ghkoooooooooooooooooooooooooooooooookhghkllllkkkkknnnnkkkkkkkkkkkkkkkkkkkkkkkkkk
 ghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhghklllkkkkkknnnnnknnnknnkkkkkkkkkkkkkkkkkkkkkkkkkkhg
 ghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhghkllllkkkkknnnnknnkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
 ghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhghkllllkkkkkpkpppkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
-ghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhghkllllllllkokkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
 ghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
-ghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhghhgiiiiiighhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
-ghkooookkkkkkkkkkooookkkkkkkkkkkkoookhghknkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
-ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhghklllllllknkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
-gqqgiiiigqqqqqqqqqqqqqqqqqqqqqqqqqqqqqghkllllllkkmmmmmmmmkkkkkkkkkkkkkkkkkkkkkkkkkkkkknkhg
-gqkkookoookkkkkkkkkoooookkkkkkkkkkkokqghklllkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkknkhg
-gqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
+ghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhgggggggggggggggggggggggggggggggggggggggggggggggggggg
+ghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhgggggggggggggggggggggggggggggggggggggggggggggggggggg
+ghkooookkkkkkkkkkooookkkkkkkkkkkkoookhgggggggggggggggggggggggggggggggggggggggggggggggggggg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgggggggggggggggggggggggggggggggggggggggggggggggggggg
+gqqgiiiigqqqqqqqqqqqqqqqqqqqqqqqqqqqqqgggggggggggggggggggggggggggggggggggggggggggggggggggg
+gqkkookoookkkkkkkkkoooookkkkkkkkkkkokqgggggggggggggggggggggggggggggggggggggggggggggggggggg
+gqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqgggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 rssssrtdeeeeeeeduvwvxxxxyvzacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaazvAvBBBBBBBvBvBBBBBv

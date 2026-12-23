@@ -74,7 +74,9 @@ as what it says.
   ready, and how much of one core the daemon takes.
 - `jobs` has what the daemon is doing, what waits and the last of each kind that ended.
   `:kill 3` stops one. On opening the mode, the echo counts them.
-- With less than 80 columns the panes are one under the other. What isn't known is `—`.
+- With less than 80 columns the panes are one under the other.
+- In `track` and `output`, what isn't known has no line, and a pane without lines isn't there.
+  Android has the line, with `—`.
 
 ## Visualizer
 
@@ -93,6 +95,8 @@ sound, and only for the bars that are on the screen: a mode without them asks fo
 
 - There are as many bars as fit, from 8 to 96. The color goes with the height, from `deep` to
   `accent` and to `accent2`.
+- With nothing playing there is only a dotted line where the bars start, as in the `audio` of
+  the monitor.
 - `viz_fps`, in `[desktop]`, is the most frames a second, from 5 to 60: 30 without it. Paused
   there are none.
 - With `glyphs = "ascii"`, a row has three heights: `.`, `:` and `#`.
@@ -107,6 +111,8 @@ What is behind the panes: `wallpaper` in every mode but the player, which has
 - `cava` is the visualizer, fainter. With `viz=off`, the mountains take its place.
 - `mountains` are the ones of Android: three layers and a few stars, in dark colors.
 - `player_cava=on` puts the bars over the mountains of the player.
+- The bars of the player are only in what is free beside the cover, below the other parts. On
+  Android they take the whole screen.
 - It is only seen where the screen is empty: a pane and a text always have a background.
 - `:set wallpaper` and `:set player_wallpaper`, without a value, show the options.
 

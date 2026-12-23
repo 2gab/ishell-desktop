@@ -76,7 +76,7 @@ impl Place {
 }
 
 /// The bars in `width` columns and `height` rows. Where there is none, the line is blank and
-/// has no background. With no music there are no bars, and it is all blank.
+/// has no background. With no music there are no bars, only the line that they stand on.
 pub fn draw(
     bars: &[u16],
     style: Style,
@@ -86,8 +86,11 @@ pub fn draw(
     look: &Look,
 ) -> Vec<Line> {
     let blank = || vec![vec![span(" ".repeat(width), Token::Fg)]; height];
-    if style == Style::Off || width == 0 || height == 0 || bars.iter().all(|bar| *bar == 0) {
+    if style == Style::Off || width == 0 || height == 0 {
         return blank();
+    }
+    if bars.iter().all(|bar| *bar == 0) {
+        return base(style, width, height, look);
     }
     // Without a space between them, or as a line, twice as many fit.
     let is_apart = matches!(style, Style::Bars | Style::Mirror);
@@ -131,6 +134,23 @@ pub fn draw(
     let mut lines: Vec<Line> = cells;
     lines.resize(height, blank().pop().unwrap_or_default());
     lines
+}
+
+/// Dots where the bars start: at the bottom or, with `mirror`, in the middle. The same line as
+/// the one of `audio` in the monitor.
+fn base(style: Style, width: usize, height: usize, look: &Look) -> Vec<Line> {
+    let mut dots = Dots::new(width, height, look.glyphs);
+    let (columns, rows) = dots.size();
+    let above = if style == Style::Mirror && height > 1 {
+        height / 2 * Dots::ROWS
+    } else {
+        rows
+    };
+    for column in (0..columns).step_by(Dots::COLUMNS) {
+        dots.set(column, above - 1);
+    }
+    let line = |row| dots.line(row, |_| Token::Faint);
+    (0..height).map(line).collect()
 }
 
 /// How many eighths of a row a bar has.
@@ -311,21 +331,23 @@ mod tests {
     }
 
     #[test]
-    fn with_no_music_it_is_blank() {
-        for (bars, style) in [
-            (&[][..], Style::Bars),
-            (&[0, 0], Style::Mirror),
-            (&[900, 900], Style::Off),
-        ] {
-            assert_eq!(rows(bars, style, 5, 2, &LOOK), ["     "; 2]);
+    fn with_no_music_there_is_the_line_that_the_bars_stand_on() {
+        let (none, dots) = ("     ", "⡀⡀⡀⡀⡀");
+        for style in [Style::Bars, Style::Blocks, Style::Wave] {
+            assert_eq!(rows(&[], style, 5, 2, &LOOK), [none, dots]);
+            assert_eq!(rows(&[0, 0], style, 5, 2, &LOOK), [none, dots]);
         }
+        assert_eq!(rows(&[0], Style::Mirror, 5, 2, &LOOK), [dots, none]);
+        assert_eq!(rows(&[0], Style::Mirror, 5, 1, &LOOK), [dots]);
+        assert_eq!(rows(&[0], Style::Bars, 5, 1, &ASCII), ["....."]);
+        assert_eq!(rows(&[900, 900], Style::Off, 5, 2, &LOOK), [none; 2]);
     }
 
     #[test]
     fn any_size_is_filled_exactly() {
         for style in [Style::Bars, Style::Blocks, Style::Mirror, Style::Wave] {
             for (width, height) in [(1, 1), (2, 3), (43, 7), (188, 4), (300, 2), (9, 0), (0, 4)] {
-                for bars in [1, 8, 44, 256] {
+                for bars in [0, 1, 8, 44, 256] {
                     let rows = rows(&still(bars), style, width, height, &LOOK);
                     assert_eq!(rows.len(), height);
                     let widths = rows.iter().map(|row| row.chars().count());

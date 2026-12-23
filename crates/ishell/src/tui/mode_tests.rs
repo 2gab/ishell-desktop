@@ -395,6 +395,18 @@ fn the_visualizer_in_every_width_and_font() {
     }
 }
 
+/// Paused, the last frame has nothing in it.
+#[test]
+fn with_no_sound_the_bars_leave_a_dotted_line() {
+    for (name, mode) in [("viz_home_paused", "1"), ("viz_player_paused", "2")] {
+        let mut bench = Bench::at(mode);
+        bench.event("config", config("unicode", &[("player_wallpaper", "cava")]));
+        bench.spectrum(120, 36);
+        bench.event("viz", json!({"bars": vec![0; 27]}));
+        insta::assert_snapshot!(name, bench.snapshot(120, 36));
+    }
+}
+
 /// Whatever the wallpaper, what is read is the same.
 #[test]
 fn a_wallpaper_is_only_seen_where_nothing_is() {

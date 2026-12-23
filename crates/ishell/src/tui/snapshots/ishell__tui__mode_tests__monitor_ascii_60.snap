@@ -29,7 +29,6 @@ expression: "bench.rows(width, height).join(\"\\n\")"
  | fmt      44.1k 16b st     | | buffer  #####---    1.3s | 
  | size     18.5 MB          | | cpu       ....      3.1% | 
  | mbid     tag              | +--------------------------+ 
- | acoustid -                |                              
  +---------------------------+                              
  +- jobs ------------------------------------- :kill <n> -+ 
  |  id job                              state           % | 
@@ -39,6 +38,7 @@ expression: "bench.rows(width, height).join(\"\\n\")"
  |   7 backup                           done  ######  100 | 
  |                                     1 run · 1 wait · 4 | 
  +--------------------------------------------------------+ 
+                                                            
                                                             
  ana > MONITOR > git: maré* > >         < * ishelld · local 
  : 7                                    : comando · ? ajuda

@@ -12,7 +12,7 @@ expression: "bench.snapshot(90, 24)"
 | │ ▀│  :monitor        abre o monitor                                              █ │  │ |
 | │ ▀│  :stats          estatísticas do período: week, month, year ou all; top art… █ │  │ |
 | │ ▀│  :config         abre a configuração                                         █ │  │ |
-| │ ▀│  :q              volta para a home; na home, fecha a interface e a música s… █ │  │ |
+| │ ▀│  :q              volta para a home; na home, fecha a interface e a música s… █ │⡀ │ |
 | └──│  :play           toca; com um item da fila selecionado, toca ele             █ │──┘ |
 | ┌─ │  :pause          pausa                                                       █ │    |
 | │ f│  :toggle         toca ou pausa                                               █ │    |
@@ -37,19 +37,19 @@ impyzkkssssssskkkkkkkkkttttktktttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
 impwxkksssssssskkkkkkkkttttktktttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkklkuppmi
 impAckksssssskkkkkkkkkkttttttttttttkttkttttttttktttttkttttttkttttkttkttttktttkttttkBkuppmi
 impwxkkssssssskkkkkkkkkttttktkttttttttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkBkuppmi
-impCckksskkkkkkkkkkkkkktttttkttttktktttttkttktttttktttttktktttttttttktktkttttttkttkBkuppmi
+impCckksskkkkkkkkkkkkkktttttkttttktktttttkttktttttktttttktktttttttttktktkttttttkttkBkuDpmi
 immmjkkssssskkkkkkkkkkktttttktttkttkttttkttkttttkttttttttttttkttttktttkkkkkkkkkkkkkBkjmmmi
 immijkksssssskkkkkkkkkktttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkBkjiiii
-impDukkssssssskkkkkkkkkttttkttktttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkBkjiiii
-impDukkssssskkkkkkkkkkkttttktktttttkttkttttttkttktttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkBkjiiii
-impDukkssssskkkkkkkkkkktttttttktttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkBkjiiii
-impDukkssssskkkkkkkkkkktttttkttttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkBkjiiii
-impDukkssssskkkkkkkkkkktttkttttkttktttttkttkttttttktttktktttktttttttktkttttttkkkkkkBkjiiii
+impEukkssssssskkkkkkkkkttttkttktttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkBkjiiii
+impEukkssssskkkkkkkkkkkttttktktttttkttkttttttkttktttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkBkjiiii
+impEukkssssskkkkkkkkkkktttttttktttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkBkjiiii
+impEukkssssskkkkkkkkkkktttttkttttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkBkjiiii
+impEukkssssskkkkkkkkkkktttkttttkttktttttkttkttttttktttktktttktttttttktkttttttkkkkkkBkjiiii
 immmjkksssskkkkkkkkkkkkttttttkttktttttttkttktktkttttkttktkttktttttktkttttttktktttkkBkjiiii
 iiiijkkssssssskkkkkkkkkttttktkttttttttttkttttttttttktttttktttktttttkkkkkkkkkkkkkkkkBkjiiii
 iiiijkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjiiii
 iiiijkllklllllllllkkttttktttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjiiii
-EFFFrkGkGGGGGkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkHIIIJ
+FGGGrkHkHHHHHkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkIJJJK
 hghgffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgggh
 
 a — on #154a47
@@ -81,10 +81,11 @@ z #2dd4bf on #10343c
 A #10343c on #154a47
 B #1a2229 on #0f1419
 C #523620 on #154a47
-D #303940 on #0b1015
-E — on #0e2329
-F #474f54 on #0e2329
-G #5c6b75 on #0f1419
-H #2dd4bf on #0f151a
-I #474f54 on #0f151a
-J — on #0f151a
+D #232b31 on #0b1015
+E #303940 on #0b1015
+F — on #0e2329
+G #474f54 on #0e2329
+H #5c6b75 on #0f1419
+I #2dd4bf on #0f151a
+J #474f54 on #0f151a
+K — on #0f151a
