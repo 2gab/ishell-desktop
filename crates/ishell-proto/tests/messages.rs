@@ -9,27 +9,31 @@ use std::fmt::Debug;
 use ishell_proto::command::call::{Call, NameArgs, NoArgs, SeekArgs};
 use ishell_proto::command::spec::{Effect, commands};
 use ishell_proto::event::{
-    ChannelLevel, ConfigState, Echo, Event, HistoryState, Job, JobState, JobsState, Level,
+    Changes, ChannelLevel, ConfigState, Echo, Event, HistoryState, Job, JobState, JobsState, Level,
     LevelsFrame, LibraryState, LyricsLine, LyricsState, PlayerState, PlaylistHead, PlaylistState,
-    QueueItem, QueueState, Repeat, Rev, Topic, VizFrame,
+    QueueItem, QueueState, RemovedItem, Repeat, Rev, Topic, VizFrame,
 };
 use ishell_proto::history::{
     Play, PlayEnd, RecentParams, RecentTrack, RecentTracks, TrackPlays, TrackPlaysParams,
 };
 use ishell_proto::jsonrpc::{ErrorCode, ErrorObject, Id, Message, Notification, Request, Response};
 use ishell_proto::library::{
-    Album, AlbumsParams, Artist, Candidate, Candidates, CandidatesParams, Counts, Listing,
-    MissingTrack, Page, Reason, SearchParams, Track, TracksParams,
+    Album, AlbumTitle, AlbumsParams, Artist, ArtistsParams, Candidate, Candidates,
+    CandidatesParams, Counts, Folder, Folders, Ids, IdsParams, Listing, MissingTrack, Page, Reason,
+    SearchParams, Track, TrackParams, TracksParams,
 };
 use ishell_proto::method::{
     Actor, Capabilities, CommandList, CommandListResult, CommandRun, CommandRunParams,
     CommandRunResult, DaemonState, Empty, HistoryRecent, HistoryTrack, Initialize,
     InitializeParams, InitializeResult, LibraryAlbums, LibraryArtists, LibraryCandidates,
-    LibraryCounts, LibraryMissing, LibraryRecent, LibrarySearch, LibraryTracks, METHODS, Method,
-    PROTOCOL_VERSION, Peer, PlaylistList, RESERVED_PREFIXES, StateGet, StateGetResult, Subscribe,
+    LibraryCounts, LibraryFolders, LibraryIds, LibraryMissing, LibraryRecent, LibrarySearch,
+    LibraryTrack, LibraryTracks, METHODS, Method, PROTOCOL_VERSION, Peer, PlaylistDiff,
+    PlaylistList, PlaylistLog, RESERVED_PREFIXES, StateGet, StateGetResult, Subscribe,
     SubscribeParams, SubscribeResult, TopicsParams, Unsubscribe, VizOptions,
 };
-use ishell_proto::playlist::{Playlist, Playlists};
+use ishell_proto::playlist::{
+    Change, Commit, Commits, Diff, DiffLine, DiffParams, Playlist, Playlists,
+};
 use serde_json::json;
 
 fn through_a_line(message: Message) -> Message {
@@ -61,6 +65,7 @@ fn item(recording_id: Option<&str>) -> QueueItem {
     QueueItem {
         item_id: "i1".into(),
         recording_id: recording_id.map(Into::into),
+        identity_id: recording_id.is_none().then(|| "t1".into()),
         title: "Farol".into(),
         artist: Some("Maré Cheia".into()),
         album: None,
@@ -150,6 +155,15 @@ fn every_event() -> Vec<Event> {
                 checked_out: Some(head),
                 dirty: true,
                 commit: None,
+                changes: Changes {
+                    added: vec!["i2".into()],
+                    removed: vec![RemovedItem {
+                        item_id: "i0".into(),
+                        title: "Cais".into(),
+                        artist: None,
+                        after: Some("i1".into()),
+                    }],
+                },
             },
         }),
         Event::Playlist(Rev {
@@ -335,11 +349,13 @@ fn the_library_methods_survive_a_round_trip() {
         track_no: Some(3),
         year: Some(2019),
         duration_ms: Some(215_000),
+        codec: Some("flac".into()),
+        bitrate: None,
         added_at_ms: 1_798_000_000_000,
     };
     let tracks = Listing {
         total: 1,
-        items: vec![track],
+        items: vec![track.clone()],
     };
     round_trip::<LibraryCounts>(
         Empty {},
@@ -351,8 +367,32 @@ fn the_library_methods_survive_a_round_trip() {
             duration_ms: 5,
         },
     );
+    let folder = Some("/music".to_owned());
+    for folder in [None, folder.clone()] {
+        let ids = IdsParams {
+            artist: folder.clone(),
+            album: folder
+                .clone()
+                .map(|title| AlbumTitle { title: Some(title) }),
+            folder,
+        };
+        let recording_ids = vec!["r1".into()];
+        round_trip::<LibraryIds>(ids, Ids { recording_ids });
+    }
+    let recording_id = "r1".into();
+    round_trip::<LibraryTrack>(TrackParams { recording_id }, track.clone());
+    let folders = vec![Folder {
+        number: 1,
+        path: "/music".into(),
+        tracks: 4,
+        available: false,
+    }];
+    round_trip::<LibraryFolders>(Empty {}, Folders { folders });
     round_trip::<LibraryArtists>(
-        page,
+        ArtistsParams {
+            folder: folder.clone(),
+            page,
+        },
         Listing {
             total: 1,
             items: vec![Artist {
@@ -365,6 +405,7 @@ fn the_library_methods_survive_a_round_trip() {
     round_trip::<LibraryAlbums>(
         AlbumsParams {
             artist: "Maré Cheia".into(),
+            folder,
             page,
         },
         Listing {
@@ -381,6 +422,7 @@ fn the_library_methods_survive_a_round_trip() {
         let artist = "Maré Cheia".to_owned();
         let params = TracksParams {
             artist,
+            folder: album.clone(),
             album,
             page,
         };
@@ -439,6 +481,28 @@ fn the_playlists_survive_a_round_trip() {
     };
     let playlists = vec![playlist];
     round_trip::<PlaylistList>(Empty {}, Playlists { playlists });
+
+    let commit = Commit {
+        id: "c1".into(),
+        short: "a1f3c".into(),
+        message: "+2 -0".into(),
+        created_at_ms: 1_798_000_000_000,
+        added: 2,
+        removed: 0,
+    };
+    let commits = vec![commit];
+    round_trip::<PlaylistLog>(Empty {}, Commits { commits });
+    let line = DiffLine {
+        kind: Change::Moved,
+        title: "Farol".into(),
+        artist: None,
+    };
+    let diff = Diff {
+        lines: vec![line],
+        unchanged: 3,
+    };
+    let target = "foco".into();
+    round_trip::<PlaylistDiff>(DiffParams { target }, diff);
 }
 
 #[test]
@@ -527,7 +591,7 @@ fn an_unknown_event_is_an_error_and_a_new_field_is_not() {
 
 #[test]
 fn no_method_uses_a_reserved_name() {
-    assert_eq!(METHODS.len(), 17);
+    assert_eq!(METHODS.len(), 22);
     for method in METHODS {
         assert!(
             !RESERVED_PREFIXES

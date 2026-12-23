@@ -24,7 +24,7 @@ pub struct Playlist {
     pub checked_out: bool,
 }
 
-/// The `output` of `:log`, the last commit first.
+/// The `output` of `:log` and the result of `playlist/log`, the last commit first.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Commits {
@@ -45,7 +45,14 @@ pub struct Commit {
     pub removed: u32,
 }
 
-/// The `output` of `:diff`: what the other playlist has and the current one doesn't is
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DiffParams {
+    /// As in `:co`: the name of a playlist, or the short hash of a commit of the current
+    /// one.
+    pub target: String,
+}
+
+/// The `output` of `:diff` and the result of `playlist/diff`: what the other playlist has and the current one doesn't is
 /// `added`.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

@@ -9,9 +9,10 @@ ishell for Linux: a music player for your own files that lives in the terminal
 and is driven by `:` commands, with playlists that are versioned like git.
 
 > **Status: pre-alpha.** There is a daemon with the library, the queue, the
-> playlists and the listening history ([docs/daemon.md](docs/daemon.md)), the
-> frame of the terminal interface ([docs/interface.md](docs/interface.md)), where
-> most modes are still empty, and `ishell ctl`. What comes next is in
+> playlists and the listening history ([docs/daemon.md](docs/daemon.md)),
+> `ishell ctl`, and the terminal interface
+> ([docs/interface.md](docs/interface.md)), with the library and the playlist;
+> the other modes are still empty. What comes next is in
 > [docs/roadmap.md](docs/roadmap.md).
 
 ## How it works

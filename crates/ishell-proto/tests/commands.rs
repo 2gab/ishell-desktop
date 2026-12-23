@@ -5,8 +5,8 @@ use std::collections::HashSet;
 
 use ishell_proto::command::call::{
     AddToArgs, BranchArgs, Call, CheckoutArgs, LyricsOffsetArgs, MoveArgs, NameArgs, NoArgs,
-    NumberArgs, PathArgs, PlayArgs, QueueAddArgs, QueueItemArgs, RelinkArgs, SeekArgs, SetArgs,
-    VolumeArgs, WriteArgs,
+    NumberArgs, PathArgs, PlayArgs, PlayTracksArgs, QueueAddArgs, QueueItemArgs, RelinkArgs,
+    SeekArgs, SetArgs, VolumeArgs, WriteArgs,
 };
 use ishell_proto::command::parser::{Command, Direction};
 use ishell_proto::command::route::{Route, call_from_line, route};
@@ -100,6 +100,16 @@ fn every_call() -> Vec<Call> {
         Call::AddRoot(path()),
         Call::ListRoots(NoArgs {}),
         Call::RemoveRoot(NumberArgs { number: 2 }),
+        Call::PlayTracks(PlayTracksArgs {
+            recording_ids: vec!["r1".into()],
+            start: 0,
+            force: false,
+        }),
+        Call::PlayTracks(PlayTracksArgs {
+            recording_ids: vec!["r1".into(), "r2".into()],
+            start: 1,
+            force: true,
+        }),
         Call::Relink(RelinkArgs {
             identity_id: "t1".into(),
             recording_id: "r1".into(),
@@ -153,6 +163,7 @@ fn every_command_that_discards_data_needs_confirmation() {
     let discards = [
         ("queue clear", Confirm::Always),
         ("co", Confirm::WithForce),
+        ("library play", Confirm::WithForce),
         ("delete", Confirm::Always),
         ("history clear", Confirm::Always),
         ("set all&", Confirm::Always),
@@ -218,6 +229,7 @@ fn the_daemon_refuses_what_was_not_confirmed() {
             "confirme para esvaziar a fila",
             "confirme para descartar o que não foi salvo",
             "use :delete! foco para confirmar",
+            "confirme para descartar o que não foi salvo",
             "confirme para apagar o histórico",
             "confirme para restaurar os padrões",
             "use :import! para confirmar · troca tudo pelo arquivo",
@@ -341,6 +353,7 @@ fn bad_calls_are_refused() {
         ("seek", json!({"position_ms": -1}), 474),
         ("branch", json!({"name": " "}), 471),
         ("queue add", json!({"recording_ids": []}), 471),
+        ("library play", json!({"recording_ids": []}), 471),
         (
             "relink",
             json!({"identity_id": "t1", "recording_id": ""}),

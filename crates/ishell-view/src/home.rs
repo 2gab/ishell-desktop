@@ -10,6 +10,7 @@ use ishell_proto::library::Counts;
 use crate::pane::{Pane, field};
 use crate::text::{Look, Placed, span};
 use crate::theme::Token;
+use crate::words::{long_time, time};
 
 /// Where the panes may be.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -42,8 +43,9 @@ pub fn now_playing(player: &PlayerState, position_ms: u64, look: &Look) -> Pane 
         lines.push(vec![span("nada tocando", Token::Dim)]);
     }
     Pane {
-        label: "now playing",
+        label: "now playing".to_owned(),
         lines,
+        ..Pane::default()
     }
 }
 
@@ -62,8 +64,9 @@ pub fn library(counts: &Counts) -> Pane {
         ]
     };
     Pane {
-        label: "library",
+        label: "library".to_owned(),
         lines,
+        ..Pane::default()
     }
 }
 
@@ -94,22 +97,6 @@ pub fn arrange(
         }));
     }
     placed
-}
-
-/// `1:01`
-fn time(ms: u64) -> String {
-    let seconds = ms / 1000;
-    format!("{}:{:02}", seconds / 60, seconds % 60)
-}
-
-/// `3h 2min`
-fn long_time(ms: u64) -> String {
-    let seconds = ms / 1000;
-    match (seconds / 3600, seconds / 60 % 60) {
-        (0, 0) => format!("{seconds}s"),
-        (0, minutes) => format!("{minutes}min"),
-        (hours, minutes) => format!("{hours}h {minutes}min"),
-    }
 }
 
 #[cfg(test)]

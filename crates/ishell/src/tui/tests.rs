@@ -23,24 +23,24 @@ use super::draw::{Depth, paint};
 use super::keymap::{Action, Keymap};
 
 /// When the player said where it was, and how long ago that is.
-const THEN: u64 = 1_000_000;
-const NOW: u64 = THEN + 1_000;
+pub(super) const THEN: u64 = 1_700_000_000_000;
+pub(super) const NOW: u64 = THEN + 1_000;
 
-struct Bench {
-    app: App,
-    rev: u64,
+pub(super) struct Bench {
+    pub app: App,
+    pub rev: u64,
 }
 
 impl Bench {
-    fn new() -> Self {
+    pub fn new() -> Self {
         Self {
-            app: App::new(Keymap::default()),
+            app: App::new(Keymap::default(), Some("/home/ana".to_owned())),
             rev: 10,
         }
     }
 
     /// Connected to a daemon that has some music and is playing.
-    fn playing() -> Self {
+    pub fn playing() -> Self {
         let mut bench = Self::new();
         bench.connect();
         let mut answers = 0;
@@ -79,79 +79,78 @@ impl Bench {
         bench
     }
 
-    fn connect(&mut self) {
+    pub fn connect(&mut self) {
         self.app.connected(&Capabilities {
             effects: Vec::new(),
             topics: Topic::ALL.to_vec(),
         });
     }
 
-    fn requests(&mut self) -> Vec<Value> {
+    pub fn requests(&mut self) -> Vec<Value> {
         let lines = self.app.take_requests();
         let parsed = lines.iter().map(|line| serde_json::from_str(line).unwrap());
         parsed.collect()
     }
 
-    fn receive(&mut self, message: &Value) {
+    pub fn receive(&mut self, message: &Value) {
         let message = Message::from_line(&message.to_string()).unwrap();
         self.app.message(message);
     }
 
-    fn answer(&mut self, request: &Value, result: &Value) {
+    pub fn answer(&mut self, request: &Value, result: &Value) {
         self.receive(&json!({"jsonrpc": "2.0", "id": request["id"], "result": result}));
     }
 
-    fn event(&mut self, topic: &str, mut state: Value) {
+    pub fn event(&mut self, topic: &str, mut state: Value) {
         self.rev += 1;
         state["rev"] = self.rev.into();
         let method = format!("event/{topic}");
         self.receive(&json!({"jsonrpc": "2.0", "method": method, "params": state}));
     }
 
-    fn theme(&mut self, name: &str) {
+    pub fn theme(&mut self, name: &str) {
         self.event("config", json!({"values": {"theme": name, "nick": "2gab"}}));
     }
 
-    fn press(&mut self, code: KeyCode) {
+    pub fn press(&mut self, code: KeyCode) {
         self.app.key(KeyEvent::new(code, KeyModifiers::NONE));
     }
 
-    fn keys(&mut self, text: &str) {
+    pub fn keys(&mut self, text: &str) {
         for c in text.chars() {
             self.press(KeyCode::Char(c));
         }
     }
 
     /// Types a command and sends it.
-    fn run(&mut self, line: &str) {
+    pub fn run(&mut self, line: &str) {
         self.keys(":");
         self.keys(line);
         self.press(KeyCode::Enter);
     }
 
-    fn buffer(&mut self, width: u16, height: u16, depth: Depth) -> Buffer {
+    pub fn buffer(&mut self, width: u16, height: u16, depth: Depth) -> Buffer {
         let mut buffer = Buffer::empty(Rect::new(0, 0, width, height));
         let screen = self.app.screen(width, height, NOW);
         paint(&mut buffer, &screen, self.app.theme(), depth);
         buffer
     }
 
-    fn rows(&mut self, width: u16, height: u16) -> Vec<String> {
+    pub fn rows(&mut self, width: u16, height: u16) -> Vec<String> {
         rows(&self.buffer(width, height, Depth::TrueColor))
     }
 
-    fn screen(&mut self) -> String {
+    pub fn screen(&mut self) -> String {
         self.rows(120, 36).join("\n")
     }
 
     /// The last line, without the keys on the right.
-    fn echo(&mut self) -> String {
+    pub fn echo(&mut self) -> String {
         let last = self.rows(120, 36).pop().unwrap();
-        let text = last.split(": comando ·").next().unwrap();
-        text.trim().to_owned()
+        last.trim().split("  ").next().unwrap().to_owned()
     }
 
-    fn snapshot(&mut self, width: u16, height: u16) -> String {
+    pub fn snapshot(&mut self, width: u16, height: u16) -> String {
         drawn(&self.buffer(width, height, Depth::TrueColor))
     }
 }
@@ -285,23 +284,32 @@ fn with_256_colors_there_is_no_true_color() {
 fn every_key_shows_its_command() {
     let keymap = Keymap::default();
     let mut checked = 0;
-    for (keys, action) in keymap.all() {
+    for (mode, keys, action) in keymap.all() {
         let mut bench = Bench::playing();
+        if let Some(mode) = mode {
+            bench.keys(mode.key());
+        }
         for key in keys.split(' ') {
             let code = match key {
                 "space" => KeyCode::Char(' '),
                 "left" => KeyCode::Left,
                 "right" => KeyCode::Right,
-                "ctrl+c" => continue,
+                "delete" => KeyCode::Delete,
+                key if key.chars().count() > 1 => continue,
                 key => KeyCode::Char(key.chars().next().unwrap()),
             };
             bench.press(code);
         }
         let expected = match action {
+            // There is nothing to act on.
+            Action::Run(line) if mode.is_some() && line != "w" => {
+                format!("{line}: nada selecionado")
+            }
             Action::Run(line) => format!(": {line}"),
             Action::NextMode => ": 2".to_owned(),
             Action::PreviousMode => ": c".to_owned(),
-            Action::Command | Action::Quit => continue,
+            // These don't change anything.
+            _ => continue,
         };
         bench
             .app
@@ -309,7 +317,7 @@ fn every_key_shows_its_command() {
         assert_eq!(bench.echo(), expected, "{keys}");
         checked += 1;
     }
-    assert_eq!(checked, 16);
+    assert_eq!(checked, 23);
 }
 
 #[test]
@@ -332,9 +340,9 @@ fn the_keys_change_the_mode() {
         let screen = bench.screen();
         assert!(screen.contains(text), "{keys}: {screen}");
     };
-    shows("4", "library · chega no D9");
+    shows("4", " LIBRARY ");
     shows("gt", "lyrics · chega no D12");
-    shows("gT", "library · chega no D9");
+    shows("gT", " LIBRARY ");
     shows("c", "config · chega no D15");
     shows("gt", "now playing");
     shows("gT", "config · chega no D15");
@@ -346,7 +354,9 @@ fn the_keys_change_the_mode() {
     assert!(!bench.app.quit);
     bench.run("q");
     assert!(bench.app.quit);
-    assert_eq!(bench.requests(), [Value::Null; 0]);
+    // Only what the mode shows is asked for.
+    let commands = |request: &Value| request["method"] == "command/run";
+    assert!(!bench.requests().iter().any(commands));
 }
 
 #[test]
@@ -388,7 +398,7 @@ fn what_is_not_there_yet_says_so() {
         ("nope", "E492: Not an editor command: nope"),
         ("5", "E492: Not an editor command: 5"),
         ("lock", "não se aplica no desktop"),
-        ("rm", "rm: chega no D9"),
+        ("rm", "rm: nada selecionado"),
         ("viz", "viz: chega no D11"),
         ("about", "about: chega no D15"),
     ] {
@@ -473,7 +483,14 @@ fn the_state_of_the_daemon_is_in_the_modeline() {
     assert!(bench.screen().contains("ishelld · local"));
     let asked = bench.requests();
     let methods: Vec<_> = asked.iter().map(|request| &request["method"]).collect();
-    let expected = ["command/list", "subscribe", "state/get", "library/counts"];
+    // The mode of the library is open.
+    let expected = [
+        "command/list",
+        "subscribe",
+        "state/get",
+        "library/counts",
+        "library/folders",
+    ];
     assert_eq!(methods, expected);
     // What was said about the outage goes with it.
     bench.app.lost();

@@ -53,8 +53,17 @@ impl Glyphs {
         self.pick("⟳", "~")
     }
 
-    pub fn volume(self) -> &'static str {
-        self.pick("🔈", "vol")
+    /// By how loud it is. A speaker with no waves looks as if it were muted.
+    pub fn volume(self, percent: u8) -> &'static str {
+        match (self, percent) {
+            (Self::Ascii, _) => "vol",
+            (Self::Nerd, 0) => "\u{f075f}",
+            (Self::Nerd, ..50) => "\u{f0580}",
+            (Self::Nerd, _) => "\u{f057e}",
+            (Self::Unicode, 0) => "🔇",
+            (Self::Unicode, ..50) => "🔉",
+            (Self::Unicode, _) => "🔊",
+        }
     }
 
     /// The state of the daemon, and the current option of a picker.
@@ -72,6 +81,16 @@ impl Glyphs {
 
     pub fn stop(self) -> &'static str {
         self.pick("■", "#")
+    }
+
+    /// Before an artist or an album with the current track.
+    pub fn bullet(self) -> &'static str {
+        self.pick("•", ".")
+    }
+
+    /// Before what was taken out of the queue.
+    pub fn minus(self) -> &'static str {
+        self.pick("−", "-")
     }
 
     pub fn ellipsis(self) -> &'static str {
@@ -137,5 +156,15 @@ mod tests {
             [Glyphs::Unicode, Glyphs::Nerd, Glyphs::Ascii]
         );
         assert_eq!(Glyphs::named(GLYPHS[0]), Glyphs::default());
+    }
+
+    #[test]
+    fn only_a_volume_of_zero_looks_muted() {
+        for glyphs in [Glyphs::Unicode, Glyphs::Nerd] {
+            let [mute, low, high] = [0, 1, 50].map(|percent| glyphs.volume(percent));
+            assert!(mute != low && low != high && mute != high);
+            assert_eq!((glyphs.volume(49), glyphs.volume(100)), (low, high));
+        }
+        assert_eq!(Glyphs::Ascii.volume(0), "vol");
     }
 }

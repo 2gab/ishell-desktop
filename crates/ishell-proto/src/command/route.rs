@@ -51,6 +51,7 @@ pub fn route(line: &str) -> Result<Route, IshellError> {
         | Command::Export { path: None }
         | Command::Import { path: None, .. } => return Ok(Route::Interface(command)),
         Command::QueueAddSelection
+        | Command::PlaySelection { .. }
         | Command::RemoveSelected
         | Command::MoveSelected(_)
         | Command::AddTo(_)

@@ -28,7 +28,7 @@ pub fn tabs(mode: Mode, volume: Option<u8>, width: usize, look: &Look) -> Line {
         shown.iter().flat_map(tab).collect()
     };
     let volume = volume.map(|volume| {
-        let text = format!("{} {volume}% ", look.glyphs.volume());
+        let text = format!("{} {volume}% ", look.glyphs.volume(volume));
         vec![span(text, Token::Dim)]
     });
     let volume = volume.unwrap_or_default();
@@ -70,8 +70,8 @@ pub struct Modeline {
     /// A command is being typed.
     pub typing: bool,
     pub playlist: Option<Playlist>,
-    /// A scan that is running, with its percentage once it is known.
-    pub scan: Option<Option<u8>>,
+    /// What the daemon is doing with the library, and its percentage once it is known.
+    pub job: Option<(String, Option<u8>)>,
     /// Whether the current track is playing.
     pub playing: Option<bool>,
     pub connection: Connection,
@@ -90,6 +90,9 @@ impl Modeline {
         // The home and the player show it themselves.
         if matches!(self.mode, Mode::Home | Mode::Player) {
             state.playing = None;
+        }
+        if self.mode == Mode::Playlist {
+            state.playlist = None;
         }
         let mut daemon = state.daemon(look);
         for step in 0..6 {
@@ -154,9 +157,9 @@ impl Modeline {
         } else {
             line.push(arrow(Token::Accent, Token::Bar));
         }
-        if let Some(percent) = self.scan {
+        if let Some((job, percent)) = &self.job {
             let percent = percent.map_or(String::new(), |percent| format!(" {percent}%"));
-            let text = format!(" {} scan{percent}", look.glyphs.scan());
+            let text = format!(" {} {job}{percent}", look.glyphs.scan());
             line.push(span(text, Token::Warn));
         }
         if let Some(playing) = self.playing {
@@ -192,6 +195,8 @@ impl Modeline {
 pub struct Typing {
     pub before: String,
     pub after: String,
+    /// It is a filter, and not a command.
+    pub filter: bool,
 }
 
 impl Typing {
@@ -208,13 +213,19 @@ impl Typing {
     }
 }
 
-/// What the keys do, for whoever doesn't know yet: the ones of the board that already work.
-const HINTS: &str = ": comando · ? ajuda";
-
-/// The last line: the last echo and some keys or, while a command is typed, the command.
-pub fn echo(typing: Option<&Typing>, last: Option<&Echo>, width: usize, look: &Look) -> Line {
+/// The last line: the last echo and what some keys do or, while a command is typed, the
+/// command. With less room, the first keys go away one by one: the last are the ones that
+/// say where to find the others.
+pub fn echo(
+    typing: Option<&Typing>,
+    last: Option<&Echo>,
+    hints: &[&str],
+    width: usize,
+    look: &Look,
+) -> Line {
     if let Some(typing) = typing {
-        let mut line = vec![span(" :", Token::Accent)];
+        let prompt = if typing.filter { " /" } else { " :" };
+        let mut line = vec![span(prompt, Token::Accent)];
         line.extend(typing.line(width.saturating_sub(3), Token::Fg, look));
         return look.fill(line, width, Token::Bar);
     }
@@ -230,8 +241,11 @@ pub fn echo(typing: Option<&Typing>, last: Option<&Echo>, width: usize, look: &L
             span(format!(" {}", echo.text), color)
         }
     };
-    let hints = span(format!("{HINTS} "), Token::Dim);
-    let line = look.ends(std::slice::from_ref(&left), &[hints], width, 2);
+    let line = (0..hints.len()).find_map(|from| {
+        let hints = format!("{} ", hints[from..].join(" · "));
+        let hints = [span(hints, Token::Dim)];
+        look.ends(std::slice::from_ref(&left), &hints, width, 2)
+    });
     look.fill(line.unwrap_or_else(|| vec![left]), width, Token::Bar)
 }
 
@@ -250,9 +264,9 @@ mod tests {
         let names =
             " 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config";
         assert!(tabs(120).starts_with(names));
-        assert!(tabs(120).ends_with("  🔈 72%"));
+        assert!(tabs(120).ends_with("  🔊 72%"));
         assert!(tabs(80).starts_with(" 1  2  3  4  6  7  8  c  "));
-        assert!(tabs(80).ends_with(" 🔈 72%"));
+        assert!(tabs(80).ends_with(" 🔊 72%"));
         assert_eq!(tabs(28), " 1  2  3  4  6  7  8  c");
         assert_eq!(tabs(10), " 4");
     }
@@ -266,7 +280,7 @@ mod tests {
                 name: "daft-mix".to_owned(),
                 dirty: true,
             }),
-            scan: Some(Some(42)),
+            job: Some(("scan".to_owned(), Some(42))),
             playing: Some(true),
             connection: Connection::Connected,
         }
@@ -304,6 +318,11 @@ mod tests {
         assert!(line(&modeline).starts_with(" STATS ▶ ⏸ "));
         modeline.typing = true;
         assert!(line(&modeline).starts_with(" CMD ▶ "));
+        // The playlist has its name on the screen.
+        modeline.playlist = full().playlist;
+        assert!(line(&modeline).contains("daft-mix"));
+        modeline.mode = Mode::Playlist;
+        assert!(!line(&modeline).contains("daft-mix"));
         // A daemon that is out stays more than one that is fine.
         assert!(plain(&modeline.line(34, &LOOK)).contains("reconectando"));
     }
@@ -314,24 +333,33 @@ mod tests {
             text: ": vol 70".to_owned(),
             level: Level::Info,
         };
-        let line = |typing, last, width| plain(&echo(typing, last, width, &LOOK));
+        let line = |typing, last, width| {
+            plain(&echo(typing, last, &[": comando", "? ajuda"], width, &LOOK))
+        };
         let rest = " :          : comando · ? ajuda ";
         assert_eq!(line(None, None, 32), rest);
         assert_eq!(
             line(None, Some(&last), 32),
             " : vol 70   : comando · ? ajuda "
         );
-        assert_eq!(line(None, Some(&last), 20), " : vol 70           ");
+        assert_eq!(line(None, Some(&last), 20), " : vol 70   ? ajuda ");
+        assert_eq!(line(None, Some(&last), 18), " : vol 70         ");
         assert_eq!(line(None, Some(&last), 6), " : vo…");
 
         let typing = Typing {
             before: "library add ~/mu".to_owned(),
             after: "sic".to_owned(),
+            filter: false,
         };
         assert_eq!(
             line(Some(&typing), Some(&last), 24),
             " :library add ~/music   "
         );
+        let filter = Typing {
+            filter: true,
+            ..typing.clone()
+        };
+        assert!(line(Some(&filter), None, 24).starts_with(" /library"));
         // The cursor is always in view.
         assert_eq!(line(Some(&typing), None, 10), " :d ~/mus…");
     }

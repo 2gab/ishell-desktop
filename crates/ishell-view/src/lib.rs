@@ -8,9 +8,14 @@
 pub mod bars;
 pub mod glyphs;
 pub mod home;
+pub mod library;
+pub mod list;
 pub mod mode;
 pub mod pane;
 pub mod picker;
+pub mod playlist;
 pub mod screen;
+pub mod shelf;
 pub mod text;
 pub mod theme;
+pub mod words;

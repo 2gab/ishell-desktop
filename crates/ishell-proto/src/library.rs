@@ -53,23 +53,70 @@ pub struct Listing<T> {
     pub items: Vec<T>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct AlbumsParams {
-    /// The `name` of an [`Artist`].
-    pub artist: String,
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ArtistsParams {
+    /// The `path` of a [`Folder`]: only what is in it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub folder: Option<String>,
     #[serde(flatten)]
     pub page: Page,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AlbumsParams {
+    /// The `name` of an [`Artist`].
+    pub artist: String,
+    /// The `path` of a [`Folder`]: only what is in it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub folder: Option<String>,
+    #[serde(flatten)]
+    pub page: Page,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TracksParams {
     /// The `name` of an [`Artist`].
     pub artist: String,
     /// The `title` of an [`Album`]. Without it, the tracks that have no album.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub album: Option<String>,
+    /// The `path` of a [`Folder`]: only what is in it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub folder: Option<String>,
     #[serde(flatten)]
     pub page: Page,
+}
+
+/// Everything in a folder, of an artist or in an album, for the commands that take
+/// `recording_ids`. With nothing, it is the whole library.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct IdsParams {
+    /// The `path` of a [`Folder`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub folder: Option<String>,
+    /// The `name` of an [`Artist`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub artist: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub album: Option<AlbumTitle>,
+}
+
+/// Which [`Album`]: the one without `title` has the tracks that have no album.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AlbumTitle {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
+}
+
+/// By artist, album and number.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Ids {
+    pub recording_ids: Vec<String>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TrackParams {
+    pub recording_id: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -100,7 +147,7 @@ pub struct Album {
     pub duration_ms: u64,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Track {
     /// Local to this machine.
     pub recording_id: String,
@@ -119,6 +166,12 @@ pub struct Track {
     pub year: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub duration_ms: Option<u64>,
+    /// `mp3`, `flac`…
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub codec: Option<String>,
+    /// In kbit/s.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bitrate: Option<u32>,
     /// When it entered the library, in Unix milliseconds.
     pub added_at_ms: u64,
 }
@@ -133,7 +186,7 @@ pub struct Counts {
     pub duration_ms: u64,
 }
 
-/// The `output` of `:library ls`.
+/// The `output` of `:library ls`, and the result of `library/folders`.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Folders {
     pub folders: Vec<Folder>,
@@ -206,6 +259,27 @@ pub enum Reason {
     FileName,
 }
 
+/// A text as `library/search` compares it: lower case, and without the accents of the
+/// languages that `ishell-core` also folds.
+pub fn fold(text: &str) -> String {
+    text.chars()
+        .flat_map(char::to_lowercase)
+        // Accents written as a character of their own.
+        .filter(|c| !matches!(c, '\u{300}'..='\u{36f}'))
+        .map(|c| match c {
+            'á' | 'à' | 'â' | 'ã' | 'ä' | 'å' | 'ā' => 'a',
+            'é' | 'è' | 'ê' | 'ë' | 'ē' => 'e',
+            'í' | 'ì' | 'î' | 'ï' | 'ī' => 'i',
+            'ó' | 'ò' | 'ô' | 'õ' | 'ö' | 'ō' => 'o',
+            'ú' | 'ù' | 'û' | 'ü' | 'ū' => 'u',
+            'ç' => 'c',
+            'ñ' => 'n',
+            'ß' => 's',
+            other => other,
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -218,5 +292,12 @@ mod tests {
         assert_eq!(page(0, None).items.len(), 100);
         assert_eq!(page(0, Some(u32::MAX)).items.len(), 500);
         assert!(page(u32::MAX, None).items.is_empty());
+    }
+
+    #[test]
+    fn the_search_ignores_case_and_accents() {
+        assert_eq!(fold("CORAÇÃO de Maré"), "coracao de mare");
+        assert_eq!(fold("mare\u{301}"), "mare");
+        assert_eq!(fold("日本"), "日本");
     }
 }

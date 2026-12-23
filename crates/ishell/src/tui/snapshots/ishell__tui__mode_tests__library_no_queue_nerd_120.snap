@@ -1,0 +1,40 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.rows(width, height).join(\"\\n\")"
+---
+ 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config                                  󰕾 72% 
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+                                                                                                                        
+  ~/music/Vela Norte/Costa Clara                                                                                        
+  ┌─ albums ──────────────────────────┐  ┌─ tracks ──────────────────────────┐  ┌─ preview ─────────────────────────┐   
+  │   Costa Clara            4 · 2019 │  │   Farol Aceso                2:42 │  │ Farol Aceso                       │   
+  │   Ilha                  11 · 2022 │  │   Maré de Vidro              3:35 │  │ 2:42 · flac · 2019                │   
+  │   unknown album                 2 │  │   Quando o Vento Vira        3:08 │  │ plays 9 · last 2d                 │   
+  └───────────────────────────────────┘  │   Sal                        1:37 │  └───────────────────────────────────┘   
+                                         └───────────────────────────────────┘                                          
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ana  LIBRARY                                                                                      ● ishelld · local 
+ : 4                                                      t playlist · a fila · ⏎ toca · / filtra · : comando · ? ajuda

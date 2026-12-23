@@ -12,8 +12,8 @@ use serde::{Deserialize, Serialize};
 
 use super::call::{
     AddToArgs, BranchArgs, CheckoutArgs, LyricsOffsetArgs, MoveArgs, NameArgs, NoArgs, NumberArgs,
-    PathArgs, PlayArgs, QueueAddArgs, QueueItemArgs, RelinkArgs, SeekArgs, SetArgs, VolumeArgs,
-    WriteArgs,
+    PathArgs, PlayArgs, PlayTracksArgs, QueueAddArgs, QueueItemArgs, RelinkArgs, SeekArgs, SetArgs,
+    VolumeArgs, WriteArgs,
 };
 use super::parser::{StatsPeriod, StatsTop};
 
@@ -205,6 +205,7 @@ fn table() -> Vec<CommandSpec> {
         Spec::new::<PathArgs>(Daemon, "library add", &["lib add", "add-folder"], WriteLibrary, "library add ~/music", "adiciona uma pasta à biblioteca"),
         Spec::new::<NoArgs>(Daemon, "library ls", &["lib ls", "sources"], Pure, "library ls", "lista as pastas da biblioteca"),
         Spec::new::<NumberArgs>(Daemon, "library rm", &["lib rm"], WriteLibrary, "library rm 2", "tira uma pasta da biblioteca; os arquivos continuam lá"),
+        Spec::new::<PlayTracksArgs>(Selection, "library play", &["lib play"], WriteQueue, "library play", "põe na fila o que está selecionado na biblioteca, no lugar do que havia, e toca; com ! descarta o que não foi salvo").confirm(Confirm::WithForce),
         Spec::new::<RelinkArgs>(Selection, "relink", &[], WriteLibrary, "relink", "religa uma faixa que sumiu ao arquivo que ela é agora"),
         Spec::new::<NoArgs>(Daemon, "messages", &[], Pure, "messages", "arquivos que não puderam ser lidos"),
         Spec::new::<LyricsOffsetArgs>(Daemon, "lyrics offset", &["lyr offset"], WriteFile, "lyrics offset +100", "adianta a letra, em ms; sem sinal, define o valor"),

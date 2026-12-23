@@ -33,15 +33,15 @@ use ishell_core::library::{
 use ishell_core::playlist::SqlitePlaylistStore;
 use ishell_proto::event::{Echo, Job, JobState, Level, LibraryState};
 use ishell_proto::library::{
-    Album, Artist, Candidate, Candidates, Counts, Folder, Listing, MissingTrack, Page, Reason,
-    Track,
+    Album, Artist, Candidate, Candidates, Counts, Folder, Ids, IdsParams, Listing, MissingTrack,
+    Page, Reason, Track, TracksParams, fold,
 };
 
 use crate::jobs::{JobList, Owner};
 use crate::{Listener, News};
 pub use error::Error;
 use rules::Overlap;
-use scan::{Reader, Summary};
+use scan::{Reader, Shelved, Summary};
 use watch::Watch;
 
 /// How many files are read before what was found is written: what stopping can waste.
@@ -77,9 +77,9 @@ struct Shared {
     jobs_changed: Condvar,
     /// Only the scan uses it. `None` if the system can't watch folders.
     watch: Mutex<Option<Watch>>,
-    /// Every track, in memory: the core has no search. Made when someone needs it, and
-    /// dropped when the index changes.
-    tracks: Mutex<Option<Arc<Vec<TrackRow>>>>,
+    /// Every track, in memory, for what the core doesn't answer. Made when someone needs
+    /// it, and dropped when the index changes.
+    tracks: Mutex<Option<Arc<Vec<Shelved>>>>,
 }
 
 #[derive(Default)]
@@ -275,7 +275,7 @@ impl Library {
         Ok(folders
             .map(|(folder, number)| {
                 let uri = rules::file_uri(Path::new(&folder.root));
-                let inside = |track: &&TrackRow| rules::is_inside(&track.uri, &uri);
+                let inside = |track: &&Shelved| track.is_in(Some(&uri));
                 Folder {
                     number,
                     tracks: tracks.iter().filter(inside).count() as u32,
@@ -328,7 +328,7 @@ impl Library {
     pub fn counts(&self) -> Result<Counts, Error> {
         let artists = self.shared.index.artists()?;
         let durations = self.shared.tracks()?;
-        let durations = durations.iter().filter_map(|track| track.duration_ms);
+        let durations = durations.iter().filter_map(|track| track.row.duration_ms);
         Ok(Counts {
             folders: self.shared.folders()?.len() as u32,
             artists: artists.len() as u32,
@@ -338,38 +338,105 @@ impl Library {
         })
     }
 
-    pub fn artists(&self, page: Page) -> Result<Listing<Artist>, Error> {
-        let artists = self.shared.index.artists()?.into_iter();
-        Ok(page.of(artists.map(|row| Artist {
-            name: row.name,
-            albums: row.album_count,
-            tracks: row.track_count,
-        })))
+    pub fn artists(&self, folder: Option<&str>, page: Page) -> Result<Listing<Artist>, Error> {
+        let Some(folder) = folder.map(folder_uri) else {
+            let artists = self.shared.index.artists()?.into_iter();
+            return Ok(page.of(artists.map(|row| Artist {
+                name: row.name,
+                albums: row.album_count,
+                tracks: row.track_count,
+            })));
+        };
+        let tracks = self.shared.tracks()?;
+        let inside: Vec<_> = tracks.iter().filter(|t| t.is_in(Some(&folder))).collect();
+        let artists = inside.chunk_by(|a, b| a.artist == b.artist);
+        let artists: Vec<_> = artists
+            .map(|tracks| Artist {
+                name: tracks[0].artist.to_string(),
+                albums: tracks
+                    .chunk_by(|a, b| a.album == b.album)
+                    .filter(|album| album[0].album.is_some())
+                    .count() as u32,
+                tracks: tracks.len() as u32,
+            })
+            .collect();
+        Ok(page.of(artists.into_iter()))
     }
 
-    pub fn albums(&self, artist: &str, page: Page) -> Result<Listing<Album>, Error> {
-        let albums = self.shared.index.albums(artist)?.into_iter();
-        Ok(page.of(albums.map(|row| Album {
-            title: row.title,
-            year: row.year,
-            tracks: row.track_count,
-            duration_ms: unsigned(row.duration_ms),
-        })))
-    }
-
-    pub fn tracks(
+    pub fn albums(
         &self,
+        folder: Option<&str>,
         artist: &str,
-        album: Option<&str>,
         page: Page,
-    ) -> Result<Listing<Track>, Error> {
-        let tracks = self.shared.index.tracks(artist, album)?;
-        Ok(page.of(tracks.iter().map(track)))
+    ) -> Result<Listing<Album>, Error> {
+        let Some(folder) = folder.map(folder_uri) else {
+            let albums = self.shared.index.albums(artist)?.into_iter();
+            return Ok(page.of(albums.map(|row| Album {
+                title: row.title,
+                year: row.year,
+                tracks: row.track_count,
+                duration_ms: unsigned(row.duration_ms),
+            })));
+        };
+        let tracks = self.shared.tracks()?;
+        let inside: Vec<_> = tracks
+            .iter()
+            .filter(|track| *track.artist == *artist && track.is_in(Some(&folder)))
+            .collect();
+        let albums = inside.chunk_by(|a, b| a.album == b.album);
+        let albums: Vec<_> = albums
+            .map(|tracks| Album {
+                title: tracks[0].album.as_deref().map(str::to_owned),
+                year: tracks.iter().filter_map(|track| track.row.year).max(),
+                tracks: tracks.len() as u32,
+                duration_ms: tracks
+                    .iter()
+                    .filter_map(|track| track.row.duration_ms)
+                    .map(unsigned)
+                    .sum(),
+            })
+            .collect();
+        Ok(page.of(albums.into_iter()))
+    }
+
+    pub fn tracks(&self, params: &TracksParams) -> Result<Listing<Track>, Error> {
+        let tracks = self
+            .shared
+            .index
+            .tracks(&params.artist, params.album.as_deref())?;
+        let folder = params.folder.as_deref().map(folder_uri);
+        let inside = |row: &&TrackRow| {
+            let folder = folder.as_deref();
+            folder.is_none_or(|folder| rules::is_inside(&row.uri, folder))
+        };
+        let tracks: Vec<_> = tracks.iter().filter(inside).map(track).collect();
+        Ok(params.page.of(tracks.into_iter()))
+    }
+
+    pub fn track(&self, recording_id: &str) -> Result<Track, Error> {
+        let row = self.shared.index.track(recording_id)?;
+        Ok(track(&row.ok_or(Error::UnknownTrack)?))
+    }
+
+    /// Every track in a folder, of an artist or in an album, by artist, album and number.
+    pub fn ids(&self, params: &IdsParams) -> Result<Ids, Error> {
+        let folder = params.folder.as_deref().map(folder_uri);
+        let tracks = self.shared.tracks()?;
+        let wanted = tracks.iter().filter(|track| {
+            let artist = params.artist.as_deref();
+            let album = params.album.as_ref().map(|album| album.title.as_deref());
+            artist.is_none_or(|artist| *track.artist == *artist)
+                && album.is_none_or(|album| track.album.as_deref() == album)
+                && track.is_in(folder.as_deref())
+        });
+        Ok(Ids {
+            recording_ids: wanted.map(|track| track.row.id.clone()).collect(),
+        })
     }
 
     /// The tracks that have every word of `query`, by artist, album and number.
     pub fn search(&self, query: &str, page: Page) -> Result<Listing<Track>, Error> {
-        let query = rules::fold(query);
+        let query = fold(query);
         let words: Vec<_> = query.split_whitespace().collect();
         if words.is_empty() {
             return Ok(page.of(std::iter::empty()));
@@ -377,12 +444,13 @@ impl Library {
         let tracks = self.shared.tracks()?;
         let found: Vec<_> = tracks
             .iter()
+            .map(|track| &track.row)
             .filter(|track| {
                 let fields = [&track.artist, &track.album, &track.album_artist];
-                let mut text = rules::fold(&track.title);
+                let mut text = fold(&track.title);
                 for field in fields.into_iter().flatten() {
                     text.push('\n');
-                    text.push_str(&rules::fold(field));
+                    text.push_str(&fold(field));
                 }
                 words.iter().all(|word| text.contains(word))
             })
@@ -393,7 +461,7 @@ impl Library {
     /// The last tracks added, newest first.
     pub fn recent(&self, page: Page) -> Result<Listing<Track>, Error> {
         let tracks = self.shared.tracks()?;
-        let mut tracks: Vec<_> = tracks.iter().collect();
+        let mut tracks: Vec<_> = tracks.iter().map(|track| &track.row).collect();
         tracks.sort_by_key(|track| std::cmp::Reverse(track.added_at));
         Ok(page.of(tracks.into_iter().map(track)))
     }
@@ -488,6 +556,11 @@ fn spawn(name: &str, work: impl FnOnce() + Send + 'static) -> Result<(), Error> 
         .map_err(|error| Error::Thread(error.to_string()))
 }
 
+/// Of the path that a [`Folder`] has.
+fn folder_uri(path: &str) -> String {
+    rules::file_uri(Path::new(path))
+}
+
 fn unsigned(number: i64) -> u64 {
     u64::try_from(number).unwrap_or(0)
 }
@@ -503,6 +576,8 @@ fn track(row: &TrackRow) -> Track {
         track_no: row.track_no,
         year: row.year,
         duration_ms: row.duration_ms.map(unsigned),
+        codec: row.codec.clone(),
+        bitrate: row.bitrate.and_then(|rate| u32::try_from(rate / 1000).ok()),
         added_at_ms: unsigned(row.added_at),
     }
 }
@@ -524,7 +599,7 @@ impl Shared {
         Ok(sources)
     }
 
-    fn tracks(&self) -> Result<Arc<Vec<TrackRow>>, LibraryError> {
+    fn tracks(&self) -> Result<Arc<Vec<Shelved>>, LibraryError> {
         // Locked until it is ready: a change meanwhile waits, and then drops it.
         let mut tracks = self.tracks.lock().unwrap_or_else(PoisonError::into_inner);
         if let Some(tracks) = &*tracks {

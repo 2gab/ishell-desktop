@@ -13,22 +13,28 @@ use ishell_engine::player::{self, Player};
 use ishell_engine::queue::{self, Queue};
 use ishell_proto::command::call::{
     AddToArgs, BranchArgs, Call, CheckoutArgs, MoveArgs, NameArgs, NumberArgs, PathArgs, PlayArgs,
-    QueueAddArgs, QueueItemArgs, RelinkArgs, SeekArgs, SetArgs, VolumeArgs, WriteArgs,
+    PlayTracksArgs, QueueAddArgs, QueueItemArgs, RelinkArgs, SeekArgs, SetArgs, VolumeArgs,
+    WriteArgs,
 };
 use ishell_proto::command::spec::{Effect, commands};
 use ishell_proto::daemon::MAX_LINE_BYTES;
 use ishell_proto::event::{Echo, Level, Topic};
 use ishell_proto::history::{Cleared, RecentParams, TrackPlaysParams};
 use ishell_proto::jsonrpc::{ErrorCode, ErrorObject, Message, Request, Response};
-use ishell_proto::library::{AlbumsParams, CandidatesParams, Folders, SearchParams, TracksParams};
+use ishell_proto::library::{
+    AlbumsParams, ArtistsParams, CandidatesParams, Folders, IdsParams, SearchParams, TrackParams,
+    TracksParams,
+};
 use ishell_proto::method::{
     Actor, Capabilities, CommandList, CommandListResult, CommandRun, CommandRunParams,
     CommandRunResult, Empty, HistoryRecent, HistoryTrack, Initialize, InitializeParams,
     InitializeResult, LibraryAlbums, LibraryArtists, LibraryCandidates, LibraryCounts,
-    LibraryMissing, LibraryRecent, LibrarySearch, LibraryTracks, Method, PROTOCOL_VERSION, Peer,
-    PlaylistList, StateGet, StateGetResult, Subscribe, SubscribeParams, SubscribeResult,
-    TopicsParams, Unsubscribe,
+    LibraryFolders, LibraryIds, LibraryMissing, LibraryRecent, LibrarySearch, LibraryTrack,
+    LibraryTracks, Method, PROTOCOL_VERSION, Peer, PlaylistDiff, PlaylistList, PlaylistLog,
+    StateGet, StateGetResult, Subscribe, SubscribeParams, SubscribeResult, TopicsParams,
+    Unsubscribe,
 };
+use ishell_proto::playlist::DiffParams;
 use serde_json::{Value, json};
 use tokio::io::{AsyncRead, AsyncWriteExt};
 use tokio::net::UnixStream;
@@ -194,22 +200,40 @@ impl Session {
                 let counts = |library: &Library, Empty {}| library.counts();
                 self.query::<LibraryCounts>(request, &granted, counts).await
             }
+            LibraryFolders::NAME => {
+                let folders = |library: &Library, Empty {}| {
+                    Ok(Folders {
+                        folders: library.folders()?,
+                    })
+                };
+                self.query::<LibraryFolders>(request, &granted, folders)
+                    .await
+            }
             LibraryArtists::NAME => {
-                let artists = |library: &Library, page| library.artists(page);
+                let artists = |library: &Library, params: ArtistsParams| {
+                    library.artists(params.folder.as_deref(), params.page)
+                };
                 self.query::<LibraryArtists>(request, &granted, artists)
                     .await
             }
             LibraryAlbums::NAME => {
                 let albums = |library: &Library, params: AlbumsParams| {
-                    library.albums(&params.artist, params.page)
+                    library.albums(params.folder.as_deref(), &params.artist, params.page)
                 };
                 self.query::<LibraryAlbums>(request, &granted, albums).await
             }
             LibraryTracks::NAME => {
-                let tracks = |library: &Library, params: TracksParams| {
-                    library.tracks(&params.artist, params.album.as_deref(), params.page)
-                };
+                let tracks = |library: &Library, params: TracksParams| library.tracks(&params);
                 self.query::<LibraryTracks>(request, &granted, tracks).await
+            }
+            LibraryTrack::NAME => {
+                let track =
+                    |library: &Library, params: TrackParams| library.track(&params.recording_id);
+                self.query::<LibraryTrack>(request, &granted, track).await
+            }
+            LibraryIds::NAME => {
+                let ids = |library: &Library, params: IdsParams| library.ids(&params);
+                self.query::<LibraryIds>(request, &granted, ids).await
             }
             LibrarySearch::NAME => {
                 let search = |library: &Library, params: SearchParams| {
@@ -236,6 +260,18 @@ impl Session {
             PlaylistList::NAME => {
                 let playlists = |engine: &Engine, Empty {}| Ok(engine.queue.playlists()?);
                 self.query_of::<PlaylistList>(Topic::Playlist, request, &granted, playlists)
+                    .await
+            }
+            PlaylistLog::NAME => {
+                let log = |engine: &Engine, Empty {}| Ok(engine.queue.commits()?);
+                self.query_of::<PlaylistLog>(Topic::Playlist, request, &granted, log)
+                    .await
+            }
+            PlaylistDiff::NAME => {
+                let diff = |engine: &Engine, params: DiffParams| {
+                    Ok(engine.queue.compare(&params.target)?)
+                };
+                self.query_of::<PlaylistDiff>(Topic::Playlist, request, &granted, diff)
                     .await
             }
             HistoryTrack::NAME => {
@@ -428,6 +464,7 @@ impl Session {
                 blocking(move || Ok(run_in_config(&engine.config, &set)?)).await
             }
             Call::Play(_)
+            | Call::PlayTracks(_)
             | Call::Toggle(_)
             | Call::Next(_)
             | Call::Previous(_)
@@ -490,6 +527,11 @@ fn run_in_queue(queue: &Queue, call: &Call) -> Result<queue::Done, queue::Error>
         Call::Play(PlayArgs {
             item: Some(QueueItemArgs { item_id, rev }),
         }) => queue.play_item(item_id, *rev),
+        Call::PlayTracks(PlayTracksArgs {
+            recording_ids,
+            start,
+            force,
+        }) => queue.play_tracks(recording_ids, *start, *force),
         Call::Toggle(_) => queue.toggle(),
         Call::Next(_) => queue.next(),
         Call::Previous(_) => queue.previous(),

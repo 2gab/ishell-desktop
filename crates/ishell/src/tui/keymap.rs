@@ -5,6 +5,7 @@
 
 use std::collections::BTreeMap;
 
+use ishell_view::mode::Mode;
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use toml::{Table, Value};
 
@@ -18,7 +19,53 @@ pub enum Action {
     NextMode,
     PreviousMode,
     Quit,
+    /// In a list.
+    Move(Move),
+    /// The main thing to do with what is selected.
+    Open,
+    Filter,
+    AddTo,
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Move {
+    Down,
+    Up,
+    PageDown,
+    PageUp,
+    First,
+    Last,
+    Back,
+    NextPane,
+    PreviousPane,
+}
+
+/// The actions that are not a command, by the name they have in the file.
+const ACTIONS: [(&str, Action); 16] = [
+    ("command", Action::Command),
+    ("next-mode", Action::NextMode),
+    ("previous-mode", Action::PreviousMode),
+    ("quit", Action::Quit),
+    ("down", Action::Move(Move::Down)),
+    ("up", Action::Move(Move::Up)),
+    ("page-down", Action::Move(Move::PageDown)),
+    ("page-up", Action::Move(Move::PageUp)),
+    ("first", Action::Move(Move::First)),
+    ("last", Action::Move(Move::Last)),
+    ("back", Action::Move(Move::Back)),
+    ("next-pane", Action::Move(Move::NextPane)),
+    ("previous-pane", Action::Move(Move::PreviousPane)),
+    ("open", Action::Open),
+    ("filter", Action::Filter),
+    ("add-to", Action::AddTo),
+];
+
+/// The keys of one mode, and the ones of all of them.
+const SECTIONS: [(&str, Option<Mode>); 3] = [
+    ("normal", None),
+    ("library", Some(Mode::Library)),
+    ("playlist", Some(Mode::Playlist)),
+];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Found {
@@ -30,13 +77,14 @@ pub enum Found {
 
 #[derive(Debug, Clone)]
 pub struct Keymap {
-    keys: BTreeMap<String, Action>,
+    /// In the order of [`SECTIONS`].
+    sections: [BTreeMap<String, Action>; SECTIONS.len()],
 }
 
 impl Default for Keymap {
     fn default() -> Self {
         let mut keymap = Self {
-            keys: BTreeMap::new(),
+            sections: Default::default(),
         };
         let problems = keymap.change(DEFAULT);
         assert!(problems.is_empty(), "{problems:?}");
@@ -57,7 +105,8 @@ impl Keymap {
         };
         let mut problems = Vec::new();
         for (section, keys) in document {
-            let (true, Value::Table(keys)) = (section == "normal", keys) else {
+            let known = SECTIONS.iter().position(|(name, _)| *name == section);
+            let (Some(at), Value::Table(keys)) = (known, keys) else {
                 problems.push(format!("{section} desconhecido"));
                 continue;
             };
@@ -68,31 +117,41 @@ impl Keymap {
                 }
                 let action = match action.as_str() {
                     Some("none") => {
-                        self.keys.remove(&keys);
+                        self.sections[at].remove(&keys);
                         continue;
                     }
-                    Some("command") => Action::Command,
-                    Some("next-mode") => Action::NextMode,
-                    Some("previous-mode") => Action::PreviousMode,
-                    Some("quit") => Action::Quit,
-                    Some(line) if line.starts_with(':') => Action::Run(line[1..].to_owned()),
-                    _ => {
-                        problems.push(format!("{keys}: ação desconhecida"));
-                        continue;
+                    Some(line) if line.starts_with(':') => Some(Action::Run(line[1..].to_owned())),
+                    name => {
+                        let mut actions = ACTIONS.into_iter();
+                        let action = actions.find(|(known, _)| Some(*known) == name);
+                        action.map(|(_, action)| action)
                     }
                 };
-                self.keys.insert(keys, action);
+                let Some(action) = action else {
+                    problems.push(format!("{keys}: ação desconhecida"));
+                    continue;
+                };
+                self.sections[at].insert(keys, action);
             }
         }
         problems
     }
 
-    pub fn find(&self, keys: &str) -> Found {
-        if let Some(action) = self.keys.get(keys) {
+    /// What the keys do in this mode, whose own come before the ones of all.
+    pub fn find(&self, mode: Mode, keys: &str) -> Found {
+        let sections = || {
+            let sections = SECTIONS.iter().zip(&self.sections).rev();
+            let here = sections.filter(|((_, of), _)| of.is_none_or(|of| of == mode));
+            here.map(|(_, section)| section)
+        };
+        if let Some(action) = sections().find_map(|section| section.get(keys)) {
             return Found::Action(action.clone());
         }
         let start = format!("{keys} ");
-        if self.keys.keys().any(|keys| keys.starts_with(&start)) {
+        if sections()
+            .flat_map(BTreeMap::keys)
+            .any(|keys| keys.starts_with(&start))
+        {
             Found::More
         } else {
             Found::Nothing
@@ -100,10 +159,12 @@ impl Keymap {
     }
 
     #[cfg(test)]
-    pub fn all(&self) -> impl Iterator<Item = (&str, &Action)> {
-        self.keys
-            .iter()
-            .map(|(keys, action)| (keys.as_str(), action))
+    pub fn all(&self) -> impl Iterator<Item = (Option<Mode>, &str, &Action)> {
+        let sections = SECTIONS.iter().zip(&self.sections);
+        sections.flat_map(|((_, mode), section)| {
+            let keys = section.iter();
+            keys.map(|(keys, action)| (*mode, keys.as_str(), action))
+        })
     }
 }
 
@@ -174,12 +235,41 @@ mod tests {
     }
 
     #[test]
+    fn every_key_is_in_the_docs() {
+        let docs = include_str!("../../../../docs/keys.md");
+        for (_, keys, action) in Keymap::default().all() {
+            assert!(docs.contains(&format!("`{keys}`")), "{keys}");
+            // The modes are there by their keys alone.
+            if let Action::Run(line) = action
+                && line != keys
+            {
+                assert!(docs.contains(&format!("`:{line}`")), "{line}");
+            }
+        }
+    }
+
+    #[test]
     fn a_sequence_waits_for_the_next_key() {
         let keymap = Keymap::default();
-        assert_eq!(keymap.find("g"), Found::More);
-        assert_eq!(keymap.find("g t"), Found::Action(Action::NextMode));
-        assert_eq!(keymap.find("g x"), Found::Nothing);
-        assert_eq!(keymap.find("2"), Found::Action(Action::Run("2".into())));
+        let find = |keys| keymap.find(Mode::Home, keys);
+        assert_eq!(find("g"), Found::More);
+        assert_eq!(find("g t"), Found::Action(Action::NextMode));
+        assert_eq!(find("g x"), Found::Nothing);
+        assert_eq!(find("2"), Found::Action(Action::Run("2".into())));
+    }
+
+    #[test]
+    fn a_mode_has_keys_of_its_own() {
+        let mut keymap = Keymap::default();
+        let run = |line: &str| Found::Action(Action::Run(line.to_owned()));
+        assert_eq!(keymap.find(Mode::Playlist, "d"), run("rm"));
+        assert_eq!(keymap.find(Mode::Library, "d"), Found::Nothing);
+        assert_eq!(keymap.find(Mode::Library, "space"), run("toggle"));
+        let text = "[playlist]\n\"space\" = \":stop\"\n\"d\" = \"none\"";
+        assert!(keymap.change(text).is_empty());
+        assert_eq!(keymap.find(Mode::Playlist, "space"), run("stop"));
+        assert_eq!(keymap.find(Mode::Library, "space"), run("toggle"));
+        assert_eq!(keymap.find(Mode::Playlist, "d"), Found::Nothing);
     }
 
     #[test]
@@ -200,10 +290,11 @@ mod tests {
             "visual desconhecido",
         ];
         assert_eq!(problems, expected);
-        assert_eq!(keymap.find("q"), Found::Nothing);
+        let find = |keys| keymap.find(Mode::Home, keys);
+        assert_eq!(find("q"), Found::Nothing);
         let scan = Action::Run("scan".to_owned());
-        assert_eq!(keymap.find("f5"), Found::Action(scan));
-        assert_eq!(keymap.find(":"), Found::Action(Action::Command));
+        assert_eq!(find("f5"), Found::Action(scan));
+        assert_eq!(find(":"), Found::Action(Action::Command));
         assert_eq!(keymap.change("[normal]\n\"a\n"), ["linha 2"]);
     }
 }

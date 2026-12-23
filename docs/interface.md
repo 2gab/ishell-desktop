@@ -8,9 +8,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 `ishell` with no arguments opens the terminal interface. It connects to `ishelld`, or
 starts one. `q` closes it, and the music goes on.
 
-> In this stage (D8) there is the frame: the bars, the commands, the pickers and the
-> themes. The home shows the player and the size of the library. The other modes say in
-> which stage of the [roadmap](roadmap.md) their content comes.
+> In this stage (D9) there are the home, the library and the playlist. The other modes say
+> in which stage of the [roadmap](roadmap.md) their content comes.
 
 The look and the texts are the ones of ishell-android (`docs/design.md` and
 `docs/style.md` there).
@@ -20,9 +19,58 @@ The look and the texts are the ones of ishell-android (`docs/design.md` and
 - **Tabs**: the modes and, on the right, the volume of ishell.
 - **Modeline**: the nick, the mode, the playlist, what is happening now (`⟳ scan 42%`) and
   the state of the daemon. It never repeats what the screen shows.
-- **Echo**: the last result or, with `:`, the command being typed.
+- **Echo**: the last result or, with `:`, the command being typed. On the right, what the
+  keys do with what is selected.
 - **Sizes**: from 120×36, the layout of the board; from 80 columns, two columns; below
   that, one. A pane without room goes away whole.
+
+The selected item is the only thing in yellow, and the border of the list that the keys act
+on is in the accent color.
+
+## Library
+
+`4`. Each list is inside the one before: folders, artists, albums and tracks. With a single
+folder, it opens at the artists. The other column has the list that this one came from and,
+for a track, its preview.
+
+- An artist without any album in the tags has no list of albums: `enter` goes to the tracks.
+- The tracks and the search take from the columns beside them the room their longest row
+  needs. The artist is not said twice: under `Vela Norte`, `Vela Norte - Farol` is `Farol`.
+- `/` filters the open list as it is typed, without minding case and accents. Beside it is
+  what else the library has with the same words, from the search of the core: `tab` goes
+  to it. A track that the open list shows is not there again, and with nothing else there
+  is no such column.
+- `▶` is the current track, and `•` the artist and the album it is in.
+- `:queue add`, `:add-to <nome>` and `:library play` act on the selected track, album,
+  artist or folder.
+- `enter` on a track plays the list it is in from there, in the place of the queue. With
+  `autosave`, the playlist is saved before. Without it, when there is something that was
+  not saved, a picker asks: to save it first with `:w`, to discard it, or to cancel. The
+  picker says the `E37`, and the last line only says it after it was closed with nothing
+  chosen.
+- A scan, or the hashing of the audio, is in the modeline while it runs.
+
+## Playlist
+
+`3`. On the left, the queue, which is what the playlist has now; on the right, the other
+playlists and the commits of this one, which a loose queue doesn't have.
+
+- The name in the first line has a `*` when there is something to save. A queue that is not
+  of a playlist is `(solta)`, and one that came from a commit has its hash.
+- `+` is what the last commit doesn't have, and `−` what was taken out since, in the place
+  where it was. The corner counts both. `:w` saves, and `autosave` does it by itself.
+- A track that has left the library is dim and says `indisponível`. `enter` opens what it
+  may be now, and `:relink` lists all of the ones that are gone.
+- `:mv up`, `:mv down` and `:rm` act on the selected item. `:rm` doesn't ask:
+  the commits still have the track.
+- Selecting a playlist or a commit shows its diff against the current one, and `enter`
+  checks it out. When the queue has something that was not saved, it asks as `enter`
+  does in the library. A queue of no playlist is saved with `:branch <nome>`, which
+  `autosave` doesn't do.
+- `:log` goes to the commits, and `:diff <nome>` to the diff.
+
+Everything here follows the events of the daemon: what `ishell ctl` or another interface
+does shows at once, and the selected item stays selected.
 
 ## Commands
 
@@ -38,14 +86,20 @@ the next Enter.
 
 ## Keys
 
-The keys are in [`keymap.toml`](../crates/ishell/assets/keymap.toml). To change some,
-write only those in `~/.config/ishell/keymap.toml`, which is read when the interface opens:
+The list is in [keys.md](keys.md). To change some, write only those in
+`~/.config/ishell/keymap.toml`, which is read when the interface opens:
 
 ```toml
 [normal]
 "f5" = ":scan"
 "q" = "none"
+
+[playlist]
+"x" = ":rm"
 ```
+
+`[normal]` has the keys of every mode, and `[library]` and `[playlist]` the ones of a single
+mode, which come first.
 
 ## Terminal
 

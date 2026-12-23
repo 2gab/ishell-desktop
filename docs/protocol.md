@@ -38,14 +38,19 @@ A request has an `id` and gets one response with the same `id`. A notification h
 | `subscribe` | `topics`, `viz` | `revs` |
 | `unsubscribe` | `topics` | empty |
 | `library/counts` | none | `folders`, `artists`, `albums`, `tracks`, `duration_ms` |
-| `library/artists` | page | list of `name`, `albums`, `tracks` |
-| `library/albums` | `artist`, page | list of `title`, `year`, `tracks`, `duration_ms` |
-| `library/tracks` | `artist`, `album`, page | list of tracks |
+| `library/folders` | none | `folders`, as `:library ls` |
+| `library/artists` | `folder`, page | list of `name`, `albums`, `tracks` |
+| `library/albums` | `artist`, `folder`, page | list of `title`, `year`, `tracks`, `duration_ms` |
+| `library/tracks` | `artist`, `album`, `folder`, page | list of tracks |
+| `library/track` | `recording_id` | the track |
+| `library/ids` | `folder`, `artist`, `album` | `recording_ids` of everything there |
 | `library/search` | `query`, page | list of tracks |
 | `library/recent` | page | list of tracks, the last added first |
 | `library/missing` | page | list of the tracks that are gone |
 | `library/candidates` | `identity_id` | `candidates`: what a missing track may be now |
 | `playlist/list` | none | `playlists` |
+| `playlist/log` | none | `commits` of the current playlist, the last one first |
+| `playlist/diff` | `target` | `lines` and `unchanged`, as `:diff` |
 | `history/track` | `recording_id` | `plays`, `last_played_at_ms` |
 | `history/recent` | `limit` | `tracks`, the last played first |
 
@@ -96,7 +101,8 @@ ae. Without `confirm` the command is refused with error -32002 and nothing chang
 - A `!` in the line is not a confirmation: the interface is the one that turns it into
   `confirm`.
 - `:co!`, or `co` with `force: true`, needs it even if there is nothing to discard.
-  `:co` alone doesn't: with unsaved changes, it answers `E37`.
+  `:co` alone doesn't: with unsaved changes, it answers `E37`. The same goes for
+  `library play`.
 
 ```json
 {"jsonrpc":"2.0","id":9,"method":"command/run","params":{"line":":delete! foco"}}
@@ -111,7 +117,7 @@ ae. Without `confirm` the command is refused with error -32002 and nothing chang
 {"jsonrpc":"2.0","id":11,"method":"subscribe","params":{"topics":["player","viz"],"viz":{"bars":32,"fps":30}}}
 {"jsonrpc":"2.0","id":11,"result":{"revs":{"player":42,"viz":0}}}
 {"jsonrpc":"2.0","id":12,"method":"state/get","params":{"topics":["playlist"]}}
-{"jsonrpc":"2.0","id":12,"result":{"daemon":{"version":"0.1.0","pid":4242,"uptime_ms":192000,"clients":2},"playlist":{"rev":5,"checked_out":{"id":"01JE","name":"foco","head":"a1f3c"},"dirty":true}}}
+{"jsonrpc":"2.0","id":12,"result":{"daemon":{"version":"0.1.0","pid":4242,"uptime_ms":192000,"clients":2},"playlist":{"rev":5,"checked_out":{"id":"01JE","name":"foco","head":"a1f3c"},"dirty":true,"changes":{"added":["01JF"],"removed":[{"item_id":"01JB","title":"Cais","artist":"Vela Norte","after":"01JA"}]}}}}
 {"jsonrpc":"2.0","id":13,"method":"unsubscribe","params":{"topics":["viz"]}}
 {"jsonrpc":"2.0","id":13,"result":{}}
 ```
@@ -133,7 +139,13 @@ Subscribing again to a topic replaces its options.
 {"jsonrpc":"2.0","id":16,"method":"library/albums","params":{"artist":"Maré Cheia"}}
 {"jsonrpc":"2.0","id":16,"result":{"total":2,"items":[{"tracks":1,"duration_ms":180000},{"title":"Costa Clara","year":2019,"tracks":18,"duration_ms":3870000}]}}
 {"jsonrpc":"2.0","id":17,"method":"library/tracks","params":{"artist":"Maré Cheia","album":"Costa Clara","limit":1}}
-{"jsonrpc":"2.0","id":17,"result":{"total":18,"items":[{"recording_id":"01JA","title":"Farol","artist":"Lia Prado","album":"Costa Clara","album_artist":"Maré Cheia","disc_no":1,"track_no":3,"year":2019,"duration_ms":215000,"added_at_ms":1798000000000}]}}
+{"jsonrpc":"2.0","id":17,"result":{"total":18,"items":[{"recording_id":"01JA","title":"Farol","artist":"Lia Prado","album":"Costa Clara","album_artist":"Maré Cheia","disc_no":1,"track_no":3,"year":2019,"duration_ms":215000,"codec":"flac","bitrate":921,"added_at_ms":1798000000000}]}}
+{"jsonrpc":"2.0","id":27,"method":"library/folders","params":{}}
+{"jsonrpc":"2.0","id":27,"result":{"folders":[{"number":1,"path":"/home/ana/music","tracks":402,"available":true}]}}
+{"jsonrpc":"2.0","id":28,"method":"library/ids","params":{"folder":"/home/ana/music","artist":"Maré Cheia","album":{"title":"Costa Clara"}}}
+{"jsonrpc":"2.0","id":28,"result":{"recording_ids":["01JC","01JD","01JA"]}}
+{"jsonrpc":"2.0","id":29,"method":"library/track","params":{"recording_id":"01JB"}}
+{"jsonrpc":"2.0","id":29,"result":{"recording_id":"01JB","title":"Farol (ao vivo)","artist":"Lia Prado","added_at_ms":1798000000000}}
 {"jsonrpc":"2.0","id":18,"method":"library/search","params":{"query":"mare farol"}}
 {"jsonrpc":"2.0","id":18,"result":{"total":0,"items":[]}}
 ```
@@ -146,6 +158,11 @@ Subscribing again to a topic replaces its options.
   under `unknown artist`.
 - An album without `title` holds the tracks that have no album. `library/tracks` without
   `album` lists them.
+- With `folder`, the `path` of one in `library/folders`, there is only what is inside it.
+- `library/ids` is for the commands that take tracks, such as `queue add`: it has
+  the ones of a folder, an artist or an album in one answer, by artist, album and number. An
+  `album` with no `title`, as in `"album":{}`, is the tracks that have no album.
+- `bitrate` is in kbit/s.
 - `library/search` wants every word in the title, the artist or the album. Case and
   accents don't matter.
 - A field that a track doesn't have is missing.
@@ -172,14 +189,23 @@ than one, the user chooses, with the command `relink`.
 - `relink` changes the queue, every commit and the history, without making a new commit.
   Any track of the library will do. The wrong one can be fixed by doing it again.
 
-### `playlist/list`
+### `playlist/*`
 
-It needs the topic `playlist`.
+They need the topic `playlist`.
 
 ```json
 {"jsonrpc":"2.0","id":24,"method":"playlist/list","params":{}}
 {"jsonrpc":"2.0","id":24,"result":{"playlists":[{"id":"01JE","name":"foco","tracks":12,"head":"a1f3c","updated_at_ms":1798000000000,"checked_out":true}]}}
+{"jsonrpc":"2.0","id":30,"method":"playlist/log","params":{}}
+{"jsonrpc":"2.0","id":30,"result":{"commits":[{"id":"01JG","short":"a1f3c","message":"+2 -1","created_at_ms":1798000000000,"added":2,"removed":1}]}}
+{"jsonrpc":"2.0","id":31,"method":"playlist/diff","params":{"target":"calma"}}
+{"jsonrpc":"2.0","id":31,"result":{"lines":[{"kind":"added","title":"Vazante","artist":"Vela Norte"},{"kind":"removed","title":"Farol"}],"unchanged":11}}
 ```
+
+- `playlist/log` and `playlist/diff` answer what `:log` and `:diff` do, and echo nothing: they
+  are for a screen that shows them, and not for someone who typed a command.
+- `target` is what `:co` takes: the name of a playlist or the hash of a commit of the current
+  one. What it has and the current playlist, as it was last saved, doesn't is `added`.
 
 ### `history/*`
 
@@ -240,6 +266,12 @@ its `rev`.
 - **History**: there is an event when something that played is recorded, even if it doesn't
   count (`counted` is false), after `:history clear`, and when plays go to another track by
   `relink`. `end` is `completed`, `skipped`, `stopped` or `error`.
+- **Queue**: an item with no `recording_id` has left the library, and can't play. Its
+  `identity_id` is what `library/candidates` and `relink` take.
+- **Playlist**: `changes` is what `:w` would save: the `item_id` of the items that are
+  new, and the ones that were taken out, each with the item of the queue that it came
+  `after`, or none if it was the first. It is missing if there is nothing but a new order,
+  and in a loose queue.
 - **Streams**: `viz` and `levels` are frames. The daemon drops the late ones, and
   `state/get` doesn't have them.
 - **New fields** may appear at any time. Ignore the ones you don't know.
@@ -267,6 +299,10 @@ error -32003 if it has changed: two open interfaces never remove the wrong track
 `play` the `item` is optional and has a `rev` too. `queue add` and `add-to` take tracks
 of the library and only add at the end, so their `rev` is optional.
 
+`library play` puts tracks of the library in the place of the queue, and plays them from
+`start`, which is 0 without it. The queue stays loose, and nobody edited it by hand: playing
+another album asks nothing.
+
 ### What a command answers
 
 The `echo` is for the echo line. These also have an `output`:
@@ -290,7 +326,8 @@ The queue is the working tree, and a playlist is a branch, as on Android.
   the daemon stops. A loose queue is never saved by itself.
 - **`:co`** takes the name of a playlist or the hash of a commit of the current one. It
   answers `E37` if something would be lost: the changes to a playlist, with `autosave` off, or
-  a loose queue edited by hand. `:co!` with `confirm` discards it.
+  a loose queue edited by hand. `:co!` with `confirm` discards it. `library play` answers the
+  same.
 - **`:queue clear`** empties the queue and leaves the playlist checked out.
 - **`branch` with `empty: true`** creates a playlist with no tracks, and changes nothing
   else.
@@ -354,6 +391,7 @@ a `value` is `pure`, and `add-to` with `queue` as the target is `write-queue`.
 | `:library add` | `:lib add` `:add-folder` | `write-library` | `daemon` |  |
 | `:library ls` | `:lib ls` `:sources` | `pure` | `daemon` |  |
 | `:library rm` | `:lib rm` | `write-library` | `daemon` |  |
+| `:library play` | `:lib play` | `write-queue` | `selection` | confirm with `!` |
 | `:relink` |  | `write-library` | `selection` |  |
 | `:messages` |  | `pure` | `daemon` |  |
 | `:lyrics offset` | `:lyr offset` | `write-file` | `daemon` |  |
@@ -380,7 +418,7 @@ What is typed follows the grammar of ishell-android, with these additions:
 - `:seek +5s` and `:seek -5s` move from where the track is, and `:vol +5` and `:vol -5`
   change the volume by that much. By name, they are `relative: true`. The echo has the
   result: `: seek 1:25`, `: vol 75`.
-- `:stop`, `:queue clear` and `:shutdown` are new.
+- `:stop`, `:queue clear`, `:library play` and `:shutdown` are new.
 
 ## Errors
 

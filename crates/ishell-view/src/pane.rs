@@ -7,10 +7,15 @@ use crate::text::{Line, Look, Span, span};
 use crate::theme::Token;
 
 /// The narrowest pane that still says something.
-const NARROWEST: usize = 24;
+pub const NARROWEST: usize = 24;
 
+#[derive(Debug, Clone, Default)]
 pub struct Pane {
-    pub label: &'static str,
+    pub label: String,
+    /// On the other end of the border: `+2 -1`.
+    pub corner: String,
+    /// The keys act on this one.
+    pub focused: bool,
     pub lines: Vec<Line>,
 }
 
@@ -29,17 +34,31 @@ impl Pane {
             return Vec::new();
         }
         let glyphs = look.glyphs;
-        let border = |text: String| span(text, Token::Border);
+        let color = if self.focused {
+            Token::Accent
+        } else {
+            Token::Border
+        };
+        let border = |text: String| span(text, color);
         let [top_left, top_right, bottom_left, bottom_right] = glyphs.corners();
         let horizontal = |count: usize| glyphs.horizontal().repeat(count);
         let inside = width - 2;
 
-        let label = format!(" {} ", self.label);
-        let rest = inside - 1 - (look.measure)(&label);
+        let corner = if self.corner.is_empty() {
+            String::new()
+        } else {
+            format!(" {} ", self.corner)
+        };
+        // A line on each side of both.
+        let room = inside.saturating_sub((look.measure)(&corner) + 5);
+        let label = format!(" {} ", look.fit(&self.label, room));
+        let taken = (look.measure)(&label) + (look.measure)(&corner) + 2;
         let mut lines = vec![vec![
             border(format!("{top_left}{}", horizontal(1))),
             span(label, Token::Faint),
-            border(format!("{}{top_right}", horizontal(rest))),
+            border(horizontal(inside.saturating_sub(taken))),
+            span(corner, Token::Dim),
+            border(format!("{}{top_right}", horizontal(1))),
         ]];
         for line in self.lines {
             let space = || span(" ", Token::Fg).on(Token::Panel);
@@ -71,8 +90,9 @@ mod tests {
     #[test]
     fn the_background_stays_inside_the_border() {
         let pane = Pane {
-            label: "library",
+            label: "library".to_owned(),
             lines: vec![field("tracks", [span("1204", Token::Fg)])],
+            ..Pane::default()
         };
         let lines = pane.draw(30, 3, &LOOK);
         assert!(lines.iter().all(|line| LOOK.width(line) == 30));

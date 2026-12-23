@@ -9,13 +9,14 @@ use std::sync::mpsc::{self, Receiver, Sender};
 
 use ishell_core::library::{FileDetails, FileRow};
 use ishell_core::playlist::{PlaylistStore, SqlitePlaylistStore};
+use ishell_proto::library::AlbumTitle;
 use lofty::config::WriteOptions;
 use lofty::file::TaggedFileExt;
 use lofty::tag::{Accessor, Tag, TagExt};
 use notify::Watcher as _;
 use tempfile::TempDir;
 
-use super::testing::{AUDIO, audio};
+use super::testing::{AUDIO, audio, put};
 use super::*;
 
 const PATIENCE: Duration = Duration::from_secs(10);
@@ -119,7 +120,7 @@ impl Fixture {
 
     fn titles(&self) -> Vec<String> {
         let tracks = self.library.shared.tracks().unwrap();
-        let mut titles: Vec<_> = tracks.iter().map(|track| track.title.clone()).collect();
+        let mut titles: Vec<_> = tracks.iter().map(|track| track.row.title.clone()).collect();
         titles.sort();
         titles
     }
@@ -236,7 +237,12 @@ fn the_path_and_the_genres_are_in_the_index() {
     let file = || index.files(&index.sources().unwrap()[0].id).unwrap();
     let path = fs::canonicalize(fixture.path("disco/a.flac")).unwrap();
     assert_eq!(file()[0].path.as_deref(), path.to_str());
-    let of_the_track = || fixture.library.shared.tracks().unwrap()[0].genres.clone();
+    let of_the_track = || {
+        fixture.library.shared.tracks().unwrap()[0]
+            .row
+            .genres
+            .clone()
+    };
     assert_eq!(of_the_track(), ["Samba", "Choro"]);
 
     fixture.scan();
@@ -257,7 +263,7 @@ fn any_name_a_file_can_have_is_kept() {
     assert_eq!(fixture.opened().len(), 2);
 
     let tracks = fixture.library.shared.tracks().unwrap();
-    let mut uris: Vec<_> = tracks.iter().map(|track| track.uri.as_str()).collect();
+    let mut uris: Vec<_> = tracks.iter().map(|track| track.row.uri.as_str()).collect();
     uris.sort_unstable();
     assert!(uris[0].ends_with("/Lua%20Nova/02%20cora%C3%A7%C3%A3o%20%232%3F.flac"));
     assert!(uris[1].ends_with("/mar%E9%20100%25.flac"), "{uris:?}");
@@ -581,27 +587,38 @@ fn the_queries_answer_in_pages() {
     assert_eq!((counts.albums, counts.tracks), (1, 3));
     assert_eq!(counts.duration_ms, 2_000);
 
-    let artists = library.artists(all).unwrap();
+    let artists = library.artists(None, all).unwrap();
     let names: Vec<_> = artists.items.iter().map(|a| a.name.as_str()).collect();
     assert_eq!(names, ["Maré Cheia", "unknown artist"]);
-    let second = library.artists(Page {
-        offset: 1,
-        limit: Some(1),
-    });
+    let second = library.artists(
+        None,
+        Page {
+            offset: 1,
+            limit: Some(1),
+        },
+    );
     let second = second.unwrap();
     assert_eq!((second.total, &second.items[..]), (2, &artists.items[1..]));
 
-    let albums = library.albums("Maré Cheia", all).unwrap();
+    let albums = library.albums(None, "Maré Cheia", all).unwrap();
     assert_eq!(albums.total, 1);
     assert_eq!(albums.items[0].title.as_deref(), Some("Costa Clara"));
     assert_eq!(albums.items[0].tracks, 2);
-    let tracks = library.tracks("Maré Cheia", Some("Costa Clara"), Page::first(1));
-    let tracks = tracks.unwrap();
+    let tracks = |artist: &str, album: Option<&str>, page| {
+        let params = TracksParams {
+            artist: artist.to_owned(),
+            album: album.map(str::to_owned),
+            folder: None,
+            page,
+        };
+        library.tracks(&params).unwrap()
+    };
+    let loose = tracks("unknown artist", None, all);
+    let tracks = tracks("Maré Cheia", Some("Costa Clara"), Page::first(1));
     assert_eq!((tracks.total, tracks.items.len()), (2, 1));
     assert_eq!(tracks.items[0].artist.as_deref(), Some("Lia Prado"));
-    let loose = library.tracks("unknown artist", None, all).unwrap();
     assert_eq!(loose.items[0].title, "solta");
-    assert_eq!(library.albums("ninguém", all).unwrap().total, 0);
+    assert_eq!(library.albums(None, "ninguém", all).unwrap().total, 0);
 
     let search = |query| library.search(query, all).unwrap().total;
     assert_eq!(search("CORACAO"), 1);
@@ -613,6 +630,85 @@ fn the_queries_answer_in_pages() {
     fixture.put("nova.flac", "Recife");
     fixture.scan();
     assert_eq!(library.recent(all).unwrap().items[0].title, "Recife");
+}
+
+#[test]
+fn a_folder_has_only_what_is_in_it() {
+    let fixture = Fixture::new();
+    fixture.put("a.flac", "Farol");
+    fixture.put("b.flac", "Areia");
+    fixture.add();
+    let library = &fixture.library;
+    let other = fixture.path("../outra");
+    put(&other.join("c.flac"), "Cais");
+    fs::write(other.join("solta.mp3"), "not audio").unwrap();
+    library.add_folder(other.to_str().unwrap()).unwrap();
+    fixture.echo();
+
+    let folders = library.folders().unwrap();
+    let (first, second) = (folders[0].path.as_str(), folders[1].path.as_str());
+    let all = Page::default();
+    let artists = |folder| {
+        let artists = library.artists(Some(folder), all).unwrap().items;
+        let artists = artists.into_iter();
+        artists
+            .map(|artist| (artist.name, artist.albums, artist.tracks))
+            .collect::<Vec<_>>()
+    };
+    let named = |name: &str, albums, tracks| (name.to_owned(), albums, tracks);
+    assert_eq!(artists(first), [named("Maré Cheia", 1, 2)]);
+    let unknown = named("unknown artist", 0, 1);
+    assert_eq!(artists(second), [named("Maré Cheia", 1, 1), unknown]);
+    assert_eq!(artists("/nada"), []);
+
+    // The same album is in both.
+    for (folder, tracks) in [(None, 3), (Some(first), 2), (Some(second), 1)] {
+        let albums = library.albums(folder, "Maré Cheia", all).unwrap().items;
+        assert_eq!(albums.len(), 1);
+        let album = &albums[0];
+        assert_eq!((album.tracks, album.year), (tracks, Some(2019)));
+        assert_eq!(album.duration_ms, u64::from(tracks) * 1_000);
+        let params = TracksParams {
+            artist: "Maré Cheia".to_owned(),
+            album: album.title.clone(),
+            folder: folder.map(str::to_owned),
+            page: all,
+        };
+        assert_eq!(library.tracks(&params).unwrap().total, tracks);
+        let ids = IdsParams {
+            folder: folder.map(str::to_owned),
+            artist: Some("Maré Cheia".to_owned()),
+            album: Some(AlbumTitle {
+                title: album.title.clone(),
+            }),
+        };
+        let ids = library.ids(&ids).unwrap().recording_ids;
+        assert_eq!(ids.len(), tracks as usize);
+    }
+    let ids = |params: IdsParams| library.ids(&params).unwrap().recording_ids;
+    assert_eq!(ids(IdsParams::default()).len(), 4);
+    let folder = Some(second.to_owned());
+    let every = ids(IdsParams {
+        folder: folder.clone(),
+        ..IdsParams::default()
+    });
+    assert_eq!(every.len(), 2);
+    // The tracks with no album.
+    let loose = ids(IdsParams {
+        folder,
+        album: Some(AlbumTitle::default()),
+        ..IdsParams::default()
+    });
+    assert_eq!(loose, every[1..]);
+    let track = library.track(&loose[0]).unwrap();
+    assert_eq!((track.title.as_str(), track.codec), ("solta", None));
+    let track = library.track(&every[0]).unwrap();
+    assert_eq!(
+        (track.title.as_str(), track.codec.as_deref()),
+        ("Cais", Some("flac"))
+    );
+    assert!(track.bitrate.is_some_and(|rate| rate < 10_000));
+    assert_eq!(library.track("nope"), Err(Error::UnknownTrack));
 }
 
 #[test]

@@ -74,6 +74,8 @@ pub enum Call {
     ListRoots(NoArgs),
     #[serde(rename = "library rm")]
     RemoveRoot(NumberArgs),
+    #[serde(rename = "library play")]
+    PlayTracks(PlayTracksArgs),
     #[serde(rename = "relink")]
     Relink(RelinkArgs),
     #[serde(rename = "messages")]
@@ -155,6 +157,26 @@ pub struct QueueAddArgs {
     /// When given, the command is refused if the queue has changed since.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rev: Option<u64>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct PlayTracksArgs {
+    /// Library tracks, which take the place of the queue.
+    #[schemars(length(min = 1))]
+    pub recording_ids: Vec<String>,
+    /// Which of them plays first, from 0.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub start: u32,
+    /// Discards what was not saved (`:library play!`). Needs `confirm: true`.
+    #[serde(default)]
+    pub force: bool,
+}
+
+// Serde passes a reference.
+#[allow(clippy::trivially_copy_pass_by_ref)]
+fn is_zero(number: &u32) -> bool {
+    *number == 0
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -344,7 +366,11 @@ impl Call {
         match self.spec().confirm {
             Confirm::Never => false,
             Confirm::Always => true,
-            Confirm::WithForce => matches!(self, Self::Checkout(CheckoutArgs { force: true, .. })),
+            Confirm::WithForce => matches!(
+                self,
+                Self::Checkout(CheckoutArgs { force: true, .. })
+                    | Self::PlayTracks(PlayTracksArgs { force: true, .. })
+            ),
         }
     }
 
@@ -364,7 +390,9 @@ impl Call {
         match self {
             Self::Delete(NameArgs { name }) => format!("use :delete! {name} para confirmar"),
             Self::ClearQueue(_) => "confirme para esvaziar a fila".to_owned(),
-            Self::Checkout(_) => "confirme para descartar o que não foi salvo".to_owned(),
+            Self::Checkout(_) | Self::PlayTracks(_) => {
+                "confirme para descartar o que não foi salvo".to_owned()
+            }
             Self::Import(_) => "use :import! para confirmar · troca tudo pelo arquivo".to_owned(),
             Self::ClearHistory(_) => "confirme para apagar o histórico".to_owned(),
             Self::ResetConfig(_) => "confirme para restaurar os padrões".to_owned(),

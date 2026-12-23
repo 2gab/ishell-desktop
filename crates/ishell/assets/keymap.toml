@@ -13,7 +13,18 @@
 #   next-mode       the tab on the right
 #   previous-mode   the tab on the left
 #   quit            closes the interface; the music goes on
+#   down, up, page-down, page-up, first, last
+#                   go through the list
+#   open            the main thing to do with what is selected
+#   back            clears the filter, or goes back to the list before
+#   next-pane       the next list of the same screen
+#   previous-pane   the one before
+#   filter          types a filter for the list
+#   add-to          chooses a playlist for what is selected
 #   none            nothing
+#
+# [normal] has the keys of every mode. [library] and [playlist] have the ones of a single
+# mode, which come first.
 #
 # While a command is typed, or a list is open, the keys are the ones of a text field.
 
@@ -39,3 +50,35 @@
 "right" = ":seek +5s"
 "-" = ":vol -5"
 "+" = ":vol +5"
+
+"down" = "down"
+"j" = "down"
+"up" = "up"
+"k" = "up"
+"pagedown" = "page-down"
+"pageup" = "page-up"
+"home" = "first"
+"g g" = "first"
+"end" = "last"
+"G" = "last"
+"enter" = "open"
+"esc" = "back"
+"tab" = "next-pane"
+"backtab" = "previous-pane"
+"/" = "filter"
+
+[library]
+"l" = "open"
+"h" = "back"
+"backspace" = "back"
+"a" = ":queue add"
+"t" = "add-to"
+"P" = ":library play"
+
+[playlist]
+"J" = ":mv down"
+"K" = ":mv up"
+"d" = ":rm"
+"delete" = ":rm"
+"t" = "add-to"
+"w" = ":w"

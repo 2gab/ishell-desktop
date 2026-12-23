@@ -130,27 +130,6 @@ pub fn overlap(new: &Path, other: &Path) -> Option<Overlap> {
     }
 }
 
-/// A text as the search compares it: lower case, and without the accents of the
-/// languages that `ishell-core` also folds.
-pub fn fold(text: &str) -> String {
-    text.chars()
-        .flat_map(char::to_lowercase)
-        // Accents written as a character of their own.
-        .filter(|c| !matches!(c, '\u{300}'..='\u{36f}'))
-        .map(|c| match c {
-            'á' | 'à' | 'â' | 'ã' | 'ä' | 'å' | 'ā' => 'a',
-            'é' | 'è' | 'ê' | 'ë' | 'ē' => 'e',
-            'í' | 'ì' | 'î' | 'ï' | 'ī' => 'i',
-            'ó' | 'ò' | 'ô' | 'õ' | 'ö' | 'ō' => 'o',
-            'ú' | 'ù' | 'û' | 'ü' | 'ū' => 'u',
-            'ç' => 'c',
-            'ñ' => 'n',
-            'ß' => 's',
-            other => other,
-        })
-        .collect()
-}
-
 #[cfg(test)]
 mod tests {
     use std::ffi::OsStr;
@@ -247,12 +226,5 @@ mod tests {
         assert_eq!(overlap("/a/b", "/a"), Some(Overlap::Inside));
         assert_eq!(overlap("/a", "/a/b"), Some(Overlap::Contains));
         assert_eq!(overlap("/a/bc", "/a/b"), None);
-    }
-
-    #[test]
-    fn the_search_ignores_case_and_accents() {
-        assert_eq!(fold("CORAÇÃO de Maré"), "coracao de mare");
-        assert_eq!(fold("mare\u{301}"), "mare");
-        assert_eq!(fold("日本"), "日本");
     }
 }
