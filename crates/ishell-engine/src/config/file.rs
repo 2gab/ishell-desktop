@@ -105,10 +105,12 @@ pub fn read(text: &str) -> Result<(Values, Vec<String>), String> {
             }
         }
     }
-    if let Some(found) = find("playlist", "autosave_interval") {
+    // As on Android, the current name wins when the file has both.
+    let mut names = ["autosave_interval", OLD_INTERVAL].into_iter();
+    if let Some((name, found)) = names.find_map(|name| Some((name, find("playlist", name)?))) {
         match found.as_integer().and_then(interval) {
             Some(seconds) => values.autosave_interval = seconds,
-            None => warnings.push("playlist.autosave_interval inválido, usando 30".to_owned()),
+            None => warnings.push(format!("playlist.{name} inválido, usando 30")),
         }
     }
     if let Some(found) = find("desktop", "viz_fps") {
@@ -120,6 +122,9 @@ pub fn read(text: &str) -> Result<(Values, Vec<String>), String> {
     warnings.extend(ignored(&document));
     Ok((values, warnings))
 }
+
+/// The name of `autosave_interval` in the first versions of ishell-android, which still reads it.
+const OLD_INTERVAL: &str = "intervalo";
 
 /// Every key of the format, by its section: the ones of ishell-android are right even if this
 /// version doesn't read them yet.
@@ -148,7 +153,8 @@ const KNOWN: [(&str, &[&str]); 6] = [
     ("desktop", &["glyphs", "viz_fps"]),
 ];
 
-/// What the file has and nobody reads: a key of another section, or one that doesn't exist.
+/// What the file has and nobody reads: a key of another section, or one that doesn't exist. And
+/// the old name of a key, which is read.
 fn ignored(document: &Table) -> Vec<String> {
     let section_of = |key: &str| {
         let mut sections = KNOWN.iter();
@@ -162,13 +168,14 @@ fn ignored(document: &Table) -> Vec<String> {
         match (known, value.as_table()) {
             (Some((_, keys)), Some(table)) => {
                 for key in table.keys().filter(|key| !keys.contains(&key.as_str())) {
+                    if name == "playlist" && key == OLD_INTERVAL {
+                        let text = format!("{key} é o nome antigo; use autosave_interval");
+                        ignored.push(text);
+                        continue;
+                    }
                     let place = format!("{} em [{name}] é ignorado", key.escape_debug());
                     ignored.push(match section_of(key) {
                         Some(section) => format!("{place}; use [{section}]"),
-                        // Its name in the first versions of ishell-android.
-                        None if name == "playlist" && key == "intervalo" => {
-                            format!("{place}; use autosave_interval")
-                        }
                         None => format!("{place}; chave desconhecida"),
                     });
                 }
@@ -310,10 +317,6 @@ mod tests {
             ),
             ("look = 1\n", "look é ignorado; use [look]"),
             (
-                "[playlist]\nintervalo = 60\n",
-                "intervalo em [playlist] é ignorado; use autosave_interval",
-            ),
-            (
                 "[look]\n\"a\\u001b\" = 1\n",
                 "a\\u{1b} em [look] é ignorado; chave desconhecida",
             ),
@@ -324,6 +327,29 @@ mod tests {
         // The rest of the file counts.
         let text = "[look]\nglyphs = \"nerd\"\ntheme = \"nord\"\n";
         assert_eq!(theme(text), "nord");
+    }
+
+    #[test]
+    fn the_old_name_of_the_interval_is_read_as_on_android() {
+        let old = "intervalo é o nome antigo; use autosave_interval";
+        for (text, seconds, expected) in [
+            ("intervalo = 60\n", 60, vec![old]),
+            // The current name wins, whatever the order.
+            ("intervalo = 60\nautosave_interval = 90\n", 90, vec![old]),
+            (
+                "intervalo = 7\n",
+                30,
+                vec!["playlist.intervalo inválido, usando 30", old],
+            ),
+        ] {
+            let (values, warnings) = read(&format!("[playlist]\n{text}")).unwrap();
+            assert_eq!(values.autosave_interval, seconds, "{text}");
+            assert_eq!(warnings, expected, "{text}");
+        }
+        // Changing it writes the current name, which is the one that counts from then on.
+        let text = "[playlist]\nintervalo = 60\n";
+        let text = with(text, "playlist", "autosave_interval", Value::Integer(90)).unwrap();
+        assert_eq!(read(&text).unwrap().0.autosave_interval, 90);
     }
 
     /// The same file is of both, and the desktop doesn't complain of what is only for Android.

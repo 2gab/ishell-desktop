@@ -113,6 +113,8 @@ viz_fps = 30            # frames of the visualizer a second, at most: 5 to 60
   `config.toml: glyphs em [look] é ignorado; use [desktop]`. The rest of the file counts, and
   nothing is moved. The daemon says it when it reads the file, and the interface each time it
   opens. The keys that only Android uses are right, and nothing is said of them.
+- **`intervalo`**, the old name of `autosave_interval`, is still read, as on Android, and the
+  daemon says to use the new one. With both in the file, the new one counts.
 - **A file that is not valid** is never written over. The daemon says which line is wrong,
   and uses the last values it read, or the defaults.
 
