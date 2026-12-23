@@ -6,10 +6,12 @@ expression: "bench.snapshot(width, height)"
 |                                                                                          |
 |                                                                                          |
 | +- * now playing ------------------+                                                     |
-| |                                  |                                                     |
 | |                                  |                    Maré de Vidro                    |
 | |                                  |           Vela Norte · Costa Clara · 2019           |
 | |                                  |              flac 912k 44.1k · plays 0              |
+| |                                  |                                                     |
+| |                                  |                                                     |
+| |                                  |                                                     |
 | |                                  |                                                     |
 | |                                  | +-------------------------------------------------+ |
 | |                                  | | 1:01 ##############----------------------- 2:42 | |
@@ -20,8 +22,6 @@ expression: "bench.snapshot(width, height)"
 | |                                  | +-------------------------------------------------+ |
 | |                                  | | next Sal             · shuffle off · repeat off | |
 | |                                  | +-------------------------------------------------+ |
-| |                                  |                                                     |
-| |                                  |                                                     |
 | +-------------------------- 2 / 3 -+                                                     |
 |                                                                                          |
 | ana > PLAYER > git: maré* >                                          < * ishelld · local |
@@ -31,22 +31,22 @@ abaccccadedeeeeeedabaccccccccaabacccccccaabaccccccaabacccccccaabacccccaabacccccc
 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 fggfhfiiifiiiiiiifgggggggggggggggggggfffffffffffffffffffffffffffffffffffffffffffffffffffff
-fgjkkkllllllllkkkddllllllddlllmmmddjgfffffffffffffffffffffffffffffffffffffffffffffffffffff
 fgjkkkllllllllkkkddllllllddlllmmmddjgfffffffffjjjjjjjjjjjnnnnjnnjnnnnnjjjjjjjjjjjfffffffff
-fgjddddddmmllllllddmmmdddmmooodddkkjgfffffffffjjppppjpppppjqjpppppjpppppjqjrrrrjjfffffffff
-fgjkkkdddlllllkkkkkdddkkkddddddddkkjgfffffffffjjjjjrrrrjrrrrjrrrrrjrjrrrrrjrjjjjjfffffffff
+fgjkkkllllllllkkkddllllllddlllmmmddjgfffffffffjjoooojooooojpjooooojooooojpjqqqqjjfffffffff
+fgjddddddmmllllllddmmmdddmmrrrdddkkjgfffffffffjjjjjqqqqjqqqqjqqqqqjqjqqqqqjqjjjjjfffffffff
+fgjkkkdddlllllkkkkkdddkkkddddddddkkjgfffffffffffffffffffffffffffffffffffffffffffffffffffff
 fgjmmmmmmdddddlllddlllmmmkkdddmmmlljgfffffffffffffffffffffffffffffffffffffffffffffffffffff
-fgjmmmmmmdddddlllddlllmmmkkdddmmmlljgfsssssssssssssssssssssssssssssssssssssssssssssssssssf
-fgjmmmoooddlllkkkkklllkkkllkkkkkklljgfsjppppjttttttttttttttuuuuuuuuuuuuuuuuuuuuuuujrrrrjsf
+fgjmmmmmmdddddlllddlllmmmkkdddmmmlljgfffffffffffffffffffffffffffffffffffffffffffffffffffff
+fgjmmmrrrddlllkkkkklllkkkllkkkkkklljgfffffffffffffffffffffffffffffffffffffffffffffffffffff
 fgjdddmmmlldddlllmmkkklllkkdddkkklljgfsssssssssssssssssssssssssssssssssssssssssssssssssssf
-fgjmmmkkkddlllkkkllllldddllmmmdddlljgfssssssssssssssfgggggggggggggggggggggfssssssssssssssf
-fgjmmmkkkddlllkkkllllldddllmmmdddlljgfsjjjjjppjjjjjsfgvvvvvvvvvwvvvvvvvvvgfsjjjjjppjjjjjsf
+fgjmmmkkkddlllkkkllllldddllmmmdddlljgfsjoooojttttttttttttttuuuuuuuuuuuuuuuuuuuuuuujqqqqjsf
+fgjmmmkkkddlllkkkllllldddllmmmdddlljgfsssssssssssssssssssssssssssssssssssssssssssssssssssf
 fgjdddlllkkddddddmmmmmlllmmkkklllkkjgfssssssssssssssfgggggggggggggggggggggfssssssssssssssf
-fgjkkklllddmmmdddmmmmmkkkmmlllllllljgfsssssssssssssssssssssssssssssssssssssssssssssssssssf
-fgjlllkkkllkkkmmmddkkklllmmmmmmmmlljgfsjrrrrjpppjjjjjjjjjjjjjqjrrrrrrrjrrrjqjrrrrrrjrrrjsf
+fgjkkklllddmmmdddmmmmmkkkmmlllllllljgfsjjjjjoojjjjjsfgvvvvvvvvvwvvvvvvvvvgfsjjjjjoojjjjjsf
+fgjlllkkkllkkkmmmddkkklllmmmmmmmmlljgfssssssssssssssfgggggggggggggggggggggfssssssssssssssf
 fgjlllkkkllkkkmmmddkkklllmmmmmmmmlljgfsssssssssssssssssssssssssssssssssssssssssssssssssssf
-fgjdddkkkkklllkkkmmllldddlllllllllljgfffffffffffffffffffffffffffffffffffffffffffffffffffff
-fgjlllkkkkklllmmmkkdddkkkmmmmmllllljgfffffffffffffffffffffffffffffffffffffffffffffffffffff
+fgjdddkkkkklllkkkmmllldddlllllllllljgfsjqqqqjooojjjjjjjjjjjjjpjqqqqqqqjqqqjpjqqqqqqjqqqjsf
+fgjlllkkkkklllmmmkkdddkkkmmmmmllllljgfsssssssssssssssssssssssssssssssssssssssssssssssssssf
 fgggggggggggggggggggggggggggfxfxfxfggfffffffffffffffffffffffffffffffffffffffffffffffffffff
 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 myyymzdeeeeeedABCCCCBDDDDEBFaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaFBGBHHHHHHHBHBHHHHHB
@@ -66,10 +66,10 @@ k — on #22d3ee
 l — on #1e8a9a
 m — on #18505a
 n #2dd4bf on #0e1318 bold
-o — on #fb923c
-p #d6e4ea on #0e1318
-q #5c6b75 on #0e1318
-r #8a9ba6 on #0e1318
+o #d6e4ea on #0e1318
+p #5c6b75 on #0e1318
+q #8a9ba6 on #0e1318
+r — on #fb923c
 s #26323c on #0a0f14
 t #2dd4bf on #0e1318
 u #1a2229 on #0e1318

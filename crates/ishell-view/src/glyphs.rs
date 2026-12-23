@@ -107,11 +107,6 @@ impl Glyphs {
         self.pick("↻", "repeat")
     }
 
-    /// In the place of what there isn't.
-    pub fn nothing(self) -> &'static str {
-        self.pick("—", "-")
-    }
-
     /// The upper half of a cell. ASCII has none.
     pub fn upper_half(self) -> Option<&'static str> {
         (self != Self::Ascii).then_some("▀")

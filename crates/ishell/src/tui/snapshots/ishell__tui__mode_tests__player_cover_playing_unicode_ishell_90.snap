@@ -6,10 +6,12 @@ expression: "bench.snapshot(width, height)"
 |                                                                                          |
 |                                                                                          |
 | ┌─ ● now playing ──────────────────┐                                                     |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                                     |
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                     Farol Aceso                     |
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │           Vela Norte · Costa Clara · 2019           |
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │              flac 912k 44.1k · plays 9              |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                                     |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                                     |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                                     |
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                                     |
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │ ┌─────────────────────────────────────────────────┐ |
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │ │ 1:01 ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 2:42 │ |
@@ -20,8 +22,6 @@ expression: "bench.snapshot(width, height)"
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │ ┌─────────────────────────────────────────────────┐ |
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │ │ next Sal                        · ⇄ off · ↻ off │ |
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │ └─────────────────────────────────────────────────┘ |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                                     |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                                     |
 | └────────────────────────── 1 / 3 ─┘                                                     |
 |                                                                                          |
 | ana ▶ PLAYER ▶ ⎇ maré* ▶                                             ◀ ● ishelld · local |
@@ -31,22 +31,22 @@ abaccccadedeeeeeedabaccccccccaabacccccccaabaccccccaabacccccccaabacccccaabacccccc
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 ghhgigjjjgjjjjjjjghhhhhhhhhhhhhhhhhhhggggggggggggggggggggggggggggggggggggggggggggggggggggg
-ghkllllllllllllllllllllllllllllllllkhggggggggggggggggggggggggggggggggggggggggggggggggggggg
 ghkllllllllllllllllllllllllllllllllkhgggggggggkkkkkkkkkkkkmmmmmkmmmmmkkkkkkkkkkkkggggggggg
 ghkllllllllllllllllllllllllllllllllkhgggggggggkknnnnknnnnnkoknnnnnknnnnnkokppppkkggggggggg
-ghkllllllllllllllllqqllllllllllllllkhgggggggggkkkkkppppkppppkpppppkpkpppppkpkkkkkggggggggg
+ghkllllllllllllllllllllllllllllllllkhgggggggggkkkkkppppkppppkpppppkpkpppppkpkkkkkggggggggg
+ghkllllllllllllllllqqllllllllllllllkhggggggggggggggggggggggggggggggggggggggggggggggggggggg
 ghkllllllllllllqqqqqqqqqqllllllllllkhggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ghkllllllllllllqqqqqqqqqqllllllllllkhggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ghkllllllllllqqqqqqqqqqqqqqllllllllkhggggggggggggggggggggggggggggggggggggggggggggggggggggg
 ghkllllllllllllqqqqqqqqqqllllllllllkhgrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrg
-ghkllllllllllqqqqqqqqqqqqqqllllllllkhgrknnnnksssssssssssssstttttttttttttttttttttttkppppkrg
-ghkllllllllllllqqqqqqqqqqllllllllllkhgrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrg
-ghkllllllllllllqqqqqqqqqqllllllllllkhgrrrrrrrrrrrrrrghhhhhhhhhhhhhhhhhhhhhgrrrrrrrrrrrrrrg
-ghkuuvvuuuuuuuuvvuuuuuuuuvvuuuuuuuukhgrkkkkknkkkkkkrghwwwwwwwwwxwwwwwwwwwhgrkkkkknkkkkkkrg
+ghkllllllllllllqqqqqqqqqqllllllllllkhgrknnnnksssssssssssssstttttttttttttttttttttttkppppkrg
+ghkuuvvuuuuuuuuvvuuuuuuuuvvuuuuuuuukhgrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrg
 ghkvvuuuuuuuuvvuuuuuuuuvvuuuuuuuuvvkhgrrrrrrrrrrrrrrghhhhhhhhhhhhhhhhhhhhhgrrrrrrrrrrrrrrg
-ghkuuuuuuuuvvuuuuuuuuvvuuuuuuuuvvuukhgrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrg
-ghkuuuuuuvvuuuuuuuuvvuuuuuuuuvvuuuukhgrkppppknnnkkkkkkkkkkkkkkkkkkkkkkkkokpkpppkokpkpppkrg
+ghkuuuuuuuuvvuuuuuuuuvvuuuuuuuuvvuukhgrkkkkknkkkkkkrghwwwwwwwwwxwwwwwwwwwhgrkkkkknkkkkkkrg
+ghkuuuuuuvvuuuuuuuuvvuuuuuuuuvvuuuukhgrrrrrrrrrrrrrrghhhhhhhhhhhhhhhhhhhhhgrrrrrrrrrrrrrrg
 ghkuuuuvvuuuuuuuuvvuuuuuuuuvvuuuuuukhgrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrg
-ghkuuvvuuuuuuuuvvuuuuuuuuvvuuuuuuuukhggggggggggggggggggggggggggggggggggggggggggggggggggggg
-ghkvvuuuuuuuuvvuuuuuuuuvvuuuuuuuuvvkhggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ghkuuvvuuuuuuuuvvuuuuuuuuvvuuuuuuuukhgrkppppknnnkkkkkkkkkkkkkkkkkkkkkkkkokpkpppkokpkpppkrg
+ghkvvuuuuuuuuvvuuuuuuuuvvuuuuuuuuvvkhgrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrg
 ghhhhhhhhhhhhhhhhhhhhhhhhhhhgygygyghhggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 zAAAzBdeeeeeedCDEDFFFFGDHaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaHDIDJJJJJJJDJDJJJJJD

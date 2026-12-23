@@ -322,6 +322,25 @@ fn the_current_track_in_every_width_and_font() {
     }
 }
 
+/// The last track, whose title starts with the artist.
+#[test]
+fn the_end_of_the_queue_in_every_width() {
+    for (mode, key) in [("player", "2"), ("home", "1")] {
+        let mut bench = Bench::at(key);
+        let title = "Vela Norte - Quando o Vento Vira no Fim da Tarde";
+        let player = json!({
+            "playing": true, "position_ms": 0, "at_ms": super::tests::THEN, "volume": 72,
+            "repeat": "off", "shuffle": false, "item": item("4", Some("r4"), title),
+        });
+        bench.event("player", player);
+        bench.serve();
+        for (width, height) in [(90, 24), (120, 36), (190, 50)] {
+            let name = format!("{mode}_end_{width}");
+            insta::assert_snapshot!(name, bench.snapshot(width, height));
+        }
+    }
+}
+
 #[test]
 fn a_late_answer_is_not_of_the_current_track() {
     let mut bench = Bench::at("2");

@@ -17,7 +17,7 @@ use crate::screen::Stage;
 use crate::shelf::{Item, Shelf};
 use crate::text::{Placed, span};
 use crate::theme::Token;
-use crate::words::{count, join, plays, time};
+use crate::words::{count, join, plays, time, without_artist};
 
 const UNKNOWN_ALBUM: &str = "unknown album";
 const UNKNOWN_ARTIST: &str = "unknown artist";
@@ -659,19 +659,6 @@ fn starts_with(title: &str, artist: &str) -> bool {
     rest.is_some_and(|rest| !rest.starts_with(char::is_alphanumeric))
 }
 
-/// `Farol`, from `Vela Norte - Farol`. Only with a dash or the like between them: in
-/// `Vela Norte (ao vivo)` the name is part of the title.
-fn without_artist<'a>(title: &'a str, artist: &str) -> &'a str {
-    let whole = title.trim();
-    let artist = fold(artist.trim());
-    let mut ends = whole.char_indices().rev().map(|(at, _)| at);
-    let end = ends.find(|at| !artist.is_empty() && fold(&whole[..*at]) == artist);
-    let rest = end.map(|at| whole[at..].trim_start());
-    let rest = rest.and_then(|rest| rest.strip_prefix(['-', '–', '—', ':', '|', '·']));
-    let rest = rest.filter(|rest| rest.starts_with(char::is_whitespace));
-    rest.map_or(title, str::trim_start)
-}
-
 /// The artist that the library has the track under.
 fn shelved(track: &Track) -> &str {
     let named = |name: &'_ Option<String>| name.as_ref().is_some_and(|n| !n.trim().is_empty());
@@ -970,23 +957,6 @@ mod tests {
         library.set_found(vec![track(&other, "Lia Prado")]);
         let both = rows(&library, 160, 3);
         assert!(both.contains(&format!("{other}  2:29")) && both.contains("…  2:29"));
-    }
-
-    #[test]
-    fn the_title_loses_only_the_artist_it_is_under() {
-        for (title, artist, left) in [
-            ("Vela Norte - Farol", "Vela Norte", "Farol"),
-            ("ÍCARO — Sal", "Icaro", "Sal"),
-            ("I\u{301}caro: Sal", "Ícaro", "Sal"),
-            ("Vela Norte (ao vivo)", "Vela Norte", "Vela Norte (ao vivo)"),
-            ("Vela Norte", "Vela Norte", "Vela Norte"),
-            ("Vela Norte - ", "Vela Norte", "Vela Norte - "),
-            ("Maré-cheia", "Maré", "Maré-cheia"),
-            ("Marejada - Sal", "Maré", "Marejada - Sal"),
-            ("- Sal", "", "- Sal"),
-        ] {
-            assert_eq!(without_artist(title, artist), left);
-        }
     }
 
     #[test]

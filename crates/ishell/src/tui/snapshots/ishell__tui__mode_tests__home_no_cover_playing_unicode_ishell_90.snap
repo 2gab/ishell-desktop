@@ -4,16 +4,16 @@ expression: "bench.snapshot(width, height)"
 ---
 | 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config   🔊 72% |
 |                                                                                          |
-| ┌─ ● now playing ─────────────────────────┐ ┌─ library ───────────────────────────────┐  |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  Maré de Vidro         │ │ folders  1                              │  |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  artist   Vela Norte   │ │ artists  87                             │  |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  album    Costa Clara  │ │ albums   112                            │  |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  time     1:01 / 2:42  │ │ tracks   1204                           │  |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  codec    flac 912k    │ │ time     78h 2min                       │  |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  queue    2 / 3        │ └─────────────────────────────────────────┘  |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                        │                                              |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                        │                                              |
-| └─────────────────────────────────────────┘                                              |
+| ┌─ ● now playing ─────────────────────────────────────────────┐ ┌─ library ────────────┐ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  Maré de Vidro                             │ │ folders  1           │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  artist   Vela Norte                       │ │ artists  87          │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  album    Costa Clara                      │ │ albums   112         │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  time     1:01 / 2:42                      │ │ tracks   1204        │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  codec    flac 912k 44.1k                  │ │ time     78h 2min    │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  queue    2 / 3                            │ └──────────────────────┘ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                            │                          |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                            │                          |
+| └─────────────────────────────────────────────────────────────┘                          |
 |                                                                                          |
 |                                                                                          |
 |                                                                                          |
@@ -29,16 +29,16 @@ expression: "bench.snapshot(width, height)"
 
 ababbbbacdceeeeeeccdceeeeeeeeccdceeeeeeeccdceeeeeeccdceeeeeeeccdceeeeeccdceeeeeecccefceeec
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-ghhgigjjjgjjjjjjjghhhhhhhhhhhhhhhhhhhhhhhhhhghhgjjjjjjjghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgg
-ghkllmmmmlnmmmnmmonkkppppkppkpppppkkkkkkkkkhghkqqqqqqqkkrkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhgg
-ghkssntmmusvvsvwwnlkkqqqqqqkkkrrrrkrrrrrkkkhghkqqqqqqqkkrrkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhgg
-ghkooonnnmnmmolnnomkkqqqqqkkkkrrrrrkrrrrrkkhghkqqqqqqkkkrrrkkkkkkkkkkkkkkkkkkkkkkkkkkkkhgg
-ghkvvxyzzABuuAuCClmkkqqqqkkkkkrrrrkrkrrrrkkhghkqqqqqqkkkrrrrkkkkkkkkkkkkkkkkkkkkkkkkkkkhgg
-ghkoolnmmlmmmnmoonmkkqqqqqkkkkrrrrkrrrrkkkkhghkqqqqkkkkkrrrkrrrrkkkkkkkkkkkkkkkkkkkkkkkhgg
-ghkssmCDDnooouoAAmAkkqqqqqkkkkrkrkrkkkkkkkkhghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgg
-ghkmmlmllonllmoooomkkkkkkkkkkkkkkkkkkkkkkkkhgggggggggggggggggggggggggggggggggggggggggggggg
-ghkyyllmmBEzzsFFFmmkkccGGHHIIaaJJKKLLkkkkkkhgggggggggggggggggggggggggggggggggggggggggggggg
-ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgggggggggggggggggggggggggggggggggggggggggggggg
+ghhgigjjjgjjjjjjjghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhghhgjjjjjjjghhhhhhhhhhhhhg
+ghkllmmmmlnmmmnmmonkkppppkppkpppppkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhghkqqqqqqqkkrkkkkkkkkkkkhg
+ghkssntmmusvvsvwwnlkkqqqqqqkkkrrrrkrrrrrkkkkkkkkkkkkkkkkkkkkkkkhghkqqqqqqqkkrrkkkkkkkkkkhg
+ghkooonnnmnmmolnnomkkqqqqqkkkkrrrrrkrrrrrkkkkkkkkkkkkkkkkkkkkkkhghkqqqqqqkkkrrrkkkkkkkkkhg
+ghkvvxyzzABuuAuCClmkkqqqqkkkkkrrrrkrkrrrrkkkkkkkkkkkkkkkkkkkkkkhghkqqqqqqkkkrrrrkkkkkkkkhg
+ghkoolnmmlmmmnmoonmkkqqqqqkkkkrrrrkrrrrkrrrrrkkkkkkkkkkkkkkkkkkhghkqqqqkkkkkrrrkrrrrkkkkhg
+ghkssmCDDnooouoAAmAkkqqqqqkkkkrkrkrkkkkkkkkkkkkkkkkkkkkkkkkkkkkhghhhhhhhhhhhhhhhhhhhhhhhhg
+ghkmmlmllonllmoooomkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhgggggggggggggggggggggggggg
+ghkyyllmmBEzzsFFFmmkkcccccGGGGGHHHHHIIIIIaaaaaJJJJJKKKKKLLLLLkkhgggggggggggggggggggggggggg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg

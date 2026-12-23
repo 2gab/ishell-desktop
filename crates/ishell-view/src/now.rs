@@ -9,7 +9,7 @@ use ishell_proto::library::Track;
 
 use crate::cover::Picture;
 use crate::pane::Pane;
-use crate::words::{sample_rate, time};
+use crate::words::{sample_rate, time, without_artist};
 
 /// What is known of the current track besides what the player says. It comes after the track
 /// changes, so each part says of which one it is.
@@ -36,6 +36,13 @@ pub struct Now<'a> {
 impl Now<'_> {
     pub fn item(&self) -> Option<&QueueItem> {
         self.player.item.as_ref()
+    }
+
+    /// The title, without the artist that is said right below it.
+    pub fn title(&self) -> &str {
+        self.item().map_or("", |item| {
+            without_artist(&item.title, item.artist.as_deref().unwrap_or_default())
+        })
     }
 
     fn is_current(&self, id: &str) -> bool {

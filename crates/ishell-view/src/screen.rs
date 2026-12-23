@@ -157,10 +157,18 @@ impl Shell {
                 let below = library.as_ref().filter(|_| columns == 1);
                 let below = below.map_or(0, |pane| pane.lines.len() + 2);
                 let room = area.height.saturating_sub(below).max(area.height.min(6));
-                let width = home::column(columns, margin, area);
-                let now = now.map(|now| home::now_playing(&now, width, room, look));
+                let widths = match (&now, &library) {
+                    (Some(_), Some(library)) if columns > 1 => {
+                        home::columns(library, margin, area, look).to_vec()
+                    }
+                    (None, Some(library)) if columns > 1 => {
+                        vec![home::columns(library, margin, area, look)[1]]
+                    }
+                    _ => vec![area.width],
+                };
+                let now = now.map(|now| home::now_playing(&now, widths[0], room, look));
                 let panes = now.into_iter().chain(library);
-                lines.extend(arrange(panes.collect(), columns, margin, area, look));
+                lines.extend(arrange(panes.collect(), &widths, margin, area, look));
             }
             Mode::Player => {
                 if let Some(now) = &now {

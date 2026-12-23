@@ -9,7 +9,7 @@ use ishell_proto::library::Counts;
 use crate::cover::SIDE;
 use crate::logo;
 use crate::now::Now;
-use crate::pane::{Pane, field};
+use crate::pane::{NARROWEST, Pane, field};
 use crate::text::{Line, Look, Placed, span};
 use crate::theme::{SAMPLE, Token};
 use crate::words::long_time;
@@ -40,21 +40,25 @@ pub fn now_playing(now: &Now, width: usize, height: usize, look: &Look) -> Pane 
         return pane(vec![vec![span("nada tocando", Token::Dim)]]);
     }
     let (inside, rows) = (width.saturating_sub(4), height.saturating_sub(2));
+    let gap = 2;
     let fits = |&&(columns, least): &&(usize, usize)| inside >= least && rows >= columns / 2;
-    let Some((columns, _)) = COVERS.iter().find(fits) else {
+    let covers = || COVERS.iter().filter(fits).map(|(columns, _)| *columns);
+    // The smaller one if the title is only whole beside it.
+    let title = (look.measure)(now.title());
+    let whole = covers().find(|columns| columns + gap + title <= inside);
+    let Some(columns) = whole.or_else(|| covers().next_back()) else {
         let mut lines = track(now, inside, look);
         lines.push(palette(inside));
         // The palette is the first to go, and then what the player also says.
         lines.truncate(rows);
         return pane(lines);
     };
-    let gap = 2;
     let beside = inside - columns - gap;
     let mut text = track(now, beside, look);
     text.resize(columns / 2 - 1, Line::new());
     text.push(palette(beside));
     with_logo(&mut text, beside, look);
-    let cover = now.picture().draw(*columns, look).into_iter();
+    let cover = now.picture().draw(columns, look).into_iter();
     let rows = cover.zip(text).map(|(mut line, text)| {
         line.push(span(" ".repeat(gap), Token::Fg));
         line.extend(text);
@@ -69,7 +73,7 @@ fn track(now: &Now, width: usize, look: &Look) -> Vec<Line> {
         return Vec::new();
     };
     let mut lines = vec![vec![
-        span(look.fit(&item.title, width), Token::Accent).bold(),
+        span(look.fit(now.title(), width), Token::Accent).bold(),
     ]];
     let mut add = |key: &str, value: Option<String>| {
         if let Some(value) = value {
@@ -123,13 +127,19 @@ pub fn library(counts: &Counts) -> Pane {
         let text = "nenhuma pasta · :library add <caminho>";
         vec![vec![span(text, Token::Dim)]]
     } else {
-        vec![
+        let mut lines = vec![
             number("folders", counts.folders),
             number("artists", counts.artists),
-            number("albums", counts.albums),
+        ];
+        // Without any in the tags, as in the library.
+        if counts.albums > 0 {
+            lines.push(number("albums", counts.albums));
+        }
+        lines.extend([
             number("tracks", counts.tracks),
             field("time", [span(long_time(counts.duration_ms), Token::Fg)]),
-        ]
+        ]);
+        lines
     };
     Pane {
         label: "library".to_owned(),
@@ -138,30 +148,38 @@ pub fn library(counts: &Counts) -> Pane {
     }
 }
 
-/// The width of each column.
-pub fn column(columns: usize, gap: usize, area: Area) -> usize {
-    area.width.saturating_sub(gap * (columns - 1)) / columns
+/// The width of the current track and of the library beside it, which has the one of its
+/// content, up to half.
+pub fn columns(library: &Pane, gap: usize, area: Area, look: &Look) -> [usize; 2] {
+    let room = area.width.saturating_sub(gap);
+    let content = library.lines.iter().map(|line| look.width(line) + 4).max();
+    let content = content.unwrap_or_default().max(NARROWEST);
+    let library = content.min(room / 2);
+    [room - library, library]
 }
 
-/// The panes side by side or, with one column, one under the other. One without room goes
-/// away whole.
+/// The panes side by side, in columns of these widths, or one under the other if there is only
+/// one. One without room goes away whole.
 pub fn arrange(
     panes: Vec<Pane>,
-    columns: usize,
+    widths: &[usize],
     gap: usize,
     area: Area,
     look: &Look,
 ) -> Vec<Placed> {
-    let width = column(columns, gap, area);
     let mut placed = Vec::new();
-    let mut heights = vec![0; columns];
+    let mut heights = vec![0; widths.len()];
     for (index, pane) in panes.into_iter().enumerate() {
-        let column = index % columns;
+        let column = index % widths.len();
         let room = area.height.saturating_sub(heights[column]);
         let top = area.y + heights[column];
-        let lines = pane.draw(width, room, look);
+        let lines = pane.draw(widths[column], room, look);
         heights[column] += lines.len();
-        let x = area.x + column * (width + gap);
+        let x = area.x
+            + widths[..column]
+                .iter()
+                .map(|width| width + gap)
+                .sum::<usize>();
         let lines = lines.into_iter().enumerate();
         placed.extend(lines.map(|(row, line)| Placed {
             x,
@@ -198,6 +216,7 @@ mod tests {
     fn panes() -> Vec<Pane> {
         let counts = Counts {
             folders: 1,
+            albums: 1,
             ..Counts::default()
         };
         vec![now_with(None, 40, 20), library(&counts)]
@@ -205,14 +224,15 @@ mod tests {
 
     #[test]
     fn a_pane_without_room_goes_away_whole() {
-        let rows = |columns, width, height| {
+        let rows = |columns: usize, width: usize, height| {
             let area = Area {
                 x: 0,
                 y: 0,
                 width,
                 height,
             };
-            arrange(panes(), columns, 1, area, &LOOK).len()
+            let widths = vec![(width + 1) / columns - 1; columns];
+            arrange(panes(), &widths, 1, area, &LOOK).len()
         };
         assert_eq!(rows(2, 80, 20), 3 + 7);
         assert_eq!(rows(2, 80, 6), 3);
@@ -268,5 +288,39 @@ mod tests {
         assert_eq!(rows("Sal", 92, 17).len(), 8);
         assert_eq!(rows("Sal", 41, 30).len(), 5);
         assert_eq!(rows("Sal", 92, 6)[3], "queue    3 / 14");
+    }
+
+    #[test]
+    fn the_library_is_as_wide_as_what_it_says() {
+        let counts = |albums, tracks| Counts {
+            folders: 1,
+            albums,
+            tracks,
+            ..Counts::default()
+        };
+        let area = Area {
+            x: 0,
+            y: 0,
+            width: 101,
+            height: 30,
+        };
+        let widths = |counts: &Counts| columns(&library(counts), 1, area, &LOOK);
+        assert_eq!(widths(&counts(112, 1204)), [76, 24]);
+        assert_eq!(widths(&Counts::default()), [58, 42]);
+        let rows = |albums| library(&counts(albums, 9)).lines.len();
+        assert_eq!((rows(112), rows(0)), (5, 4));
+    }
+
+    #[test]
+    fn the_title_is_whole_if_it_fits_beside_a_smaller_cover() {
+        let title = "Quando o Vento Vira no Fim da Tarde, Outra Vez (ao vivo)";
+        let item = QueueItem {
+            title: format!("Vela Norte - {title}"),
+            artist: Some("Vela Norte".to_owned()),
+            ..QueueItem::default()
+        };
+        let pane = now_with(Some(item), 92, 30);
+        assert_eq!(pane.lines.len(), 8);
+        assert!(plain(&pane.lines[0]).ends_with(&format!("  {title}")));
     }
 }

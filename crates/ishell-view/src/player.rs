@@ -52,12 +52,21 @@ pub fn draw(now: &Now, area: Area, gap: usize, side_by_side: bool, look: &Look) 
         } else {
             columns + FRAME + gap
         };
-        let controls = controls(now, area.width - left, area.height, look);
+        let [track, controls] = controls(now, area.width - left, area.height, look);
+        // The rows of the picture, without its frame.
+        let (picture, height) = (cover.len().saturating_sub(2), track.len() + controls.len());
+        let top = area.y + middle(area.height, cover.len()) + 1;
+        let (y, below) = if height <= picture {
+            (top, top + picture - controls.len())
+        } else {
+            let y = area.y + middle(area.height, height);
+            (y, y + track.len())
+        };
         place(area.x, area.y + middle(area.height, cover.len()), cover);
-        let y = area.y + middle(area.height, controls.len());
-        place(area.x + left, y, controls);
+        place(area.x + left, y, track);
+        place(area.x + left, below, controls);
     } else {
-        let controls = controls(now, area.width, area.height, look);
+        let controls = controls(now, area.width, area.height, look).concat();
         let room = area.height - controls.len();
         let columns = largest(area.width, room);
         let cover = frame(columns, room);
@@ -69,10 +78,12 @@ pub fn draw(now: &Now, area: Area, gap: usize, side_by_side: bool, look: &Look) 
     placed
 }
 
-/// Everything but the cover. Without room, the parts that say the least go away whole.
-fn controls(now: &Now, width: usize, height: usize, look: &Look) -> Vec<Line> {
+/// Everything but the cover: what is said of the track, and what is below it. Beside the
+/// cover, one starts at its top and the other ends at its bottom. Without room, the parts that
+/// say the least go away whole.
+fn controls(now: &Now, width: usize, height: usize, look: &Look) -> [Vec<Line>; 2] {
     if width < NARROWEST {
-        return Vec::new();
+        return Default::default();
     }
     let (track, technical) = track(now, width, look);
     let blank = vec![Line::new()];
@@ -95,7 +106,11 @@ fn controls(now: &Now, width: usize, height: usize, look: &Look) -> Vec<Line> {
             }
         }
     }
-    parts.into_iter().flat_map(|(_, lines)| lines).collect()
+    let [track, technical, blank, progress, buttons, next] = parts.map(|(_, lines)| lines);
+    [
+        [track, technical, blank].concat(),
+        [progress, buttons, next].concat(),
+    ]
 }
 
 /// The title and `artist · album · year`, and then `mp3 320k 44.1k · plays 9`, all centered
@@ -105,7 +120,7 @@ fn track(now: &Now, width: usize, look: &Look) -> (Vec<Line>, Vec<Line>) {
     let mut lines = Vec::new();
     let mut technical = Vec::new();
     if let Some(item) = now.item() {
-        lines.push(title(&item.title));
+        lines.push(title(now.title()));
         let year = now.track().and_then(|track| track.year);
         let year = year.map(|year| span(year.to_string(), Token::Dim));
         let credit = |text: &Option<String>| text.as_ref().map(|text| span(text, Token::Fg));
@@ -212,7 +227,8 @@ fn buttons(now: &Now, width: usize, look: &Look) -> Vec<Line> {
         .collect()
 }
 
-/// `next Rua Sete · ⇄ off · ↻ all`
+/// `next Rua Sete · ⇄ off · ↻ all`, or that nothing comes next, as the queue of the home
+/// says it on Android.
 fn next(now: &Now, width: usize, look: &Look) -> Vec<Line> {
     let mode = |icon: &str, value: &str, on: bool| {
         [
@@ -232,15 +248,17 @@ fn next(now: &Now, width: usize, look: &Look) -> Vec<Line> {
     let repeats = now.player.repeat != Repeat::Off;
     modes.extend(mode(look.glyphs.repeat(), repeat, repeats));
     let inside = width - FRAME;
-    let key = span("next ", Token::Dim);
-    let room = inside.saturating_sub(look.width(&modes) + (look.measure)(&key.text));
-    let title = match &now.player.next {
-        Some(item) => span(look.fit(&item.title, room), Token::Fg),
-        None => span(look.glyphs.nothing(), Token::Dim),
+    let left = if let Some(item) = &now.player.next {
+        let key = span("next ", Token::Dim);
+        let room = inside.saturating_sub(look.width(&modes) + (look.measure)(&key.text));
+        vec![key, span(look.fit(&item.title, room), Token::Fg)]
+    } else if now.queue_is_empty {
+        vec![span("fila vazia", Token::Dim)]
+    } else {
+        vec![span("fim da fila", Token::Dim)]
     };
-    let left = [key, title];
     let line = look.ends(&left, &modes, inside, 0);
-    let line = line.unwrap_or_else(|| left.to_vec());
+    let line = line.unwrap_or_else(|| left.clone());
     boxed(line, width, Token::Border, Token::Panel, look)
 }
 
@@ -272,7 +290,7 @@ mod tests {
             place: Some((3, 14)),
             queue_is_empty: false,
         };
-        let lines = controls(&now, width, height, &LOOK);
+        let lines = controls(&now, width, height, &LOOK).concat();
         lines.iter().map(|line| plain(line)).collect()
     }
 
@@ -331,6 +349,46 @@ mod tests {
         player.item = Some(item("Sal"));
         let rows = rows(&player, &details, 42, 13).concat();
         assert!(!rows.contains("2024") && !rows.contains("plays"), "{rows}");
+    }
+
+    #[test]
+    fn it_is_as_tall_as_the_picture_beside_it() {
+        let (player, details) = playing();
+        let now = Now {
+            player: &player,
+            position_ms: 0,
+            details: &details,
+            place: None,
+            queue_is_empty: false,
+        };
+        for (width, height) in [(78, 20), (116, 30), (186, 44)] {
+            let area = Area {
+                x: 0,
+                y: 0,
+                width,
+                height,
+            };
+            let placed = draw(&now, area, 1, true, &LOOK);
+            let (cover, rest): (Vec<_>, Vec<_>) = placed.iter().partition(|line| line.x == 0);
+            let ends = |lines: &[&Placed]| [lines[0].y, lines[lines.len() - 1].y];
+            let [top, bottom] = ends(&cover);
+            assert_eq!(ends(&rest), [top + 1, bottom - 1], "{width}×{height}");
+        }
+    }
+
+    #[test]
+    fn the_end_of_the_queue_is_said() {
+        let (mut player, details) = playing();
+        player.next = None;
+        let rows = rows(&player, &details, 42, 13);
+        assert_eq!(rows[11], "│ fim da fila            · ⇄ off · ↻ off │");
+    }
+
+    #[test]
+    fn the_title_does_not_repeat_the_artist() {
+        let (mut player, details) = playing();
+        player.item.as_mut().unwrap().title = "Vela Norte - Farol".to_owned();
+        assert_eq!(rows(&player, &details, 42, 13)[0].trim(), "Farol");
     }
 
     #[test]

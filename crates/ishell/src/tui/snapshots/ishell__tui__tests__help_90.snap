@@ -4,13 +4,13 @@ expression: "bench.snapshot(90, 24)"
 ---
 | 1 h▐ help                                                                          ✕▌72% |
 |    │ ›                                                                              │    |
-| ┌─ │  :home           abre a home                                                 █ │─┐  |
-| │ ▀│  :player         abre o player                                               █ │ │  |
-| │ ▀│  :playlist       abre a playlist                                             █ │ │  |
-| │ ▀│  :library        abre a biblioteca                                           █ │ │  |
-| │ ▀│  :lyrics         abre a letra                                                █ │ │  |
-| │ ▀│  :monitor        abre o monitor                                              █ │ │  |
-| │ ▀│  :stats          estatísticas do período: week, month, year ou all; top art… █ │─┘  |
+| ┌─ │  :home           abre a home                                                 █ │──┐ |
+| │ ▀│  :player         abre o player                                               █ │  │ |
+| │ ▀│  :playlist       abre a playlist                                             █ │  │ |
+| │ ▀│  :library        abre a biblioteca                                           █ │  │ |
+| │ ▀│  :lyrics         abre a letra                                                █ │  │ |
+| │ ▀│  :monitor        abre o monitor                                              █ │  │ |
+| │ ▀│  :stats          estatísticas do período: week, month, year ou all; top art… █ │──┘ |
 | │ ▀│  :config         abre a configuração                                         █ │    |
 | │ ▀│  :q              volta para a home; na home, fecha a interface e a música s… █ │    |
 | └──│  :play           toca; com um item da fila selecionado, toca ele             █ │    |
@@ -29,13 +29,13 @@ expression: "bench.snapshot(90, 24)"
 
 ababcdeeeeddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddefgggh
 iiiijklkdkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjiiii
-immijknooooonnnnnnnnnnnoooononoooonnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnklkjmmii
-impqrkkssssssskkkkkkkkkttttktkttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkklkupmii
-impvckkssssssssskkkkkkkttttktkttttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkklkupmii
-impwxkksssssssskkkkkkkkttttktkttttttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkklkupmii
-impyzkkssssssskkkkkkkkkttttktktttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkklkupmii
-impwxkksssssssskkkkkkkkttttktktttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkklkupmii
-impAckksssssskkkkkkkkkkttttttttttttkttkttttttttktttttkttttttkttttkttkttttktttkttttkBkjmmii
+immijknooooonnnnnnnnnnnoooononoooonnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnklkjmmmi
+impqrkkssssssskkkkkkkkkttttktkttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkklkuppmi
+impvckkssssssssskkkkkkkttttktkttttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkklkuppmi
+impwxkksssssssskkkkkkkkttttktkttttttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkklkuppmi
+impyzkkssssssskkkkkkkkkttttktktttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkklkuppmi
+impwxkksssssssskkkkkkkkttttktktttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkklkuppmi
+impAckksssssskkkkkkkkkkttttttttttttkttkttttttttktttttkttttttkttttkttkttttktttkttttkBkjmmmi
 impwxkkssssssskkkkkkkkkttttktkttttttttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkBkjiiii
 impCckksskkkkkkkkkkkkkktttttkttttktktttttkttktttttktttttktktttttttttktktkttttttkttkBkjiiii
 immmjkkssssskkkkkkkkkkktttttktttkttkttttkttkttttkttttttttttttkttttktttkkkkkkkkkkkkkBkjiiii

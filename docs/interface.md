@@ -34,7 +34,9 @@ on is in the accent color.
 - `now playing` has the cover, what is known of the track, and the palette of the theme, with
   the colors of the samples in `:set theme`. With one column, the cover is only there if the
   library still fits below it.
-- A wide pane has the cover twice as large and, if no text touches it, the logo.
+- `library` is as wide as what it says, and `now playing` has the rest. `albums` is not there
+  when no track has one in the tags.
+- A wide pane has the cover twice as large, if the title is still whole beside it, and, if no text touches it, the logo.
 
 ## Player
 
@@ -48,6 +50,10 @@ repeat. The dot of `now playing` is green while it plays.
   the background of the cells.
 - The cover is as large as the screen allows, always with pixels of the same size. Below 80
   columns it is over the rest, when there is room for it.
+- Beside the cover, the title starts at its top and the last line ends at its bottom.
+- The title doesn't repeat the artist, here and in the home: `Vela Norte - Farol`, of `Vela
+  Norte`, is `Farol`.
+- After the last track, the line of the next one says `fim da fila`.
 - On a short screen the parts go away whole, first the ones that say the least.
 - `3 / 14` is the place of the track among the ones of the queue that can play.
 

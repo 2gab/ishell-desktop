@@ -6,10 +6,12 @@ expression: "bench.snapshot(width, height)"
 |                                                                                          |
 |                                                                                          |
 | ┌─ ● now playing ──────────────────┐                                                     |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                                     |
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                    Maré de Vidro                    |
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │           Vela Norte · Costa Clara · 2019           |
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │              flac 912k 44.1k · plays 0              |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                                     |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                                     |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                                     |
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                                     |
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │ ┌─────────────────────────────────────────────────┐ |
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │ │ 1:01 ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 2:42 │ |
@@ -20,8 +22,6 @@ expression: "bench.snapshot(width, height)"
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │ ┌─────────────────────────────────────────────────┐ |
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │ │ next Sal                        · ⇄ off · ↻ off │ |
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │ └─────────────────────────────────────────────────┘ |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                                     |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                                     |
 | └────────────────────────── 2 / 3 ─┘                                                     |
 |                                                                                          |
 | ana ▶ PLAYER ▶ ⎇ maré* ▶                                             ◀ ● ishelld · local |
@@ -31,25 +31,25 @@ abaccccadedeeeeeedabaccccccccaabacccccccaabaccccccaabacccccccaabacccccaabacccccc
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 ghhgigjjjgjjjjjjjghhhhhhhhhhhhhhhhhhhggggggggggggggggggggggggggggggggggggggggggggggggggggg
-ghklllmmmmmmmmlllnnmmmmmmnnmmmooonnkhggggggggggggggggggggggggggggggggggggggggggggggggggggg
-ghkpppqqqrrmmmsssnnrrrqqqttuuuvvvwwkhgggggggggkkkkkkkkkkkxxxxkxxkxxxxxkkkkkkkkkkkggggggggg
-ghknnnnnnoommmmmmnnooonnnooyyynnnllkhgggggggggkkzzzzkzzzzzkAkzzzzzkzzzzzkAkBBBBkkggggggggg
-ghklllnnnmmmmmlllllnnnlllnnnnnnnnllkhgggggggggkkkkkBBBBkBBBBkBBBBBkBkBBBBBkBkkkkkggggggggg
+ghklllmmmmmmmmlllnnmmmmmmnnmmmooonnkhgggggggggkkkkkkkkkkkppppkppkpppppkkkkkkkkkkkggggggggg
+ghkqqqrrrssmmmtttnnsssrrruuvvvwwwxxkhgggggggggkkyyyykyyyyykzkyyyyykyyyyykzkAAAAkkggggggggg
+ghknnnnnnoommmmmmnnooonnnooBBBnnnllkhgggggggggkkkkkAAAAkAAAAkAAAAAkAkAAAAAkAkkkkkggggggggg
+ghklllnnnmmmmmlllllnnnlllnnnnnnnnllkhggggggggggggggggggggggggggggggggggggggggggggggggggggg
 ghkoooooonnnnnmmmnnmmmooollnnnooommkhggggggggggggggggggggggggggggggggggggggggggggggggggggg
-ghkoooCCCnnDDDEEEwwmmmFFFsswwwFFFmmkhgGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGg
-ghkoooyyynnmmmlllllmmmlllmmllllllmmkhgGkzzzzkHHHHHHHHHHHHHHIIIIIIIIIIIIIIIIIIIIIIIkBBBBkGg
+ghkoooCCCnnDDDEEExxmmmFFFttxxxFFFmmkhggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ghkoooBBBnnmmmlllllmmmlllmmllllllmmkhggggggggggggggggggggggggggggggggggggggggggggggggggggg
 ghknnnooommnnnmmmoolllmmmllnnnlllmmkhgGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGg
-ghkooolllnnmmmlllmmmmmnnnmmooonnnmmkhgGGGGGGGGGGGGGGghhhhhhhhhhhhhhhhhhhhhgGGGGGGGGGGGGGGg
-ghkvvvssswwqqqppprrrrrDDDrrFFFDDDEEkhgGkkkkkzkkkkkkGghJJJJJJJJJKJJJJJJJJJhgGkkkkkzkkkkkkGg
+ghkooolllnnmmmlllmmmmmnnnmmooonnnmmkhgGkyyyykHHHHHHHHHHHHHHIIIIIIIIIIIIIIIIIIIIIIIkAAAAkGg
+ghkwwwtttxxrrrqqqsssssDDDssFFFDDDEEkhgGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGg
 ghknnnmmmllnnnnnnooooommmoolllmmmllkhgGGGGGGGGGGGGGGghhhhhhhhhhhhhhhhhhhhhgGGGGGGGGGGGGGGg
-ghklllmmmnnooonnnooooollloommmmmmmmkhgGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGg
-ghkmmmlllmmlllooonnlllmmmoooooooommkhgGkBBBBkzzzkkkkkkkkkkkkkkkkkkkkkkkkAkBkBBBkAkBkBBBkGg
-ghkqqqlllEEsssFFFttsssqqqLLLLLLLLmmkhgGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGg
-ghknnnlllllmmmllloommmnnnmmmmmmmmmmkhggggggggggggggggggggggggggggggggggggggggggggggggggggg
-ghkmmmlllllmmmooollnnnlllooooommmmmkhggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ghklllmmmnnooonnnooooollloommmmmmmmkhgGkkkkkykkkkkkGghJJJJJJJJJKJJJJJJJJJhgGkkkkkykkkkkkGg
+ghkmmmlllmmlllooonnlllmmmoooooooommkhgGGGGGGGGGGGGGGghhhhhhhhhhhhhhhhhhhhhgGGGGGGGGGGGGGGg
+ghkrrrlllEEtttFFFuutttrrrLLLLLLLLmmkhgGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGg
+ghknnnlllllmmmllloommmnnnmmmmmmmmmmkhgGkAAAAkyyykkkkkkkkkkkkkkkkkkkkkkkkzkAkAAAkzkAkAAAkGg
+ghkmmmlllllmmmooollnnnlllooooommmmmkhgGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGg
 ghhhhhhhhhhhhhhhhhhhhhhhhhhhgMgMgMghhggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-NOOONvdeeeeeedPQRQSSSSTQUaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaUQVQWWWWWWWQWQWWWWWQ
+NOOONwdeeeeeedPQRQSSSSTQUaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaUQVQWWWWWWWQWQWWWWWQ
 acacaaacacccccccacacaccccccacacaccccccccacacacccccccacaccccccacccccacacacccccccacacaccccca
 
 a — on #22232d
@@ -67,19 +67,19 @@ l #8be9fd on #8be9fd
 m #6272a4 on #6272a4
 n #bd93f9 on #bd93f9
 o #44475a on #44475a
-p #8be9fd on #bd93f9
-q #6272a4 on #bd93f9
-r #6272a4 on #44475a
-s #8be9fd on #6272a4
-t #bd93f9 on #44475a
-u #6272a4 on #ffb86c
-v #44475a on #bd93f9
-w #bd93f9 on #8be9fd
-x #bd93f9 on #22242e bold
-y #ffb86c on #ffb86c
-z #f8f8f2 on #22242e
-A #6272a4 on #22242e
-B #a4aac6 on #22242e
+p #bd93f9 on #22242e bold
+q #8be9fd on #bd93f9
+r #6272a4 on #bd93f9
+s #6272a4 on #44475a
+t #8be9fd on #6272a4
+u #bd93f9 on #44475a
+v #6272a4 on #ffb86c
+w #44475a on #bd93f9
+x #bd93f9 on #8be9fd
+y #f8f8f2 on #22242e
+z #6272a4 on #22242e
+A #a4aac6 on #22242e
+B #ffb86c on #ffb86c
 C #44475a on #ffb86c
 D #bd93f9 on #6272a4
 E #6272a4 on #8be9fd
