@@ -8,6 +8,7 @@ use std::fs;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::path::PathBuf;
 use std::process::{Child, Command, Output, Stdio};
+use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
 use tempfile::TempDir;
@@ -479,9 +480,14 @@ fn the_history_is_shown_and_cleared() {
          ended_at=1798000100000\nplayed_ms=100000\ntrack_ms=200000\n"
     );
     fs::write(file, checkpoint).unwrap();
-    let history = shown(&["history"]);
     let current = format!("plays  1\natual  {song}  plays 1 · last ");
-    assert!(history.starts_with(&current), "{history}");
+    let mut history = shown(&["history"]);
+    // The new daemon answers before it has the last track again.
+    let deadline = Instant::now() + Duration::from_secs(10);
+    while !history.starts_with(&current) {
+        assert!(Instant::now() < deadline, "{history}");
+        history = shown(&["history"]);
+    }
     let recent = format!("\n\núltimas tocadas\n  {id}  Farol — Maré Cheia  ");
     assert!(history.contains(&recent), "{history}");
     assert!(shown(&["history", "track", id]).starts_with("plays 1 · last "));
