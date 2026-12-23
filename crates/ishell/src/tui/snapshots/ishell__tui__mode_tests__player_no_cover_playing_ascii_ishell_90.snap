@@ -10,9 +10,6 @@ expression: "bench.snapshot(width, height)"
 | |                                  |           Vela Norte · Costa Clara · 2019           |
 | |                                  |              flac 912k 44.1k · plays 0              |
 | |                                  |                                                     |
-| |                                  |                                                     |
-| |                                  |                                                     |
-| |                                  |                                                     |
 | |                                  | +-------------------------------------------------+ |
 | |                                  | | 1:01 ##############----------------------- 2:42 | |
 | |                                  | +-------------------------------------------------+ |
@@ -22,6 +19,9 @@ expression: "bench.snapshot(width, height)"
 | |                                  | +-------------------------------------------------+ |
 | |                                  | | next Sal             · shuffle off · repeat off | |
 | |                                  | +-------------------------------------------------+ |
+| |                                  |                                                     |
+| |                                  |                                                     |
+| |                                  |                                                     |
 | +-------------------------- 2 / 3 -+                                                     |
 |                                                                                          |
 | ana > PLAYER > git: maré* >                                          < * ishelld · local |
@@ -35,18 +35,18 @@ fgjkkkllllllllkkkddllllllddlllmmmddjgfffffffffjjjjjjjjjjjnnnnjnnjnnnnnjjjjjjjjjj
 fgjkkkllllllllkkkddllllllddlllmmmddjgfffffffffjjoooojooooojpjooooojooooojpjqqqqjjfffffffff
 fgjddddddmmllllllddmmmdddmmrrrdddkkjgfffffffffjjjjjqqqqjqqqqjqqqqqjqjqqqqqjqjjjjjfffffffff
 fgjkkkdddlllllkkkkkdddkkkddddddddkkjgfffffffffffffffffffffffffffffffffffffffffffffffffffff
-fgjmmmmmmdddddlllddlllmmmkkdddmmmlljgfffffffffffffffffffffffffffffffffffffffffffffffffffff
-fgjmmmmmmdddddlllddlllmmmkkdddmmmlljgfffffffffffffffffffffffffffffffffffffffffffffffffffff
-fgjmmmrrrddlllkkkkklllkkkllkkkkkklljgfffffffffffffffffffffffffffffffffffffffffffffffffffff
-fgjdddmmmlldddlllmmkkklllkkdddkkklljgfsssssssssssssssssssssssssssssssssssssssssssssssssssf
-fgjmmmkkkddlllkkkllllldddllmmmdddlljgfsjoooojttttttttttttttuuuuuuuuuuuuuuuuuuuuuuujqqqqjsf
-fgjmmmkkkddlllkkkllllldddllmmmdddlljgfsssssssssssssssssssssssssssssssssssssssssssssssssssf
-fgjdddlllkkddddddmmmmmlllmmkkklllkkjgfssssssssssssssfgggggggggggggggggggggfssssssssssssssf
-fgjkkklllddmmmdddmmmmmkkkmmlllllllljgfsjjjjjoojjjjjsfgvvvvvvvvvwvvvvvvvvvgfsjjjjjoojjjjjsf
-fgjlllkkkllkkkmmmddkkklllmmmmmmmmlljgfssssssssssssssfgggggggggggggggggggggfssssssssssssssf
+fgjmmmmmmdddddlllddlllmmmkkdddmmmlljgfsssssssssssssssssssssssssssssssssssssssssssssssssssf
+fgjmmmmmmdddddlllddlllmmmkkdddmmmlljgfsjoooojttttttttttttttuuuuuuuuuuuuuuuuuuuuuuujqqqqjsf
+fgjmmmrrrddlllkkkkklllkkkllkkkkkklljgfsssssssssssssssssssssssssssssssssssssssssssssssssssf
+fgjdddmmmlldddlllmmkkklllkkdddkkklljgfssssssssssssssfgggggggggggggggggggggfssssssssssssssf
+fgjmmmkkkddlllkkkllllldddllmmmdddlljgfsjjjjjoojjjjjsfgvvvvvvvvvwvvvvvvvvvgfsjjjjjoojjjjjsf
+fgjmmmkkkddlllkkkllllldddllmmmdddlljgfssssssssssssssfgggggggggggggggggggggfssssssssssssssf
+fgjdddlllkkddddddmmmmmlllmmkkklllkkjgfsssssssssssssssssssssssssssssssssssssssssssssssssssf
+fgjkkklllddmmmdddmmmmmkkkmmlllllllljgfsjqqqqjooojjjjjjjjjjjjjpjqqqqqqqjqqqjpjqqqqqqjqqqjsf
 fgjlllkkkllkkkmmmddkkklllmmmmmmmmlljgfsssssssssssssssssssssssssssssssssssssssssssssssssssf
-fgjdddkkkkklllkkkmmllldddlllllllllljgfsjqqqqjooojjjjjjjjjjjjjpjqqqqqqqjqqqjpjqqqqqqjqqqjsf
-fgjlllkkkkklllmmmkkdddkkkmmmmmllllljgfsssssssssssssssssssssssssssssssssssssssssssssssssssf
+fgjlllkkkllkkkmmmddkkklllmmmmmmmmlljgfffffffffffffffffffffffffffffffffffffffffffffffffffff
+fgjdddkkkkklllkkkmmllldddlllllllllljgfffffffffffffffffffffffffffffffffffffffffffffffffffff
+fgjlllkkkkklllmmmkkdddkkkmmmmmllllljgfffffffffffffffffffffffffffffffffffffffffffffffffffff
 fgggggggggggggggggggggggggggfxfxfxfggfffffffffffffffffffffffffffffffffffffffffffffffffffff
 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 myyymzdeeeeeedABCCCCBDDDDEBFaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaFBGBHHHHHHHBHBHHHHHB

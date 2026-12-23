@@ -52,21 +52,21 @@ pub fn draw(now: &Now, area: Area, gap: usize, side_by_side: bool, look: &Look) 
         } else {
             columns + FRAME + gap
         };
-        let [track, controls] = controls(now, area.width - left, area.height, look);
-        // The rows of the picture, without its frame.
-        let (picture, height) = (cover.len().saturating_sub(2), track.len() + controls.len());
-        let top = area.y + middle(area.height, cover.len()) + 1;
-        let (y, below) = if height <= picture {
-            (top, top + picture - controls.len())
+        let controls = controls(now, area.width - left, area.height, look);
+        let (top, lowest) = (
+            middle(area.height, cover.len()),
+            area.height - controls.len(),
+        );
+        // From the first row of the picture, inside its frame, or higher if they don't fit below.
+        let y = if cover.is_empty() {
+            middle(area.height, controls.len())
         } else {
-            let y = area.y + middle(area.height, height);
-            (y, y + track.len())
+            lowest.min(top + 1)
         };
-        place(area.x, area.y + middle(area.height, cover.len()), cover);
-        place(area.x + left, y, track);
-        place(area.x + left, below, controls);
+        place(area.x, area.y + top, cover);
+        place(area.x + left, area.y + y, controls);
     } else {
-        let controls = controls(now, area.width, area.height, look).concat();
+        let controls = controls(now, area.width, area.height, look);
         let room = area.height - controls.len();
         let columns = largest(area.width, room);
         let cover = frame(columns, room);
@@ -78,12 +78,11 @@ pub fn draw(now: &Now, area: Area, gap: usize, side_by_side: bool, look: &Look) 
     placed
 }
 
-/// Everything but the cover: what is said of the track, and what is below it. Beside the
-/// cover, one starts at its top and the other ends at its bottom. Without room, the parts that
-/// say the least go away whole.
-fn controls(now: &Now, width: usize, height: usize, look: &Look) -> [Vec<Line>; 2] {
+/// Everything but the cover, one part right below the other. Without room, the parts that say
+/// the least go away whole.
+fn controls(now: &Now, width: usize, height: usize, look: &Look) -> Vec<Line> {
     if width < NARROWEST {
-        return Default::default();
+        return Vec::new();
     }
     let (track, technical) = track(now, width, look);
     let blank = vec![Line::new()];
@@ -106,11 +105,7 @@ fn controls(now: &Now, width: usize, height: usize, look: &Look) -> [Vec<Line>; 
             }
         }
     }
-    let [track, technical, blank, progress, buttons, next] = parts.map(|(_, lines)| lines);
-    [
-        [track, technical, blank].concat(),
-        [progress, buttons, next].concat(),
-    ]
+    parts.into_iter().flat_map(|(_, lines)| lines).collect()
 }
 
 /// The title and `artist · album · year`, and then `mp3 320k 44.1k · plays 9`, all centered
@@ -290,7 +285,7 @@ mod tests {
             place: Some((3, 14)),
             queue_is_empty: false,
         };
-        let lines = controls(&now, width, height, &LOOK).concat();
+        let lines = controls(&now, width, height, &LOOK);
         lines.iter().map(|line| plain(line)).collect()
     }
 
@@ -352,7 +347,7 @@ mod tests {
     }
 
     #[test]
-    fn it_is_as_tall_as_the_picture_beside_it() {
+    fn it_starts_at_the_top_of_the_picture_with_no_gap() {
         let (player, details) = playing();
         let now = Now {
             player: &player,
@@ -370,9 +365,13 @@ mod tests {
             };
             let placed = draw(&now, area, 1, true, &LOOK);
             let (cover, rest): (Vec<_>, Vec<_>) = placed.iter().partition(|line| line.x == 0);
-            let ends = |lines: &[&Placed]| [lines[0].y, lines[lines.len() - 1].y];
-            let [top, bottom] = ends(&cover);
-            assert_eq!(ends(&rest), [top + 1, bottom - 1], "{width}×{height}");
+            let rows: Vec<_> = rest.iter().map(|line| line.y).collect();
+            let top = cover[0].y + 1;
+            assert_eq!(
+                rows,
+                (top..top + 13).collect::<Vec<_>>(),
+                "{width}×{height}"
+            );
         }
     }
 

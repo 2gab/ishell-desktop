@@ -12,17 +12,6 @@ expression: "bench.snapshot(width, height)"
 |  |                                                  |                 Vela Norte · Costa Clara · 2019                  |
 |  |                                                  |                    flac 912k 44.1k · plays 0                     |
 |  |                                                  |                                                                  |
-|  |                                                  |                                                                  |
-|  |                                                  |                                                                  |
-|  |                                                  |                                                                  |
-|  |                                                  |                                                                  |
-|  |                                                  |                                                                  |
-|  |                                                  |                                                                  |
-|  |                                                  |                                                                  |
-|  |                                                  |                                                                  |
-|  |                                                  |                                                                  |
-|  |                                                  |                                                                  |
-|  |                                                  |                                                                  |
 |  |                                                  |  +------------------------------------------------------------+  |
 |  |                                                  |  | 1:00 ##################------------------------------ 2:42 |  |
 |  |                                                  |  +------------------------------------------------------------+  |
@@ -32,6 +21,17 @@ expression: "bench.snapshot(width, height)"
 |  |                                                  |  +------------------------------------------------------------+  |
 |  |                                                  |  | next Sal                         · shuffle on · repeat all |  |
 |  |                                                  |  +------------------------------------------------------------+  |
+|  |                                                  |                                                                  |
+|  |                                                  |                                                                  |
+|  |                                                  |                                                                  |
+|  |                                                  |                                                                  |
+|  |                                                  |                                                                  |
+|  |                                                  |                                                                  |
+|  |                                                  |                                                                  |
+|  |                                                  |                                                                  |
+|  |                                                  |                                                                  |
+|  |                                                  |                                                                  |
+|  |                                                  |                                                                  |
 |  +------------------------------------------ 2 / 3 -+                                                                  |
 |                                                                                                                        |
 |                                                                                                                        |
@@ -49,26 +49,26 @@ gghjkkkkllllllllllllkkkkddddllllllllddddllllmmmmddddjhgggggggggggggggjjjjjjjjjjj
 gghjkkkkllllllllllllkkkkddddllllllllddddllllmmmmddddjhgggggggggggggggjjoooojooooojpjooooojooooojpjqqqqjjgggggggggggggggg
 gghjddddddddmmmmllllllllddddmmmmddddmmmmrrrrddddkkkkjhgggggggggggggggjjjjjqqqqjqqqqjqqqqqjqjqqqqqjqjjjjjgggggggggggggggg
 gghjddddddddmmmmllllllllddddmmmmddddmmmmrrrrddddkkkkjhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gghjkkkkddddllllllllkkkkkkkkddddkkkkddddddddddddkkkkjhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gghjkkkkddddllllllllkkkkkkkkddddkkkkddddddddddddkkkkjhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gghjmmmmmmmmddddddddllllddddllllmmmmkkkkddddmmmmlllljhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gghjmmmmmmmmddddddddllllddddllllmmmmkkkkddddmmmmlllljhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gghjmmmmrrrrddddllllkkkkkkkkllllkkkkllllkkkkkkkklllljhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gghjmmmmrrrrddddllllkkkkkkkkllllkkkkllllkkkkkkkklllljhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gghjddddmmmmllllddddllllmmmmkkkkllllkkkkddddkkkklllljhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gghjddddmmmmllllddddllllmmmmkkkkllllkkkkddddkkkklllljhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gghjmmmmkkkkddddllllkkkkllllllllddddllllmmmmddddlllljhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gghjkkkkddddllllllllkkkkkkkkddddkkkkddddddddddddkkkkjhggffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgg
+gghjkkkkddddllllllllkkkkkkkkddddkkkkddddddddddddkkkkjhggfjoooojssssssssssssssssssttttttttttttttttttttttttttttttjqqqqjfgg
+gghjmmmmmmmmddddddddllllddddllllmmmmkkkkddddmmmmlllljhggffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgg
+gghjmmmmmmmmddddddddllllddddllllmmmmkkkkddddmmmmlllljhggfffffffffffffffffghhhhhhhhhhhhhhhhhhhhhhhhhhgfffffffffffffffffgg
+gghjmmmmrrrrddddllllkkkkkkkkllllkkkkllllkkkkkkkklllljhggfjjjjjjoojjjjjjjfghuuuuuuuuuuuvuuuuuuuuuuuuhgfjjjjjjoojjjjjjjfgg
+gghjmmmmrrrrddddllllkkkkkkkkllllkkkkllllkkkkkkkklllljhggfffffffffffffffffghhhhhhhhhhhhhhhhhhhhhhhhhhgfffffffffffffffffgg
+gghjddddmmmmllllddddllllmmmmkkkkllllkkkkddddkkkklllljhggffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgg
+gghjddddmmmmllllddddllllmmmmkkkkllllkkkkddddkkkklllljhggfjqqqqjooojjjjjjjjjjjjjjjjjjjjjjjjjpjqqqqqqqjwwjpjqqqqqqjwwwjfgg
+gghjmmmmkkkkddddllllkkkkllllllllddddllllmmmmddddlllljhggffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgg
 gghjmmmmkkkkddddllllkkkkllllllllddddllllmmmmddddlllljhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gghjddddllllkkkkddddddddmmmmmmmmllllmmmmkkkkllllkkkkjhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gghjddddllllkkkkddddddddmmmmmmmmllllmmmmkkkkllllkkkkjhggffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgg
-gghjkkkkllllddddmmmmddddmmmmmmmmkkkkmmmmlllllllllllljhggfjoooojssssssssssssssssssttttttttttttttttttttttttttttttjqqqqjfgg
-gghjkkkkllllddddmmmmddddmmmmmmmmkkkkmmmmlllllllllllljhggffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgg
-gghjllllkkkkllllkkkkmmmmddddkkkkllllmmmmmmmmmmmmlllljhggfffffffffffffffffghhhhhhhhhhhhhhhhhhhhhhhhhhgfffffffffffffffffgg
-gghjllllkkkkllllkkkkmmmmddddkkkkllllmmmmmmmmmmmmlllljhggfjjjjjjoojjjjjjjfghuuuuuuuuuuuvuuuuuuuuuuuuhgfjjjjjjoojjjjjjjfgg
-gghjddddkkkkkkkkllllkkkkmmmmllllddddlllllllllllllllljhggfffffffffffffffffghhhhhhhhhhhhhhhhhhhhhhhhhhgfffffffffffffffffgg
-gghjddddkkkkkkkkllllkkkkmmmmllllddddlllllllllllllllljhggffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgg
-gghjllllkkkkkkkkllllmmmmkkkkddddkkkkmmmmmmmmlllllllljhggfjqqqqjooojjjjjjjjjjjjjjjjjjjjjjjjjpjqqqqqqqjwwjpjqqqqqqjwwwjfgg
-gghjllllkkkkkkkkllllmmmmkkkkddddkkkkmmmmmmmmlllllllljhggffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgg
+gghjddddllllkkkkddddddddmmmmmmmmllllmmmmkkkkllllkkkkjhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gghjkkkkllllddddmmmmddddmmmmmmmmkkkkmmmmlllllllllllljhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gghjkkkkllllddddmmmmddddmmmmmmmmkkkkmmmmlllllllllllljhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gghjllllkkkkllllkkkkmmmmddddkkkkllllmmmmmmmmmmmmlllljhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gghjllllkkkkllllkkkkmmmmddddkkkkllllmmmmmmmmmmmmlllljhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gghjddddkkkkkkkkllllkkkkmmmmllllddddlllllllllllllllljhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gghjddddkkkkkkkkllllkkkkmmmmllllddddlllllllllllllllljhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gghjllllkkkkkkkkllllmmmmkkkkddddkkkkmmmmmmmmlllllllljhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gghjllllkkkkkkkkllllmmmmkkkkddddkkkkmmmmmmmmlllllllljhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgxgxgxghhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg

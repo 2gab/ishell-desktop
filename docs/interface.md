@@ -50,7 +50,8 @@ repeat. The dot of `now playing` is green while it plays.
   the background of the cells.
 - The cover is as large as the screen allows, always with pixels of the same size. Below 80
   columns it is over the rest, when there is room for it.
-- Beside the cover, the title starts at its top and the last line ends at its bottom.
+- Beside the cover, the title starts at its top, the rest follows right below, and the room left
+  is at the bottom.
 - The title doesn't repeat the artist, here and in the home: `Vela Norte - Farol`, of `Vela
   Norte`, is `Farol`.
 - After the last track, the line of the next one says `fim da fila`.

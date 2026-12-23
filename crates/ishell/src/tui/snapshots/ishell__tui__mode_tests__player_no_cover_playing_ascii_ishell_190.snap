@@ -11,33 +11,6 @@ expression: "bench.snapshot(width, height)"
 |  |                                                                                  |                                    Vela Norte · Costa Clara · 2019                                     |
 |  |                                                                                  |                                       flac 912k 44.1k · plays 0                                        |
 |  |                                                                                  |                                                                                                        |
-|  |                                                                                  |                                                                                                        |
-|  |                                                                                  |                                                                                                        |
-|  |                                                                                  |                                                                                                        |
-|  |                                                                                  |                                                                                                        |
-|  |                                                                                  |                                                                                                        |
-|  |                                                                                  |                                                                                                        |
-|  |                                                                                  |                                                                                                        |
-|  |                                                                                  |                                                                                                        |
-|  |                                                                                  |                                                                                                        |
-|  |                                                                                  |                                                                                                        |
-|  |                                                                                  |                                                                                                        |
-|  |                                                                                  |                                                                                                        |
-|  |                                                                                  |                                                                                                        |
-|  |                                                                                  |                                                                                                        |
-|  |                                                                                  |                                                                                                        |
-|  |                                                                                  |                                                                                                        |
-|  |                                                                                  |                                                                                                        |
-|  |                                                                                  |                                                                                                        |
-|  |                                                                                  |                                                                                                        |
-|  |                                                                                  |                                                                                                        |
-|  |                                                                                  |                                                                                                        |
-|  |                                                                                  |                                                                                                        |
-|  |                                                                                  |                                                                                                        |
-|  |                                                                                  |                                                                                                        |
-|  |                                                                                  |                                                                                                        |
-|  |                                                                                  |                                                                                                        |
-|  |                                                                                  |                                                                                                        |
 |  |                                                                                  |  +--------------------------------------------------------------------------------------------------+  |
 |  |                                                                                  |  | 1:01 ################################------------------------------------------------------ 2:42 |  |
 |  |                                                                                  |  +--------------------------------------------------------------------------------------------------+  |
@@ -47,6 +20,33 @@ expression: "bench.snapshot(width, height)"
 |  |                                                                                  |  +--------------------------------------------------------------------------------------------------+  |
 |  |                                                                                  |  | next Sal                                                              · shuffle off · repeat off |  |
 |  |                                                                                  |  +--------------------------------------------------------------------------------------------------+  |
+|  |                                                                                  |                                                                                                        |
+|  |                                                                                  |                                                                                                        |
+|  |                                                                                  |                                                                                                        |
+|  |                                                                                  |                                                                                                        |
+|  |                                                                                  |                                                                                                        |
+|  |                                                                                  |                                                                                                        |
+|  |                                                                                  |                                                                                                        |
+|  |                                                                                  |                                                                                                        |
+|  |                                                                                  |                                                                                                        |
+|  |                                                                                  |                                                                                                        |
+|  |                                                                                  |                                                                                                        |
+|  |                                                                                  |                                                                                                        |
+|  |                                                                                  |                                                                                                        |
+|  |                                                                                  |                                                                                                        |
+|  |                                                                                  |                                                                                                        |
+|  |                                                                                  |                                                                                                        |
+|  |                                                                                  |                                                                                                        |
+|  |                                                                                  |                                                                                                        |
+|  |                                                                                  |                                                                                                        |
+|  |                                                                                  |                                                                                                        |
+|  |                                                                                  |                                                                                                        |
+|  |                                                                                  |                                                                                                        |
+|  |                                                                                  |                                                                                                        |
+|  |                                                                                  |                                                                                                        |
+|  |                                                                                  |                                                                                                        |
+|  |                                                                                  |                                                                                                        |
+|  |                                                                                  |                                                                                                        |
 |  +-------------------------------------------------------------------------- 2 / 3 -+                                                                                                        |
 |                                                                                                                                                                                              |
 |----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -62,15 +62,15 @@ gghklllllllmmmmmmmmmmmmmmmmmmmmlllllllddddddmmmmmmmmmmmmmmddddddmmmmmmmnnnnnnndd
 gghklllllllmmmmmmmmmmmmmmmmmmmmlllllllddddddmmmmmmmmmmmmmmddddddmmmmmmmnnnnnnnddddddkhggggggggggggggggggggggggggggggggggkkppppkpppppkqkpppppkpppppkqkrrrrkkggggggggggggggggggggggggggggggggggg
 gghklllllllmmmmmmmmmmmmmmmmmmmmlllllllddddddmmmmmmmmmmmmmmddddddmmmmmmmnnnnnnnddddddkhggggggggggggggggggggggggggggggggggkkkkkrrrrkrrrrkrrrrrkrkrrrrrkrkkkkkggggggggggggggggggggggggggggggggggg
 gghklllllllmmmmmmmmmmmmmmmmmmmmlllllllddddddmmmmmmmmmmmmmmddddddmmmmmmmnnnnnnnddddddkhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gghkddddddddddddddnnnnnnmmmmmmmmmmmmmmddddddnnnnnnndddddddnnnnnnsssssssdddddddllllllkhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gghkddddddddddddddnnnnnnmmmmmmmmmmmmmmddddddnnnnnnndddddddnnnnnnsssssssdddddddllllllkhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gghkddddddddddddddnnnnnnmmmmmmmmmmmmmmddddddnnnnnnndddddddnnnnnnsssssssdddddddllllllkhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gghkllllllldddddddmmmmmmmmmmmmmllllllllllllldddddddlllllllddddddddddddddddddddllllllkhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gghkllllllldddddddmmmmmmmmmmmmmllllllllllllldddddddlllllllddddddddddddddddddddllllllkhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gghkllllllldddddddmmmmmmmmmmmmmllllllllllllldddddddlllllllddddddddddddddddddddllllllkhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gghknnnnnnnnnnnnnndddddddddddddmmmmmmmddddddmmmmmmmnnnnnnnlllllldddddddnnnnnnnmmmmmmkhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gghknnnnnnnnnnnnnndddddddddddddmmmmmmmddddddmmmmmmmnnnnnnnlllllldddddddnnnnnnnmmmmmmkhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gghknnnnnnnnnnnnnndddddddddddddmmmmmmmddddddmmmmmmmnnnnnnnlllllldddddddnnnnnnnmmmmmmkhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gghkddddddddddddddnnnnnnmmmmmmmmmmmmmmddddddnnnnnnndddddddnnnnnnsssssssdddddddllllllkhggffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgg
+gghkddddddddddddddnnnnnnmmmmmmmmmmmmmmddddddnnnnnnndddddddnnnnnnsssssssdddddddllllllkhggfkppppkttttttttttttttttttttttttttttttttuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuukrrrrkfgg
+gghkddddddddddddddnnnnnnmmmmmmmmmmmmmmddddddnnnnnnndddddddnnnnnnsssssssdddddddllllllkhggffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgg
+gghkllllllldddddddmmmmmmmmmmmmmllllllllllllldddddddlllllllddddddddddddddddddddllllllkhggffffffffffffffffffffffffffffghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgffffffffffffffffffffffffffffgg
+gghkllllllldddddddmmmmmmmmmmmmmllllllllllllldddddddlllllllddddddddddddddddddddllllllkhggfkkkkkkkkkkkkppkkkkkkkkkkkkfghvvvvvvvvvvvvvvvvvvvwvvvvvvvvvvvvvvvvvvvvhgfkkkkkkkkkkkkppkkkkkkkkkkkkfgg
+gghkllllllldddddddmmmmmmmmmmmmmllllllllllllldddddddlllllllddddddddddddddddddddllllllkhggffffffffffffffffffffffffffffghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgffffffffffffffffffffffffffffgg
+gghknnnnnnnnnnnnnndddddddddddddmmmmmmmddddddmmmmmmmnnnnnnnlllllldddddddnnnnnnnmmmmmmkhggffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgg
+gghknnnnnnnnnnnnnndddddddddddddmmmmmmmddddddmmmmmmmnnnnnnnlllllldddddddnnnnnnnmmmmmmkhggfkrrrrkpppkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqkrrrrrrrkrrrkqkrrrrrrkrrrkfgg
+gghknnnnnnnnnnnnnndddddddddddddmmmmmmmddddddmmmmmmmnnnnnnnlllllldddddddnnnnnnnmmmmmmkhggffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgg
 gghknnnnnnnnnnnnnndddddddddddddmmmmmmmddddddmmmmmmmnnnnnnnlllllldddddddnnnnnnnmmmmmmkhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gghknnnnnnnsssssssddddddmmmmmmmlllllllllllllmmmmmmmlllllllmmmmmmllllllllllllllmmmmmmkhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gghknnnnnnnsssssssddddddmmmmmmmlllllllllllllmmmmmmmlllllllmmmmmmllllllllllllllmmmmmmkhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
@@ -89,15 +89,15 @@ gghklllllllmmmmmmmddddddnnnnnnndddddddnnnnnnnnnnnnnlllllllnnnnnnmmmmmmmmmmmmmmmm
 gghklllllllmmmmmmmddddddnnnnnnndddddddnnnnnnnnnnnnnlllllllnnnnnnmmmmmmmmmmmmmmmmmmmmkhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gghklllllllmmmmmmmddddddnnnnnnndddddddnnnnnnnnnnnnnlllllllnnnnnnmmmmmmmmmmmmmmmmmmmmkhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gghkmmmmmmmlllllllmmmmmmlllllllnnnnnnnddddddlllllllmmmmmmmnnnnnnnnnnnnnnnnnnnnmmmmmmkhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gghkmmmmmmmlllllllmmmmmmlllllllnnnnnnnddddddlllllllmmmmmmmnnnnnnnnnnnnnnnnnnnnmmmmmmkhggffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgg
-gghkmmmmmmmlllllllmmmmmmlllllllnnnnnnnddddddlllllllmmmmmmmnnnnnnnnnnnnnnnnnnnnmmmmmmkhggfkppppkttttttttttttttttttttttttttttttttuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuukrrrrkfgg
-gghkmmmmmmmlllllllmmmmmmlllllllnnnnnnnddddddlllllllmmmmmmmnnnnnnnnnnnnnnnnnnnnmmmmmmkhggffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgg
-gghkdddddddlllllllllllllmmmmmmmlllllllnnnnnnmmmmmmmdddddddmmmmmmmmmmmmmmmmmmmmmmmmmmkhggffffffffffffffffffffffffffffghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgffffffffffffffffffffffffffffgg
-gghkdddddddlllllllllllllmmmmmmmlllllllnnnnnnmmmmmmmdddddddmmmmmmmmmmmmmmmmmmmmmmmmmmkhggfkkkkkkkkkkkkppkkkkkkkkkkkkfghvvvvvvvvvvvvvvvvvvvwvvvvvvvvvvvvvvvvvvvvhgfkkkkkkkkkkkkppkkkkkkkkkkkkfgg
-gghkdddddddlllllllllllllmmmmmmmlllllllnnnnnnmmmmmmmdddddddmmmmmmmmmmmmmmmmmmmmmmmmmmkhggffffffffffffffffffffffffffffghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgffffffffffffffffffffffffffffgg
-gghkmmmmmmmlllllllllllllmmmmmmmnnnnnnnlllllldddddddlllllllnnnnnnnnnnnnnmmmmmmmmmmmmmkhggffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgg
-gghkmmmmmmmlllllllllllllmmmmmmmnnnnnnnlllllldddddddlllllllnnnnnnnnnnnnnmmmmmmmmmmmmmkhggfkrrrrkpppkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqkrrrrrrrkrrrkqkrrrrrrkrrrkfgg
-gghkmmmmmmmlllllllllllllmmmmmmmnnnnnnnlllllldddddddlllllllnnnnnnnnnnnnnmmmmmmmmmmmmmkhggffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgg
+gghkmmmmmmmlllllllmmmmmmlllllllnnnnnnnddddddlllllllmmmmmmmnnnnnnnnnnnnnnnnnnnnmmmmmmkhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gghkmmmmmmmlllllllmmmmmmlllllllnnnnnnnddddddlllllllmmmmmmmnnnnnnnnnnnnnnnnnnnnmmmmmmkhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gghkmmmmmmmlllllllmmmmmmlllllllnnnnnnnddddddlllllllmmmmmmmnnnnnnnnnnnnnnnnnnnnmmmmmmkhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gghkdddddddlllllllllllllmmmmmmmlllllllnnnnnnmmmmmmmdddddddmmmmmmmmmmmmmmmmmmmmmmmmmmkhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gghkdddddddlllllllllllllmmmmmmmlllllllnnnnnnmmmmmmmdddddddmmmmmmmmmmmmmmmmmmmmmmmmmmkhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gghkdddddddlllllllllllllmmmmmmmlllllllnnnnnnmmmmmmmdddddddmmmmmmmmmmmmmmmmmmmmmmmmmmkhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gghkmmmmmmmlllllllllllllmmmmmmmnnnnnnnlllllldddddddlllllllnnnnnnnnnnnnnmmmmmmmmmmmmmkhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gghkmmmmmmmlllllllllllllmmmmmmmnnnnnnnlllllldddddddlllllllnnnnnnnnnnnnnmmmmmmmmmmmmmkhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gghkmmmmmmmlllllllllllllmmmmmmmnnnnnnnlllllldddddddlllllllnnnnnnnnnnnnnmmmmmmmmmmmmmkhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgxgxgxghhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
