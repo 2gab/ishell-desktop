@@ -59,7 +59,7 @@ impl Feed {
 }
 
 /// A copy of what is heard, before the volume: turning it down doesn't flatten the
-/// visualizer. The visualizer comes in D11; until then nobody turns this on.
+/// visualizer.
 ///
 /// Off, it costs the callback one read of an atomic. On, one more ring, and what doesn't
 /// fit is dropped.
@@ -69,6 +69,8 @@ pub struct Tap {
     /// Of the samples in the ring. Zero until something plays.
     pub channels: AtomicU32,
     pub rate: AtomicU32,
+    /// How long the last of them takes to be heard, in microseconds.
+    delay: AtomicU64,
 }
 
 impl Tap {
@@ -81,11 +83,21 @@ impl Tap {
             ring: Ring::new(Self::CAPACITY),
             channels: AtomicU32::new(0),
             rate: AtomicU32::new(0),
+            delay: AtomicU64::new(0),
         }
     }
 
     pub fn turn(&self, on: bool) {
         self.on.store(on, Ordering::Relaxed);
+    }
+
+    #[cfg(test)]
+    pub fn is_on(&self) -> bool {
+        self.on.load(Ordering::Relaxed)
+    }
+
+    pub fn delay(&self) -> Duration {
+        Duration::from_micros(self.delay.load(Ordering::Relaxed))
     }
 }
 
@@ -153,6 +165,8 @@ impl Mixer {
         silence.fill(0.0);
         if self.tap.on.load(Ordering::Relaxed) {
             self.tap.ring.push(audio, self.channels);
+            let delay = delay.as_micros() as u64;
+            self.tap.delay.store(delay, Ordering::Relaxed);
         }
         for frame in audio.chunks_exact_mut(self.channels) {
             self.gain += (target - self.gain).clamp(-self.step, self.step);

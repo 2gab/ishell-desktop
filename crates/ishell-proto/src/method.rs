@@ -12,6 +12,7 @@ use serde_json::{Value, json};
 use crate::command::call::Call;
 use crate::command::route::call_from_line;
 use crate::command::spec::{CommandSpec, Effect};
+use crate::config::VIZ_FPS;
 use crate::event::{
     ConfigState, Echo, HistoryState, JobsState, LibraryState, LyricsState, PlayerState,
     PlaylistState, QueueState, Rev, Topic,
@@ -334,11 +335,26 @@ pub struct SubscribeParams {
     pub viz: Option<VizOptions>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct VizOptions {
+    /// From 1 to [`VizOptions::MOST_BARS`]. Another number becomes the nearest.
     pub bars: u16,
     /// Frames per second. The daemon may send fewer, and drops the late ones.
     pub fps: u8,
+}
+
+impl VizOptions {
+    pub const MOST_BARS: u16 = 256;
+}
+
+impl Default for VizOptions {
+    /// Those of ishell-android.
+    fn default() -> Self {
+        Self {
+            bars: 32,
+            fps: VIZ_FPS,
+        }
+    }
 }
 
 /// The revision each topic is at. The next event has the one after it.

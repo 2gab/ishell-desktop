@@ -226,9 +226,9 @@ impl Player {
         self.playing.load(Ordering::Relaxed)
     }
 
-    /// The samples for the visualizer (D11). Off until it is turned on.
-    pub fn tap(&self) -> &Tap {
-        &self.tap
+    /// The samples for the visualizer. Off until it is turned on.
+    pub fn tap(&self) -> Arc<Tap> {
+        Arc::clone(&self.tap)
     }
 
     /// Stops the music and waits for it, up to `patience`.

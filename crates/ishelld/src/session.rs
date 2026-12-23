@@ -361,7 +361,7 @@ impl Session {
     ) -> Result<SubscribeResult, ErrorObject> {
         check_topics(&params.topics, granted)?;
         Ok(SubscribeResult {
-            revs: self.connection.subscribe(&params.topics),
+            revs: self.connection.subscribe(&params.topics, params.viz),
         })
     }
 

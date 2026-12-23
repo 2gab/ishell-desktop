@@ -23,6 +23,7 @@ use ishell_engine::history::{self, History};
 use ishell_engine::library::Library;
 use ishell_engine::player::{Alsa, Null, Player};
 use ishell_engine::queue::{self, Queue};
+use ishell_engine::viz::{self, Viz};
 use ishell_proto::daemon::EXIT_ALREADY_RUNNING;
 
 use hub::Hub;
@@ -86,15 +87,18 @@ fn run(options: &Options) -> Result<(), StartError> {
     log::start(options.log_level)?;
     let config = xdg::config()?;
     let database = xdg::database()?;
-    let hub = Arc::new(Hub::new());
+    let watched = viz::signals();
+    let hub = Arc::new(Hub::new(watched.clone()));
     // The queue and the history follow the others, and need them to open.
     let (signals, inbox) = queue::signals();
     let (plays, played) = history::signals();
     let news = || {
         let (hub, signals, plays) = (Arc::clone(&hub), signals.clone(), plays.clone());
+        let watched = watched.clone();
         move |news: News| {
             signals.hear(&news);
             plays.hear(&news);
+            watched.hear(&news);
             hub.tell(news);
         }
     };
@@ -111,6 +115,9 @@ fn run(options: &Options) -> Result<(), StartError> {
     }
     .map_err(|error| StartError::failed("player", error))?;
     let player = Arc::new(player);
+    let frames = Arc::clone(&hub);
+    let viz = Viz::start(watched.clone(), player.tap(), move |news| frames.tell(news))
+        .map_err(|error| StartError::failed("visualizador", error))?;
     let queue = Queue::open(
         inbox,
         Arc::clone(&library),
@@ -131,9 +138,11 @@ fn run(options: &Options) -> Result<(), StartError> {
         history,
     });
     let idle = (options.idle_timeout > 0).then(|| Duration::from_secs(options.idle_timeout));
-    tokio::runtime::Builder::new_current_thread()
+    let done = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()
         .map_err(|error| StartError::failed("runtime", error))?
-        .block_on(server::run(&place, idle, hub, engine))
+        .block_on(server::run(&place, idle, hub, engine));
+    drop(viz);
+    done
 }

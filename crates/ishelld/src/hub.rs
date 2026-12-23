@@ -9,16 +9,17 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Instant;
 
 use ishell_engine::News;
+use ishell_engine::viz::{self, Wants};
 use ishell_proto::event::{
     ConfigState, Echo, Event, HistoryState, JobsState, LibraryState, PlayerState, PlaylistState,
-    QueueState, Rev, Topic,
+    QueueState, Rev, Topic, VizFrame,
 };
 use ishell_proto::jsonrpc::Message;
-use ishell_proto::method::{DaemonState, StateGetResult};
+use ishell_proto::method::{DaemonState, StateGetResult, VizOptions};
 use tokio::sync::{mpsc, watch};
 
 /// The topics this version has.
-pub const TOPICS: [Topic; 8] = [
+pub const TOPICS: [Topic; 10] = [
     Topic::Player,
     Topic::Queue,
     Topic::Playlist,
@@ -27,6 +28,8 @@ pub const TOPICS: [Topic; 8] = [
     Topic::History,
     Topic::Config,
     Topic::Echo,
+    Topic::Viz,
+    Topic::Levels,
 ];
 
 pub type ClientId = u64;
@@ -35,6 +38,8 @@ pub struct Hub {
     started: Instant,
     stopping: watch::Sender<bool>,
     state: Mutex<State>,
+    /// Who measures the sound, and has to know if anyone is watching.
+    viz: viz::Signals,
 }
 
 #[derive(Default)]
@@ -50,19 +55,25 @@ struct State {
     jobs: Rev<JobsState>,
     history: Rev<HistoryState>,
     config: Rev<ConfigState>,
+    /// Only the revision: a frame is not kept.
+    levels_rev: u64,
 }
 
 struct Client {
     outbox: mpsc::Sender<String>,
     topics: BTreeSet<Topic>,
+    /// What it asked of `viz`, if it is subscribed to it, and how many frames it had.
+    viz: Option<VizOptions>,
+    viz_rev: u64,
 }
 
 impl Hub {
-    pub fn new() -> Self {
+    pub fn new(viz: viz::Signals) -> Self {
         Self {
             started: Instant::now(),
             stopping: watch::Sender::new(false),
             state: Mutex::default(),
+            viz,
         }
     }
 
@@ -86,8 +97,13 @@ impl Hub {
         let mut state = self.state();
         state.last_id += 1;
         let id = state.last_id;
-        let topics = BTreeSet::new();
-        state.clients.insert(id, Client { outbox, topics });
+        let client = Client {
+            outbox,
+            topics: BTreeSet::new(),
+            viz: None,
+            viz_rev: 0,
+        };
+        state.clients.insert(id, client);
         Connection {
             id,
             hub: Arc::clone(self),
@@ -104,6 +120,14 @@ impl Hub {
         let mut state = self.state();
         let event = match news {
             News::Player(new) => Event::Player(state.player.next(new)),
+            News::Viz(options, frame) => return state.show(options, &frame),
+            News::Levels(frame) => {
+                state.levels_rev += 1;
+                Event::Levels(Rev {
+                    rev: state.levels_rev,
+                    state: frame,
+                })
+            }
             News::Ended | News::Heard(_) | News::Hearing(_) => return,
             News::Queue(new) => Event::Queue(state.queue.next(new)),
             News::Playlist(new) => Event::Playlist(state.playlist.next(new)),
@@ -122,10 +146,8 @@ impl Hub {
         };
         let line = Message::Notification(event.to_notification()).to_line();
         for (id, client) in &state.clients {
-            if client.topics.contains(&event.topic())
-                && client.outbox.try_send(line.clone()).is_err()
-            {
-                tracing::debug!(client = id, "event lost");
+            if client.topics.contains(&event.topic()) {
+                client.send(*id, event.topic(), line.clone());
             }
         }
     }
@@ -172,7 +194,45 @@ impl Hub {
     }
 }
 
+impl Client {
+    fn send(&self, id: ClientId, topic: Topic, line: String) {
+        // A frame that would wait is old when it is read, and takes the place of an event that
+        // matters.
+        if topic.is_stream() && self.outbox.capacity() < self.outbox.max_capacity() / 2 {
+            return;
+        }
+        if self.outbox.try_send(line).is_err() {
+            tracing::debug!(client = id, "event lost");
+        }
+    }
+}
+
 impl State {
+    /// Sends a frame to who asked for these bars.
+    fn show(&mut self, options: VizOptions, frame: &VizFrame) {
+        for (id, client) in &mut self.clients {
+            if client.viz == Some(options) {
+                client.viz_rev += 1;
+                let event = Event::Viz(Rev {
+                    rev: client.viz_rev,
+                    state: frame.clone(),
+                });
+                let line = Message::Notification(event.to_notification()).to_line();
+                client.send(*id, Topic::Viz, line);
+            }
+        }
+    }
+
+    fn wants(&self) -> Wants {
+        let clients = self.clients.values();
+        Wants {
+            viz: clients.clone().filter_map(|client| client.viz).collect(),
+            levels: clients
+                .clone()
+                .any(|client| client.topics.contains(&Topic::Levels)),
+        }
+    }
+
     fn rev(&self, topic: Topic) -> u64 {
         match topic {
             Topic::Echo => self.echo_rev,
@@ -183,7 +243,8 @@ impl State {
             Topic::Jobs => self.jobs.rev,
             Topic::History => self.history.rev,
             Topic::Config => self.config.rev,
-            _ => 0,
+            Topic::Levels => self.levels_rev,
+            Topic::Viz | Topic::Lyrics => 0,
         }
     }
 }
@@ -195,27 +256,46 @@ pub struct Connection {
 }
 
 impl Connection {
-    /// The revision each topic is at: the next event has the one after it.
-    pub fn subscribe(&self, topics: &[Topic]) -> BTreeMap<Topic, u64> {
+    /// The revision each topic is at: the next event has the one after it. `viz` is only
+    /// for that topic.
+    pub fn subscribe(&self, topics: &[Topic], viz: Option<VizOptions>) -> BTreeMap<Topic, u64> {
         let mut state = self.hub.state();
+        let mut frames = 0;
         if let Some(client) = state.clients.get_mut(&self.id) {
             client.topics.extend(topics);
+            if topics.contains(&Topic::Viz) {
+                let VizOptions { bars, fps } = viz.unwrap_or_default();
+                client.viz = Some(VizOptions {
+                    bars: bars.clamp(1, VizOptions::MOST_BARS),
+                    fps: fps.max(1),
+                });
+            }
+            frames = client.viz_rev;
         }
-        topics
-            .iter()
-            .map(|topic| (*topic, state.rev(*topic)))
-            .collect()
+        self.hub.viz.want(state.wants());
+        let rev = |topic: &Topic| match topic {
+            Topic::Viz => frames,
+            topic => state.rev(*topic),
+        };
+        topics.iter().map(|topic| (*topic, rev(topic))).collect()
     }
 
     pub fn unsubscribe(&self, topics: &[Topic]) {
-        if let Some(client) = self.hub.state().clients.get_mut(&self.id) {
+        let mut state = self.hub.state();
+        if let Some(client) = state.clients.get_mut(&self.id) {
             client.topics.retain(|topic| !topics.contains(topic));
+            if topics.contains(&Topic::Viz) {
+                client.viz = None;
+            }
         }
+        self.hub.viz.want(state.wants());
     }
 }
 
 impl Drop for Connection {
     fn drop(&mut self) {
-        self.hub.state().clients.remove(&self.id);
+        let mut state = self.hub.state();
+        state.clients.remove(&self.id);
+        self.hub.viz.want(state.wants());
     }
 }

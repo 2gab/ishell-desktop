@@ -282,7 +282,13 @@ its `rev`.
   `after`, or none if it was the first. It is missing if there is nothing but a new order,
   and in a loose queue.
 - **Streams**: `viz` and `levels` are frames. The daemon drops the late ones, and
-  `state/get` doesn't have them.
+  `state/get` doesn't have them. They only come while the music plays: when it stops, there is
+  one last frame, with every bar at 0 and no channels.
+- **Bars**: `viz` in `subscribe` says how many, from 1 to 256, and how many times a second. A
+  number out of that becomes the nearest, and without `viz` there are 32 bars and 30 frames.
+  The key `viz_fps` of the config is the most frames there are. With `viz` in `off` there are
+  none. Each client has its own bars, and its own `rev`.
+- **Levels** come ten times a second, each of the tenth of a second before it.
 - **New fields** may appear at any time. Ignore the ones you don't know.
 - A `recording_id` is local to one machine, never a global identity.
 

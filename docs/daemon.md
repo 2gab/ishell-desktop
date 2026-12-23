@@ -9,11 +9,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 What they say to each other is in [protocol.md](protocol.md), and the why in
 [adr/0001-architecture.md](adr/0001-architecture.md).
 
-> In this stage (D7) there is a library, a player, a queue, playlists and the listening
-> history. These commands still answer error -32008, "ainda não disponível nesta versão":
+> In this stage (D11) there is a library, a player, a queue, playlists, the listening
+> history and the visualizer. These commands still answer error -32008, "ainda não disponível nesta versão":
 > `:lyrics offset`, `:messages`, `:export`, `:import`, `:set all&` and the keys of `:set`
 > that are not in [Config](#config). The topics are `player`, `queue`, `playlist`,
-> `library`, `jobs`, `history`, `config` and `echo`.
+> `library`, `jobs`, `history`, `config`, `echo`, `viz` and `levels`.
 
 ## Files
 
@@ -195,6 +195,17 @@ one replaces it.
 - **Nothing playing** for 5 seconds closes the device.
 - `--audio null` (or `ISHELLD_AUDIO=null`) drops the sound, at the pace of a sound card.
   The tests use it.
+
+## Visualizer
+
+- **Who does the math** is the daemon, from the samples it plays, before the volume: the bars
+  are the same with the volume at 0. The interfaces only draw.
+- **The scale is the one of Android**: 2048 samples with a Hann window, bars from 30 Hz to
+  16 kHz in equal steps to the ear, a gain that follows the music, and bars that rise at once
+  and fall as if dropped.
+- **Only for who subscribes**: with nobody subscribed, paused or with `viz = "off"`, the player
+  copies nothing and the thread of the visualizer sleeps. The levels don't depend on `viz`.
+- **The pace** is the one that the interface asks for, and never more than `viz_fps`.
 
 ## Life cycle
 
