@@ -1,0 +1,95 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.snapshot(width, height)"
+---
+| 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config   🔊 72% |
+|                                                                                          |
+| ┌─ ● now playing ─────────────────────────────────────────────┐ ┌─ library ────────────┐ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  Farol Aceso                               │ │ folders  1           │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  artist   Vela Norte                       │ │ artists  87          │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  album    Costa Clara                      │ │ albums   112         │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  time     1:00 / 2:42                      │ │ tracks   1204        │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  codec    flac 912k 44.1k                  │ │ time     78h 2min    │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  queue    1 / 3                            │ └──────────────────────┘ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                            │                          |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                            │                          |
+| └─────────────────────────────────────────────────────────────┘                          |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+| ana ▶ HOME ▶ ⎇ maré* ▶                                               ◀ ● ishelld · local |
+| : 1                                                                  : comando · ? ajuda |
+
+ababbbbacdceeeeeeccdceeeeeeeeccdceeeeeeeccdceeeeeeccdceeeeeeeccdceeeeeccdceeeeeecccefceeec
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ghhgigiiigiiiiiiighhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhghhgiiiiiiighhhhhhhhhhhhhg
+ghjkkkkkkkkkkkkkkkkjjllllljllllljjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjhghjmmmmmmmjjnjjjjjjjjjjjhg
+ghjkkkkkkkkokkkkkkkjjmmmmmmjjjnnnnjnnnnnjjjjjjjjjjjjjjjjjjjjjjjhghjmmmmmmmjjnnjjjjjjjjjjhg
+ghjkkkkkkpppppkkkkkjjmmmmmjjjjnnnnnjnnnnnjjjjjjjjjjjjjjjjjjjjjjhghjmmmmmmjjjnnnjjjjjjjjjhg
+ghjkkkkkqpppppqkkkkjjmmmmjjjjjnnnnjnjnnnnjjjjjjjjjjjjjjjjjjjjjjhghjmmmmmmjjjnnnnjjjjjjjjhg
+ghjrsrrrrtuuuusrrrrjjmmmmmjjjjnnnnjnnnnjnnnnnjjjjjjjjjjjjjjjjjjhghjmmmmjjjjjnnnjnnnnjjjjhg
+ghjvwwwxvwwwxvwwwxvjjmmmmmjjjjnjnjnjjjjjjjjjjjjjjjjjjjjjjjjjjjjhghhhhhhhhhhhhhhhhhhhhhhhhg
+ghjwwxvwwwxvwwwxvwwjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjhgggggggggggggggggggggggggg
+ghjxvwwwxvwwwxvwwwxjjyyyyyzzzzzAAAAABBBBBaaaaaCCCCCDDDDDEEEEEjjhgggggggggggggggggggggggggg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+zFFFzGabbbbaHIJIKKKKLIMcccccccccccccccccccccccccccccccccccccccccccccccMINIOOOOOOOIOIOOOOOI
+cececccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccceceeeeeeecececeeeeec
+
+a — on #bd93f9
+b #282a36 on #bd93f9 bold
+c — on #22232d
+d #bd93f9 on #22232d
+e #a4aac6 on #22232d
+f — on Reset
+g — on #282a36
+h #44475a on #282a36
+i #6272a4 on #282a36
+j — on #22242e
+k #2b1f4a on #2b1f4a
+l #bd93f9 on #22242e bold
+m #a4aac6 on #22242e
+n #f8f8f2 on #22242e
+o #2b1f4a on #f5a35c
+p #f5a35c on #f5a35c
+q #f5a35c on #2b1f4a
+r #2b1f4a on #103a5c
+s #2b1f4a on #3fa7d6
+t #f5a35c on #3fa7d6
+u #f5a35c on #103a5c
+v #3fa7d6 on #103a5c
+w #103a5c on #103a5c
+x #103a5c on #3fa7d6
+y — on #21222c
+z — on #44475a
+A — on #a4aac6
+B — on #f8f8f2
+C — on #8be9fd
+D — on #6272a4
+E — on #f1fa8c
+F #f8f8f2 on #44475a
+G #44475a on #bd93f9
+H #bd93f9 on #343746
+I — on #343746
+J #6272a4 on #343746
+K #50fa7b on #343746 italic
+L #ffb86c on #343746
+M #343746 on #22232d
+N #50fa7b on #343746
+O #f8f8f2 on #343746

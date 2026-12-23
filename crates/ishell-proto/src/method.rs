@@ -20,7 +20,8 @@ use crate::history::{RecentParams, RecentTracks, TrackPlays, TrackPlaysParams};
 use crate::jsonrpc::{ErrorCode, ErrorObject, Id, Request, Response};
 use crate::library::{
     Album, AlbumsParams, Artist, ArtistsParams, Candidates, CandidatesParams, Counts, Folders, Ids,
-    IdsParams, Listing, MissingTrack, Page, SearchParams, Track, TrackParams, TracksParams,
+    IdsParams, Listing, MissingTrack, Page, SearchParams, Track, TrackCover, TrackParams,
+    TracksParams,
 };
 use crate::playlist::{Commits, Diff, DiffParams, Playlists};
 
@@ -74,6 +75,8 @@ methods! {
     LibraryTracks = "library/tracks" (TracksParams) -> Listing<Track>;
     /// One track. Fails if it is not in the library.
     LibraryTrack = "library/track" (TrackParams) -> Track;
+    /// The cover of one track, small and square. Fails if none of its files is there.
+    LibraryCover = "library/cover" (TrackParams) -> TrackCover;
     LibraryIds = "library/ids" (IdsParams) -> Ids;
     LibrarySearch = "library/search" (SearchParams) -> Listing<Track>;
     /// The last tracks to enter the library, newest first.

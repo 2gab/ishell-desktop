@@ -8,7 +8,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 `ishell` with no arguments opens the terminal interface. It connects to `ishelld`, or
 starts one. `q` closes it, and the music goes on.
 
-> In this stage (D9) there are the home, the library and the playlist. The other modes say
+> In this stage (D10) there are the home, the player, the library and the playlist. The other modes say
 > in which stage of the [roadmap](roadmap.md) their content comes.
 
 The look and the texts are the ones of ishell-android (`docs/design.md` and
@@ -24,8 +24,39 @@ The look and the texts are the ones of ishell-android (`docs/design.md` and
 - **Sizes**: from 120×36, the layout of the board; from 80 columns, two columns; below
   that, one. A pane without room goes away whole.
 
-The selected item is the only thing in yellow, and the border of the list that the keys act
+The selected item is the only thing in yellow, but for its sample in the palette, and the border of the list that the keys act
 on is in the accent color.
+
+## Home
+
+`1`. The panes that already have something true to show; the whole board comes in D13.
+
+- `now playing` has the cover, what is known of the track, and the palette of the theme, with
+  the colors of the samples in `:set theme`. With one column, the cover is only there if the
+  library still fits below it.
+- `library` is as wide as what it says, and `now playing` has the rest. `albums` is not there
+  when no track has one in the tags.
+- A wide pane has the cover twice as large, if the title is still whole beside it, and, if no text touches it, the logo.
+
+## Player
+
+`2`. The cover, the track, where it is, the buttons, what plays next, and the shuffle and the
+repeat. The dot of `now playing` is green while it plays.
+
+- The cover is the one in the tags of the file or, without it, `cover` or `folder` (`.jpg`,
+  `.jpeg` or `.png`) in its folder. The daemon reduces it once to 16×16 pixels, and each
+  cell has two of them with `▀`. A track without a cover has a mosaic in the colors of the
+  theme, the same as on Android for the same title. With `glyphs = "ascii"`, the pixels are
+  the background of the cells.
+- The cover is as large as the screen allows, always with pixels of the same size. Below 80
+  columns it is over the rest, when there is room for it.
+- Beside the cover, the title starts at its top, the rest follows right below, and the room left
+  is at the bottom.
+- The title doesn't repeat the artist, here and in the home: `Vela Norte - Farol`, of `Vela
+  Norte`, is `Farol`.
+- After the last track, the line of the next one says `fim da fila`.
+- On a short screen the parts go away whole, first the ones that say the least.
+- `3 / 14` is the place of the track among the ones of the queue that can play.
 
 ## Library
 
@@ -98,8 +129,8 @@ The list is in [keys.md](keys.md). To change some, write only those in
 "x" = ":rm"
 ```
 
-`[normal]` has the keys of every mode, and `[library]` and `[playlist]` the ones of a single
-mode, which come first.
+`[normal]` has the keys of every mode, and `[player]`, `[library]` and `[playlist]` the ones
+of a single mode, which come first.
 
 ## Terminal
 

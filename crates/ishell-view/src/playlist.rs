@@ -442,6 +442,7 @@ mod tests {
         };
         let stage = Stage {
             look: &LOOK,
+            current: None,
             player: Some(&player),
             now_ms: 0,
             scanning: false,

@@ -6,13 +6,17 @@
 //! Must not depend on ratatui: the TUI and ae use different versions of it.
 
 pub mod bars;
+pub mod cover;
 pub mod glyphs;
 pub mod home;
 pub mod library;
 pub mod list;
+pub mod logo;
 pub mod mode;
+pub mod now;
 pub mod pane;
 pub mod picker;
+pub mod player;
 pub mod playlist;
 pub mod screen;
 pub mod shelf;

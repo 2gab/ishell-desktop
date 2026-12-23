@@ -4,12 +4,17 @@
 //! How times, counts and reasons are written, with the texts of ishell-android.
 
 use ishell_proto::history::TrackPlays;
-use ishell_proto::library::{MissingTrack, Reason};
+use ishell_proto::library::{MissingTrack, Reason, fold};
 
 /// `1:01`
 pub fn time(ms: u64) -> String {
     let seconds = ms / 1000;
     format!("{}:{:02}", seconds / 60, seconds % 60)
+}
+
+/// `44.1k`, from the number in Hz.
+pub fn sample_rate(hertz: u32) -> String {
+    format!("{:.1}k", f64::from(hertz) / 1000.0)
 }
 
 /// `3h 2min`
@@ -85,6 +90,19 @@ pub fn candidates(track: &MissingTrack) -> String {
     }
 }
 
+/// `Farol`, from `Vela Norte - Farol`. Only with a dash or the like between them: in
+/// `Vela Norte (ao vivo)` the name is part of the title.
+pub fn without_artist<'a>(title: &'a str, artist: &str) -> &'a str {
+    let whole = title.trim();
+    let artist = fold(artist.trim());
+    let mut ends = whole.char_indices().rev().map(|(at, _)| at);
+    let end = ends.find(|at| !artist.is_empty() && fold(&whole[..*at]) == artist);
+    let rest = end.map(|at| whole[at..].trim_start());
+    let rest = rest.and_then(|rest| rest.strip_prefix(['-', '–', '—', ':', '|', '·']));
+    let rest = rest.filter(|rest| rest.starts_with(char::is_whitespace));
+    rest.map_or(title, str::trim_start)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -115,9 +133,33 @@ mod tests {
     }
 
     #[test]
+    fn a_sample_rate_has_one_decimal() {
+        assert_eq!(sample_rate(44_100), "44.1k");
+        assert_eq!(sample_rate(48_000), "48.0k");
+        assert_eq!(sample_rate(11_025), "11.0k");
+    }
+
+    #[test]
     fn one_is_not_many() {
         assert_eq!(count(1, "faixa"), "1 faixa");
         assert_eq!(count(0, "faixa"), "0 faixas");
         assert_eq!(join([Some("a".into()), None, Some("b".into())]), "a · b");
+    }
+
+    #[test]
+    fn the_title_loses_only_the_artist_it_is_under() {
+        for (title, artist, left) in [
+            ("Vela Norte - Farol", "Vela Norte", "Farol"),
+            ("ÍCARO — Sal", "Icaro", "Sal"),
+            ("I\u{301}caro: Sal", "Ícaro", "Sal"),
+            ("Vela Norte (ao vivo)", "Vela Norte", "Vela Norte (ao vivo)"),
+            ("Vela Norte", "Vela Norte", "Vela Norte"),
+            ("Vela Norte - ", "Vela Norte", "Vela Norte - "),
+            ("Maré-cheia", "Maré", "Maré-cheia"),
+            ("Marejada - Sal", "Maré", "Marejada - Sal"),
+            ("- Sal", "", "- Sal"),
+        ] {
+            assert_eq!(without_artist(title, artist), left);
+        }
     }
 }

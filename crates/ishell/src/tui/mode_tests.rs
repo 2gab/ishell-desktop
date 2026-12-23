@@ -3,6 +3,7 @@
 
 //! The library and the playlist, with a daemon that answers from a small world of its own.
 
+use ishell_proto::library::Cover;
 use ratatui::crossterm::event::KeyCode;
 use serde_json::{Value, json};
 
@@ -44,6 +45,20 @@ fn item(id: &str, recording: Option<&str>, title: &str) -> Value {
     item
 }
 
+/// A sun over the sea.
+fn cover() -> Cover {
+    let color = |at: u32| {
+        let (x, y) = (at % 16, at / 16);
+        match (x.abs_diff(8).pow(2) + y.abs_diff(6).pow(2), y) {
+            (0..=9, 0..=8) => [0xf5, 0xa3, 0x5c],
+            (_, 0..=8) => [0x2b, 0x1f, 0x4a],
+            (_, _) if (x + y) % 5 == 0 => [0x3f, 0xa7, 0xd6],
+            _ => [0x10, 0x3a, 0x5c],
+        }
+    };
+    Cover::new(16, (0..256).map(color))
+}
+
 /// What the daemon answers to a method.
 fn answer(method: &str, params: &Value) -> Option<Value> {
     let listing = |items: Vec<Value>| json!({"total": items.len(), "items": items});
@@ -71,7 +86,17 @@ fn answer(method: &str, params: &Value) -> Option<Value> {
                 251_000,
             ),
         ]),
-        "library/track" => tracks()[0].clone(),
+        "library/track" => {
+            let id = params["recording_id"].as_str()?;
+            let known = tracks()
+                .into_iter()
+                .find(|track| track["recording_id"] == id);
+            let mut track = known?;
+            track["sample_rate"] = 44_100.into();
+            track
+        }
+        "library/cover" if params["recording_id"] == "r1" => json!({ "cover": cover() }),
+        "library/cover" => json!({}),
         "library/ids" => json!({"recording_ids": ["r1", "r2", "r3", "r4"]}),
         "history/track" if params["recording_id"] == "r1" => {
             json!({"plays": 9, "last_played_at_ms": days_ago(2)})
@@ -255,6 +280,95 @@ fn the_modes_in_every_width_and_font() {
             }
         }
     }
+}
+
+/// The two modes that show the current track, in all they can be.
+#[test]
+fn the_current_track_in_every_width_and_font() {
+    for (mode, key) in [("player", "2"), ("home", "1")] {
+        for cover in ["cover", "no_cover"] {
+            for playing in [true, false] {
+                let mut bench = Bench::at(key);
+                let (id, recording, title) = match cover {
+                    "cover" => ("1", "r1", "Farol Aceso"),
+                    _ => ("2", "r2", "Maré de Vidro"),
+                };
+                bench.event(
+                    "player",
+                    json!({
+                        "playing": playing, "position_ms": 60_000, "at_ms": super::tests::THEN,
+                        "volume": 72, "repeat": if playing { "off" } else { "all" },
+                        "shuffle": !playing, "item": item(id, Some(recording), title),
+                        "next": item("4", Some("r4"), "Sal"),
+                    }),
+                );
+                bench.serve();
+                let does = if playing { "playing" } else { "paused" };
+                for (glyphs, theme) in [
+                    ("unicode", "ishell"),
+                    ("unicode", "dracula"),
+                    ("nerd", "ishell"),
+                    ("ascii", "ishell"),
+                ] {
+                    let values = json!({"theme": theme, "glyphs": glyphs, "nick": "ana"});
+                    bench.event("config", json!({ "values": values }));
+                    for (width, height) in [(90, 24), (120, 36), (190, 50)] {
+                        let name = format!("{mode}_{cover}_{does}_{glyphs}_{theme}_{width}");
+                        insta::assert_snapshot!(name, bench.snapshot(width, height));
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// The last track, whose title starts with the artist.
+#[test]
+fn the_end_of_the_queue_in_every_width() {
+    for (mode, key) in [("player", "2"), ("home", "1")] {
+        let mut bench = Bench::at(key);
+        let title = "Vela Norte - Quando o Vento Vira no Fim da Tarde";
+        let player = json!({
+            "playing": true, "position_ms": 0, "at_ms": super::tests::THEN, "volume": 72,
+            "repeat": "off", "shuffle": false, "item": item("4", Some("r4"), title),
+        });
+        bench.event("player", player);
+        bench.serve();
+        for (width, height) in [(90, 24), (120, 36), (190, 50)] {
+            let name = format!("{mode}_end_{width}");
+            insta::assert_snapshot!(name, bench.snapshot(width, height));
+        }
+    }
+}
+
+#[test]
+fn a_late_answer_is_not_of_the_current_track() {
+    let mut bench = Bench::at("2");
+    let next = |recording: &str| {
+        json!({
+            "playing": true, "position_ms": 0, "at_ms": super::tests::THEN, "volume": 72,
+            "repeat": "off", "shuffle": false, "item": item("2", Some(recording), "Sal"),
+        })
+    };
+    bench.event("player", next("r4"));
+    let late = bench.requests();
+    assert_eq!(late.len(), 3);
+    bench.event("player", next("r1"));
+    bench.serve();
+    let before = bench.snapshot(120, 36);
+    for request in late {
+        let method = request["method"].as_str().unwrap();
+        let result = answer(method, &request["params"]).unwrap();
+        bench.answer(&request, &result);
+    }
+    assert_eq!(bench.snapshot(120, 36), before);
+    // Nothing else is asked while the track is the same.
+    bench.event("player", next("r1"));
+    let asked = bench.requests();
+    assert!(
+        asked.iter().all(|r| r["method"] == "state/get"),
+        "{asked:?}"
+    );
 }
 
 #[test]
@@ -634,7 +748,8 @@ fn what_others_do_is_seen() {
     assert_eq!(methods(&mut bench), ["playlist/list", "playlist/log"]);
     let mut bench = Bench::at_tracks();
     bench.event("history", json!({"plays": 10}));
-    assert_eq!(methods(&mut bench), ["history/track"]);
+    // The current track and the selected one.
+    assert_eq!(methods(&mut bench), ["history/track"; 2]);
     let job = json!({"number": 4, "kind": "audio hash", "state": "run", "percent": 7,
         "killable": true});
     bench.event("jobs", json!({ "jobs": [job] }));

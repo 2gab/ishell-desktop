@@ -96,6 +96,7 @@ impl Player {
             news,
             playing: Arc::clone(&playing),
             item: None,
+            next: None,
             stopped: true,
             ended: false,
             repeat: Repeat::Off,
@@ -137,9 +138,15 @@ impl Player {
             .map_err(|_| Error::NoAnswer)?
     }
 
-    /// Changes the track, and stops at its start.
-    pub fn load(&self, item: QueueItem, path: PathBuf, why: Why) -> Result<QueueItem, Error> {
-        self.ask(move |core| core.load(item, &path, why))
+    /// Changes the track, and stops at its start. `next` is what comes after it.
+    pub fn load(
+        &self,
+        item: QueueItem,
+        path: PathBuf,
+        why: Why,
+        next: Option<QueueItem>,
+    ) -> Result<QueueItem, Error> {
+        self.ask(move |core| core.load(item, &path, why, next))
     }
 
     /// Leaves it with no track.
@@ -159,12 +166,26 @@ impl Player {
     }
 
     /// What the state says about the queue.
-    pub fn set_modes(&self, repeat: Repeat, shuffle: bool) -> Result<(), Error> {
+    pub fn set_modes(
+        &self,
+        repeat: Repeat,
+        shuffle: bool,
+        next: Option<QueueItem>,
+    ) -> Result<(), Error> {
         self.ask(move |core| {
-            (core.repeat, core.shuffle) = (repeat, shuffle);
+            (core.repeat, core.shuffle, core.next) = (repeat, shuffle, next);
             core.tell(false);
             Ok(())
         })
+    }
+
+    /// The same, when the queue changed. It doesn't wait.
+    pub fn set_next(&self, next: Option<QueueItem>) {
+        // It fails if the thread has ended, and then nothing plays.
+        let _ = self.requests.send(Box::new(move |core| {
+            core.next = next;
+            core.tell(false);
+        }));
     }
 
     /// The playlist that is checked out, for the history. It doesn't wait.
@@ -229,7 +250,8 @@ struct Core {
     stopped: bool,
     /// The track played to the end, and nobody asked for anything since.
     ended: bool,
-    /// Only told: the queue is the one that repeats and shuffles.
+    /// Only told, as the two after it: the queue is the one that repeats and shuffles.
+    next: Option<QueueItem>,
     repeat: Repeat,
     shuffle: bool,
     volume: u8,
@@ -300,7 +322,13 @@ impl Core {
         }
     }
 
-    fn load(&mut self, mut item: QueueItem, path: &Path, why: Why) -> Result<QueueItem, Error> {
+    fn load(
+        &mut self,
+        mut item: QueueItem,
+        path: &Path,
+        why: Why,
+        next: Option<QueueItem>,
+    ) -> Result<QueueItem, Error> {
         let duration = self
             .backend
             .load(path)
@@ -316,6 +344,7 @@ impl Core {
             Why::Replace => self.end(EndReason::Stopped),
         }
         self.item = Some(item.clone());
+        self.next = next;
         self.stopped = true;
         self.ended = false;
         self.tell(true);
@@ -420,6 +449,12 @@ impl Core {
             position_ms: self.backend.position_ms(),
             at_ms: now_ms(),
             item: self.item.clone(),
+            next: match (&self.item, self.repeat) {
+                // The queue may know where it is, but there is nothing to come after.
+                (None, _) => None,
+                (item, Repeat::One) => item.clone(),
+                _ => self.next.clone(),
+            },
             volume: self.volume,
             repeat: self.repeat,
             shuffle: self.shuffle,

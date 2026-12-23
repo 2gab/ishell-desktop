@@ -12,8 +12,12 @@ pub const NARROWEST: usize = 24;
 #[derive(Debug, Clone, Default)]
 pub struct Pane {
     pub label: String,
+    /// With a dot before the label: lit, or not.
+    pub live: Option<bool>,
     /// On the other end of the border: `+2 -1`.
     pub corner: String,
+    /// The same, on the border below.
+    pub foot: String,
     /// The keys act on this one.
     pub focused: bool,
     pub lines: Vec<Line>,
@@ -44,17 +48,27 @@ impl Pane {
         let horizontal = |count: usize| glyphs.horizontal().repeat(count);
         let inside = width - 2;
 
-        let corner = if self.corner.is_empty() {
-            String::new()
-        } else {
-            format!(" {} ", self.corner)
+        let spaced = |text: &str| {
+            if text.is_empty() {
+                String::new()
+            } else {
+                format!(" {text} ")
+            }
         };
+        let corner = spaced(&self.corner);
+        let dot = self.live.filter(|_| !self.label.is_empty()).map(|live| {
+            let color = if live { Token::Ok } else { Token::Faint };
+            span(format!(" {}", glyphs.dot()), color)
+        });
+        let dot = dot.unwrap_or_else(|| span("", Token::Faint));
+        let marked = (look.measure)(&dot.text);
         // A line on each side of both.
-        let room = inside.saturating_sub((look.measure)(&corner) + 5);
-        let label = format!(" {} ", look.fit(&self.label, room));
-        let taken = (look.measure)(&label) + (look.measure)(&corner) + 2;
+        let room = inside.saturating_sub((look.measure)(&corner) + marked + 5);
+        let label = spaced(&look.fit(&self.label, room));
+        let taken = marked + (look.measure)(&label) + (look.measure)(&corner) + 2;
         let mut lines = vec![vec![
             border(format!("{top_left}{}", horizontal(1))),
+            dot,
             span(label, Token::Faint),
             border(horizontal(inside.saturating_sub(taken))),
             span(corner, Token::Dim),
@@ -67,12 +81,32 @@ impl Pane {
             row.extend([space(), border(glyphs.vertical().to_owned())]);
             lines.push(row);
         }
-        lines.push(vec![border(format!(
-            "{bottom_left}{}{bottom_right}",
-            horizontal(inside)
-        ))]);
+        let foot = spaced(&look.fit(&self.foot, inside.saturating_sub(4)));
+        let before = inside.saturating_sub((look.measure)(&foot) + 1);
+        lines.push(vec![
+            border(format!("{bottom_left}{}", horizontal(before))),
+            span(foot, Token::Dim),
+            border(format!("{}{bottom_right}", horizontal(1))),
+        ]);
         lines
     }
+}
+
+/// One line with a border around it, `width` columns wide with everything.
+pub fn boxed(line: Line, width: usize, color: Token, bg: Token, look: &Look) -> Vec<Line> {
+    let glyphs = look.glyphs;
+    let border = |text: &str| span(text, color);
+    let space = || span(" ", Token::Fg).on(bg);
+    let mut row = vec![border(glyphs.vertical()), space()];
+    row.extend(look.fill(line, width.saturating_sub(4), bg));
+    row.extend([space(), border(glyphs.vertical())]);
+    let [top_left, top_right, bottom_left, bottom_right] = glyphs.corners();
+    let horizontal = glyphs.horizontal().repeat(width.saturating_sub(2));
+    vec![
+        vec![border(&format!("{top_left}{horizontal}{top_right}"))],
+        row,
+        vec![border(&format!("{bottom_left}{horizontal}{bottom_right}"))],
+    ]
 }
 
 /// `artist   Vela Norte`: the keys of a pane are aligned.
@@ -85,7 +119,7 @@ pub fn field(key: &str, value: impl IntoIterator<Item = Span>) -> Line {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::text::tests::{LOOK, assert_inside};
+    use crate::text::tests::{LOOK, assert_inside, plain};
 
     #[test]
     fn the_background_stays_inside_the_border() {
@@ -101,5 +135,29 @@ mod tests {
         };
         assert!(top.iter().chain(bottom).all(|span| span.bg.is_none()));
         assert_inside(row);
+        assert_inside(&boxed(field("a", []), 30, Token::Border, Token::Panel, &LOOK)[1]);
+    }
+
+    #[test]
+    fn the_borders_have_what_is_said_of_the_pane() {
+        let pane = Pane {
+            label: "now playing".to_owned(),
+            live: Some(true),
+            foot: "3 / 14".to_owned(),
+            ..Pane::default()
+        };
+        let lines = pane.clone().draw(24, 2, &LOOK);
+        assert_eq!(plain(&lines[0]), "┌─ ● now playing ──────┐");
+        assert_eq!(plain(&lines[1]), "└───────────── 3 / 14 ─┘");
+        assert_eq!(lines[0][1], span(" ●", Token::Ok));
+        // Without a label there is nothing to be live.
+        let nothing = Pane {
+            label: String::new(),
+            foot: String::new(),
+            ..pane
+        };
+        let lines = nothing.draw(24, 2, &LOOK);
+        assert_eq!(plain(&lines[0]), format!("┌{}┐", "─".repeat(22)));
+        assert_eq!(plain(&lines[1]), format!("└{}┘", "─".repeat(22)));
     }
 }

@@ -17,6 +17,8 @@ clap = { version = "4.6.10", default-features = false, features = ["std", "deriv
 # Only ALSA, which on a desktop with PipeWire goes through it. The `pipewire` feature
 # needs libclang to build.
 cpal = "0.18.2"
+# Only to read covers. Without the default features, which bring every format and rayon.
+image = { version = "0.25.10", default-features = false, features = ["jpeg", "png"] }
 # Without `colors`, which only paints the differences in the terminal.
 insta = { version = "1.49.0", default-features = false }
 lofty = "0.26.0"

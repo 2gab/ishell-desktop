@@ -183,7 +183,7 @@ impl Queue {
             ..Saved::default()
         });
         player.set_volume(saved.volume.into(), false)?;
-        player.set_modes(saved.repeat, saved.shuffle)?;
+        player.set_modes(saved.repeat, saved.shuffle, None)?;
         let Inbox { signals, inbox } = inbox;
         let shared = Arc::new(Shared {
             store,
@@ -350,7 +350,10 @@ impl Queue {
             Repeat::All => (Repeat::One, "one"),
             Repeat::One => (Repeat::Off, "off"),
         };
-        self.shared.player.set_modes(repeat, state.saved.shuffle)?;
+        let worktree = self.shared.store.worktree()?;
+        let next = next(&worktree, &state.place, &state.order, repeat);
+        let shuffle = state.saved.shuffle;
+        self.shared.player.set_modes(repeat, shuffle, next)?;
         state.saved.repeat = repeat;
         self.shared.save(&mut state);
         Ok(info(format!(": repeat {name}")))
@@ -360,16 +363,21 @@ impl Queue {
     pub fn toggle_shuffle(&self) -> Result<Done, Error> {
         let mut state = self.shared.state();
         let state = &mut *state;
-        let ids = ids(&self.shared.store.worktree()?);
+        let worktree = self.shared.store.worktree()?;
+        let ids = ids(&worktree);
         let shuffle = !state.saved.shuffle;
-        self.shared.player.set_modes(state.saved.repeat, shuffle)?;
-        state.saved.shuffle = shuffle;
+        let mut order = state.order.clone();
         if shuffle {
             let current = state.place.current.as_deref();
-            state.order.shuffle(&ids, current, &mut random());
+            order.shuffle(&ids, current, &mut random());
         } else {
-            state.order.straighten();
+            order.straighten();
         }
+        let repeat = state.saved.repeat;
+        let next = next(&worktree, &state.place, &order, repeat);
+        self.shared.player.set_modes(repeat, shuffle, next)?;
+        state.saved.shuffle = shuffle;
+        state.order = order;
         state.place.follow(state.order.of(&ids));
         self.shared.save(state);
         let name = if shuffle { "on" } else { "off" };
@@ -782,6 +790,9 @@ impl Shared {
         let current = state.place.current.as_deref();
         state.order.follow(&ids, current, &mut random());
         state.place.follow(state.order.of(&ids));
+        let repeat = state.saved.repeat;
+        let next = next(worktree, &state.place, &state.order, repeat);
+        self.player.set_next(next);
 
         let queue = QueueState {
             items: worktree.items.iter().map(item).collect(),
@@ -848,9 +859,11 @@ impl Shared {
         let recording = row.recording_id.as_deref();
         let recording = recording.ok_or(library::Error::TrackUnavailable)?;
         let (_, path) = self.library.file(recording)?;
-        self.player.load(item(row), path, why)?;
+        let place = Place::at(&row.item_id, state.order.of(&ids(worktree)));
+        let next = next(worktree, &place, &state.order, state.saved.repeat);
+        self.player.load(item(row), path, why, next)?;
         state.loaded = true;
-        state.place = Place::at(&row.item_id, state.order.of(&ids(worktree)));
+        state.place = place;
         self.save(state);
         Ok(())
     }
@@ -1118,6 +1131,15 @@ fn ids(worktree: &Worktree) -> Vec<String> {
 
 fn find<'a>(worktree: &'a Worktree, id: &str) -> Option<&'a ItemRow> {
     worktree.items.iter().find(|item| item.item_id == id)
+}
+
+/// What the queue has after the current item that can play, as far as the library knows. An
+/// item that repeats is known to the player.
+fn next(worktree: &Worktree, place: &Place, order: &Order, repeat: Repeat) -> Option<QueueItem> {
+    let ids = ids(worktree);
+    let candidates = place.step(order.of(&ids), Step::Next, repeat == Repeat::All);
+    let mut rows = candidates.iter().filter_map(|id| find(worktree, id));
+    rows.find(|row| row.available).map(item)
 }
 
 /// By the id of the items, so a new order is not a change.

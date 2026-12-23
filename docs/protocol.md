@@ -43,6 +43,7 @@ A request has an `id` and gets one response with the same `id`. A notification h
 | `library/albums` | `artist`, `folder`, page | list of `title`, `year`, `tracks`, `duration_ms` |
 | `library/tracks` | `artist`, `album`, `folder`, page | list of tracks |
 | `library/track` | `recording_id` | the track |
+| `library/cover` | `recording_id` | `cover`: `side` and `pixels` |
 | `library/ids` | `folder`, `artist`, `album` | `recording_ids` of everything there |
 | `library/search` | `query`, page | list of tracks |
 | `library/recent` | page | list of tracks, the last added first |
@@ -139,13 +140,15 @@ Subscribing again to a topic replaces its options.
 {"jsonrpc":"2.0","id":16,"method":"library/albums","params":{"artist":"Maré Cheia"}}
 {"jsonrpc":"2.0","id":16,"result":{"total":2,"items":[{"tracks":1,"duration_ms":180000},{"title":"Costa Clara","year":2019,"tracks":18,"duration_ms":3870000}]}}
 {"jsonrpc":"2.0","id":17,"method":"library/tracks","params":{"artist":"Maré Cheia","album":"Costa Clara","limit":1}}
-{"jsonrpc":"2.0","id":17,"result":{"total":18,"items":[{"recording_id":"01JA","title":"Farol","artist":"Lia Prado","album":"Costa Clara","album_artist":"Maré Cheia","disc_no":1,"track_no":3,"year":2019,"duration_ms":215000,"codec":"flac","bitrate":921,"added_at_ms":1798000000000}]}}
+{"jsonrpc":"2.0","id":17,"result":{"total":18,"items":[{"recording_id":"01JA","title":"Farol","artist":"Lia Prado","album":"Costa Clara","album_artist":"Maré Cheia","disc_no":1,"track_no":3,"year":2019,"duration_ms":215000,"codec":"flac","bitrate":921,"sample_rate":44100,"added_at_ms":1798000000000}]}}
 {"jsonrpc":"2.0","id":27,"method":"library/folders","params":{}}
 {"jsonrpc":"2.0","id":27,"result":{"folders":[{"number":1,"path":"/home/ana/music","tracks":402,"available":true}]}}
 {"jsonrpc":"2.0","id":28,"method":"library/ids","params":{"folder":"/home/ana/music","artist":"Maré Cheia","album":{"title":"Costa Clara"}}}
 {"jsonrpc":"2.0","id":28,"result":{"recording_ids":["01JC","01JD","01JA"]}}
 {"jsonrpc":"2.0","id":29,"method":"library/track","params":{"recording_id":"01JB"}}
 {"jsonrpc":"2.0","id":29,"result":{"recording_id":"01JB","title":"Farol (ao vivo)","artist":"Lia Prado","added_at_ms":1798000000000}}
+{"jsonrpc":"2.0","id":32,"method":"library/cover","params":{"recording_id":"01JA"}}
+{"jsonrpc":"2.0","id":32,"result":{"cover":{"side":2,"pixels":"0f3a5f2dd4bf1e8a9af5a35c"}}}
 {"jsonrpc":"2.0","id":18,"method":"library/search","params":{"query":"mare farol"}}
 {"jsonrpc":"2.0","id":18,"result":{"total":0,"items":[]}}
 ```
@@ -162,7 +165,11 @@ Subscribing again to a topic replaces its options.
 - `library/ids` is for the commands that take tracks, such as `queue add`: it has
   the ones of a folder, an artist or an album in one answer, by artist, album and number. An
   `album` with no `title`, as in `"album":{}`, is the tracks that have no album.
-- `bitrate` is in kbit/s.
+- `bitrate` is in kbit/s, and `sample_rate` in Hz.
+- `library/cover` has the picture in the tags of the track or, without one, `cover` or
+  `folder` (`.jpg`, `.jpeg` or `.png`) in its folder. It comes as small as it is shown: a
+  square of `side` pixels, 16 for now, row by row, with six hexadecimal digits for each.
+  Without a picture that can be read there is no `cover`, and each interface draws its own.
 - `library/search` wants every word in the title, the artist or the album. Case and
   accents don't matter.
 - A field that a track doesn't have is missing.
@@ -236,14 +243,14 @@ The method is `event/` and the topic; the params are the whole state of the topi
 its `rev`.
 
 ```json
-{"jsonrpc":"2.0","method":"event/player","params":{"rev":43,"playing":true,"position_ms":80000,"at_ms":1798000000000,"item":{"item_id":"01JF","recording_id":"01JA","title":"Farol","artist":"Maré Cheia","duration_ms":215000},"volume":70,"repeat":"off","shuffle":false}}
+{"jsonrpc":"2.0","method":"event/player","params":{"rev":43,"playing":true,"position_ms":80000,"at_ms":1798000000000,"item":{"item_id":"01JF","recording_id":"01JA","title":"Farol","artist":"Maré Cheia","duration_ms":215000},"next":{"item_id":"01JG","recording_id":"01JC","title":"Vazante","artist":"Maré Cheia","duration_ms":188000},"volume":70,"repeat":"off","shuffle":false}}
 {"jsonrpc":"2.0","method":"event/history","params":{"rev":7,"plays":128,"last":{"recording_id":"01JA","title":"Farol","artist":"Lia Prado","started_at_ms":1798000000000,"ended_at_ms":1798000215000,"played_ms":215000,"track_ms":215000,"end":"completed","counted":true}}}
 {"jsonrpc":"2.0","method":"event/viz","params":{"rev":1,"bars":[120,480,1000,310]}}
 ```
 
 | Topic | What it has |
 |---|---|
-| `player` | playing or stopped, position, current item, volume, repeat, shuffle |
+| `player` | playing or stopped, position, current item, the next one, volume, repeat, shuffle |
 | `queue` | the items, in order |
 | `playlist` | the playlist checked out, whether there are unsaved changes, and the commit that is in a loose queue |
 | `library` | the number of tracks; it says that the library changed |
@@ -262,7 +269,9 @@ its `rev`.
   since `at_ms`, in Unix milliseconds. If the two drift apart, as when the computer
   sleeps, there is a new event.
 - **Player**: with `playing` false, the track is paused, or stopped if there is `stopped`:
-  at the start, with the file closed. A track that ends is stopped.
+  at the start, with the file closed. A track that ends is stopped. `next` is what plays
+  when the current track ends: with `repeat` in `one`, it is the same track, and at the end
+  of the queue there is none. Shuffled, it is not the one after it in `queue`.
 - **History**: there is an event when something that played is recorded, even if it doesn't
   count (`counted` is false), after `:history clear`, and when plays go to another track by
   `relink`. `end` is `completed`, `skipped`, `stopped` or `error`.
