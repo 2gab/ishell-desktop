@@ -8,7 +8,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 `ishell` with no arguments opens the terminal interface. It connects to `ishelld`, or
 starts one. `q` closes it, and the music goes on.
 
-> In this stage (D11) there are the home, the player, the library and the playlist. The other modes say
+> In this stage (D11) there are the home, the player, the library, the playlist and the monitor. The other modes say
 > in which stage of the [roadmap](roadmap.md) their content comes.
 
 The look and the texts are the ones of ishell-android (`docs/design.md` and
@@ -58,6 +58,20 @@ repeat. The dot of `now playing` is green while it plays.
 - After the last track, the line of the next one says `fim da fila`.
 - On a short screen the parts go away whole, first the ones that say the least.
 - `3 / 14` is the place of the track among the ones of the queue that can play.
+
+## Monitor
+
+`7` or `:monitor`. The daemon only measures the levels and itself while it is open.
+
+- `audio` is the peak of the last 30 seconds, mirrored around the middle.
+- `levels` has the RMS of each channel, on a scale of −60 to 0 dB, and the peak in the corner.
+- `track` is the file of the current track: codec, bitrate, format, size, and whether it has the
+  ids of MusicBrainz and AcoustID. `~256k` is the mean of a file that doesn't say its bitrate.
+- `output` has what the sound goes through, how long it takes to be heard, how much of it is
+  ready, and how much of one core the daemon takes.
+- `jobs` has what the daemon is doing, what waits and the last of each kind that ended.
+  `:kill 3` stops one. On opening the mode, the echo counts them.
+- With less than 80 columns the panes are one under the other. What isn't known is `—`.
 
 ## Visualizer
 

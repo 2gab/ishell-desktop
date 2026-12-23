@@ -21,8 +21,8 @@ use ishell_proto::jsonrpc::{Id, Message, Request, Response};
 use ishell_proto::library::{Candidate, Folders, MissingTrack};
 use ishell_proto::method::{
     Capabilities, CommandList, CommandRun, CommandRunParams, Empty, HistoryTrack, LibraryCounts,
-    LibraryCover, LibraryTrack, Method, PlaylistList, PlaylistLog, StateGet, StateGetResult,
-    Subscribe, SubscribeParams, TopicsParams, Unsubscribe, VizOptions,
+    LibraryCover, LibraryFile, LibraryTrack, Method, PlaylistList, PlaylistLog, StateGet,
+    StateGetResult, Subscribe, SubscribeParams, TopicsParams, Unsubscribe, VizOptions,
 };
 use ishell_proto::playlist::Diff;
 use ishell_view::bars::{Connection, Playlist, Typing};
@@ -30,6 +30,7 @@ use ishell_view::cover::Picture;
 use ishell_view::glyphs::Glyphs;
 use ishell_view::library::{Chosen, Level as Shelves};
 use ishell_view::mode::Mode;
+use ishell_view::monitor::Monitor;
 use ishell_view::picker::{Entry, Picker};
 use ishell_view::screen::{Looks, Screen, Shell};
 use ishell_view::theme::Theme;
@@ -67,6 +68,8 @@ enum Asked {
     Commands,
     Subscribe,
     Unsubscribe,
+    /// The file of a track.
+    File(String),
     State,
     Counts,
     Run,
@@ -150,6 +153,8 @@ pub struct App {
     granted: Vec<Topic>,
     /// How many bars the daemon was asked for, while the screen has them.
     bars: Option<u16>,
+    /// The frames of the monitor were asked for.
+    monitoring: bool,
     revs: BTreeMap<Topic, u64>,
     last_id: i64,
     asked: HashMap<i64, Asked>,
@@ -185,6 +190,7 @@ impl App {
             player: PlayerState::default(),
             granted: Vec::new(),
             bars: None,
+            monitoring: false,
             revs: BTreeMap::new(),
             last_id: 0,
             asked: HashMap::new(),
@@ -215,9 +221,30 @@ impl App {
         self.shell.typing = self.line.as_ref().map(CommandLine::typing).or(filter);
         self.shell.modeline.typing = self.line.is_some();
         let look = look(self.glyphs);
+        self.follow_monitor(now_ms);
         let screen = self.shell.draw(width.into(), height.into(), &look);
         self.follow_bars(screen.bars);
         screen
+    }
+
+    /// The frames of the monitor are only asked for while it is open.
+    fn follow_monitor(&mut self, now_ms: u64) {
+        let is_open = self.shell.modeline.mode == Mode::Monitor;
+        let is_connected = self.shell.modeline.connection == Connection::Connected;
+        let topics = [Topic::Levels, Topic::Monitor].into_iter();
+        let topics: Vec<_> = topics.filter(|t| self.granted.contains(t)).collect();
+        if is_open == self.monitoring || !is_connected || topics.is_empty() {
+            return;
+        }
+        self.monitoring = is_open;
+        if is_open {
+            self.shell.monitor.enter(now_ms);
+            let params = SubscribeParams { topics, viz: None };
+            self.ask::<Subscribe>(Asked::Subscribe, &params);
+        } else {
+            self.shell.monitor.leave(now_ms);
+            self.ask::<Unsubscribe>(Asked::Unsubscribe, &TopicsParams { topics });
+        }
     }
 
     /// Asks for as many bars as the screen has, and for none when it has none.
@@ -319,7 +346,9 @@ impl App {
         self.requests.clear();
         self.revs.clear();
         self.bars = None;
+        self.monitoring = false;
         self.shell.bars.clear();
+        self.shell.monitor = Monitor::default();
         self.counts_again = false;
         self.forget_browse();
         self.player = PlayerState::default();
@@ -388,12 +417,16 @@ impl App {
 
     fn event(&mut self, event: Event) {
         // A lost frame is not asked for again, and one may still come after the last.
-        if let Event::Viz(frame) = event {
-            if self.bars.is_some() {
-                self.shell.bars = frame.state.bars;
-            }
-            return;
+        match event {
+            Event::Viz(frame) if self.bars.is_some() => self.shell.bars = frame.state.bars,
+            Event::Levels(frame) if self.monitoring => self.shell.monitor.levels(frame.state),
+            Event::Monitor(frame) if self.monitoring => self.shell.monitor.frame(frame.state),
+            event => self.state_event(event),
         }
+    }
+
+    /// The new state of a topic, which has a revision.
+    fn state_event(&mut self, event: Event) {
         let topic = event.topic();
         let rev = match &event {
             Event::Player(new) => new.rev,
@@ -426,7 +459,7 @@ impl App {
             }
             Event::Library(_) => self.library_changed(),
             Event::History(_) => self.history_changed(),
-            Event::Jobs(new) => self.set_jobs(&new.state),
+            Event::Jobs(new) => self.set_jobs(new.state),
             Event::Config(new) => self.set_config(&new.state.values),
             Event::Echo(new) => self.shell.echo = Some(new.state),
             _ => {}
@@ -490,6 +523,10 @@ impl App {
                 let cover = answer.and_then(|answer| answer.cover);
                 let picture = cover.and_then(|cover| Picture::read(&cover));
                 self.shell.details.cover = picture.map(|picture| (id, picture));
+            }
+            Asked::File(id) => {
+                let file = response.result::<LibraryFile>().ok();
+                self.shell.monitor.file = file.map(|file| (id, file));
             }
             Asked::Plays(id) => {
                 let plays = response.result::<HistoryTrack>().ok();
@@ -600,7 +637,7 @@ impl App {
             self.set_playlist(new.state);
         }
         if let Some(new) = jobs {
-            self.set_jobs(&new.state);
+            self.set_jobs(new.state);
         }
         if let Some(new) = config {
             self.set_config(&new.state.values);
@@ -634,13 +671,14 @@ impl App {
         self.shell.modeline.playlist = name.map(|name| Playlist { name, dirty });
     }
 
-    fn set_jobs(&mut self, jobs: &JobsState) {
+    fn set_jobs(&mut self, jobs: JobsState) {
         let running = |kind: &str| {
             let mut jobs = jobs.jobs.iter();
             jobs.find(|job| job.kind == kind && job.state == JobState::Run)
         };
         let job = running("scan").or_else(|| running("audio hash"));
         self.shell.modeline.job = job.map(|job| (job.kind.clone(), job.percent));
+        self.shell.monitor.jobs = jobs;
     }
 
     fn set_config(&mut self, values: &BTreeMap<String, String>) {

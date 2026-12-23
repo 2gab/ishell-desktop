@@ -11,7 +11,7 @@ use ishell_proto::library::{
     AlbumsParams, ArtistsParams, Listing, Page, SearchParams, TrackParams, TracksParams,
 };
 use ishell_proto::method::{
-    Empty, HistoryTrack, LibraryAlbums, LibraryArtists, LibraryCover, LibraryFolders,
+    Empty, HistoryTrack, LibraryAlbums, LibraryArtists, LibraryCover, LibraryFile, LibraryFolders,
     LibrarySearch, LibraryTrack, LibraryTracks, PlaylistDiff, PlaylistList, PlaylistLog,
 };
 use ishell_proto::playlist::{Diff, DiffParams};
@@ -73,6 +73,8 @@ pub(super) struct Browse {
     /// For which track, playlist or commit each was asked.
     current: Option<String>,
     current_plays: Option<String>,
+    /// Its file, which only the monitor shows.
+    file: Option<String>,
     plays: Option<String>,
     diff: Option<String>,
     /// A playlist or a commit to select when the lists come.
@@ -84,6 +86,14 @@ impl App {
     pub(super) fn enter(&mut self, mode: Mode) {
         self.filtering = None;
         self.shell.modeline.mode = mode;
+        if let Some(summary) = self
+            .shell
+            .monitor
+            .summary()
+            .filter(|_| mode == Mode::Monitor)
+        {
+            self.say(&summary);
+        }
         self.refresh();
     }
 
@@ -119,6 +129,7 @@ impl App {
     pub(super) fn forget_current(&mut self) {
         self.browse.current = None;
         self.browse.current_plays = None;
+        self.browse.file = None;
     }
 
     /// What was asked of a daemon that is gone.
@@ -164,6 +175,7 @@ impl App {
         let Some(id) = current else {
             self.browse.current = None;
             self.browse.current_plays = None;
+            self.browse.file = None;
             return;
         };
         let params = || TrackParams {
@@ -175,6 +187,12 @@ impl App {
             self.browse.current = Some(id.clone());
             self.ask::<LibraryTrack>(track, &params());
             self.ask::<LibraryCover>(cover, &params());
+        }
+        let file = Asked::File(id.clone());
+        let is_shown = self.shell.modeline.mode == Mode::Monitor;
+        if is_shown && self.browse.file.as_ref() != Some(&id) && !self.is_waiting(&file) {
+            self.browse.file = Some(id.clone());
+            self.ask::<LibraryFile>(file, &params());
         }
         let plays = Asked::CurrentPlays(id.clone());
         if self.browse.current_plays.as_ref() != Some(&id) && !self.is_waiting(&plays) {

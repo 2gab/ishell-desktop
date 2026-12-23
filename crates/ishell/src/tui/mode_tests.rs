@@ -97,6 +97,9 @@ fn answer(method: &str, params: &Value) -> Option<Value> {
         }
         "library/cover" if params["recording_id"] == "r1" => json!({ "cover": cover() }),
         "library/cover" => json!({}),
+        "library/file" => json!({
+            "size": 18_470_000, "channels": 2, "bits": 16, "mbid": "0b1c",
+        }),
         "library/ids" => json!({"recording_ids": ["r1", "r2", "r3", "r4"]}),
         "history/track" if params["recording_id"] == "r1" => {
             json!({"plays": 9, "last_played_at_ms": days_ago(2)})
@@ -464,6 +467,97 @@ fn the_frames_are_only_followed_while_they_are_seen() {
     bench.frames.clear();
     bench.event("config", config("unicode", &[("wallpaper", "cava")]));
     assert_eq!(asked(&mut bench, 190), subscribe(95));
+}
+
+impl Bench {
+    /// Half a minute of a wave that never changes, and a daemon with some work.
+    fn monitored(&mut self) {
+        // The first screen asks for the frames.
+        self.rows(90, 24);
+        self.serve();
+        for at in 0..260_u32 {
+            let turn = f64::from(at);
+            let swell = 0.35 + 0.25 * (turn / 23.0).sin() + 0.2 * (turn * 1.9).sin().abs();
+            let peak = (swell * 1000.0) as u32;
+            let channel = |rms: u32| json!({"rms": rms, "peak": peak});
+            let channels = [channel(peak / 2), channel(peak / 3)];
+            self.event("levels", json!({ "channels": channels }));
+        }
+        for cpu in [12, 15, 31, 28, 19, 22, 31] {
+            let output = json!({
+                "route": ["ishelld", "alsa", "pipewire"],
+                "latency_ms": 82, "buffer_ms": 1_300, "target_ms": 2_000,
+            });
+            self.event("monitor", json!({"cpu": cpu, "output": output}));
+        }
+        let job = |number: u32, kind: &str, state: &str, percent: Option<u32>| {
+            let mut job = json!({"number": number, "kind": kind, "state": state});
+            job["killable"] = (state != "done").into();
+            if let Some(percent) = percent {
+                job["percent"] = percent.into();
+            }
+            job
+        };
+        let jobs = json!({
+            "jobs": [
+                job(12, "audio hash", "wait", None),
+                job(11, "scan", "run", Some(64)),
+            ],
+            "done": [
+                job(9, "export", "done", Some(100)),
+                job(7, "backup", "done", Some(100)),
+            ],
+        });
+        self.event("jobs", jobs);
+    }
+}
+
+#[test]
+fn the_monitor_in_every_width_and_font() {
+    for glyphs in ["unicode", "nerd", "ascii"] {
+        for (width, height) in [(60, 40), (90, 24), (120, 36), (190, 50)] {
+            let mut bench = Bench::at("7");
+            bench.glyphs(glyphs);
+            bench.monitored();
+            let name = format!("monitor_{glyphs}_{width}");
+            if glyphs == "unicode" {
+                insta::assert_snapshot!(name, bench.snapshot(width, height));
+            } else {
+                insta::assert_snapshot!(name, bench.rows(width, height).join("\n"));
+            }
+        }
+    }
+    let mut bench = Bench::at("7");
+    insta::assert_snapshot!("monitor_nothing_yet", bench.snapshot(90, 24));
+}
+
+#[test]
+fn the_monitor_is_only_followed_while_it_is_open() {
+    let mut bench = Bench::at("7");
+    let asked = |bench: &mut Bench| {
+        bench.rows(120, 36);
+        assert!(bench.serve().is_empty());
+        let frames = std::mem::take(&mut bench.frames);
+        let what = |request: &Value| {
+            let topics = request["params"]["topics"].to_string();
+            format!("{} {topics}", request["method"].as_str().unwrap())
+        };
+        frames.iter().map(what).collect::<Vec<_>>()
+    };
+    assert_eq!(asked(&mut bench), [r#"subscribe ["levels","monitor"]"#]);
+    assert!(asked(&mut bench).is_empty());
+    bench.monitored();
+    bench.frames.clear();
+    bench.keys("4");
+    assert_eq!(asked(&mut bench), [r#"unsubscribe ["levels","monitor"]"#]);
+    // On coming back it says what the daemon is doing.
+    bench.keys("7");
+    assert_eq!(bench.echo(), ": jobs · 1 run · 1 wait · 2 done");
+    assert_eq!(asked(&mut bench), [r#"subscribe ["levels","monitor"]"#]);
+    // And another daemon has another monitor.
+    bench.app.lost();
+    let rows = bench.rows(120, 36).concat();
+    assert!(!rows.contains("audio hash") && !rows.contains("pipewire"));
 }
 
 #[test]

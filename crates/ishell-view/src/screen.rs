@@ -10,6 +10,7 @@ use crate::bars::{Modeline, Typing, echo, tabs};
 use crate::home::{self, Area, arrange};
 use crate::library::Library;
 use crate::mode::Mode;
+use crate::monitor::Monitor;
 use crate::now::{Details, Now};
 use crate::pane::{NARROWEST, Pane};
 use crate::picker::Picker;
@@ -39,6 +40,7 @@ pub struct Shell {
     pub looks: Looks,
     /// The last bars that came, from 0 to 1000. None when nothing plays.
     pub bars: Vec<u16>,
+    pub monitor: Monitor,
 }
 
 /// What the config says of the visualizer and of what is behind the panes.
@@ -193,6 +195,17 @@ impl Shell {
             }
             Mode::Library => lines.extend(self.library.draw(area, &stage)),
             Mode::Playlist => lines.extend(self.playlists.draw(area, &stage)),
+            Mode::Monitor => {
+                let title = now.as_ref().filter(|now| now.item().is_some());
+                lines.extend(self.monitor.draw(
+                    title.map(Now::title),
+                    stage.current,
+                    columns > 1,
+                    margin,
+                    area,
+                    look,
+                ));
+            }
             _ if area.width > 0 && area.height > 0 => {
                 let stage = mode.stage().unwrap_or_default();
                 let text = format!("{} · chega no {stage}", mode.name());
@@ -347,6 +360,8 @@ impl Shell {
 
 #[cfg(test)]
 mod tests {
+    use ishell_proto::event::{ChannelLevel, Job, JobState, LevelsFrame};
+
     use super::*;
     use crate::text::tests::LOOK;
 
@@ -391,6 +406,22 @@ mod tests {
                 bars: viz::still(20),
                 ..Shell::default()
             };
+            let job = Job {
+                number: 12,
+                kind: "audio hash".to_owned(),
+                state: JobState::Run,
+                percent: Some(64),
+                killable: true,
+            };
+            shell.monitor.jobs.jobs = vec![job; 5];
+            let channel = ChannelLevel {
+                rms: 300,
+                peak: 900,
+            };
+            for _ in 0..300 {
+                let channels = vec![channel; 2];
+                shell.monitor.levels(LevelsFrame { channels });
+            }
             shell.modeline.mode = mode;
             shell.looks.wallpaper = Wallpaper::Mountains;
             shell.looks.player_wallpaper = Wallpaper::Cava;

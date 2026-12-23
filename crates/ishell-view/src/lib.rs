@@ -14,6 +14,7 @@ pub mod library;
 pub mod list;
 pub mod logo;
 pub mod mode;
+pub mod monitor;
 pub mod now;
 pub mod pane;
 pub mod picker;

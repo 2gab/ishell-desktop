@@ -1,0 +1,82 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.snapshot(90, 24)"
+---
+| 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config   🔊 72% |
+|                                                                                          |
+| ┌─ audio · 30s ── 44.1k · 16b · st ─┐ ┌─ levels ─────────────────── rms — dB · peak — ─┐ |
+| │                                   │ │ L ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■    — │ |
+| │                                   │ │ R ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■    — │ |
+| │                                   │ └────────────────────────────────────────────────┘ |
+| │                                   │ ┌─ track · Farol Aceso ──────────────────────────┐ |
+| │                                   │ │ codec    flac                                  │ |
+| │ ⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀ │ │ rate     912k                                  │ |
+| │                                   │ │ fmt      44.1k 16b st                          │ |
+| │                                   │ │ size     18.5 MB                               │ |
+| │                                   │ │ mbid     ✓ tag                                 │ |
+| │                                   │ │ acoustid —                                     │ |
+| │                                   │ └────────────────────────────────────────────────┘ |
+| │                                   │ ┌─ output ───────────────────────────────────────┐ |
+| │ −30s          −15s            now │ │ —                                              │ |
+| └───────────────────────────────────┘ │ latency —                                      │ |
+| ┌─ jobs ────────────────────────────┐ │ buffer  ■■■■■■■■                             — │ |
+| │  id job         state           % │ │ cpu                                          — │ |
+| └───────────────────────────────────┘ └────────────────────────────────────────────────┘ |
+|                                                                                          |
+|                                                                                          |
+| 2gab ▶ MONITOR ▶ ⎇ maré* ▶ ▶                                         ◀ ● ishelld · local |
+| : 7                                                                  : comando · ? ajuda |
+
+abaccccaabaccccccaabaccccccccaabacccccccaabaccccccadedeeeeeeedabacccccaabaccccccaaacfaccca
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ghhgiiiiigigiiighhgjjjjjgjgjjjgjgjjghhghhgiiiiiighhhhhhhhhhhhhhhhhhhgjjjgjgjjgjgjjjjgjghhg
+ghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhghklkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkkkknkhg
+ghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhghklkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkkkknkhg
+ghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
+ghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhghhgiiiiigigiiiiigiiiiighhhhhhhhhhhhhhhhhhhhhhhhhhhg
+ghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhghklllllkkkknnnnkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
+ghkoooooooooooooooooooooooooooooooookhghkllllkkkkknnnnkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
+ghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhghklllkkkkkknnnnnknnnknnkkkkkkkkkkkkkkkkkkkkkkkkkkhg
+ghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhghkllllkkkkknnnnknnkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
+ghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhghkllllkkkkkpkpppkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
+ghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhghkllllllllkokkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
+ghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
+ghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhghhgiiiiiighhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
+ghkooookkkkkkkkkkooookkkkkkkkkkkkoookhghknkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhghklllllllknkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
+gqqgiiiigqqqqqqqqqqqqqqqqqqqqqqqqqqqqqghkllllllkkmmmmmmmmkkkkkkkkkkkkkkkkkkkkkkkkkkkkknkhg
+gqkkookoookkkkkkkkkoooookkkkkkkkkkkokqghklllkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkknkhg
+gqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+rssssrtdeeeeeeeduvwvxxxxyvzacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaazvAvBBBBBBBvBvBBBBBv
+acacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacacccccccacacaccccca
+
+a — on #0f1419
+b #2dd4bf on #0f1419
+c #8a9ba6 on #0f1419
+d — on #2dd4bf
+e #0a0f14 on #2dd4bf bold
+f — on Reset
+g — on #0a0f14
+h #26323c on #0a0f14
+i #5c6b75 on #0a0f14
+j #8a9ba6 on #0a0f14
+k — on #0e1318
+l #2dd4bf on #0e1318 bold
+m #1a2229 on #0e1318
+n #d6e4ea on #0e1318
+o #5c6b75 on #0e1318
+p #86efac on #0e1318
+q #2dd4bf on #0a0f14
+r — on #18505a
+s #d6e4ea on #18505a
+t #18505a on #2dd4bf
+u #2dd4bf on #1a2229
+v — on #1a2229
+w #5c6b75 on #1a2229
+x #86efac on #1a2229 italic
+y #fb923c on #1a2229
+z #1a2229 on #0f1419
+A #86efac on #1a2229
+B #d6e4ea on #1a2229

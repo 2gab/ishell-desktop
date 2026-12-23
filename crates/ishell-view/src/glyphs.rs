@@ -170,6 +170,16 @@ impl Glyphs {
         }
     }
 
+    /// What isn't known.
+    pub fn nothing(self) -> &'static str {
+        self.pick("—", "-")
+    }
+
+    /// The tag is there.
+    pub fn tagged(self) -> &'static str {
+        self.pick("✓ tag", "tag")
+    }
+
     pub fn star(self) -> &'static str {
         self.pick("·", ".")
     }
