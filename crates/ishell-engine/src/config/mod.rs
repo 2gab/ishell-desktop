@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Gabriel da Silva
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! The config: `config.toml`, in the format of ishell-android. In this version only the
-//! theme, the autosave and the history change, and the rest of the file stays as it is.
+//! The config: `config.toml`, in the format of ishell-android. In this version only
+//! the theme, the visualizer, the wallpapers, the autosave and the history change, and the
+//! rest of the file stays as it is.
 
 pub mod file;
 
@@ -14,7 +15,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
-use ishell_proto::config::THEMES;
+use ishell_proto::config::{DRAWN_WALLPAPERS, THEMES, VIZ_STYLES, WALLPAPERS};
 use ishell_proto::error::IshellError;
 use ishell_proto::event::{ConfigState, Echo, Level};
 use ishell_proto::jsonrpc::{ErrorCode, ErrorObject};
@@ -24,13 +25,9 @@ use file::Values;
 use toml::Value;
 
 /// The keys of ishell-android that come in D15. They are not unknown options.
-const LATER: [&str; 13] = [
+const LATER: [&str; 9] = [
     "density",
-    "viz",
     "cover",
-    "wallpaper",
-    "player_wallpaper",
-    "player_cava",
     "wallpaper_dim",
     "lyrics_style",
     "font",
@@ -117,6 +114,11 @@ impl Config {
         match key {
             "theme" => Ok(values.theme),
             "glyphs" => Ok(values.glyphs),
+            "viz" => Ok(values.viz),
+            "viz_fps" => Ok(values.viz_fps.to_string()),
+            "wallpaper" => Ok(values.wallpaper),
+            "player_wallpaper" => Ok(values.player_wallpaper),
+            "player_cava" => Ok(on_or_off(values.player_cava)),
             "autosave" => Ok(on_or_off(values.autosave)),
             "autosave_interval" => Ok(values.autosave_interval.to_string()),
             "history" => Ok(on_or_off(values.history)),
@@ -135,10 +137,20 @@ impl Config {
     /// Changes a key, in the file first.
     pub fn set(&self, key: &str, value: &str) -> Result<(), Error> {
         let (section, new) = match key {
-            "theme" => {
-                let theme = THEMES.contains(&value).then(|| value.to_owned());
-                ("look", theme.map(Value::String))
+            "theme" => ("look", one_of(&THEMES, value)),
+            "viz" => ("look", one_of(&VIZ_STYLES, value)),
+            "viz_fps" => {
+                let frames = value.parse().ok().and_then(file::fps);
+                ("desktop", frames.map(|f| Value::Integer(f.into())))
             }
+            // Android has it, and here nothing would change.
+            "wallpaper" | "player_wallpaper"
+                if WALLPAPERS.contains(&value) && !DRAWN_WALLPAPERS.contains(&value) =>
+            {
+                return Err(Error::Later(format!("{key}={value}")));
+            }
+            "wallpaper" | "player_wallpaper" => ("look", one_of(&WALLPAPERS, value)),
+            "player_cava" => ("look", toggle(value)),
             "autosave" => ("playlist", toggle(value)),
             "history" => ("history", toggle(value)),
             "autosave_interval" => {
@@ -201,6 +213,11 @@ impl Config {
         let values = [
             ("theme", values.theme.clone()),
             ("glyphs", values.glyphs.clone()),
+            ("viz", values.viz.clone()),
+            ("viz_fps", values.viz_fps.to_string()),
+            ("wallpaper", values.wallpaper.clone()),
+            ("player_wallpaper", values.player_wallpaper.clone()),
+            ("player_cava", on_or_off(values.player_cava)),
             ("autosave", on_or_off(values.autosave)),
             ("autosave_interval", values.autosave_interval.to_string()),
             ("history", on_or_off(values.history)),
@@ -209,6 +226,11 @@ impl Config {
             values: values.map(|(key, value)| (key.to_owned(), value)).into(),
         }));
     }
+}
+
+fn one_of(options: &[&str], value: &str) -> Option<Value> {
+    let known = options.contains(&value);
+    known.then(|| Value::String(value.to_owned()))
 }
 
 fn toggle(value: &str) -> Option<Value> {
@@ -356,15 +378,46 @@ mod tests {
     }
 
     #[test]
+    fn the_visualizer_is_changed_where_android_has_it() {
+        let bench = Bench::new("");
+        let config = bench.open();
+        for (key, default, new) in [
+            ("viz", "bars", "off"),
+            ("wallpaper", "none", "mountains"),
+            ("player_wallpaper", "cava", "none"),
+            ("player_cava", "off", "on"),
+            ("viz_fps", "30", "15"),
+        ] {
+            assert_eq!(config.get(key).unwrap(), default);
+            config.set(key, new).unwrap();
+            assert_eq!(config.get(key).unwrap(), new);
+        }
+        let expected = concat!(
+            "[look]\nplayer_cava = true\nplayer_wallpaper = \"none\"\n",
+            "wallpaper = \"mountains\"\nviz = \"off\"\n\n[desktop]\nviz_fps = 15\n",
+        );
+        assert_eq!(bench.text(), expected);
+    }
+
+    #[test]
     fn a_wrong_key_or_value_changes_nothing() {
         let bench = Bench::new("");
         let config = bench.open();
         let refused = |key, value| config.set(key, value).unwrap_err().to_string();
         assert_eq!(refused("nope", "1"), "E518: Unknown option: nope");
         assert_eq!(refused("theme", "x"), "E474: Invalid argument: theme=x");
+        assert_eq!(refused("viz", "full"), "E474: Invalid argument: viz=full");
         assert_eq!(
-            refused("viz", "wave"),
-            "set viz: ainda não disponível nesta versão"
+            refused("viz_fps", "90"),
+            "E474: Invalid argument: viz_fps=90"
+        );
+        assert_eq!(
+            refused("wallpaper", "image"),
+            "set wallpaper=image: ainda não disponível nesta versão"
+        );
+        assert_eq!(
+            refused("density", "compact"),
+            "set density: ainda não disponível nesta versão"
         );
         assert_eq!(bench.text(), "");
     }

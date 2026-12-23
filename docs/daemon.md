@@ -79,11 +79,15 @@ ishell ctl run ':library rm 1'
 
 ## Config
 
-`config.toml` has the format of ishell-android. In this version five keys are read:
+`config.toml` has the format of ishell-android. In this version ten keys are read:
 
 ```toml
 [look]
 theme = "gruvbox"     # ishell, tokyonight, gruvbox, catppuccin, nord, dracula, matrix, discovery
+viz = "bars"            # bars, blocks, mirror, wave, off
+wallpaper = "none"      # cava, mountains, none: behind every mode but the player
+player_wallpaper = "cava"  # the same, behind the player
+player_cava = false     # the visualizer over the wallpaper of the player
 
 [playlist]
 autosave = true         # saves the changes to a playlist by itself
@@ -93,13 +97,17 @@ autosave_interval = 30  # after this many seconds: 10 to 120, in steps of 10
 history = true          # records what plays
 
 [desktop]
-glyphs = "nerd"       # unicode (the default), nerd, ascii
+glyphs = "nerd"         # unicode (the default), nerd, ascii
+viz_fps = 30            # frames of the visualizer a second, at most: 5 to 60
 ```
 
 - `:set theme=gruvbox` writes the theme and tells every interface, and so do
   `:set autosave=off`, `:set autosave_interval=60s` and `:set history=off`. Only that value changes in the
   file: comments and other keys stay. The other keys of Android come in D15, and so
   does changing `glyphs` with `:set`.
+- `viz`, `wallpaper`, `player_wallpaper`, `player_cava` and `viz_fps` change with `:set` too.
+  On Android the default of `wallpaper` is `mountains`; here it is `none`. `system` and
+  `image`, which only Android has, stay in the file and are the same as `none`.
 - **Edited by hand**: it is read again when an interface opens.
 - **A file that is not valid** is never written over. The daemon says which line is wrong,
   and uses the last values it read, or the defaults.

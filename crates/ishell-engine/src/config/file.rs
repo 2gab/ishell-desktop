@@ -6,7 +6,10 @@
 //!
 //! Pure on purpose: after 1.0 it moves to `ishell-core`.
 
-use ishell_proto::config::{GLYPHS, THEMES};
+use ishell_proto::config::{
+    GLYPHS, MAX_VIZ_FPS, MIN_VIZ_FPS, PLAYER_WALLPAPER, THEMES, VIZ_FPS, VIZ_STYLES, WALLPAPER,
+    WALLPAPERS,
+};
 use toml::de::DeTable;
 use toml::{Table, Value};
 
@@ -16,6 +19,15 @@ pub struct Values {
     pub theme: String,
     /// Of `[desktop]`, which Android keeps and doesn't use.
     pub glyphs: String,
+    /// The style of the visualizer, or `off`.
+    pub viz: String,
+    /// Of `[desktop]`: how many frames of it a second has at most.
+    pub viz_fps: u8,
+    /// Behind every mode but the player, which has its own.
+    pub wallpaper: String,
+    pub player_wallpaper: String,
+    /// Whether the visualizer goes over the wallpaper of the player.
+    pub player_cava: bool,
     /// Whether the changes to a playlist become a commit by themselves.
     pub autosave: bool,
     /// After how many seconds with no other change.
@@ -29,6 +41,11 @@ impl Default for Values {
         Self {
             theme: THEMES[0].to_owned(),
             glyphs: GLYPHS[0].to_owned(),
+            viz: VIZ_STYLES[0].to_owned(),
+            viz_fps: VIZ_FPS,
+            wallpaper: WALLPAPER.to_owned(),
+            player_wallpaper: PLAYER_WALLPAPER.to_owned(),
+            player_cava: false,
             autosave: true,
             autosave_interval: 30,
             history: true,
@@ -42,11 +59,18 @@ pub fn interval(seconds: i64) -> Option<u8> {
     u8::try_from(seconds).ok().filter(|_| valid)
 }
 
+pub fn fps(frames: i64) -> Option<u8> {
+    let frames = u8::try_from(frames).ok()?;
+    (MIN_VIZ_FPS..=MAX_VIZ_FPS)
+        .contains(&frames)
+        .then_some(frames)
+}
+
 /// The values, and what to tell about the ones that are not valid and got their default.
 pub fn read(text: &str) -> Result<(Values, Vec<String>), String> {
     let document = parse(text)?;
     let mut warnings = Vec::new();
-    let mut choice = |section: &str, key: &str, options: &[&str]| {
+    let mut choice = |section: &str, key: &str, options: &[&str], default: &str| {
         let found = document.get(section).and_then(|section| section.get(key));
         match found {
             None => {}
@@ -54,21 +78,24 @@ pub fn read(text: &str) -> Result<(Values, Vec<String>), String> {
                 return value.clone();
             }
             Some(_) => {
-                let default = options[0];
                 warnings.push(format!("{section}.{key} inválido, usando {default}"));
             }
         }
-        options[0].to_owned()
+        default.to_owned()
     };
     let mut values = Values {
-        theme: choice("look", "theme", &THEMES),
-        glyphs: choice("desktop", "glyphs", &GLYPHS),
+        theme: choice("look", "theme", &THEMES, THEMES[0]),
+        glyphs: choice("desktop", "glyphs", &GLYPHS, GLYPHS[0]),
+        viz: choice("look", "viz", &VIZ_STYLES, VIZ_STYLES[0]),
+        wallpaper: choice("look", "wallpaper", &WALLPAPERS, WALLPAPER),
+        player_wallpaper: choice("look", "player_wallpaper", &WALLPAPERS, PLAYER_WALLPAPER),
         ..Values::default()
     };
     let find = |section, key| document.get(section).and_then(|table| table.get(key));
     for (section, key, value) in [
         ("playlist", "autosave", &mut values.autosave),
         ("history", "history", &mut values.history),
+        ("look", "player_cava", &mut values.player_cava),
     ] {
         if let Some(found) = find(section, key) {
             match found.as_bool() {
@@ -81,6 +108,12 @@ pub fn read(text: &str) -> Result<(Values, Vec<String>), String> {
         match found.as_integer().and_then(interval) {
             Some(seconds) => values.autosave_interval = seconds,
             None => warnings.push("playlist.autosave_interval inválido, usando 30".to_owned()),
+        }
+    }
+    if let Some(found) = find("desktop", "viz_fps") {
+        match found.as_integer().and_then(fps) {
+            Some(frames) => values.viz_fps = frames,
+            None => warnings.push(format!("desktop.viz_fps inválido, usando {VIZ_FPS}")),
         }
     }
     Ok((values, warnings))
@@ -170,7 +203,7 @@ mod tests {
 
     #[test]
     fn what_is_missing_has_its_default() {
-        for text in ["", "schema_version = 1\n", "[look]\nviz = \"wave\"\n"] {
+        for text in ["", "schema_version = 1\n", "[look]\ncover = \"ascii\"\n"] {
             assert_eq!(read(text), Ok((Values::default(), Vec::new())), "{text}");
         }
         let text = "[look]\ntheme = \"nord\"\n[desktop]\nglyphs = \"ascii\"\n";
@@ -215,6 +248,42 @@ mod tests {
         assert_eq!(history(text), (false, String::new()));
         let warning = "history.history inválido, usando true".to_owned();
         assert_eq!(history("[history]\nhistory = 0\n"), (true, warning));
+    }
+
+    #[test]
+    fn the_visualizer_and_the_wallpapers_have_the_values_of_android() {
+        let look = |text: &str| read(&format!("[look]\n{text}")).unwrap();
+        let (values, warnings) = look(
+            "viz = \"wave\"\nwallpaper = \"image\"\nplayer_wallpaper = \"none\"\nplayer_cava = true\n",
+        );
+        assert_eq!(values.viz, "wave");
+        // Not drawn here, but it is not wrong: the file may come from Android.
+        assert_eq!(values.wallpaper, "image");
+        assert_eq!(values.player_wallpaper, "none");
+        assert!(values.player_cava);
+        assert_eq!(warnings, [""; 0]);
+        let (values, warnings) = look("viz = \"full\"\nwallpaper = 3\nplayer_wallpaper = \"x\"\n");
+        assert_eq!(values, Values::default());
+        let expected = [
+            "look.viz inválido, usando bars",
+            "look.wallpaper inválido, usando none",
+            "look.player_wallpaper inválido, usando cava",
+        ];
+        assert_eq!(warnings, expected);
+    }
+
+    #[test]
+    fn the_frames_of_the_visualizer_have_a_limit() {
+        let frames = |text: &str| {
+            let (values, warnings) = read(&format!("[desktop]\n{text}")).unwrap();
+            (values.viz_fps, warnings.len())
+        };
+        assert_eq!(frames(""), (30, 0));
+        assert_eq!(frames("viz_fps = 5\n"), (5, 0));
+        assert_eq!(frames("viz_fps = 60\n"), (60, 0));
+        for wrong in ["4", "61", "316", "-30", "\"30\""] {
+            assert_eq!(frames(&format!("viz_fps = {wrong}\n")), (30, 1), "{wrong}");
+        }
     }
 
     #[test]

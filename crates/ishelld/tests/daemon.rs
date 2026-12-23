@@ -808,7 +808,8 @@ fn a_theme_is_saved_and_everyone_hears_it() {
 
         assert_eq!(one.refused(":set theme=nope"), 474);
         assert_eq!(one.refused(":set nope=1"), 518);
-        assert_eq!(one.refused(":set viz=wave"), -32008);
+        assert_eq!(one.refused(":set density=compact"), -32008);
+        assert_eq!(one.refused(":set viz=full"), 474);
         let answer = one.run(":set autosave_interval=60s").unwrap();
         assert_eq!(answer["echo"]["text"], ": set autosave_interval=60");
     }
