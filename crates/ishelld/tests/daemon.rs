@@ -175,7 +175,7 @@ impl Client {
                 "effects": ["pure", "playback", "read-file", "write-queue", "write-library",
                     "write-file", "network"],
                 "topics": ["player", "queue", "playlist", "library", "echo", "jobs", "history",
-                    "config", "viz", "levels"],
+                    "config", "viz", "levels", "monitor"],
             }),
         )
     }
@@ -291,7 +291,7 @@ fn initialize_comes_first_and_only_once() {
     assert!(!effects.contains(&json!("network")));
     let topics = json!([
         "player", "queue", "playlist", "library", "echo", "jobs", "history", "config", "viz",
-        "levels"
+        "levels", "monitor"
     ]);
     assert_eq!(result["capabilities"]["topics"], topics);
     assert_eq!(client.initialize().unwrap_err()["code"], -32600);
@@ -821,6 +821,35 @@ const PNG: [u8; 69] = [
     0x00, 0x02, 0xf2, 0x01, 0xc1, 0x74, 0x88, 0x0d, 0x3f, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4e,
     0x44, 0xae, 0x42, 0x60, 0x82,
 ];
+
+#[test]
+fn a_follower_sees_how_the_daemon_is_doing() {
+    let home = Home::new();
+    let path = home.put("a.wav");
+    fs::write(&path, tone(60, 1_000.0)).unwrap();
+    let _daemon = home.start();
+    let (mut client, mut follower) = (home.client(), home.client());
+    let topics = json!({"topics": ["monitor"]});
+    follower.call("subscribe", topics).unwrap();
+    let first = follower.receive();
+    assert_eq!(first["method"], "event/monitor");
+    // Nothing to compare with yet, and the device is closed.
+    assert_eq!(first["params"], json!({"rev": 1}));
+
+    let id = only_track(&mut client);
+    let file = client.call("library/file", json!({"recording_id": id}));
+    let size = fs::metadata(path).unwrap().len();
+    let expected = json!({"size": size, "channels": 1, "bits": 8});
+    assert_eq!(file.unwrap(), expected);
+    let args = json!({"recording_ids": [id]});
+    client.command("queue add", &args).unwrap();
+    client.run(":play").unwrap();
+    let events = follower.events_until(|event| event["params"]["output"].is_object());
+    let frame = &events.last().unwrap()["params"];
+    assert_eq!(frame["output"]["route"], json!(["null"]));
+    assert_eq!(frame["output"]["target_ms"], 2_000);
+    assert!(frame["output"]["buffer_ms"].as_u64().unwrap() > 1_000);
+}
 
 #[test]
 fn a_track_has_the_cover_of_its_folder() {

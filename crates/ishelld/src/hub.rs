@@ -19,7 +19,7 @@ use ishell_proto::method::{DaemonState, StateGetResult, VizOptions};
 use tokio::sync::{mpsc, watch};
 
 /// The topics this version has.
-pub const TOPICS: [Topic; 10] = [
+pub const TOPICS: [Topic; 11] = [
     Topic::Player,
     Topic::Queue,
     Topic::Playlist,
@@ -30,6 +30,7 @@ pub const TOPICS: [Topic; 10] = [
     Topic::Echo,
     Topic::Viz,
     Topic::Levels,
+    Topic::Monitor,
 ];
 
 pub type ClientId = u64;
@@ -55,8 +56,9 @@ struct State {
     jobs: Rev<JobsState>,
     history: Rev<HistoryState>,
     config: Rev<ConfigState>,
-    /// Only the revision: a frame is not kept.
+    /// Only the revisions: a frame is not kept.
     levels_rev: u64,
+    monitor_rev: u64,
 }
 
 struct Client {
@@ -125,6 +127,13 @@ impl Hub {
                 state.levels_rev += 1;
                 Event::Levels(Rev {
                     rev: state.levels_rev,
+                    state: frame,
+                })
+            }
+            News::Monitor(frame) => {
+                state.monitor_rev += 1;
+                Event::Monitor(Rev {
+                    rev: state.monitor_rev,
                     state: frame,
                 })
             }
@@ -224,12 +233,12 @@ impl State {
     }
 
     fn wants(&self) -> Wants {
-        let clients = self.clients.values();
+        let clients = || self.clients.values();
+        let any = |topic| clients().any(|client| client.topics.contains(&topic));
         Wants {
-            viz: clients.clone().filter_map(|client| client.viz).collect(),
-            levels: clients
-                .clone()
-                .any(|client| client.topics.contains(&Topic::Levels)),
+            viz: clients().filter_map(|client| client.viz).collect(),
+            levels: any(Topic::Levels),
+            monitor: any(Topic::Monitor),
         }
     }
 
@@ -244,6 +253,7 @@ impl State {
             Topic::History => self.history.rev,
             Topic::Config => self.config.rev,
             Topic::Levels => self.levels_rev,
+            Topic::Monitor => self.monitor_rev,
             Topic::Viz | Topic::Lyrics => 0,
         }
     }

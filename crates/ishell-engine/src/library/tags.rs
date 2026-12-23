@@ -115,7 +115,7 @@ fn first<T>(file: &TaggedFile, field: impl Fn(&Tag) -> Option<T>) -> Option<T> {
         .find_map(field)
 }
 
-fn text(file: &TaggedFile, key: ItemKey) -> Option<String> {
+pub(super) fn text(file: &TaggedFile, key: ItemKey) -> Option<String> {
     first(file, |tag| {
         let text = tag.get_string(key)?.trim();
         (!text.is_empty()).then(|| text.to_owned())

@@ -16,8 +16,8 @@ pub mod viz;
 
 use ishell_core::history::PlayRecord;
 use ishell_proto::event::{
-    ConfigState, Echo, HistoryState, JobsState, LevelsFrame, LibraryState, PlayerState,
-    PlaylistState, QueueState, VizFrame,
+    ConfigState, Echo, HistoryState, JobsState, LevelsFrame, LibraryState, MonitorFrame,
+    PlayerState, PlaylistState, QueueState, VizFrame,
 };
 use ishell_proto::method::VizOptions;
 
@@ -42,6 +42,7 @@ pub enum News {
     /// For who asked for these bars.
     Viz(VizOptions, VizFrame),
     Levels(LevelsFrame),
+    Monitor(MonitorFrame),
 }
 
 /// Who hears the news.

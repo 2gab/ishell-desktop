@@ -44,6 +44,7 @@ A request has an `id` and gets one response with the same `id`. A notification h
 | `library/tracks` | `artist`, `album`, `folder`, page | list of tracks |
 | `library/track` | `recording_id` | the track |
 | `library/cover` | `recording_id` | `cover`: `side` and `pixels` |
+| `library/file` | `recording_id` | `size`, `channels`, `bits`, `bitrate_mode`, `mbid`, `acoustid` |
 | `library/ids` | `folder`, `artist`, `album` | `recording_ids` of everything there |
 | `library/search` | `query`, page | list of tracks |
 | `library/recent` | page | list of tracks, the last added first |
@@ -149,6 +150,8 @@ Subscribing again to a topic replaces its options.
 {"jsonrpc":"2.0","id":29,"result":{"recording_id":"01JB","title":"Farol (ao vivo)","artist":"Lia Prado","added_at_ms":1798000000000}}
 {"jsonrpc":"2.0","id":32,"method":"library/cover","params":{"recording_id":"01JA"}}
 {"jsonrpc":"2.0","id":32,"result":{"cover":{"side":2,"pixels":"0f3a5f2dd4bf1e8a9af5a35c"}}}
+{"jsonrpc":"2.0","id":33,"method":"library/file","params":{"recording_id":"01JA"}}
+{"jsonrpc":"2.0","id":33,"result":{"size":24760000,"channels":2,"bits":16,"mbid":"5b11f4ce-a62d-471e-81fc-a69a8278c7da"}}
 {"jsonrpc":"2.0","id":18,"method":"library/search","params":{"query":"mare farol"}}
 {"jsonrpc":"2.0","id":18,"result":{"total":0,"items":[]}}
 ```
@@ -170,6 +173,9 @@ Subscribing again to a topic replaces its options.
   `folder` (`.jpg`, `.jpeg` or `.png`) in its folder. It comes as small as it is shown: a
   square of `side` pixels, 16 for now, row by row, with six hexadecimal digits for each.
   Without a picture that can be read there is no `cover`, and each interface draws its own.
+- `library/file` reads the file when it is asked: `size` in bytes, `channels`, the `bits` of each
+  sample if it is lossless, the ids of MusicBrainz and AcoustID if the tags have them, and
+  `bitrate_mode`, `cbr` or `vbr`, for an mp3 that says it.
 - `library/search` wants every word in the title, the artist or the album. Case and
   accents don't matter.
 - A field that a track doesn't have is missing.
@@ -246,6 +252,7 @@ its `rev`.
 {"jsonrpc":"2.0","method":"event/player","params":{"rev":43,"playing":true,"position_ms":80000,"at_ms":1798000000000,"item":{"item_id":"01JF","recording_id":"01JA","title":"Farol","artist":"Maré Cheia","duration_ms":215000},"next":{"item_id":"01JG","recording_id":"01JC","title":"Vazante","artist":"Maré Cheia","duration_ms":188000},"volume":70,"repeat":"off","shuffle":false}}
 {"jsonrpc":"2.0","method":"event/history","params":{"rev":7,"plays":128,"last":{"recording_id":"01JA","title":"Farol","artist":"Lia Prado","started_at_ms":1798000000000,"ended_at_ms":1798000215000,"played_ms":215000,"track_ms":215000,"end":"completed","counted":true}}}
 {"jsonrpc":"2.0","method":"event/viz","params":{"rev":1,"bars":[120,480,1000,310]}}
+{"jsonrpc":"2.0","method":"event/monitor","params":{"rev":9,"cpu":21,"output":{"route":["cpal","alsa","pipewire"],"latency_ms":43,"buffer_ms":1950,"target_ms":2000}}}
 ```
 
 | Topic | What it has |
@@ -254,13 +261,14 @@ its `rev`.
 | `queue` | the items, in order |
 | `playlist` | the playlist checked out, whether there are unsaved changes, and the commit that is in a loose queue |
 | `library` | the number of tracks; it says that the library changed |
-| `jobs` | what is running: number, kind, state, percent, whether `:kill` stops it |
+| `jobs` | what is running: number, kind, state, percent, whether `:kill` stops it; and `done`, the last one of each kind that ended |
 | `history` | how many plays count, and the last thing that played |
 | `lyrics` | the lines of the current track and the offset |
 | `config` | every key, with its value as `:set` writes it |
 | `echo` | the last text for the echo line, from any client |
 | `viz` | the bars of the visualizer, 0 to 1000 |
 | `levels` | RMS and peak of each channel, 0 to 1000 |
+| `monitor` | how the daemon is doing: `cpu`, in tenths of a percent of one core, and the output |
 
 - **Revisions**: each topic has its own, and it grows by one with every event. A gap
   means a lost event: ask for the state again. After `subscribe` and `state/get`, ignore
@@ -281,14 +289,17 @@ its `rev`.
   new, and the ones that were taken out, each with the item of the queue that it came
   `after`, or none if it was the first. It is missing if there is nothing but a new order,
   and in a loose queue.
-- **Streams**: `viz` and `levels` are frames. The daemon drops the late ones, and
-  `state/get` doesn't have them. They only come while the music plays: when it stops, there is
-  one last frame, with every bar at 0 and no channels.
+- **Streams**: `viz`, `levels` and `monitor` are frames. The daemon drops the late ones, and
+  `state/get` doesn't have them. The first two only come while the music plays: when it stops,
+  there is one last frame, with every bar at 0 and no channels.
 - **Bars**: `viz` in `subscribe` says how many, from 1 to 256, and how many times a second. A
   number out of that becomes the nearest, and without `viz` there are 32 bars and 30 frames.
   The key `viz_fps` of the config is the most frames there are. With `viz` in `off` there are
   none. Each client has its own bars, and its own `rev`.
 - **Levels** come ten times a second, each of the tenth of a second before it.
+- **Monitor** comes once a second, with no music too. `output` has the `route` of the samples,
+  how long the device takes to play them, and how much is decoded, of how much there may be. It
+  is missing with the device closed, and `cpu` in the first frame.
 - **New fields** may appear at any time. Ignore the ones you don't know.
 - A `recording_id` is local to one machine, never a global identity.
 

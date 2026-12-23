@@ -116,8 +116,10 @@ fn run(options: &Options) -> Result<(), StartError> {
     .map_err(|error| StartError::failed("player", error))?;
     let player = Arc::new(player);
     let frames = Arc::clone(&hub);
-    let viz = Viz::start(watched.clone(), player.tap(), move |news| frames.tell(news))
-        .map_err(|error| StartError::failed("visualizador", error))?;
+    let viz = Viz::start(watched.clone(), player.tap(), player.gauge(), move |news| {
+        frames.tell(news);
+    })
+    .map_err(|error| StartError::failed("visualizador", error))?;
     let queue = Queue::open(
         inbox,
         Arc::clone(&library),

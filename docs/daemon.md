@@ -13,7 +13,7 @@ What they say to each other is in [protocol.md](protocol.md), and the why in
 > history and the visualizer. These commands still answer error -32008, "ainda não disponível nesta versão":
 > `:lyrics offset`, `:messages`, `:export`, `:import`, `:set all&` and the keys of `:set`
 > that are not in [Config](#config). The topics are `player`, `queue`, `playlist`,
-> `library`, `jobs`, `history`, `config`, `echo`, `viz` and `levels`.
+> `library`, `jobs`, `history`, `config`, `echo`, `viz`, `levels` and `monitor`.
 
 ## Files
 

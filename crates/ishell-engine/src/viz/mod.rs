@@ -5,8 +5,10 @@
 //!
 //! A thread takes the copy that the player leaves in its [`Tap`] and does the math, far from
 //! the callback of the sound card. It only wakes up while something plays and someone is
-//! subscribed: without that, the player copies nothing and the thread waits, at no cost.
+//! subscribed: without that, the player copies nothing and the thread waits, at no cost. It also
+//! tells how the daemon is doing, once a second, to who has a screen for that.
 
+mod cpu;
 mod levels;
 mod spectrum;
 
@@ -17,16 +19,20 @@ use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
 use ishell_proto::config::VIZ_FPS;
-use ishell_proto::event::{LevelsFrame, VizFrame};
+use ishell_proto::event::{LevelsFrame, MonitorFrame, VizFrame};
 use ishell_proto::method::VizOptions;
 
 use crate::News;
-use crate::player::Tap;
+use crate::player::{Gauge, Tap};
+use cpu::Cpu;
 use levels::Meter;
 use spectrum::{Bars, SIZE, Transform};
 
 /// How often the levels are looked at: once for each block of them.
 const BLOCK: Duration = Duration::from_millis(1000 / levels::BLOCKS as u64);
+
+/// How often it is told how the daemon is doing.
+const LOOK: Duration = Duration::from_secs(1);
 
 /// The longest that a device may take to play what it was given, for the bars to wait for it.
 const LONGEST_DELAY: Duration = Duration::from_secs(1);
@@ -37,6 +43,7 @@ pub struct Wants {
     /// Each one gets its own frames.
     pub viz: BTreeSet<VizOptions>,
     pub levels: bool,
+    pub monitor: bool,
 }
 
 /// Tells the thread what changed. Made before the player, as the signals of the queue.
@@ -67,6 +74,8 @@ impl State {
                 .map(|options| (*options, options.fps.clamp(1, self.fps)))
                 .collect(),
             levels: self.playing && self.wants.levels,
+            // It has something to tell with nothing playing too.
+            monitor: self.wants.monitor,
         }
     }
 }
@@ -76,6 +85,7 @@ struct Active {
     /// With how many frames a second each one really has.
     viz: Vec<(VizOptions, u8)>,
     levels: bool,
+    monitor: bool,
 }
 
 pub fn signals() -> Signals {
@@ -135,9 +145,10 @@ impl Viz {
     pub fn start(
         signals: Signals,
         tap: Arc<Tap>,
+        gauge: Arc<Gauge>,
         news: impl Fn(News) + Send + 'static,
     ) -> std::io::Result<Self> {
-        let work = Work::new(tap, Box::new(news));
+        let work = Work::new(tap, gauge, Box::new(news));
         let followed = signals.clone();
         let thread = thread::Builder::new()
             .name("viz".to_owned())
@@ -194,11 +205,14 @@ fn run(signals: &Signals, mut work: Work) {
 /// What the thread owns.
 struct Work {
     tap: Arc<Tap>,
+    gauge: Arc<Gauge>,
+    cpu: Cpu,
     news: Box<dyn Fn(News) + Send>,
     active: Active,
     /// One for each of `active.viz`.
     streams: Vec<Stream>,
     levels_due: Instant,
+    monitor_due: Instant,
     transform: Transform,
     /// The channels and the rate of what is below.
     format: (usize, u32),
@@ -218,13 +232,16 @@ struct Stream {
 }
 
 impl Work {
-    fn new(tap: Arc<Tap>, news: Box<dyn Fn(News) + Send>) -> Self {
+    fn new(tap: Arc<Tap>, gauge: Arc<Gauge>, news: Box<dyn Fn(News) + Send>) -> Self {
         Self {
             tap,
+            gauge,
+            cpu: Cpu::default(),
             news,
             active: Active::default(),
             streams: Vec::new(),
             levels_due: Instant::now(),
+            monitor_due: Instant::now(),
             transform: Transform::new(),
             format: (0, 0),
             heard: VecDeque::new(),
@@ -233,6 +250,7 @@ impl Work {
         }
     }
 
+    /// Whether it needs the samples.
     fn is_on(&self) -> bool {
         !self.streams.is_empty() || self.active.levels
     }
@@ -240,7 +258,9 @@ impl Work {
     /// When there is something to do. `None`: when something changes.
     fn due(&self) -> Option<Instant> {
         let levels = self.active.levels.then_some(self.levels_due);
-        self.streams.iter().map(|s| s.due).chain(levels).min()
+        let monitor = self.active.monitor.then_some(self.monitor_due);
+        let streams = self.streams.iter().map(|stream| stream.due);
+        streams.chain(levels).chain(monitor).min()
     }
 
     /// What ends has a last frame with nothing in it, and then no other.
@@ -264,6 +284,10 @@ impl Work {
         if active.levels && !self.active.levels {
             self.levels_due = now + BLOCK;
             self.meter = Meter::new(self.format.0, self.format.1);
+        }
+        if active.monitor && !self.active.monitor {
+            self.monitor_due = now;
+            self.cpu.forget();
         }
         for (options, fps) in &active.viz {
             let interval = Duration::from_secs(1) / u32::from(*fps);
@@ -290,6 +314,13 @@ impl Work {
     }
 
     fn tick(&mut self, now: Instant) {
+        if self.active.monitor && self.monitor_due <= now {
+            self.monitor_due = next(self.monitor_due, LOOK, now);
+            (self.news)(News::Monitor(MonitorFrame {
+                cpu: self.cpu.look(now),
+                output: self.gauge.read(),
+            }));
+        }
         if !self.is_on() {
             return;
         }
@@ -380,6 +411,7 @@ mod tests {
         Wants {
             viz: viz.iter().copied().collect(),
             levels,
+            monitor: false,
         }
     }
 
@@ -405,7 +437,7 @@ mod tests {
             let send = move |news| sender.send(news).unwrap();
             let bench = Self {
                 signals: signals(),
-                work: Work::new(tap(), Box::new(send)),
+                work: Work::new(tap(), Arc::default(), Box::new(send)),
                 news,
                 now: Instant::now(),
                 tone: Box::new(sine(hertz, RATE).flat_map(|sample| [sample, sample])),
@@ -544,10 +576,27 @@ mod tests {
     }
 
     #[test]
+    fn the_daemon_is_looked_at_once_a_second_even_with_no_music() {
+        let mut bench = Bench::new(1_000.0);
+        bench.play(false);
+        bench.signals.want(Wants {
+            monitor: true,
+            ..Wants::default()
+        });
+        let news = bench.run(35);
+        assert_eq!(news.len(), 4);
+        assert!(news.iter().all(|news| matches!(news, News::Monitor(_))));
+        assert!(!bench.work.tap.is_on());
+        bench.signals.want(Wants::default());
+        assert!(bench.run(20).is_empty());
+        assert_eq!(bench.work.due(), None);
+    }
+
+    #[test]
     fn the_thread_follows_the_signals_and_ends() {
         let (sender, news) = mpsc::channel();
         let (signals, tap) = (signals(), tap());
-        let viz = Viz::start(signals.clone(), Arc::clone(&tap), move |news| {
+        let viz = Viz::start(signals.clone(), tap, Arc::default(), move |news| {
             let _ = sender.send(news);
         })
         .unwrap();

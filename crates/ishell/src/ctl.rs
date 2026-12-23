@@ -910,7 +910,10 @@ mod tests {
             job(1, JobState::Run, Some(40)),
             job(2, JobState::Wait, None),
         ];
-        let state = JobsState { jobs };
+        let state = JobsState {
+            jobs,
+            ..JobsState::default()
+        };
         assert_eq!(
             event_line(&Event::Jobs(Rev { rev: 1, state })),
             "jobs  ⟳ scan 40% (:kill 1) · scan na fila (:kill 2)"

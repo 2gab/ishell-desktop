@@ -16,6 +16,7 @@ mod backend;
 mod convert;
 mod decode;
 mod error;
+mod gauge;
 mod mixer;
 mod output;
 mod ring;
@@ -39,6 +40,7 @@ use crate::News;
 use crate::history::tracker::{Now, Tracker};
 use backend::{AudioBackend, Engine, Event};
 pub use error::Error;
+pub use gauge::Gauge;
 pub use mixer::Tap;
 pub use output::{Alsa, Null, Output};
 
@@ -68,6 +70,7 @@ pub struct Player {
     requests: Sender<Request>,
     playing: Arc<AtomicBool>,
     tap: Arc<Tap>,
+    gauge: Arc<Gauge>,
     /// Closed when the thread ends.
     ended: Mutex<Receiver<()>>,
 }
@@ -79,8 +82,9 @@ impl Player {
         news: impl Fn(News) + Send + 'static,
     ) -> Result<Self, Error> {
         let engine = Engine::new(Box::new(output));
-        let tap = engine.tap();
-        Self::with_backend(Box::new(engine), tap, Box::new(news))
+        let (tap, gauge) = (engine.tap(), engine.gauge());
+        let player = Self::with_backend(Box::new(engine), tap, Box::new(news))?;
+        Ok(Self { gauge, ..player })
     }
 
     fn with_backend(
@@ -120,6 +124,7 @@ impl Player {
             requests,
             playing,
             tap,
+            gauge: Arc::default(),
             ended: Mutex::new(ended),
         })
     }
@@ -229,6 +234,11 @@ impl Player {
     /// The samples for the visualizer. Off until it is turned on.
     pub fn tap(&self) -> Arc<Tap> {
         Arc::clone(&self.tap)
+    }
+
+    /// How the output is doing.
+    pub fn gauge(&self) -> Arc<Gauge> {
+        Arc::clone(&self.gauge)
     }
 
     /// Stops the music and waits for it, up to `patience`.

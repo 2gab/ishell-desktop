@@ -28,10 +28,11 @@ pub enum Topic {
     Echo,
     Viz,
     Levels,
+    Monitor,
 }
 
 impl Topic {
-    pub const ALL: [Self; 11] = [
+    pub const ALL: [Self; 12] = [
         Self::Player,
         Self::Queue,
         Self::Playlist,
@@ -43,6 +44,7 @@ impl Topic {
         Self::Echo,
         Self::Viz,
         Self::Levels,
+        Self::Monitor,
     ];
 
     /// As it is written in the messages.
@@ -59,13 +61,14 @@ impl Topic {
             Self::Echo => "echo",
             Self::Viz => "viz",
             Self::Levels => "levels",
+            Self::Monitor => "monitor",
         }
     }
 
-    /// `viz` and `levels` are streams of frames: a lost one is not asked for again,
+    /// `viz`, `levels` and `monitor` are streams of frames: a lost one is not asked for again,
     /// and `state/get` doesn't have them.
     pub fn is_stream(self) -> bool {
-        matches!(self, Self::Viz | Self::Levels)
+        matches!(self, Self::Viz | Self::Levels | Self::Monitor)
     }
 }
 
@@ -113,6 +116,8 @@ pub enum Event {
     Viz(Rev<VizFrame>),
     #[serde(rename = "event/levels")]
     Levels(Rev<LevelsFrame>),
+    #[serde(rename = "event/monitor")]
+    Monitor(Rev<MonitorFrame>),
 }
 
 impl Event {
@@ -129,6 +134,7 @@ impl Event {
             Self::Echo(_) => Topic::Echo,
             Self::Viz(_) => Topic::Viz,
             Self::Levels(_) => Topic::Levels,
+            Self::Monitor(_) => Topic::Monitor,
         }
     }
 
@@ -273,6 +279,10 @@ pub struct LibraryState {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct JobsState {
     pub jobs: Vec<Job>,
+    /// The last one of each kind that got to its end and is no longer in `jobs`, the newest
+    /// first.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub done: Vec<Job>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -367,4 +377,29 @@ pub struct LevelsFrame {
 pub struct ChannelLevel {
     pub rms: u16,
     pub peak: u16,
+}
+
+/// How the daemon itself is doing. What it doesn't know is missing.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MonitorFrame {
+    /// How much of one core the daemon took since the last frame, in tenths of a percent. With
+    /// more than one core, it may be more than 1000.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cpu: Option<u32>,
+    /// Missing with the device closed, as it is some time after the music stops.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub output: Option<OutputState>,
+}
+
+/// The device that the sound goes to.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct OutputState {
+    /// What the samples go through, from the daemon to the last thing it knows of.
+    pub route: Vec<String>,
+    /// How long a sample takes to be heard after it is handed to the device.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub latency_ms: Option<u32>,
+    /// How much is decoded and waiting, and how much there is when it is full.
+    pub buffer_ms: u32,
+    pub target_ms: u32,
 }

@@ -29,10 +29,10 @@ use ishell_proto::method::{
     Actor, Capabilities, CommandList, CommandListResult, CommandRun, CommandRunParams,
     CommandRunResult, Empty, HistoryRecent, HistoryTrack, Initialize, InitializeParams,
     InitializeResult, LibraryAlbums, LibraryArtists, LibraryCandidates, LibraryCounts,
-    LibraryCover, LibraryFolders, LibraryIds, LibraryMissing, LibraryRecent, LibrarySearch,
-    LibraryTrack, LibraryTracks, Method, PROTOCOL_VERSION, Peer, PlaylistDiff, PlaylistList,
-    PlaylistLog, StateGet, StateGetResult, Subscribe, SubscribeParams, SubscribeResult,
-    TopicsParams, Unsubscribe,
+    LibraryCover, LibraryFile, LibraryFolders, LibraryIds, LibraryMissing, LibraryRecent,
+    LibrarySearch, LibraryTrack, LibraryTracks, Method, PROTOCOL_VERSION, Peer, PlaylistDiff,
+    PlaylistList, PlaylistLog, StateGet, StateGetResult, Subscribe, SubscribeParams,
+    SubscribeResult, TopicsParams, Unsubscribe,
 };
 use ishell_proto::playlist::DiffParams;
 use serde_json::{Value, json};
@@ -235,6 +235,11 @@ impl Session {
                 let cover =
                     |library: &Library, params: TrackParams| library.cover(&params.recording_id);
                 self.query::<LibraryCover>(request, &granted, cover).await
+            }
+            LibraryFile::NAME => {
+                let file =
+                    |library: &Library, params: TrackParams| library.details(&params.recording_id);
+                self.query::<LibraryFile>(request, &granted, file).await
             }
             LibraryIds::NAME => {
                 let ids = |library: &Library, params: IdsParams| library.ids(&params);
