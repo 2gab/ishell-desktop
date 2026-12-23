@@ -126,6 +126,35 @@ pub struct TrackCover {
     pub cover: Option<Cover>,
 }
 
+/// The result of `library/file`: what is not in [`Track`], because only one screen shows it.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TrackFile {
+    /// In bytes.
+    pub size: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub channels: Option<u8>,
+    /// Of each sample. A lossy file has none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bits: Option<u8>,
+    /// Only for an mp3 that says it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bitrate_mode: Option<BitrateMode>,
+    /// The recording in MusicBrainz, from the tags.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mbid: Option<String>,
+    /// The track in AcoustID, from the tags.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub acoustid: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum BitrateMode {
+    /// The same from the start to the end.
+    Cbr,
+    Vbr,
+}
+
 /// A square picture, as small as it is shown.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Cover {

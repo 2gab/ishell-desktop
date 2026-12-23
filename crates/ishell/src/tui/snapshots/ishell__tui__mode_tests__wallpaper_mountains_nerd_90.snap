@@ -1,0 +1,28 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.rows(width, height).join(\"\\n\")"
+---
+ 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config    󰕾 72% 
+                                                                                          
+ maré *                                                                                   
+ ┌─ queue · working tree ────────── +1 -1 ─┐ ┌─ playlists ─────────────────────────────┐  
+ │ ▶ Farol Aceso                           │ │ * maré                                4 │  
+ │ + Maré de Vidro                         │ │   viagem                             23 │  
+ │   Último Barco             indisponível │ └─────────────────────────────────────────┘  
+ │ − Quando o Vento Vira                   │ ┌─ commits ───────────────────────────────┐  
+ │   Sal                                   │ │   a41c9 +2 -1                        2d │  
+ └─────────────────────────────────────────┘ │   77d01 primeira versão             2mo │  
+ ┌─ preview ───────────────────────────────┐ └─────────────────────────────────────────┘  
+ │ Farol Aceso                             │                                              
+ │ Vela Norte · Costa Clara · 2:42         │▄▄▄▄       ▂▂▂▂▂▂▂       ▂▂▂▂▂▂▂              
+ └─────────────────────────────────────────┘    ▆▆▆▆▆▆▆                     ▄▄▄▄▄▄▄       
+▁▁▁▁▁▁▁▅▅▅▅▅▅▅                                                                            
+                  ▃▃▃▃▃▃▃          ▁▁▁▁▁▁▁▁▁▇▇▇▇▇▇▇▁▁▁▁▁▁▁▁▁▅▅▅▅▅▅▅▅▅         ▃▃▃▃▃▃▃▃▃▃▃▃
+▁▁▁▁▁▁▁▁▁▇▇▇▇▇▇▇▇▇       ▅▅▅▅▅▅▅▅▅▅                                  ▇▇▇▇▇▇▇▇▇            
+                                                ▁▁▁▁▁▁▁▁▁▁▁▁▁▁                            
+▁▁▁▁▁▁▁▁▁▁▁▁▅▅▅▅▅▅▅▅▅▅▅▇▇▇▇▇▇▇▇▇▇▇▇▇▇▃▃▃▃▃▃▃▃▃▃▃              ▅▅▅▅▅▅▅▅▅▅▅▅▅▅▇▇▇▇▇▇▇▇▇▇▇▇▇▇
+                                                                                          
+                                                                                          
+                                                                                          
+ ana  PLAYLIST  ▶                                                    ● ishelld · local 
+ : 3   J K move · d tira · w salva · ⏎ toca · tab painel · / filtra · : comando · ? ajuda

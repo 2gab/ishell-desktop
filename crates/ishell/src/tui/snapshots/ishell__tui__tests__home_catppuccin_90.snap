@@ -4,23 +4,23 @@ expression: "bench.snapshot(width, height)"
 ---
 | 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config   🔊 72% |
 |                                                                                          |
-| ┌─ ● now playing ─────────────────────────────────────────────┐ ┌─ library ────────────┐ |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  Farol Aceso                               │ │ folders  1           │ |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  artist   Vela Norte                       │ │ artists  87          │ |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  album    Costa Clara                      │ │ albums   112         │ |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  time     1:01 / 2:42                      │ │ tracks   1204        │ |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                            │ │ time     78h 2min    │ |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                            │ └──────────────────────┘ |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                            │                          |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                            │                          |
-| └─────────────────────────────────────────────────────────────┘                          |
-|                                                                                          |
-|                                                                                          |
-|                                                                                          |
-|                                                                                          |
-|                                                                                          |
-|                                                                                          |
-|                                                                                          |
+| ┌─ ● now playing ──────────────────────────┐ ┌─ cava ──────────────────────────────────┐ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  Farol Aceso            │ │                                         │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  artist   Vela Norte    │ │                                         │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  album    Costa Clara   │ │                                         │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  time     1:01 / 2:42   │ │                                         │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                         │ │                                         │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                         │ │                                         │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                         │ │                                         │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                         │ │ ⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀ │ |
+| └──────────────────────────────────────────┘ └─────────────────────────────────────────┘ |
+| ┌─ library ────────────────────────────────┐                                             |
+| │ folders  1                               │                                             |
+| │ artists  87                              │                                             |
+| │ albums   112                             │                                             |
+| │ tracks   1204                            │                                             |
+| │ time     78h 2min                        │                                             |
+| └──────────────────────────────────────────┘                                             |
 |                                                                                          |
 |                                                                                          |
 |                                                                                          |
@@ -29,28 +29,28 @@ expression: "bench.snapshot(width, height)"
 
 ababbbbacdceeeeeeccdceeeeeeeeccdceeeeeeeccdceeeeeeccdceeeeeeeccdceeeeeccdceeeeeecccefceeec
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-ghhgigjjjgjjjjjjjghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhghhgjjjjjjjghhhhhhhhhhhhhg
-ghkllmnllomnnnmmmookkpppppkpppppkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhghkqqqqqqqkkrkkkkkkkkkkkhg
-ghksstullvwwwllxxsukkqqqqqqkkkrrrrkrrrrrkkkkkkkkkkkkkkkkkkkkkkkhghkqqqqqqqkkrrkkkkkkkkkkhg
-ghkmmoooonmmmnlllmlkkqqqqqkkkkrrrrrkrrrrrkkkkkkkkkkkkkkkkkkkkkkhghkqqqqqqkkkrrrkkkkkkkkkhg
-ghkoonyoouoyywyooznkkqqqqkkkkkrrrrkrkrrrrkkkkkkkkkkkkkkkkkkkkkkhghkqqqqqqkkkrrrrkkkkkkkkhg
-ghkmmmlllllnnAollmnkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhghkqqqqkkkkkrrrkrrrrkkkkhg
-ghkBBvnttwCllCyuuzmkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhghhhhhhhhhhhhhhhhhhhhhhhhg
-ghkmmnmmmoooonllllnkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhgggggggggggggggggggggggggg
-ghkDDEnEEnBuuuExxvEkkFFFFFGGGGGHHHHHIIIIIaaaaaJJJJJKKKKKLLLLLkkhgggggggggggggggggggggggggg
-ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgggggggggggggggggggggggggg
+ghhgigjjjgjjjjjjjghhhhhhhhhhhhhhhhhhhhhhhhhhhghhgjjjjghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
+ghkllmnllomnnnmmmookkpppppkpppppkkkkkkkkkkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
+ghkqqrslltuuullvvqskkwwwwwwkkkxxxxkxxxxxkkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
+ghkmmoooonmmmnlllmlkkwwwwwkkkkxxxxxkxxxxxkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
+ghkoonyoosoyyuyooznkkwwwwkkkkkxxxxkxkxxxxkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
+ghkmmmlllllnnAollmnkkkkkkkkkkkkkkkkkkkkkkkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
+ghkBBtnrruCllCysszmkkkkkkkkkkkkkkkkkkkkkkkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
+ghkmmnmmmoooonllllnkkkkkkkkkkkkkkkkkkkkkkkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
+ghkDDEnEEnBsssEvvtEkkFFGGHHIIaaJJKKLLkkkkkkkhghkMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMkhg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
+ghhgjjjjjjjghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhggggggggggggggggggggggggggggggggggggggggggggg
+ghkwwwwwwwkkxkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhggggggggggggggggggggggggggggggggggggggggggggg
+ghkwwwwwwwkkxxkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhggggggggggggggggggggggggggggggggggggggggggggg
+ghkwwwwwwkkkxxxkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhggggggggggggggggggggggggggggggggggggggggggggg
+ghkwwwwwwkkkxxxxkkkkkkkkkkkkkkkkkkkkkkkkkkkkhggggggggggggggggggggggggggggggggggggggggggggg
+ghkwwwwkkkkkxxxkxxxxkkkkkkkkkkkkkkkkkkkkkkkkhggggggggggggggggggggggggggggggggggggggggggggg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-GMMMMGsabbbbaNOPOQQQQQQQQROScTcTTTTcTTTcccccccccccccccccccccccccccccccSOUOVVVVVVVOVOVVVVVO
-cWcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccceceeeeeeecececeeeeec
+GNNNNGqabbbbaOPQPRRRRRRRRSPTcUcUUUUcUUUcccccccccccccccccccccccccccccccTPVPWWWWWWWPWPWWWWWP
+cXcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccceceeeeeeecececeeeeec
 
 a — on #cba6f7
 b #181825 on #cba6f7 bold
@@ -68,14 +68,14 @@ m #89b4fa on #89b4fa
 n #cba6f7 on #cba6f7
 o #a6e3a1 on #a6e3a1
 p #cba6f7 on #1d1d2c bold
-q #9399b2 on #1d1d2c
-r #cdd6f4 on #1d1d2c
-s #45475a on #cba6f7
-t #cba6f7 on #a6e3a1
-u #cba6f7 on #89b4fa
-v #45475a on #a6e3a1
-w #89b4fa on #cba6f7
-x #89b4fa on #a6e3a1
+q #45475a on #cba6f7
+r #cba6f7 on #a6e3a1
+s #cba6f7 on #89b4fa
+t #45475a on #a6e3a1
+u #89b4fa on #cba6f7
+v #89b4fa on #a6e3a1
+w #9399b2 on #1d1d2c
+x #cdd6f4 on #1d1d2c
 y #a6e3a1 on #45475a
 z #a6e3a1 on #89b4fa
 A #fab387 on #fab387
@@ -90,14 +90,15 @@ I — on #cdd6f4
 J — on #89b4fa
 K — on #a6e3a1
 L — on #f9e2af
-M #cdd6f4 on #45475a
-N #cba6f7 on #313244
-O — on #313244
-P #6c7086 on #313244
-Q #a6e3a1 on #313244 italic
-R #fab387 on #313244
-S #313244 on #1e1e2d
-T #fab387 on #1e1e2d
-U #a6e3a1 on #313244
-V #cdd6f4 on #313244
-W #6c7086 on #1e1e2d
+M #6c7086 on #1d1d2c
+N #cdd6f4 on #45475a
+O #cba6f7 on #313244
+P — on #313244
+Q #6c7086 on #313244
+R #a6e3a1 on #313244 italic
+S #fab387 on #313244
+T #313244 on #1e1e2d
+U #fab387 on #1e1e2d
+V #a6e3a1 on #313244
+W #cdd6f4 on #313244
+X #6c7086 on #1e1e2d

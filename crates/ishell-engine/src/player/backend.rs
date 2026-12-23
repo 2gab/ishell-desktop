@@ -12,6 +12,7 @@ use std::time::{Duration, Instant};
 use super::convert::Converter;
 use super::decode::Decoder;
 use super::error::Error;
+use super::gauge::Gauge;
 use super::mixer::{Feed, Mixer, Tap};
 use super::output::{Format, Lost, Output, Stream};
 
@@ -69,6 +70,7 @@ pub trait AudioBackend: Send {
 pub struct Engine {
     output: Box<dyn Output>,
     tap: Arc<Tap>,
+    gauge: Arc<Gauge>,
     volume: u8,
     playing: bool,
     track: Option<Track>,
@@ -119,6 +121,7 @@ impl Engine {
         Self {
             output,
             tap: Arc::new(Tap::new()),
+            gauge: Arc::default(),
             volume: 100,
             playing: false,
             track: None,
@@ -130,6 +133,10 @@ impl Engine {
 
     pub fn tap(&self) -> Arc<Tap> {
         Arc::clone(&self.tap)
+    }
+
+    pub fn gauge(&self) -> Arc<Gauge> {
+        Arc::clone(&self.gauge)
     }
 
     fn open(&mut self) -> Result<(), Error> {
@@ -147,6 +154,8 @@ impl Engine {
             .open(&mut mixer, Arc::clone(&lost))
             .map_err(Error::Output)?;
         let (format, feed) = opened.ok_or_else(|| Error::Output("sem formato".to_owned()))?;
+        self.gauge
+            .set(self.output.route(), format, Arc::clone(&feed));
         self.device = Some(Device {
             format,
             feed,
@@ -168,6 +177,7 @@ impl Engine {
             track.from_ms = position;
             track.in_place = false;
         }
+        self.gauge.clear();
         if let Some(Device { stream, .. }) = self.device.take() {
             // It waits for the thread of the callback, which may be stuck in a device that
             // is gone. If there is no thread for this, the closure is dropped right here.

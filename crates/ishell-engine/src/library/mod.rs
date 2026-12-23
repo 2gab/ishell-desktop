@@ -10,6 +10,7 @@
 mod cover;
 mod details;
 mod error;
+mod file;
 pub mod rules;
 mod scan;
 pub mod tags;
@@ -35,7 +36,7 @@ use ishell_core::playlist::SqlitePlaylistStore;
 use ishell_proto::event::{Echo, Job, JobState, Level, LibraryState};
 use ishell_proto::library::{
     Album, Artist, Candidate, Candidates, Counts, Folder, Ids, IdsParams, Listing, MissingTrack,
-    Page, Reason, Track, TrackCover, TracksParams, fold,
+    Page, Reason, Track, TrackCover, TrackFile, TracksParams, fold,
 };
 
 use crate::jobs::{JobList, Owner};
@@ -496,6 +497,12 @@ impl Library {
         Ok(TrackCover { cover })
     }
 
+    pub fn details(&self, recording_id: &str) -> Result<TrackFile, Error> {
+        let (_, path) = self.file(recording_id)?;
+        // It was there a moment ago.
+        file::read(&path).map_err(|_| Error::TrackUnavailable)
+    }
+
     /// The tracks that the queue, the playlists and the history have, and that are gone.
     pub fn missing(&self, page: Page) -> Result<Listing<MissingTrack>, Error> {
         let missing = self.shared.index.missing_tracks()?;
@@ -846,19 +853,24 @@ impl Shared {
             }
         }
         tracing::info!(total, hashed, "the audio hash ended");
+        self.details_job(100, JobState::Done);
         Ok(())
     }
 
     fn details_progress(&self, percent: u8) {
+        self.details_job(percent, JobState::Run);
+    }
+
+    fn details_job(&self, percent: u8, state: JobState) {
         let mut jobs = self.jobs();
         if let Some(details) = &mut jobs.details {
             details.percent = percent;
             let job = Job {
                 number: details.number,
                 kind: "audio hash".to_owned(),
-                state: JobState::Run,
+                state,
                 percent: Some(percent),
-                killable: true,
+                killable: state != JobState::Done,
             };
             self.list.show(Owner::Details, vec![job]);
         }

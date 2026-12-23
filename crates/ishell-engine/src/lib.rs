@@ -12,12 +12,14 @@ pub mod jobs;
 pub mod library;
 pub mod player;
 pub mod queue;
+pub mod viz;
 
 use ishell_core::history::PlayRecord;
 use ishell_proto::event::{
-    ConfigState, Echo, HistoryState, JobsState, LibraryState, PlayerState, PlaylistState,
-    QueueState,
+    ConfigState, Echo, HistoryState, JobsState, LevelsFrame, LibraryState, MonitorFrame,
+    PlayerState, PlaylistState, QueueState, VizFrame,
 };
+use ishell_proto::method::VizOptions;
 
 /// What changed, for whoever is following. It is told from other threads, in the order
 /// things happen, and must not call back whoever tells it.
@@ -37,6 +39,10 @@ pub enum News {
     History(HistoryState),
     Config(ConfigState),
     Echo(Echo),
+    /// For who asked for these bars.
+    Viz(VizOptions, VizFrame),
+    Levels(LevelsFrame),
+    Monitor(MonitorFrame),
 }
 
 /// Who hears the news.

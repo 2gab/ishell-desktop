@@ -59,6 +59,10 @@ impl Output for Fake {
         card.opened += 1;
         Ok(Box::new(FakeStream(Arc::clone(&self.0), card.opened)))
     }
+
+    fn route(&self) -> Vec<String> {
+        vec!["fake".to_owned()]
+    }
 }
 
 struct Fixture {

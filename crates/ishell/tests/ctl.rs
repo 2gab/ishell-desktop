@@ -255,9 +255,9 @@ fn follow_shows_one_event_per_line() {
 #[test]
 fn follow_refuses_a_topic_the_daemon_does_not_have() {
     let home = Home::new();
-    let output = home.run(&["follow", "viz"]);
+    let output = home.run(&["follow", "lyrics"]);
     assert_eq!(output.status.code(), Some(1));
-    assert_eq!(text(&output.stderr), "tópico não concedido: viz\n");
+    assert_eq!(text(&output.stderr), "tópico não concedido: lyrics\n");
     assert_eq!(home.run(&["follow", "nope"]).status.code(), Some(2));
 }
 

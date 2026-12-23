@@ -9,11 +9,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 What they say to each other is in [protocol.md](protocol.md), and the why in
 [adr/0001-architecture.md](adr/0001-architecture.md).
 
-> In this stage (D7) there is a library, a player, a queue, playlists and the listening
-> history. These commands still answer error -32008, "ainda não disponível nesta versão":
+> In this stage (D11) there is a library, a player, a queue, playlists, the listening
+> history and the visualizer. These commands still answer error -32008, "ainda não disponível nesta versão":
 > `:lyrics offset`, `:messages`, `:export`, `:import`, `:set all&` and the keys of `:set`
 > that are not in [Config](#config). The topics are `player`, `queue`, `playlist`,
-> `library`, `jobs`, `history`, `config` and `echo`.
+> `library`, `jobs`, `history`, `config`, `echo`, `viz`, `levels` and `monitor`.
 
 ## Files
 
@@ -79,11 +79,15 @@ ishell ctl run ':library rm 1'
 
 ## Config
 
-`config.toml` has the format of ishell-android. In this version five keys are read:
+`config.toml` has the format of ishell-android. In this version ten keys are read:
 
 ```toml
 [look]
 theme = "gruvbox"     # ishell, tokyonight, gruvbox, catppuccin, nord, dracula, matrix, discovery
+viz = "bars"            # bars, blocks, mirror, wave, off
+wallpaper = "none"      # cava, mountains, none: behind every mode but the player
+player_wallpaper = "cava"  # the same, behind the player
+player_cava = false     # the visualizer over the wallpaper of the player
 
 [playlist]
 autosave = true         # saves the changes to a playlist by itself
@@ -93,14 +97,24 @@ autosave_interval = 30  # after this many seconds: 10 to 120, in steps of 10
 history = true          # records what plays
 
 [desktop]
-glyphs = "nerd"       # unicode (the default), nerd, ascii
+glyphs = "nerd"         # unicode (the default), nerd, ascii
+viz_fps = 30            # frames of the visualizer a second, at most: 5 to 60
 ```
 
 - `:set theme=gruvbox` writes the theme and tells every interface, and so do
   `:set autosave=off`, `:set autosave_interval=60s` and `:set history=off`. Only that value changes in the
   file: comments and other keys stay. The other keys of Android come in D15, and so
   does changing `glyphs` with `:set`.
+- `viz`, `wallpaper`, `player_wallpaper`, `player_cava` and `viz_fps` change with `:set` too.
+  On Android the default of `wallpaper` is `mountains`; here it is `none`. `system` and
+  `image`, which only Android has, stay in the file and are the same as `none`.
 - **Edited by hand**: it is read again when an interface opens.
+- **What is not read is told**: a key that doesn't exist, or that is in the wrong section, as in
+  `config.toml: glyphs em [look] é ignorado; use [desktop]`. The rest of the file counts, and
+  nothing is moved. The daemon says it when it reads the file, and the interface each time it
+  opens. The keys that only Android uses are right, and nothing is said of them.
+- **`intervalo`**, the old name of `autosave_interval`, is still read, as on Android, and the
+  daemon says to use the new one. With both in the file, the new one counts.
 - **A file that is not valid** is never written over. The daemon says which line is wrong,
   and uses the last values it read, or the defaults.
 
@@ -187,6 +201,17 @@ one replaces it.
 - **Nothing playing** for 5 seconds closes the device.
 - `--audio null` (or `ISHELLD_AUDIO=null`) drops the sound, at the pace of a sound card.
   The tests use it.
+
+## Visualizer
+
+- **Who does the math** is the daemon, from the samples it plays, before the volume: the bars
+  are the same with the volume at 0. The interfaces only draw.
+- **The scale is the one of Android**: 2048 samples with a Hann window, bars from 30 Hz to
+  16 kHz in equal steps to the ear, a gain that follows the music, and bars that rise at once
+  and fall as if dropped.
+- **Only for who subscribes**: with nobody subscribed, paused or with `viz = "off"`, the player
+  copies nothing and the thread of the visualizer sleeps. The levels don't depend on `viz`.
+- **The pace** is the one that the interface asks for, and never more than `viz_fps`.
 
 ## Life cycle
 

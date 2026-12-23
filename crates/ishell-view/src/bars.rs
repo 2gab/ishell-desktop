@@ -94,6 +94,9 @@ impl Modeline {
         if self.mode == Mode::Playlist {
             state.playlist = None;
         }
+        if self.mode == Mode::Monitor {
+            state.job = None;
+        }
         let mut daemon = state.daemon(look);
         for step in 0..6 {
             match step {

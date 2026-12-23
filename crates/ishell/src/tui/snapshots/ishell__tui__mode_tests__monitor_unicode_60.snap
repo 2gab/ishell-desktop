@@ -1,0 +1,119 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.snapshot(width, height)"
+---
+| 1  2  3  4  6  7  8  c                              🔊 72% |
+|                                                            |
+| ┌─ audio · 30s ─────────────────────── 44.1k · 16b · st ─┐ |
+| │                                                        │ |
+| │          ⢀⢠⣄⣶⣶⣶⣦⣠⡀                  ⣀⣴⣴⣶⣴⣴⣄⡀           │ |
+| │        ⣠⣴⣾⣿⣿⣿⣿⣿⣿⣿⣿⣧⣆⡀           ⢀⣠⣴⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⣤⣀        │ |
+| │        ⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⣄⡀      ⣀⣤⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣦⣄⡀     │ |
+| │        ⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⣷⣶⣴⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⣷⣰⣶ │ |
+| │ ⡀⡀⡀⡀⡀⡀⡀⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿ │ |
+| │        ⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿ │ |
+| │        ⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⡿⠿⠻⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⡿⠹⠿ │ |
+| │        ⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠋⠁      ⠉⠛⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠟⠋⠁     │ |
+| │        ⠙⠻⢿⣿⣿⣿⣿⣿⣿⣿⣿⡟⠏⠁           ⠈⠙⠻⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠛⠉        │ |
+| │          ⠈⠘⠋⠿⠿⠿⠟⠙⠁                  ⠉⠻⠻⠿⠻⠻⠋⠁           │ |
+| │                                                        │ |
+| │ −30s                     −15s                      now │ |
+| └────────────────────────────────────────────────────────┘ |
+| ┌─ levels ─────────────────── rms −19.5 dB · peak −10.5 ─┐ |
+| │ L ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  70% │ |
+| │ R ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  64% │ |
+| └────────────────────────────────────────────────────────┘ |
+| ┌─ track · Farol Aceso ─────┐ ┌─ output ─────────────────┐ |
+| │ codec    flac             │ │ alsa → pipewire          │ |
+| │ rate     912k             │ │ latency ~82 ms           │ |
+| │ fmt      44.1k 16b st     │ │ buffer  ■■■■■■■■    1.3s │ |
+| │ size     18.5 MB          │ │ cpu       ⢀⣀⣀⣀      3.1% │ |
+| │ mbid     ✓ tag            │ └──────────────────────────┘ |
+| └───────────────────────────┘                              |
+| ┌─ jobs ───────────────────────────────────── :kill <n> ─┐ |
+| │  id job                              state           % │ |
+| │  11 scan                             run   ⣿⣿⣿⣿⣿⣿   64 │ |
+| │  12 audio hash                       wait  ······    — │ |
+| │   9 export                           done  ⣿⣿⣿⣿⣿⣿  100 │ |
+| │   7 backup                           done  ⣿⣿⣿⣿⣿⣿  100 │ |
+| │                                     1 run · 1 wait · 4 │ |
+| └────────────────────────────────────────────────────────┘ |
+|                                                            |
+|                                                            |
+| ana ▶ MONITOR ▶ ⎇ maré* ▶ ▶            ◀ ● ishelld · local |
+| : 7                                    : comando · ? ajuda |
+
+abaabaabaabaabacdcabaabaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaefaeeea
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ghhgiiiiigigiiighhhhhhhhhhhhhhhhhhhhhhhgjjjjjgjgjjjgjgjjghhg
+ghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
+ghkkkkkkkkkklllllllllkkkkkkkkkkkkkkkkkkllllllllkkkkkkkkkkkhg
+ghkkkkkkkkmmmmmmmmmmmmmmkkkkkkkkkkkmmmmmmmmmmmmmmmkkkkkkkkhg
+ghkkkkkkkknnnnnnnnnnnnnnnnnkkkkkknnnnnnnnnnnnnnnnnnnnkkkkkhg
+ghkkkkkkkknnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnkhg
+ghkooooooopppppppppppppppppppppppppppppppppppppppppppppppkhg
+ghkkkkkkkkpppppppppppppppppppppppppppppppppppppppppppppppkhg
+ghkkkkkkkknnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnkhg
+ghkkkkkkkknnnnnnnnnnnnnnnnnkkkkkknnnnnnnnnnnnnnnnnnnnkkkkkhg
+ghkkkkkkkkmmmmmmmmmmmmmmkkkkkkkkkkkmmmmmmmmmmmmmmmkkkkkkkkhg
+ghkkkkkkkkkklllllllllkkkkkkkkkkkkkkkkkkllllllllkkkkkkkkkkkhg
+ghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
+ghkooookkkkkkkkkkkkkkkkkkkkkooookkkkkkkkkkkkkkkkkkkkkkoookhg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
+ghhgiiiiiighhhhhhhhhhhhhhhhhhhgjjjgjjjjjgjjgjgjjjjgjjjjjghhg
+ghkqkllllllllllllllllllllllllllllrrrrrsssssssssssssskktttkhg
+ghkqkllllllllllllllllllllllllllllrrssssssssssssssssskktttkhg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
+ghhgiiiiigigiiiiigiiiiighhhhhhghhgiiiiiighhhhhhhhhhhhhhhhhhg
+ghkqqqqqkkkkttttkkkkkkkkkkkkkhghkttttkokmmmmmmmmkkkkkkkkkkhg
+ghkqqqqkkkkkttttkkkkkkkkkkkkkhghkqqqqqqqktttkttkkkkkkkkkkkhg
+ghkqqqkkkkkktttttktttkttkkkkkhghkqqqqqqkkmmmmmssskkkkttttkhg
+ghkqqqqkkkkkttttkttkkkkkkkkkkhghkqqqkkkkkkkllllkkkkkkttttkhg
+ghkqqqqkkkkklklllkkkkkkkkkkkkhghhhhhhhhhhhhhhhhhhhhhhhhhhhhg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhgggggggggggggggggggggggggggggg
+guugiiiiguuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuugjjjjjgjjjguug
+gukkookoookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoooookkkkkkkkkkkokug
+gukkvvkttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkklllkkkllllsskkkttkug
+gukkvvktttttkttttkkkkkkkkkkkkkkkkkkkkkkkrrrrkkooooookkkktkug
+gukkkvkvvvvvvkkkkkkkkkkkkkkkkkkkkkkkkkkkvvvvkkppppppkkvvvkug
+gukkkvkvvvvvvkkkkkkkkkkkkkkkkkkkkkkkkkkkvvvvkkppppppkkvvvkug
+gukkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkvkvvvkvkvkvvvvkvktkug
+guuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuug
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+wxxxwycdddddddczABACCCCDAEaeaaaaaaaaaaaaEAFAGGGGGGGAGAGGGGGA
+aeaeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeaeeeeeeeaeaeaeeeeea
+
+a — on #0f1419
+b #2dd4bf on #0f1419
+c — on #2dd4bf
+d #0a0f14 on #2dd4bf bold
+e #8a9ba6 on #0f1419
+f — on Reset
+g — on #0a0f14
+h #26323c on #0a0f14
+i #5c6b75 on #0a0f14
+j #8a9ba6 on #0a0f14
+k — on #0e1318
+l #86efac on #0e1318
+m #2dd4bf on #0e1318
+n #22d3ee on #0e1318
+o #5c6b75 on #0e1318
+p #1e8a9a on #0e1318
+q #2dd4bf on #0e1318 bold
+r #fb923c on #0e1318
+s #1a2229 on #0e1318
+t #d6e4ea on #0e1318
+u #2dd4bf on #0a0f14
+v #8a9ba6 on #0e1318
+w — on #18505a
+x #d6e4ea on #18505a
+y #18505a on #2dd4bf
+z #2dd4bf on #1a2229
+A — on #1a2229
+B #5c6b75 on #1a2229
+C #86efac on #1a2229 italic
+D #fb923c on #1a2229
+E #1a2229 on #0f1419
+F #86efac on #1a2229
+G #d6e4ea on #1a2229

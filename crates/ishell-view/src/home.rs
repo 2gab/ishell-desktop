@@ -12,6 +12,7 @@ use crate::now::Now;
 use crate::pane::{NARROWEST, Pane, field};
 use crate::text::{Line, Look, Placed, span};
 use crate::theme::{SAMPLE, Token};
+use crate::viz::{self, Place, Style};
 use crate::words::long_time;
 
 /// Where the panes may be.
@@ -21,6 +22,32 @@ pub struct Area {
     pub y: usize,
     pub width: usize,
     pub height: usize,
+}
+
+/// The bars of the visualizer, in `rows` rows.
+pub fn cava(bars: &[u16], style: Style, width: usize, rows: usize, look: &Look) -> Pane {
+    Pane {
+        label: "cava".to_owned(),
+        lines: viz::draw(
+            bars,
+            style,
+            Place::Pane,
+            width.saturating_sub(4),
+            rows,
+            look,
+        ),
+        ..Pane::default()
+    }
+}
+
+/// The width of the current track and of the library beside it, which has the one of its
+/// content, up to half.
+pub fn columns(library: &Pane, gap: usize, area: Area, look: &Look) -> [usize; 2] {
+    let room = area.width.saturating_sub(gap);
+    let content = library.lines.iter().map(|line| look.width(line) + 4).max();
+    let content = content.unwrap_or_default().max(NARROWEST);
+    let library = content.min(room / 2);
+    [room - library, library]
 }
 
 /// How many columns each size of the cover has, and the least that a pane has inside with it.
@@ -146,16 +173,6 @@ pub fn library(counts: &Counts) -> Pane {
         lines,
         ..Pane::default()
     }
-}
-
-/// The width of the current track and of the library beside it, which has the one of its
-/// content, up to half.
-pub fn columns(library: &Pane, gap: usize, area: Area, look: &Look) -> [usize; 2] {
-    let room = area.width.saturating_sub(gap);
-    let content = library.lines.iter().map(|line| look.width(line) + 4).max();
-    let content = content.unwrap_or_default().max(NARROWEST);
-    let library = content.min(room / 2);
-    [room - library, library]
 }
 
 /// The panes side by side, in columns of these widths, or one under the other if there is only

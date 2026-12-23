@@ -97,6 +97,9 @@ fn answer(method: &str, params: &Value) -> Option<Value> {
         }
         "library/cover" if params["recording_id"] == "r1" => json!({ "cover": cover() }),
         "library/cover" => json!({}),
+        "library/file" => json!({
+            "size": 18_470_000, "channels": 2, "bits": 16, "mbid": "0b1c",
+        }),
         "library/ids" => json!({"recording_ids": ["r1", "r2", "r3", "r4"]}),
         "history/track" if params["recording_id"] == "r1" => {
             json!({"plays": 9, "last_played_at_ms": days_ago(2)})
@@ -319,6 +322,307 @@ fn the_current_track_in_every_width_and_font() {
                 }
             }
         }
+    }
+}
+
+/// The keys of the config that these screens have besides the font.
+fn config(glyphs: &str, look: &[(&str, &str)]) -> Value {
+    let mut values = json!({"theme": "ishell", "glyphs": glyphs, "nick": "ana"});
+    for (key, value) in look {
+        values[*key] = (*value).into();
+    }
+    json!({ "values": values })
+}
+
+impl Bench {
+    /// With the bars of a spectrum that never changes, as many as the screen asks for.
+    fn spectrum(&mut self, width: u16, height: u16) {
+        self.rows(width, height);
+        self.requests();
+        if let Some(asked) = self.frames.last() {
+            let count = asked["params"]["viz"]["bars"].as_u64().unwrap();
+            let bars = ishell_view::viz::still(count as usize);
+            self.event("viz", json!({ "bars": bars }));
+        }
+    }
+}
+
+const SIZES: [(u16, u16); 3] = [(90, 24), (120, 36), (190, 50)];
+
+#[test]
+fn the_visualizer_in_every_width_and_font() {
+    type Scene = (
+        &'static str,
+        &'static str,
+        &'static [(&'static str, &'static str)],
+    );
+    let scenes: [Scene; 9] = [
+        ("viz_home", "1", &[]),
+        ("viz_home_blocks", "1", &[("viz", "blocks")]),
+        ("viz_home_mirror", "1", &[("viz", "mirror")]),
+        ("viz_home_wave", "1", &[("viz", "wave")]),
+        ("viz_home_off", "1", &[("viz", "off")]),
+        ("viz_player", "2", &[("player_wallpaper", "cava")]),
+        ("wallpaper_cava", "3", &[("wallpaper", "cava")]),
+        ("wallpaper_mountains", "3", &[("wallpaper", "mountains")]),
+        (
+            "wallpaper_player_cava",
+            "2",
+            &[("player_wallpaper", "mountains"), ("player_cava", "on")],
+        ),
+    ];
+    for (name, mode, look) in scenes {
+        for glyphs in ["unicode", "nerd", "ascii"] {
+            for (width, height) in SIZES {
+                let mut bench = Bench::at(mode);
+                bench.event("config", config(glyphs, look));
+                bench.spectrum(width, height);
+                let name = format!("{name}_{glyphs}_{width}");
+                // The colors don't depend on the font.
+                if glyphs == "unicode" {
+                    insta::assert_snapshot!(name, bench.snapshot(width, height));
+                } else {
+                    insta::assert_snapshot!(name, bench.rows(width, height).join("\n"));
+                }
+                if glyphs == "ascii" {
+                    let symbols = bench.rows(width, height).concat();
+                    let symbols = symbols.replace(['·', '…'], "");
+                    let symbols = symbols.replace(char::is_alphabetic, "");
+                    assert!(symbols.is_ascii(), "{symbols}");
+                }
+            }
+        }
+    }
+}
+
+/// Paused, the last frame has nothing in it.
+#[test]
+fn with_no_sound_the_bars_leave_a_dotted_line() {
+    for (name, mode) in [("viz_home_paused", "1"), ("viz_player_paused", "2")] {
+        let mut bench = Bench::at(mode);
+        bench.event("config", config("unicode", &[("player_wallpaper", "cava")]));
+        bench.spectrum(120, 36);
+        bench.event("viz", json!({"bars": vec![0; 27]}));
+        insta::assert_snapshot!(name, bench.snapshot(120, 36));
+    }
+}
+
+/// Whatever the wallpaper, what is read is the same.
+#[test]
+fn a_wallpaper_is_only_seen_where_nothing_is() {
+    for mode in ["1", "2", "3", "4"] {
+        let rows = |look: &[(&str, &str)]| {
+            let mut bench = Bench::at(mode);
+            bench.event("config", config("unicode", look));
+            bench.spectrum(120, 36);
+            bench.rows(120, 36)
+        };
+        let plain = rows(&[]);
+        let behind = "▁▂▃▄▅▆▇█·";
+        for wallpaper in ["cava", "mountains", "none", "image"] {
+            let look = [("wallpaper", wallpaper), ("player_wallpaper", wallpaper)];
+            let mut seen = false;
+            for (row, with) in plain.iter().zip(rows(&look)) {
+                let count = row.chars().count();
+                assert_eq!(count, with.chars().count(), "{with}");
+                for (one, other) in row.chars().zip(with.chars()) {
+                    let is_behind = one != other;
+                    seen |= is_behind;
+                    assert!(!is_behind || one == ' ' && behind.contains(other), "{with}");
+                }
+            }
+            let drawn = ["cava", "mountains"].contains(&wallpaper);
+            assert_eq!(seen, drawn, "{mode} {wallpaper}");
+        }
+    }
+}
+
+#[test]
+fn the_frames_are_only_followed_while_they_are_seen() {
+    let mut bench = Bench::at("1");
+    let asked = |bench: &mut Bench, width: u16| {
+        bench.rows(width, 36);
+        assert!(bench.serve().is_empty());
+        let frames = std::mem::take(&mut bench.frames);
+        let what = |request: &Value| {
+            let bars = request["params"]["viz"]["bars"].clone();
+            (request["method"].as_str().unwrap().to_owned(), bars)
+        };
+        frames.iter().map(what).collect::<Vec<_>>()
+    };
+    let subscribe = |bars: u32| vec![("subscribe".to_owned(), json!(bars))];
+    let nothing: Vec<(String, Value)> = Vec::new();
+    let unsubscribe = vec![("unsubscribe".to_owned(), Value::Null)];
+    // Asked for already, when the mode was served.
+    bench.frames.clear();
+    assert_eq!(asked(&mut bench, 120), subscribe(27));
+    assert_eq!(asked(&mut bench, 120), nothing);
+    assert_eq!(asked(&mut bench, 190), subscribe(44));
+    // The library has no bars, and what still comes is for nobody.
+    bench.keys("4");
+    assert_eq!(asked(&mut bench, 190), unsubscribe);
+    bench.event("viz", json!({"bars": [1000, 1000]}));
+    bench.event("config", config("unicode", &[("wallpaper", "cava")]));
+    assert_eq!(asked(&mut bench, 190), subscribe(95));
+    assert!(!bench.rows(190, 36).concat().contains('█'));
+    // With the visualizer off, the mountains take the place of the bars.
+    let off = [("wallpaper", "cava"), ("viz", "off")];
+    bench.event("config", config("unicode", &off));
+    assert_eq!(asked(&mut bench, 190), unsubscribe);
+    // Another daemon doesn't know of it.
+    bench.event("config", config("unicode", &[("wallpaper", "cava")]));
+    assert_eq!(asked(&mut bench, 190), subscribe(95));
+    bench.app.lost();
+    assert_eq!(asked(&mut bench, 190), nothing);
+    bench.connect();
+    bench.serve();
+    bench.frames.clear();
+    bench.event("config", config("unicode", &[("wallpaper", "cava")]));
+    assert_eq!(asked(&mut bench, 190), subscribe(95));
+}
+
+impl Bench {
+    /// Half a minute of a wave that never changes, and a daemon with some work.
+    fn monitored(&mut self) {
+        // The first screen asks for the frames.
+        self.rows(90, 24);
+        self.serve();
+        for at in 0..260_u32 {
+            let turn = f64::from(at);
+            let swell = 0.35 + 0.25 * (turn / 23.0).sin() + 0.2 * (turn * 1.9).sin().abs();
+            let peak = (swell * 1000.0) as u32;
+            let channel = |rms: u32| json!({"rms": rms, "peak": peak});
+            let channels = [channel(peak / 2), channel(peak / 3)];
+            self.event("levels", json!({ "channels": channels }));
+        }
+        for cpu in [12, 15, 31, 28, 19, 22, 31] {
+            let output = json!({
+                "route": ["ishelld", "alsa", "pipewire"],
+                "latency_ms": 82, "buffer_ms": 1_300, "target_ms": 2_000,
+            });
+            self.event("monitor", json!({"cpu": cpu, "output": output}));
+        }
+        let job = |number: u32, kind: &str, state: &str, percent: Option<u32>| {
+            let mut job = json!({"number": number, "kind": kind, "state": state});
+            job["killable"] = (state != "done").into();
+            if let Some(percent) = percent {
+                job["percent"] = percent.into();
+            }
+            job
+        };
+        let jobs = json!({
+            "jobs": [
+                job(12, "audio hash", "wait", None),
+                job(11, "scan", "run", Some(64)),
+            ],
+            "done": [
+                job(9, "export", "done", Some(100)),
+                job(7, "backup", "done", Some(100)),
+            ],
+        });
+        self.event("jobs", jobs);
+    }
+}
+
+#[test]
+fn the_monitor_in_every_width_and_font() {
+    for glyphs in ["unicode", "nerd", "ascii"] {
+        for (width, height) in [(60, 40), (90, 24), (120, 36), (190, 50)] {
+            let mut bench = Bench::at("7");
+            bench.glyphs(glyphs);
+            bench.monitored();
+            let name = format!("monitor_{glyphs}_{width}");
+            if glyphs == "unicode" {
+                insta::assert_snapshot!(name, bench.snapshot(width, height));
+            } else {
+                insta::assert_snapshot!(name, bench.rows(width, height).join("\n"));
+            }
+        }
+    }
+    let mut bench = Bench::at("7");
+    insta::assert_snapshot!("monitor_nothing_yet", bench.snapshot(90, 24));
+}
+
+#[test]
+fn the_monitor_is_only_followed_while_it_is_open() {
+    let mut bench = Bench::at("7");
+    let asked = |bench: &mut Bench| {
+        bench.rows(120, 36);
+        assert!(bench.serve().is_empty());
+        let frames = std::mem::take(&mut bench.frames);
+        let what = |request: &Value| {
+            let topics = request["params"]["topics"].to_string();
+            format!("{} {topics}", request["method"].as_str().unwrap())
+        };
+        frames.iter().map(what).collect::<Vec<_>>()
+    };
+    assert_eq!(asked(&mut bench), [r#"subscribe ["levels","monitor"]"#]);
+    assert!(asked(&mut bench).is_empty());
+    bench.monitored();
+    bench.frames.clear();
+    bench.keys("4");
+    assert_eq!(asked(&mut bench), [r#"unsubscribe ["levels","monitor"]"#]);
+    // On coming back it says what the daemon is doing.
+    bench.keys("7");
+    assert_eq!(bench.echo(), ": jobs · 1 run · 1 wait · 2 done");
+    assert_eq!(asked(&mut bench), [r#"subscribe ["levels","monitor"]"#]);
+    // And another daemon has another monitor.
+    bench.app.lost();
+    let rows = bench.rows(120, 36).concat();
+    assert!(!rows.contains("audio hash") && !rows.contains("pipewire"));
+}
+
+#[test]
+fn what_is_wrong_with_the_config_is_said_on_opening() {
+    let warning = "config.toml: glyphs em [look] é ignorado; use [desktop]";
+    let opened = |keymap: Option<&str>| {
+        let mut bench = Bench::new();
+        if let Some(problem) = keymap {
+            bench.app.warn(problem);
+        }
+        bench.connect();
+        for request in bench.requests() {
+            if request["method"] == "state/get" {
+                let config = json!({
+                    "rev": 1, "values": {"theme": "nord"}, "warning": warning,
+                });
+                // The daemon has said other things since it read the file.
+                let echo = json!({"rev": 9, "text": ": next", "level": "info"});
+                bench.answer(&request, &json!({"config": config, "echo": echo}));
+            }
+        }
+        bench
+    };
+    let mut bench = opened(None);
+    assert_eq!(bench.echo(), warning);
+    assert!(bench.rows(90, 24).concat().contains(warning));
+    // The rest of the file counts.
+    assert_eq!(bench.app.theme().name, "nord");
+    // It is not in the way of what comes next.
+    bench.keys("2");
+    assert_eq!(bench.echo(), ": 2");
+    let problem = "keymap.toml: visual desconhecido";
+    let both = format!("{problem} · {warning}");
+    assert_eq!(opened(Some(problem)).echo(), both);
+}
+
+#[test]
+fn the_visualizer_is_chosen_from_a_list() {
+    for (line, key, value) in [
+        ("viz", "viz", "blocks"),
+        ("set viz", "viz", "blocks"),
+        ("set wallpaper", "wallpaper", "mountains"),
+        ("set player_wallpaper", "player_wallpaper", "mountains"),
+    ] {
+        let mut bench = Bench::at("1");
+        let first = [("viz", "bars"), ("wallpaper", "cava")];
+        let look = [&first[..], &[("player_wallpaper", "cava")]].concat();
+        bench.event("config", config("unicode", &look));
+        bench.run(line);
+        bench.press(KeyCode::Down);
+        bench.press(KeyCode::Enter);
+        let command = bench.command();
+        assert_eq!(command["line"], format!("set {key}={value}"));
     }
 }
 

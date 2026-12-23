@@ -10,26 +10,26 @@ use ishell_proto::command::call::{Call, NameArgs, NoArgs, SeekArgs};
 use ishell_proto::command::spec::{Effect, commands};
 use ishell_proto::event::{
     Changes, ChannelLevel, ConfigState, Echo, Event, HistoryState, Job, JobState, JobsState, Level,
-    LevelsFrame, LibraryState, LyricsLine, LyricsState, PlayerState, PlaylistHead, PlaylistState,
-    QueueItem, QueueState, RemovedItem, Repeat, Rev, Topic, VizFrame,
+    LevelsFrame, LibraryState, LyricsLine, LyricsState, MonitorFrame, OutputState, PlayerState,
+    PlaylistHead, PlaylistState, QueueItem, QueueState, RemovedItem, Repeat, Rev, Topic, VizFrame,
 };
 use ishell_proto::history::{
     Play, PlayEnd, RecentParams, RecentTrack, RecentTracks, TrackPlays, TrackPlaysParams,
 };
 use ishell_proto::jsonrpc::{ErrorCode, ErrorObject, Id, Message, Notification, Request, Response};
 use ishell_proto::library::{
-    Album, AlbumTitle, AlbumsParams, Artist, ArtistsParams, Candidate, Candidates,
+    Album, AlbumTitle, AlbumsParams, Artist, ArtistsParams, BitrateMode, Candidate, Candidates,
     CandidatesParams, Counts, Folder, Folders, Ids, IdsParams, Listing, MissingTrack, Page, Reason,
-    SearchParams, Track, TrackParams, TracksParams,
+    SearchParams, Track, TrackFile, TrackParams, TracksParams,
 };
 use ishell_proto::method::{
     Actor, Capabilities, CommandList, CommandListResult, CommandRun, CommandRunParams,
     CommandRunResult, DaemonState, Empty, HistoryRecent, HistoryTrack, Initialize,
     InitializeParams, InitializeResult, LibraryAlbums, LibraryArtists, LibraryCandidates,
-    LibraryCounts, LibraryFolders, LibraryIds, LibraryMissing, LibraryRecent, LibrarySearch,
-    LibraryTrack, LibraryTracks, METHODS, Method, PROTOCOL_VERSION, Peer, PlaylistDiff,
-    PlaylistList, PlaylistLog, RESERVED_PREFIXES, StateGet, StateGetResult, Subscribe,
-    SubscribeParams, SubscribeResult, TopicsParams, Unsubscribe, VizOptions,
+    LibraryCounts, LibraryFile, LibraryFolders, LibraryIds, LibraryMissing, LibraryRecent,
+    LibrarySearch, LibraryTrack, LibraryTracks, METHODS, Method, PROTOCOL_VERSION, Peer,
+    PlaylistDiff, PlaylistList, PlaylistLog, RESERVED_PREFIXES, StateGet, StateGetResult,
+    Subscribe, SubscribeParams, SubscribeResult, TopicsParams, Unsubscribe, VizOptions,
 };
 use ishell_proto::playlist::{
     Change, Commit, Commits, Diff, DiffLine, DiffParams, Playlist, Playlists,
@@ -184,7 +184,10 @@ fn every_event() -> Vec<Event> {
         }),
         Event::Jobs(Rev {
             rev: 5,
-            state: JobsState { jobs: vec![job] },
+            state: JobsState {
+                jobs: vec![job.clone()],
+                done: vec![job],
+            },
         }),
         Event::History(Rev {
             rev: 0,
@@ -203,7 +206,10 @@ fn every_event() -> Vec<Event> {
         }),
         Event::Config(Rev {
             rev: 7,
-            state: ConfigState { values },
+            state: ConfigState {
+                values,
+                warning: Some("config.toml: a em [look] é ignorado".into()),
+            },
         }),
         Event::Echo(Rev {
             rev: 8,
@@ -222,6 +228,18 @@ fn every_event() -> Vec<Event> {
             rev: 10,
             state: LevelsFrame {
                 channels: vec![level, level],
+            },
+        }),
+        Event::Monitor(Rev {
+            rev: 11,
+            state: MonitorFrame {
+                cpu: Some(31),
+                output: Some(OutputState {
+                    route: vec!["cpal".into(), "alsa".into()],
+                    latency_ms: Some(82),
+                    buffer_ms: 1_900,
+                    target_ms: 2_000,
+                }),
             },
         }),
     ]
@@ -312,7 +330,9 @@ fn every_method_survives_a_round_trip() {
             Event::Lyrics(value) => state.lyrics = Some(value),
             Event::Config(value) => state.config = Some(value),
             Event::Echo(value) => state.echo = Some(value),
-            Event::Viz(_) | Event::Levels(_) => assert!(event.topic().is_stream()),
+            Event::Viz(_) | Event::Levels(_) | Event::Monitor(_) => {
+                assert!(event.topic().is_stream())
+            }
         }
     }
     round_trip::<StateGet>(
@@ -559,6 +579,29 @@ fn every_topic_has_an_event_that_survives_a_round_trip() {
     assert_eq!(topics, Topic::ALL);
 }
 
+#[test]
+fn what_is_not_known_of_a_file_is_missing() {
+    let params = TrackParams {
+        recording_id: "r1".into(),
+    };
+    let full = TrackFile {
+        size: 24_760_000,
+        channels: Some(2),
+        bits: Some(16),
+        bitrate_mode: Some(BitrateMode::Vbr),
+        mbid: Some("m".into()),
+        acoustid: Some("a".into()),
+    };
+    round_trip::<LibraryFile>(params.clone(), full.clone());
+    assert_eq!(serde_json::to_value(full).unwrap()["bitrate_mode"], "vbr");
+    let nothing = TrackFile {
+        size: 3,
+        ..TrackFile::default()
+    };
+    assert_eq!(serde_json::to_value(&nothing).unwrap(), json!({"size": 3}));
+    round_trip::<LibraryFile>(params, nothing);
+}
+
 /// The line the architecture ADR's format was designed around.
 #[test]
 fn an_event_is_flat() {
@@ -594,7 +637,7 @@ fn an_unknown_event_is_an_error_and_a_new_field_is_not() {
 
 #[test]
 fn no_method_uses_a_reserved_name() {
-    assert_eq!(METHODS.len(), 23);
+    assert_eq!(METHODS.len(), 24);
     for method in METHODS {
         assert!(
             !RESERVED_PREFIXES

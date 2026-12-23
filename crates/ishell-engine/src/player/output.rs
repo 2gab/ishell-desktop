@@ -35,6 +35,9 @@ pub trait Output: Send {
         mixer: &mut dyn FnMut(Format) -> Mixer,
         lost: Lost,
     ) -> Result<Stream, String>;
+
+    /// What the samples go through once it is open, as far as it knows.
+    fn route(&self) -> Vec<String>;
 }
 
 /// The default device of ALSA. On a desktop with PipeWire or PulseAudio, that is them.
@@ -99,6 +102,32 @@ impl Output for Alsa {
         );
         Ok(Box::new(stream))
     }
+
+    fn route(&self) -> Vec<String> {
+        let description = cpal::default_host()
+            .default_output_device()
+            .and_then(|device| device.description().ok());
+        let last = description.map(|description| {
+            let id = description.driver().unwrap_or("default");
+            server_of(id, description.extended()).unwrap_or_else(|| id.to_owned())
+        });
+        let steps = ["cpal", "alsa"].map(str::to_owned).into_iter();
+        steps.chain(last).collect()
+    }
+}
+
+/// The sound server behind a device of ALSA, which only says it in its description.
+fn server_of<'a>(id: &'a str, description: impl Iterator<Item = &'a str>) -> Option<String> {
+    let text = std::iter::once(id).chain(description);
+    let text = text.collect::<Vec<_>>().join(" ").to_lowercase();
+    let servers = [
+        ("pipewire", "pipewire"),
+        ("pulse", "pulseaudio"),
+        ("jack", "jack"),
+    ];
+    let mut known = servers.into_iter();
+    let (_, name) = known.find(|(word, _)| text.contains(word))?;
+    Some(name.to_owned())
 }
 
 fn build<T: SizedSample + FromSample<f32>>(
@@ -187,6 +216,10 @@ impl Output for Null {
             .map_err(|error| error.to_string())?;
         Ok(Box::new(stream))
     }
+
+    fn route(&self) -> Vec<String> {
+        vec!["null".to_owned()]
+    }
 }
 
 #[cfg(test)]
@@ -230,6 +263,15 @@ mod tests {
         assert!(feed.starved.load(Ordering::Relaxed) > 0);
         assert!(tap.ring.written() > 0);
         assert_eq!(allocations(|| drop(Box::new(1))), 2, "the counter works");
+    }
+
+    #[test]
+    fn the_sound_server_is_in_the_description_of_the_device() {
+        let server = |id, text: &'static str| server_of(id, text.lines());
+        let pipewire = "Default ALSA Output (currently PipeWire Media Server)";
+        assert_eq!(server("default", pipewire).as_deref(), Some("pipewire"));
+        assert_eq!(server("pulse", "").as_deref(), Some("pulseaudio"));
+        assert_eq!(server("hw:0,0", "Analog\nDirect hardware device"), None);
     }
 
     #[test]

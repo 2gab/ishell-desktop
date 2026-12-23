@@ -18,7 +18,7 @@ mod tests;
 
 use std::env;
 use std::fs;
-use std::io::{self, ErrorKind, IsTerminal, Write};
+use std::io::{self, BufWriter, ErrorKind, IsTerminal, Stdout, Write};
 use std::os::unix::net::UnixStream;
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -26,7 +26,8 @@ use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use ratatui::DefaultTerminal;
+use ratatui::Terminal;
+use ratatui::backend::CrosstermBackend;
 use ratatui::crossterm::event::{
     self, DisableBracketedPaste, EnableBracketedPaste, Event, KeyEventKind,
 };
@@ -76,10 +77,14 @@ pub fn run() -> ExitCode {
         }
     }
 
-    let terminal = ratatui::init();
+    // Only for the raw mode, the other screen and what undoes them if this one panics. Its
+    // output goes in pieces of 1 KB, and a frame of the visualizer has dozens of them.
+    drop(ratatui::init());
     let _ = execute!(io::stdout(), EnableBracketedPaste);
     follow_terminal(sender);
-    let outcome = show(terminal, &mut app, &inputs, &mut writer);
+    let whole_frames = BufWriter::with_capacity(FRAME_BYTES, io::stdout());
+    let terminal = Terminal::new(CrosstermBackend::new(whole_frames));
+    let outcome = terminal.and_then(|terminal| show(terminal, &mut app, &inputs, &mut writer));
     let _ = execute!(io::stdout(), DisableBracketedPaste);
     ratatui::restore();
     match outcome {
@@ -91,8 +96,11 @@ pub fn run() -> ExitCode {
     }
 }
 
+/// About as much as a whole screen takes.
+const FRAME_BYTES: usize = 256 * 1024;
+
 fn show(
-    mut terminal: DefaultTerminal,
+    mut terminal: Terminal<CrosstermBackend<BufWriter<Stdout>>>,
     app: &mut App,
     inputs: &Receiver<Input>,
     writer: &mut Option<UnixStream>,
@@ -108,6 +116,8 @@ fn show(
             let screen = app.screen(area.width, area.height, now_ms());
             draw::paint(frame.buffer_mut(), &screen, app.theme(), depth);
         })?;
+        // The new screen may follow something else.
+        send(app, writer);
         let first = match app.next_change_ms(now_ms()) {
             Some(ms) => inputs.recv_timeout(Duration::from_millis(ms)),
             None => inputs.recv().map_err(|_| RecvTimeoutError::Disconnected),
@@ -150,6 +160,11 @@ fn take(app: &mut App, input: Input, writer: &mut Option<UnixStream>) {
         }
         Input::Daemon(News::Down(reason)) => app.down(reason),
     }
+    send(app, writer);
+}
+
+/// What the interface asks of the daemon.
+fn send(app: &mut App, writer: &mut Option<UnixStream>) {
     for mut request in app.take_requests() {
         request.push('\n');
         if let Some(writer) = writer {

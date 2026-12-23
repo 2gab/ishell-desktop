@@ -24,6 +24,10 @@ impl Ring {
         }
     }
 
+    pub fn capacity(&self) -> usize {
+        self.samples.len()
+    }
+
     pub fn written(&self) -> u64 {
         self.written.load(Ordering::Acquire)
     }

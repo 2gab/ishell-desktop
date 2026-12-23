@@ -13,6 +13,7 @@ use ishell_proto::command::call::{Call, CheckoutArgs, NameArgs, PlayTracksArgs, 
 use ishell_proto::command::parser::{CONFIG_MODE, Command};
 use ishell_proto::command::route::{Route, route};
 use ishell_proto::command::spec::{CommandSpec, commands};
+use ishell_proto::config::{DRAWN_WALLPAPERS, MAX_VIZ_FPS, VIZ_STYLES};
 use ishell_proto::event::{
     Echo, Event, JobState, JobsState, Level, PlayerState, PlaylistState, Topic,
 };
@@ -20,8 +21,8 @@ use ishell_proto::jsonrpc::{Id, Message, Request, Response};
 use ishell_proto::library::{Candidate, Folders, MissingTrack};
 use ishell_proto::method::{
     Capabilities, CommandList, CommandRun, CommandRunParams, Empty, HistoryTrack, LibraryCounts,
-    LibraryCover, LibraryTrack, Method, PlaylistList, PlaylistLog, StateGet, StateGetResult,
-    Subscribe, SubscribeParams, TopicsParams,
+    LibraryCover, LibraryFile, LibraryTrack, Method, PlaylistList, PlaylistLog, StateGet,
+    StateGetResult, Subscribe, SubscribeParams, TopicsParams, Unsubscribe, VizOptions,
 };
 use ishell_proto::playlist::Diff;
 use ishell_view::bars::{Connection, Playlist, Typing};
@@ -29,9 +30,12 @@ use ishell_view::cover::Picture;
 use ishell_view::glyphs::Glyphs;
 use ishell_view::library::{Chosen, Level as Shelves};
 use ishell_view::mode::Mode;
+use ishell_view::monitor::Monitor;
 use ishell_view::picker::{Entry, Picker};
-use ishell_view::screen::{Screen, Shell};
+use ishell_view::screen::{Looks, Screen, Shell};
 use ishell_view::theme::Theme;
+use ishell_view::viz::Style;
+use ishell_view::wallpaper::Wallpaper;
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
 use super::draw::look;
@@ -40,7 +44,8 @@ use super::line::{CommandLine, History, Motion};
 use browse::Browse;
 use select::{Then, Unsaved};
 
-/// What this interface follows, when the daemon has it.
+/// What this interface always follows, when the daemon has it. The frames are only followed
+/// while a screen shows them.
 const TOPICS: [Topic; 8] = [
     Topic::Player,
     Topic::Queue,
@@ -62,6 +67,9 @@ const NO_DAEMON: &str = "o ishelld não está rodando";
 enum Asked {
     Commands,
     Subscribe,
+    Unsubscribe,
+    /// The file of a track.
+    File(String),
     State,
     Counts,
     Run,
@@ -106,6 +114,8 @@ enum Purpose {
     /// Writes the command, to be completed and sent.
     Write,
     Theme,
+    /// Runs the command.
+    Run,
     /// Only a list to read.
     Read,
     /// The call was refused for what was not saved: saves that first, or discards it.
@@ -123,6 +133,8 @@ pub struct App {
     /// The theme selected in the picker.
     preview: Option<&'static Theme>,
     glyphs: Glyphs,
+    /// The config, as the daemon told it.
+    values: BTreeMap<String, String>,
     keymap: Keymap,
     /// The keys of a sequence that is not over.
     pending: String,
@@ -139,6 +151,10 @@ pub struct App {
     purpose: Purpose,
     player: PlayerState,
     granted: Vec<Topic>,
+    /// How many bars the daemon was asked for, while the screen has them.
+    bars: Option<u16>,
+    /// The frames of the monitor were asked for.
+    monitoring: bool,
     revs: BTreeMap<Topic, u64>,
     last_id: i64,
     asked: HashMap<i64, Asked>,
@@ -160,6 +176,7 @@ impl App {
             theme: &Theme::all()[0],
             preview: None,
             glyphs: Glyphs::default(),
+            values: BTreeMap::new(),
             keymap,
             pending: String::new(),
             commands: commands().to_vec(),
@@ -172,6 +189,8 @@ impl App {
             purpose: Purpose::Read,
             player: PlayerState::default(),
             granted: Vec::new(),
+            bars: None,
+            monitoring: false,
             revs: BTreeMap::new(),
             last_id: 0,
             asked: HashMap::new(),
@@ -201,8 +220,53 @@ impl App {
         });
         self.shell.typing = self.line.as_ref().map(CommandLine::typing).or(filter);
         self.shell.modeline.typing = self.line.is_some();
-        self.shell
-            .draw(width.into(), height.into(), &look(self.glyphs))
+        let look = look(self.glyphs);
+        self.follow_monitor(now_ms);
+        let screen = self.shell.draw(width.into(), height.into(), &look);
+        self.follow_bars(screen.bars);
+        screen
+    }
+
+    /// The frames of the monitor are only asked for while it is open.
+    fn follow_monitor(&mut self, now_ms: u64) {
+        let is_open = self.shell.modeline.mode == Mode::Monitor;
+        let is_connected = self.shell.modeline.connection == Connection::Connected;
+        let topics = [Topic::Levels, Topic::Monitor].into_iter();
+        let topics: Vec<_> = topics.filter(|t| self.granted.contains(t)).collect();
+        if is_open == self.monitoring || !is_connected || topics.is_empty() {
+            return;
+        }
+        self.monitoring = is_open;
+        if is_open {
+            self.shell.monitor.enter(now_ms);
+            let params = SubscribeParams { topics, viz: None };
+            self.ask::<Subscribe>(Asked::Subscribe, &params);
+        } else {
+            self.shell.monitor.leave(now_ms);
+            self.ask::<Unsubscribe>(Asked::Unsubscribe, &TopicsParams { topics });
+        }
+    }
+
+    /// Asks for as many bars as the screen has, and for none when it has none.
+    fn follow_bars(&mut self, bars: Option<usize>) {
+        let bars = bars.and_then(|bars| u16::try_from(bars).ok());
+        let is_connected = self.shell.modeline.connection == Connection::Connected;
+        if bars == self.bars || !is_connected || !self.granted.contains(&Topic::Viz) {
+            return;
+        }
+        self.bars = bars;
+        let topics = vec![Topic::Viz];
+        if let Some(bars) = bars {
+            // The config has the last word on how many come.
+            let viz = Some(VizOptions {
+                bars,
+                fps: MAX_VIZ_FPS,
+            });
+            self.ask::<Subscribe>(Asked::Subscribe, &SubscribeParams { topics, viz });
+        } else {
+            self.shell.bars.clear();
+            self.ask::<Unsubscribe>(Asked::Unsubscribe, &TopicsParams { topics });
+        }
     }
 
     fn position(&self, now_ms: u64) -> u64 {
@@ -249,12 +313,15 @@ impl App {
             self.shell.echo = None;
         }
         let topics = TOPICS.into_iter();
-        self.granted = topics.filter(|t| granted.topics.contains(t)).collect();
+        let topics: Vec<_> = topics.filter(|t| granted.topics.contains(t)).collect();
+        self.granted.clone_from(&granted.topics);
         self.ask::<CommandList>(Asked::Commands, &Empty {});
-        let topics = self.granted.clone();
-        let params = SubscribeParams { topics, viz: None };
+        let params = SubscribeParams {
+            topics: topics.clone(),
+            viz: None,
+        };
         self.ask::<Subscribe>(Asked::Subscribe, &params);
-        self.ask_state(self.granted.clone());
+        self.ask_state(topics);
         self.ask_counts();
         self.refresh();
     }
@@ -278,6 +345,10 @@ impl App {
         self.asked.clear();
         self.requests.clear();
         self.revs.clear();
+        self.bars = None;
+        self.monitoring = false;
+        self.shell.bars.clear();
+        self.shell.monitor = Monitor::default();
         self.counts_again = false;
         self.forget_browse();
         self.player = PlayerState::default();
@@ -345,6 +416,17 @@ impl App {
     }
 
     fn event(&mut self, event: Event) {
+        // A lost frame is not asked for again, and one may still come after the last.
+        match event {
+            Event::Viz(frame) if self.bars.is_some() => self.shell.bars = frame.state.bars,
+            Event::Levels(frame) if self.monitoring => self.shell.monitor.levels(frame.state),
+            Event::Monitor(frame) if self.monitoring => self.shell.monitor.frame(frame.state),
+            event => self.state_event(event),
+        }
+    }
+
+    /// The new state of a topic, which has a revision.
+    fn state_event(&mut self, event: Event) {
         let topic = event.topic();
         let rev = match &event {
             Event::Player(new) => new.rev,
@@ -377,7 +459,7 @@ impl App {
             }
             Event::Library(_) => self.library_changed(),
             Event::History(_) => self.history_changed(),
-            Event::Jobs(new) => self.set_jobs(&new.state),
+            Event::Jobs(new) => self.set_jobs(new.state),
             Event::Config(new) => self.set_config(&new.state.values),
             Event::Echo(new) => self.shell.echo = Some(new.state),
             _ => {}
@@ -409,6 +491,7 @@ impl App {
                     self.echo(error.message, Level::Error);
                 }
             }
+            Asked::Unsubscribe => {}
             Asked::State => {
                 if let Ok(state) = response.result::<StateGet>() {
                     self.set_state(state);
@@ -440,6 +523,10 @@ impl App {
                 let cover = answer.and_then(|answer| answer.cover);
                 let picture = cover.and_then(|cover| Picture::read(&cover));
                 self.shell.details.cover = picture.map(|picture| (id, picture));
+            }
+            Asked::File(id) => {
+                let file = response.result::<LibraryFile>().ok();
+                self.shell.monitor.file = file.map(|file| (id, file));
             }
             Asked::Plays(id) => {
                 let plays = response.result::<HistoryTrack>().ok();
@@ -550,10 +637,13 @@ impl App {
             self.set_playlist(new.state);
         }
         if let Some(new) = jobs {
-            self.set_jobs(&new.state);
+            self.set_jobs(new.state);
         }
         if let Some(new) = config {
             self.set_config(&new.state.values);
+            if let Some(warning) = new.state.warning {
+                self.warn_of_config(&warning);
+            }
         }
         // Whatever is there is newer: it was said by this interface.
         if let Some(new) = echo
@@ -564,6 +654,19 @@ impl App {
         // The first ones were already asked for.
         if library.is_some() && self.shell.counts.is_some() {
             self.library_changed();
+        }
+    }
+
+    /// On opening, before the last thing that the daemon said. The keymap may have something
+    /// wrong too, and one doesn't hide the other.
+    fn warn_of_config(&mut self, warning: &str) {
+        let said = self.shell.echo.as_ref().map(|echo| echo.text.clone());
+        match said {
+            None => self.warn(warning),
+            Some(said) if said.starts_with("keymap.toml") && !said.contains(warning) => {
+                self.warn(format!("{said} · {warning}"));
+            }
+            Some(_) => {}
         }
     }
 
@@ -584,13 +687,14 @@ impl App {
         self.shell.modeline.playlist = name.map(|name| Playlist { name, dirty });
     }
 
-    fn set_jobs(&mut self, jobs: &JobsState) {
+    fn set_jobs(&mut self, jobs: JobsState) {
         let running = |kind: &str| {
             let mut jobs = jobs.jobs.iter();
             jobs.find(|job| job.kind == kind && job.state == JobState::Run)
         };
         let job = running("scan").or_else(|| running("audio hash"));
         self.shell.modeline.job = job.map(|job| (job.kind.clone(), job.percent));
+        self.shell.monitor.jobs = jobs;
     }
 
     fn set_config(&mut self, values: &BTreeMap<String, String>) {
@@ -599,6 +703,14 @@ impl App {
         let theme = value("theme").and_then(Theme::named);
         self.theme = theme.unwrap_or(&Theme::all()[0]);
         self.glyphs = value("glyphs").map_or(Glyphs::default(), Glyphs::named);
+        let wallpaper = |key| value(key).map_or(Wallpaper::None, Wallpaper::named);
+        self.shell.looks = Looks {
+            viz: value("viz").map_or(Style::default(), Style::named),
+            wallpaper: wallpaper("wallpaper"),
+            player_wallpaper: wallpaper("player_wallpaper"),
+            player_cava: value("player_cava") == Some("on"),
+        };
+        self.values.clone_from(values);
         let nick = value("nick").filter(|nick| !nick.is_empty());
         self.shell.modeline.nick = nick.map(str::to_owned);
     }
@@ -832,6 +944,7 @@ impl App {
                     self.preview = None;
                 }
             }
+            Purpose::Run => self.run(command),
             Purpose::Unsaved(call, ways) => self.settle_unsaved(call, ways[at], command),
             Purpose::AddTo(chosen, mut thens) => {
                 self.add_to(chosen, thens.swap_remove(at), command);
@@ -869,6 +982,11 @@ impl App {
                 {
                     self.show_themes();
                 }
+                Call::Set(SetArgs { key, value: None })
+                    if options(&key).is_some() && !line.ends_with('?') =>
+                {
+                    self.show_options(&key);
+                }
                 call => self.send(line, &call, forced),
             },
             Ok(Route::Interface(command)) => match command {
@@ -879,8 +997,9 @@ impl App {
                 Command::Quit => self.enter(Mode::Home),
                 Command::Help => self.show_help(),
                 Command::OpenOptionPicker(key) if key == "theme" => self.show_themes(),
-                Command::OpenOptionPicker(_) | Command::VizFullScreen => {
-                    self.warn(later(line, "D11"));
+                Command::OpenOptionPicker(key) => self.show_options(&key),
+                Command::VizFullScreen => {
+                    self.warn(format!("{line}: ainda não disponível nesta versão"));
                 }
                 // They lack the path.
                 Command::AddRoot { .. } | Command::Export { .. } | Command::Import { .. } => {
@@ -944,6 +1063,20 @@ impl App {
         self.open_picker(Picker::new("theme", entries.collect()), Purpose::Theme);
     }
 
+    /// The values of a key of the config, to choose one.
+    fn show_options(&mut self, key: &str) {
+        let current = self.values.get(key);
+        let options = options(key).unwrap_or_default().iter();
+        let entries = options.map(|option| Entry {
+            label: (*option).to_owned(),
+            command: format!(":set {key}={option}"),
+            current: current.is_some_and(|current| current == option),
+            ..Entry::default()
+        });
+        let picker = Picker::new(key, entries.collect()).short();
+        self.open_picker(picker, Purpose::Run);
+    }
+
     fn show_folders(&mut self, list: &Folders) {
         if list.folders.is_empty() {
             return self.echo("nenhuma pasta · :library add <caminho>", Level::Info);
@@ -967,6 +1100,15 @@ impl App {
         });
         let picker = Picker::new("library ls", entries.collect());
         self.open_picker(picker, Purpose::Read);
+    }
+}
+
+/// The values of the keys that are chosen from a list. The themes have one of their own.
+fn options(key: &str) -> Option<&'static [&'static str]> {
+    match key {
+        "viz" => Some(&VIZ_STYLES),
+        "wallpaper" | "player_wallpaper" => Some(&DRAWN_WALLPAPERS),
+        _ => None,
     }
 }
 

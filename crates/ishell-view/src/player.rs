@@ -18,7 +18,16 @@ use crate::words::join;
 const FRAME: usize = 4;
 
 /// `side_by_side`: without it, the cover goes over the rest, if there is room.
-pub fn draw(now: &Now, area: Area, gap: usize, side_by_side: bool, look: &Look) -> Vec<Placed> {
+///
+/// The area is what is left below everything but the cover, for the bars: they are never
+/// between the parts.
+pub fn draw(
+    now: &Now,
+    area: Area,
+    gap: usize,
+    side_by_side: bool,
+    look: &Look,
+) -> (Vec<Placed>, Area) {
     let largest = |width: usize, height: usize| {
         let columns = width.saturating_sub(FRAME) / SIDE;
         let rows = height.saturating_sub(2) / (SIDE / 2);
@@ -42,6 +51,13 @@ pub fn draw(now: &Now, area: Area, gap: usize, side_by_side: bool, look: &Look) 
         placed.extend(lines.map(|(line, y)| Placed { x, y, line }));
     };
     let middle = |of: usize, size: usize| of.saturating_sub(size) / 2;
+    // One row apart from what is over it.
+    let free = |x: usize, from: usize, to: usize| Area {
+        x: area.x + x,
+        y: area.y + from + 1,
+        width: area.width - x,
+        height: to.saturating_sub(from + 1),
+    };
 
     if side_by_side {
         // The other half is for the text, whatever the height.
@@ -63,19 +79,32 @@ pub fn draw(now: &Now, area: Area, gap: usize, side_by_side: bool, look: &Look) 
         } else {
             lowest.min(top + 1)
         };
+        // They stand on the same row as the cover, unless it is too short for that.
+        let (end, bottom) = (y + controls.len(), top + cover.len());
+        let bottom = if bottom > end + 1 {
+            bottom
+        } else {
+            area.height
+        };
         place(area.x, area.y + top, cover);
         place(area.x + left, area.y + y, controls);
+        (placed, free(left, end, bottom))
     } else {
         let controls = controls(now, area.width, area.height, look);
         let room = area.height - controls.len();
         let columns = largest(area.width, room);
         let cover = frame(columns, room);
-        let y = area.y + middle(room, cover.len());
+        let y = middle(room, cover.len());
         let below = y + cover.len();
-        place(area.x + middle(area.width, columns + FRAME), y, cover);
-        place(area.x, below, controls);
+        let end = below + controls.len();
+        place(
+            area.x + middle(area.width, columns + FRAME),
+            area.y + y,
+            cover,
+        );
+        place(area.x, area.y + below, controls);
+        (placed, free(0, end, area.height))
     }
-    placed
 }
 
 /// Everything but the cover, one part right below the other. Without room, the parts that say
@@ -363,7 +392,7 @@ mod tests {
                 width,
                 height,
             };
-            let placed = draw(&now, area, 1, true, &LOOK);
+            let (placed, _) = draw(&now, area, 1, true, &LOOK);
             let (cover, rest): (Vec<_>, Vec<_>) = placed.iter().partition(|line| line.x == 0);
             let rows: Vec<_> = rest.iter().map(|line| line.y).collect();
             let top = cover[0].y + 1;
@@ -372,6 +401,40 @@ mod tests {
                 (top..top + 13).collect::<Vec<_>>(),
                 "{width}×{height}"
             );
+        }
+    }
+
+    #[test]
+    fn what_is_left_is_below_every_part_but_the_cover() {
+        let (player, details) = playing();
+        let now = Now {
+            player: &player,
+            position_ms: 0,
+            details: &details,
+            place: None,
+            queue_is_empty: false,
+        };
+        for width in 0..200 {
+            for (height, side_by_side) in [(3, true), (20, true), (44, true), (40, false)] {
+                let area = Area {
+                    x: 2,
+                    y: 1,
+                    width,
+                    height,
+                };
+                let (placed, free) = draw(&now, area, 1, side_by_side, &LOOK);
+                if free.width == 0 || free.height == 0 {
+                    continue;
+                }
+                assert!(free.x + free.width <= 2 + width && free.y + free.height <= 1 + height);
+                for Placed { x, y, line } in placed {
+                    let is_beside = x + LOOK.width(&line) <= free.x;
+                    assert!(
+                        is_beside || y + 1 < free.y,
+                        "{width}×{height}: {x} {y} {free:?}"
+                    );
+                }
+            }
         }
     }
 

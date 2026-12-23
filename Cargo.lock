@@ -727,6 +727,7 @@ dependencies = [
  "lofty",
  "notify",
  "rubato",
+ "rustfft",
  "serde",
  "serde_json",
  "symphonia",

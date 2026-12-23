@@ -140,7 +140,7 @@ impl Client {
     }
 
     /// The next events, up to the first that `last` accepts.
-    fn events_until(&mut self, last: impl Fn(&Value) -> bool) -> Vec<Value> {
+    fn events_until(&mut self, mut last: impl FnMut(&Value) -> bool) -> Vec<Value> {
         let mut events = Vec::new();
         loop {
             events.push(self.receive());
@@ -175,7 +175,7 @@ impl Client {
                 "effects": ["pure", "playback", "read-file", "write-queue", "write-library",
                     "write-file", "network"],
                 "topics": ["player", "queue", "playlist", "library", "echo", "jobs", "history",
-                    "config"],
+                    "config", "viz", "levels", "monitor"],
             }),
         )
     }
@@ -290,7 +290,8 @@ fn initialize_comes_first_and_only_once() {
     let effects = result["capabilities"]["effects"].as_array().unwrap();
     assert!(!effects.contains(&json!("network")));
     let topics = json!([
-        "player", "queue", "playlist", "library", "echo", "jobs", "history", "config"
+        "player", "queue", "playlist", "library", "echo", "jobs", "history", "config", "viz",
+        "levels", "monitor"
     ]);
     assert_eq!(result["capabilities"]["topics"], topics);
     assert_eq!(client.initialize().unwrap_err()["code"], -32600);
@@ -668,6 +669,16 @@ fn silence(seconds: u32) -> Vec<u8> {
     wav
 }
 
+/// The same with a tone, which has as many waves a second as `hertz`.
+fn tone(seconds: u32, hertz: f64) -> Vec<u8> {
+    let mut wav = silence(seconds);
+    for (at, sample) in wav[44..].iter_mut().enumerate() {
+        let angle = std::f64::consts::TAU * hertz * at as f64 / 8_000.0;
+        *sample = (128.0 + 100.0 * angle.sin()) as u8;
+    }
+    wav
+}
+
 /// Adds the folder `music`, and answers the id of the only track in it.
 fn only_track(client: &mut Client) -> String {
     client.run(":library add ~/music").unwrap();
@@ -740,6 +751,68 @@ fn a_track_plays_and_the_followers_know() {
     assert_eq!(state["position_ms"], 0);
 }
 
+#[test]
+fn only_who_subscribes_gets_the_bars_and_only_while_it_plays() {
+    let home = Home::new();
+    let path = home.put("a.wav");
+    fs::write(path, tone(60, 1_000.0)).unwrap();
+    let _daemon = home.start();
+    let (mut client, mut few, mut many) = (home.client(), home.client(), home.client());
+    let subscribe = |client: &mut Client, topics: Value, bars: u32| {
+        let options = json!({"bars": bars, "fps": 60});
+        let params = json!({"topics": topics, "viz": options});
+        client.call("subscribe", params).unwrap()["revs"].take()
+    };
+    let revs = subscribe(&mut few, json!(["viz", "levels"]), 8);
+    assert_eq!(revs, json!({"viz": 0, "levels": 0}));
+    subscribe(&mut many, json!(["viz"]), 32);
+    let id = only_track(&mut client);
+    let args = json!({"recording_ids": [id]});
+    client.command("queue add", &args).unwrap();
+    client.run(":play").unwrap();
+
+    // 30 Hz to 16 kHz in equal steps: 1 kHz is at 56% of them.
+    for (follower, count, bar) in [(&mut few, 8, 4), (&mut many, 32, 17)] {
+        let mut rev = 0;
+        let loud = |event: &Value| {
+            if event["method"] != "event/viz" {
+                return false;
+            }
+            rev += 1;
+            assert_eq!(event["params"]["rev"], rev);
+            let bars = event["params"]["bars"].as_array().unwrap();
+            assert_eq!(bars.len(), count);
+            bars[bar] == 1000 && bars.iter().filter(|bar| **bar == 1000).count() == 1
+        };
+        follower.events_until(loud);
+    }
+    let events = few.events_until(|event| event["method"] == "event/levels");
+    let channels = events.last().unwrap()["params"]["channels"].clone();
+    assert_eq!(channels.as_array().unwrap().len(), 2);
+    assert!(channels[0]["peak"].as_u64().unwrap() > 600, "{channels}");
+
+    // Paused, one last frame with nothing in it.
+    client.run(":pause").unwrap();
+    let flat = json!([0, 0, 0, 0, 0, 0, 0, 0]);
+    few.events_until(|event| event["params"]["bars"] == flat);
+    client.run(":play").unwrap();
+    few.events_until(|event| event["params"]["bars"][4] == 1000);
+    // The same for `viz = off`, and the levels go on.
+    client.run(":set viz=off").unwrap();
+    few.events_until(|event| event["params"]["bars"] == flat);
+    let next = few.receive();
+    assert_eq!(next["method"], "event/levels");
+    client.run(":set viz=wave").unwrap();
+    few.events_until(|event| event["params"]["bars"][4] == 1000);
+
+    // Who leaves gets no more, and has the other answers.
+    few.call("unsubscribe", json!({"topics": ["viz", "levels"]}))
+        .unwrap();
+    assert_eq!(few.clients(), 3);
+    sleep(Duration::from_millis(200));
+    assert_eq!(few.clients(), 3);
+}
+
 /// A picture of one pixel, `#2dd4bf`.
 const PNG: [u8; 69] = [
     0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
@@ -748,6 +821,35 @@ const PNG: [u8; 69] = [
     0x00, 0x02, 0xf2, 0x01, 0xc1, 0x74, 0x88, 0x0d, 0x3f, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4e,
     0x44, 0xae, 0x42, 0x60, 0x82,
 ];
+
+#[test]
+fn a_follower_sees_how_the_daemon_is_doing() {
+    let home = Home::new();
+    let path = home.put("a.wav");
+    fs::write(&path, tone(60, 1_000.0)).unwrap();
+    let _daemon = home.start();
+    let (mut client, mut follower) = (home.client(), home.client());
+    let topics = json!({"topics": ["monitor"]});
+    follower.call("subscribe", topics).unwrap();
+    let first = follower.receive();
+    assert_eq!(first["method"], "event/monitor");
+    // Nothing to compare with yet, and the device is closed.
+    assert_eq!(first["params"], json!({"rev": 1}));
+
+    let id = only_track(&mut client);
+    let file = client.call("library/file", json!({"recording_id": id}));
+    let size = fs::metadata(path).unwrap().len();
+    let expected = json!({"size": size, "channels": 1, "bits": 8});
+    assert_eq!(file.unwrap(), expected);
+    let args = json!({"recording_ids": [id]});
+    client.command("queue add", &args).unwrap();
+    client.run(":play").unwrap();
+    let events = follower.events_until(|event| event["params"]["output"].is_object());
+    let frame = &events.last().unwrap()["params"];
+    assert_eq!(frame["output"]["route"], json!(["null"]));
+    assert_eq!(frame["output"]["target_ms"], 2_000);
+    assert!(frame["output"]["buffer_ms"].as_u64().unwrap() > 1_000);
+}
 
 #[test]
 fn a_track_has_the_cover_of_its_folder() {
@@ -808,7 +910,8 @@ fn a_theme_is_saved_and_everyone_hears_it() {
 
         assert_eq!(one.refused(":set theme=nope"), 474);
         assert_eq!(one.refused(":set nope=1"), 518);
-        assert_eq!(one.refused(":set viz=wave"), -32008);
+        assert_eq!(one.refused(":set density=compact"), -32008);
+        assert_eq!(one.refused(":set viz=full"), 474);
         let answer = one.run(":set autosave_interval=60s").unwrap();
         assert_eq!(answer["echo"]["text"], ": set autosave_interval=60");
     }

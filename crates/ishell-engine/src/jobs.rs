@@ -7,7 +7,7 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use ishell_proto::event::{Job, JobsState};
+use ishell_proto::event::{Job, JobState, JobsState};
 
 use crate::{Listener, News};
 
@@ -28,6 +28,8 @@ pub struct JobList {
 struct State {
     last_number: u32,
     jobs: BTreeMap<Owner, Vec<Job>>,
+    /// The last of each kind that got to its end, the newest last.
+    done: Vec<Job>,
 }
 
 impl JobList {
@@ -58,9 +60,17 @@ impl JobList {
         {
             return;
         }
+        // It is shown as done where it was, and then goes to the ones of before.
+        for job in before.into_iter().flatten() {
+            if job.state == JobState::Done && !state.jobs[&owner].contains(&job) {
+                state.done.retain(|done| done.kind != job.kind);
+                state.done.push(job);
+            }
+        }
         let mut jobs: Vec<_> = state.jobs.values().flatten().cloned().collect();
         jobs.sort_by_key(|job| job.number);
-        (self.news)(News::Jobs(JobsState { jobs }));
+        let done = state.done.iter().rev().cloned().collect();
+        (self.news)(News::Jobs(JobsState { jobs, done }));
     }
 
     /// Whether there is a job with this number now.
@@ -71,5 +81,54 @@ impl JobList {
             .values()
             .flatten()
             .any(|job| job.number == number)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_last_of_each_kind_that_ended_is_kept() {
+        let told = Arc::new(Mutex::new(JobsState::default()));
+        let list = JobList::new(Arc::new({
+            let told = Arc::clone(&told);
+            move |news| {
+                if let News::Jobs(state) = news {
+                    *told.lock().unwrap() = state;
+                }
+            }
+        }));
+        let show = |owner, kind: &str, number, state| {
+            let job = Job {
+                number,
+                kind: kind.to_owned(),
+                state,
+                percent: None,
+                killable: false,
+            };
+            list.show(owner, vec![job]);
+        };
+        let done = || {
+            let told = told.lock().unwrap();
+            let done = told.done.iter().map(|job| job.number);
+            (told.jobs.len(), done.collect::<Vec<_>>())
+        };
+        show(Owner::Scan, "scan", 1, JobState::Run);
+        show(Owner::Scan, "scan", 1, JobState::Done);
+        assert_eq!(done(), (1, vec![]));
+        list.show(Owner::Scan, Vec::new());
+        assert_eq!(done(), (0, vec![1]));
+        assert!(!list.has(1));
+        show(Owner::Autosave, "autosave", 2, JobState::Done);
+        show(Owner::Autosave, "autosave", 3, JobState::Wait);
+        assert_eq!(done(), (1, vec![2, 1]));
+        // One that was stopped never ended.
+        show(Owner::Scan, "scan", 4, JobState::Run);
+        list.show(Owner::Scan, Vec::new());
+        assert_eq!(done(), (1, vec![2, 1]));
+        show(Owner::Scan, "scan", 5, JobState::Done);
+        list.show(Owner::Scan, Vec::new());
+        assert_eq!(done(), (1, vec![5, 2]));
     }
 }

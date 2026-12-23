@@ -7,12 +7,14 @@
 
 pub mod bars;
 pub mod cover;
+pub mod dots;
 pub mod glyphs;
 pub mod home;
 pub mod library;
 pub mod list;
 pub mod logo;
 pub mod mode;
+pub mod monitor;
 pub mod now;
 pub mod pane;
 pub mod picker;
@@ -22,4 +24,6 @@ pub mod screen;
 pub mod shelf;
 pub mod text;
 pub mod theme;
+pub mod viz;
+pub mod wallpaper;
 pub mod words;
