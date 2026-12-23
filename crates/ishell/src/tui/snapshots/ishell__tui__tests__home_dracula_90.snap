@@ -4,16 +4,16 @@ expression: "bench.snapshot(width, height)"
 ---
 | 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config   🔊 72% |
 |                                                                                          |
-| ┌─ now playing ───────────────────────────┐ ┌─ library ───────────────────────────────┐  |
-| │ Farol Aceso                             │ │ folders  1                              │  |
-| │ artist   Vela Norte                     │ │ artists  87                             │  |
-| │ album    Costa Clara                    │ │ albums   112                            │  |
-| │ time     ▶ 1:01 / 2:42                  │ │ tracks   1204                           │  |
-| └─────────────────────────────────────────┘ │ time     78h 2min                       │  |
-|                                             └─────────────────────────────────────────┘  |
-|                                                                                          |
-|                                                                                          |
-|                                                                                          |
+| ┌─ ● now playing ─────────────────────────┐ ┌─ library ───────────────────────────────┐  |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  Farol Aceso           │ │ folders  1                              │  |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  artist   Vela Norte   │ │ artists  87                             │  |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  album    Costa Clara  │ │ albums   112                            │  |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  time     1:01 / 2:42  │ │ tracks   1204                           │  |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                        │ │ time     78h 2min                       │  |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                        │ └─────────────────────────────────────────┘  |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                        │                                              |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                        │                                              |
+| └─────────────────────────────────────────┘                                              |
 |                                                                                          |
 |                                                                                          |
 |                                                                                          |
@@ -29,13 +29,16 @@ expression: "bench.snapshot(width, height)"
 
 ababbbbacdceeeeeeccdceeeeeeeeccdceeeeeeeccdceeeeeeccdceeeeeeeccdceeeeeccdceeeeeecccefceeec
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-ghhgiiigiiiiiiighhhhhhhhhhhhhhhhhhhhhhhhhhhhghhgiiiiiiighhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgg
-ghjkkkkkjkkkkkjjjjjjjjjjjjjjjjjjjjjjjjjjjjjhghjllllllljjmjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjhgg
-ghjlllllljjjmmmmjmmmmmjjjjjjjjjjjjjjjjjjjjjhghjllllllljjmmjjjjjjjjjjjjjjjjjjjjjjjjjjjjjhgg
-ghjllllljjjjmmmmmjmmmmmjjjjjjjjjjjjjjjjjjjjhghjlllllljjjmmmjjjjjjjjjjjjjjjjjjjjjjjjjjjjhgg
-ghjlllljjjjjnjmmmmjmjmmmmjjjjjjjjjjjjjjjjjjhghjlllllljjjmmmmjjjjjjjjjjjjjjjjjjjjjjjjjjjhgg
-ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhghjlllljjjjjmmmjmmmmjjjjjjjjjjjjjjjjjjjjjjjhgg
-ggggggggggggggggggggggggggggggggggggggggggggghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgg
+ghhgigjjjgjjjjjjjghhhhhhhhhhhhhhhhhhhhhhhhhhghhgjjjjjjjghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgg
+ghkllmnllomnnnmmmookkpppppkpppppkkkkkkkkkkkhghkqqqqqqqkkrkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhgg
+ghksstullvwwwllxxsukkqqqqqqkkkrrrrkrrrrrkkkhghkqqqqqqqkkrrkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhgg
+ghkmmoooonmmmnlllmlkkqqqqqkkkkrrrrrkrrrrrkkhghkqqqqqqkkkrrrkkkkkkkkkkkkkkkkkkkkkkkkkkkkhgg
+ghkoonyoouoyywyooznkkqqqqkkkkkrrrrkrkrrrrkkhghkqqqqqqkkkrrrrkkkkkkkkkkkkkkkkkkkkkkkkkkkhgg
+ghkmmmlllllnnAollmnkkkkkkkkkkkkkkkkkkkkkkkkhghkqqqqkkkkkrrrkrrrrkkkkkkkkkkkkkkkkkkkkkkkhgg
+ghkBBvnttwCllCyuuzmkkkkkkkkkkkkkkkkkkkkkkkkhghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgg
+ghkmmnmmmoooonllllnkkkkkkkkkkkkkkkkkkkkkkkkhgggggggggggggggggggggggggggggggggggggggggggggg
+ghkDDEnEEnBuuuExxvEkkFFGGHHIIaaJJKKLLkkkkkkhgggggggggggggggggggggggggggggggggggggggggggggg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
@@ -46,11 +49,8 @@ gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-oppppoqabbbbarstsuuuuuuuuvswcxcxxxxcxxxcccccccccccccccccccccccccccccccwsyszzzzzzzszszzzzzs
-cAcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccceceeeeeeecececeeeeec
+GMMMMGsabbbbaNOPOQQQQQQQQROScTcTTTTcTTTcccccccccccccccccccccccccccccccSOUOVVVVVVVOVOVVVVVO
+cWcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccceceeeeeeecececeeeeec
 
 a — on #bd93f9
 b #282a36 on #bd93f9 bold
@@ -60,22 +60,44 @@ e #a4aac6 on #22232d
 f — on Reset
 g — on #282a36
 h #44475a on #282a36
-i #6272a4 on #282a36
-j — on #22242e
-k #bd93f9 on #22242e bold
-l #a4aac6 on #22242e
-m #f8f8f2 on #22242e
-n #bd93f9 on #22242e
-o — on #44475a
-p #f8f8f2 on #44475a
-q #44475a on #bd93f9
-r #bd93f9 on #343746
-s — on #343746
-t #6272a4 on #343746
-u #50fa7b on #343746 italic
-v #ffb86c on #343746
-w #343746 on #22232d
-x #ffb86c on #22232d
-y #50fa7b on #343746
-z #f8f8f2 on #343746
-A #6272a4 on #22232d
+i #50fa7b on #282a36
+j #6272a4 on #282a36
+k — on #22242e
+l #44475a on #44475a
+m #8be9fd on #8be9fd
+n #bd93f9 on #bd93f9
+o #6272a4 on #6272a4
+p #bd93f9 on #22242e bold
+q #a4aac6 on #22242e
+r #f8f8f2 on #22242e
+s #44475a on #bd93f9
+t #bd93f9 on #6272a4
+u #bd93f9 on #8be9fd
+v #44475a on #6272a4
+w #8be9fd on #bd93f9
+x #8be9fd on #6272a4
+y #6272a4 on #44475a
+z #6272a4 on #8be9fd
+A #ffb86c on #ffb86c
+B #6272a4 on #bd93f9
+C #8be9fd on #44475a
+D #ffb86c on #bd93f9
+E #44475a on #8be9fd
+F — on #21222c
+G — on #44475a
+H — on #a4aac6
+I — on #f8f8f2
+J — on #8be9fd
+K — on #6272a4
+L — on #f1fa8c
+M #f8f8f2 on #44475a
+N #bd93f9 on #343746
+O — on #343746
+P #6272a4 on #343746
+Q #50fa7b on #343746 italic
+R #ffb86c on #343746
+S #343746 on #22232d
+T #ffb86c on #22232d
+U #50fa7b on #343746
+V #f8f8f2 on #343746
+W #6272a4 on #22232d

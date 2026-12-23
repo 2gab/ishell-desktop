@@ -152,11 +152,14 @@ impl Shell {
         };
         match mode {
             Mode::Home => {
-                let player = self.player.as_ref();
-                let player = player.map(|player| home::now_playing(player, self.position_ms, look));
-                let panes = player
-                    .into_iter()
-                    .chain(self.counts.as_ref().map(home::library));
+                let library = self.counts.as_ref().map(home::library);
+                // One under the other, the cover leaves room for the library.
+                let below = library.as_ref().filter(|_| columns == 1);
+                let below = below.map_or(0, |pane| pane.lines.len() + 2);
+                let room = area.height.saturating_sub(below).max(area.height.min(6));
+                let width = home::column(columns, margin, area);
+                let now = now.map(|now| home::now_playing(&now, width, room, look));
+                let panes = now.into_iter().chain(library);
                 lines.extend(arrange(panes.collect(), columns, margin, area, look));
             }
             Mode::Player => {

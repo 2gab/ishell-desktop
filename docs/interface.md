@@ -24,8 +24,17 @@ The look and the texts are the ones of ishell-android (`docs/design.md` and
 - **Sizes**: from 120×36, the layout of the board; from 80 columns, two columns; below
   that, one. A pane without room goes away whole.
 
-The selected item is the only thing in yellow, and the border of the list that the keys act
+The selected item is the only thing in yellow, but for its sample in the palette, and the border of the list that the keys act
 on is in the accent color.
+
+## Home
+
+`1`. The panes that already have something true to show; the whole board comes in D13.
+
+- `now playing` has the cover, what is known of the track, and the palette of the theme, with
+  the colors of the samples in `:set theme`. With one column, the cover is only there if the
+  library still fits below it.
+- A wide pane has the cover twice as large and, if no text touches it, the logo.
 
 ## Player
 

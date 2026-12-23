@@ -6,7 +6,7 @@
 use crate::bars::Typing;
 use crate::list::scroll_bar;
 use crate::text::{Line, Look, Placed, Span, span};
-use crate::theme::{Theme, Token};
+use crate::theme::{SAMPLE, Theme, Token};
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Entry {
@@ -52,18 +52,6 @@ const FOOTER_NEEDS: usize = 14;
 
 /// How many entries need no filter, as on Android.
 const FEW: usize = 6;
-
-/// The colors of a sample, as in the strip of the home on Android.
-const SAMPLE: [Token; 8] = [
-    Token::PanelOpaque,
-    Token::Border,
-    Token::Dim,
-    Token::Fg,
-    Token::Accent,
-    Token::Accent2,
-    Token::Deep,
-    Token::Selection,
-];
 
 impl Picker {
     /// Opens with the current entry selected.

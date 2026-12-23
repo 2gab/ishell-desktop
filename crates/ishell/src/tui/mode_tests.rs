@@ -285,7 +285,7 @@ fn the_modes_in_every_width_and_font() {
 /// The two modes that show the current track, in all they can be.
 #[test]
 fn the_current_track_in_every_width_and_font() {
-    for (mode, key) in [("player", "2")] {
+    for (mode, key) in [("player", "2"), ("home", "1")] {
         for cover in ["cover", "no_cover"] {
             for playing in [true, false] {
                 let mut bench = Bench::at(key);

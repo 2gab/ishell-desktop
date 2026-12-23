@@ -11,6 +11,7 @@ pub mod glyphs;
 pub mod home;
 pub mod library;
 pub mod list;
+pub mod logo;
 pub mod mode;
 pub mod now;
 pub mod pane;

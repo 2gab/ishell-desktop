@@ -42,9 +42,24 @@ pub enum Token {
     SurfaceSegment,
     /// The background of the main button: a little of `Accent` over `Panel`.
     AccentPanel,
+    /// The last two waves of the logo, each fainter than the one before. The first is `Accent2`.
+    Wave2,
+    Wave3,
     /// Of no theme: a pixel of a cover.
     Exact(Rgb),
 }
+
+/// The palette of a theme, as in the strip of the home on Android.
+pub const SAMPLE: [Token; 8] = [
+    Token::PanelOpaque,
+    Token::Border,
+    Token::Dim,
+    Token::Fg,
+    Token::Accent,
+    Token::Accent2,
+    Token::Deep,
+    Token::Selection,
+];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize)]
 #[serde(try_from = "String")]
@@ -197,6 +212,8 @@ impl Theme {
             Token::UserSegment => self.darkened(colors.deep_dark, colors.fg),
             Token::SurfaceSegment => self.darkened(colors.surface, colors.ok),
             Token::AccentPanel => colors.accent.over(self.color(Token::Panel), 0.2),
+            Token::Wave2 => colors.accent2.over(self.color(Token::Panel), 0.8),
+            Token::Wave3 => colors.accent2.over(self.color(Token::Panel), 0.6),
             Token::Exact(color) => color,
         }
     }

@@ -205,7 +205,8 @@ fn drawn(buffer: &Buffer) -> String {
             let next = ('a'..='z')
                 .chain('A'..='Z')
                 .chain('Α'..='Ω')
-                .chain('α'..='ω');
+                .chain('α'..='ω')
+                .chain('а'..='я');
             let next = next
                 .filter(|c| c.is_alphabetic())
                 .nth(letters.len())

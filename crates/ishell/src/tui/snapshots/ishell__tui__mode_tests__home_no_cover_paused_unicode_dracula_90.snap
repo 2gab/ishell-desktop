@@ -1,0 +1,101 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.snapshot(width, height)"
+---
+| 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config   🔊 72% |
+|                                                                                          |
+| ┌─ ● now playing ─────────────────────────┐ ┌─ library ───────────────────────────────┐  |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  Maré de Vidro         │ │ folders  1                              │  |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  artist   Vela Norte   │ │ artists  87                             │  |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  album    Costa Clara  │ │ albums   112                            │  |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  time     1:00 / 2:42  │ │ tracks   1204                           │  |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  codec    flac 912k    │ │ time     78h 2min                       │  |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  queue    2 / 3        │ └─────────────────────────────────────────┘  |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                        │                                              |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                        │                                              |
+| └─────────────────────────────────────────┘                                              |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+| ana ▶ HOME ▶ ⎇ maré* ▶                                               ◀ ● ishelld · local |
+| : 1                                                                  : comando · ? ajuda |
+
+ababbbbacdceeeeeeccdceeeeeeeeccdceeeeeeeccdceeeeeeccdceeeeeeeccdceeeeeccdceeeeeecccefceeec
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ghhgigiiigiiiiiiighhhhhhhhhhhhhhhhhhhhhhhhhhghhgiiiiiiighhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgg
+ghjkkllllkmlllmllnmjjoooojoojooooojjjjjjjjjhghjpppppppjjqjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjhgg
+ghjrrmslltruuruvvmkjjppppppjjjqqqqjqqqqqjjjhghjpppppppjjqqjjjjjjjjjjjjjjjjjjjjjjjjjjjjjhgg
+ghjnnnmmmlmllnkmmnljjpppppjjjjqqqqqjqqqqqjjhghjppppppjjjqqqjjjjjjjjjjjjjjjjjjjjjjjjjjjjhgg
+ghjuuwxyyzAttztBBkljjppppjjjjjqqqqjqjqqqqjjhghjppppppjjjqqqqjjjjjjjjjjjjjjjjjjjjjjjjjjjhgg
+ghjnnkmllklllmlnnmljjpppppjjjjqqqqjqqqqjjjjhghjppppjjjjjqqqjqqqqjjjjjjjjjjjjjjjjjjjjjjjhgg
+ghjrrlBCCmnnntnzzlzjjpppppjjjjqjqjqjjjjjjjjhghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgg
+ghjllklkknmkklnnnnljjjjjjjjjjjjjjjjjjjjjjjjhgggggggggggggggggggggggggggggggggggggggggggggg
+ghjxxkkllADyyrEEElljjFFGGHHIIaaJJKKLLjjjjjjhgggggggggggggggggggggggggggggggggggggggggggggg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+GMMMGuabbbbaNOPOQQQQROScccccccccccccccccccccccccccccccccccccccccccccccSOTOUUUUUUUOUOUUUUUO
+cececccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccceceeeeeeecececeeeeec
+
+a — on #bd93f9
+b #282a36 on #bd93f9 bold
+c — on #22232d
+d #bd93f9 on #22232d
+e #a4aac6 on #22232d
+f — on Reset
+g — on #282a36
+h #44475a on #282a36
+i #6272a4 on #282a36
+j — on #22242e
+k #8be9fd on #8be9fd
+l #6272a4 on #6272a4
+m #bd93f9 on #bd93f9
+n #44475a on #44475a
+o #bd93f9 on #22242e bold
+p #a4aac6 on #22242e
+q #f8f8f2 on #22242e
+r #bd93f9 on #8be9fd
+s #44475a on #6272a4
+t #6272a4 on #8be9fd
+u #44475a on #bd93f9
+v #ffb86c on #bd93f9
+w #ffb86c on #44475a
+x #bd93f9 on #6272a4
+y #6272a4 on #bd93f9
+z #8be9fd on #6272a4
+A #8be9fd on #44475a
+B #8be9fd on #bd93f9
+C #bd93f9 on #44475a
+D #44475a on #8be9fd
+E #6272a4 on #44475a
+F — on #21222c
+G — on #44475a
+H — on #a4aac6
+I — on #f8f8f2
+J — on #8be9fd
+K — on #6272a4
+L — on #f1fa8c
+M #f8f8f2 on #44475a
+N #bd93f9 on #343746
+O — on #343746
+P #6272a4 on #343746
+Q #50fa7b on #343746 italic
+R #ffb86c on #343746
+S #343746 on #22232d
+T #50fa7b on #343746
+U #f8f8f2 on #343746
