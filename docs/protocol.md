@@ -264,7 +264,7 @@ its `rev`.
 | `jobs` | what is running: number, kind, state, percent, whether `:kill` stops it; and `done`, the last one of each kind that ended |
 | `history` | how many plays count, and the last thing that played |
 | `lyrics` | the lines of the current track and the offset |
-| `config` | every key, with its value as `:set` writes it |
+| `config` | every key, with its value as `:set` writes it, and in `warning` what is wrong with the file |
 | `echo` | the last text for the echo line, from any client |
 | `viz` | the bars of the visualizer, 0 to 1000 |
 | `levels` | RMS and peak of each channel, 0 to 1000 |

@@ -254,7 +254,8 @@ impl Shell {
     }
 
     /// The panes of the home, how wide each column is, and how many bars there are in `cava`:
-    /// the wallpaper has as many as it, as on Android.
+    /// the wallpaper has as many as it, as on Android. Without the visualizer there is no such
+    /// pane, and the library is beside the current track.
     fn home(
         &self,
         now: Option<Now>,
@@ -267,7 +268,16 @@ impl Shell {
         const MOST_ROWS: usize = 8;
         let library = self.counts.as_ref().map(home::library);
         let below = library.as_ref().map_or(0, Pane::height);
-        let widths = if side_by_side {
+        let style = self.looks.viz;
+        let widths = if style == Style::Off
+            && side_by_side
+            && let Some(library) = &library
+        {
+            let widths = home::columns(library, gap, area, look);
+            widths[usize::from(now.is_none())..].to_vec()
+        } else if style == Style::Off {
+            vec![area.width]
+        } else if side_by_side {
             let half = area.width.saturating_sub(gap) / 2;
             vec![area.width.saturating_sub(gap + half), half]
         } else {
@@ -276,9 +286,18 @@ impl Shell {
         let Some(now) = now else {
             return (library.into_iter().collect(), widths, None);
         };
-        // The cover leaves room for the library.
+        // The cover leaves room for the library, if it is below.
+        let is_beside = style == Style::Off && side_by_side;
+        let below = if is_beside { 0 } else { below };
         let room = area.height.saturating_sub(below).max(area.height.min(6));
         let now = home::now_playing(&now, widths[0], room, look);
+        if style == Style::Off {
+            return (
+                [Some(now), library].into_iter().flatten().collect(),
+                widths,
+                None,
+            );
+        }
         let width = widths[widths.len() - 1];
         // As tall as the pane beside it or, one under the other, with what is left.
         let rows = if side_by_side {
@@ -288,10 +307,9 @@ impl Shell {
             left.min(MOST_ROWS)
         };
         let fits = side_by_side || rows >= FEWEST_ROWS;
-        let style = self.looks.viz;
         let cava = fits.then(|| home::cava(&self.bars, style, width, rows, look));
         let is_seen = cava.is_some() && width >= NARROWEST && now.height() <= area.height;
-        let bars = is_seen && style != Style::Off;
+        let bars = is_seen;
         let panes = [Some(now), cava, library].into_iter().flatten();
         let bars = bars.then(|| viz::count(width - 4));
         (panes.collect(), widths, bars)

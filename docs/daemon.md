@@ -109,6 +109,10 @@ viz_fps = 30            # frames of the visualizer a second, at most: 5 to 60
   On Android the default of `wallpaper` is `mountains`; here it is `none`. `system` and
   `image`, which only Android has, stay in the file and are the same as `none`.
 - **Edited by hand**: it is read again when an interface opens.
+- **What is not read is told**: a key that doesn't exist, or that is in the wrong section, as in
+  `config.toml: glyphs em [look] é ignorado; use [desktop]`. The rest of the file counts, and
+  nothing is moved. The daemon says it when it reads the file, and the interface each time it
+  opens. The keys that only Android uses are right, and nothing is said of them.
 - **A file that is not valid** is never written over. The daemon says which line is wrong,
   and uses the last values it read, or the defaults.
 

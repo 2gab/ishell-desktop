@@ -66,7 +66,8 @@ pub fn fps(frames: i64) -> Option<u8> {
         .then_some(frames)
 }
 
-/// The values, and what to tell about the ones that are not valid and got their default.
+/// The values, and what to tell about the ones that are not valid and got their default, and
+/// about what is not read at all.
 pub fn read(text: &str) -> Result<(Values, Vec<String>), String> {
     let document = parse(text)?;
     let mut warnings = Vec::new();
@@ -116,7 +117,74 @@ pub fn read(text: &str) -> Result<(Values, Vec<String>), String> {
             None => warnings.push(format!("desktop.viz_fps inválido, usando {VIZ_FPS}")),
         }
     }
+    warnings.extend(ignored(&document));
     Ok((values, warnings))
+}
+
+/// Every key of the format, by its section: the ones of ishell-android are right even if this
+/// version doesn't read them yet.
+const KNOWN: [(&str, &[&str]); 6] = [
+    (
+        "look",
+        &[
+            "theme",
+            "viz",
+            "density",
+            "cover",
+            "wallpaper",
+            "player_wallpaper",
+            "player_cava",
+            "wallpaper_dim",
+            "lyrics_style",
+            "font",
+            "panes",
+            "fullscreen",
+        ],
+    ),
+    ("playlist", &["autosave", "autosave_interval"]),
+    ("history", &["history"]),
+    ("lock", &["lock_on_screen_off"]),
+    ("profile", &["nick"]),
+    ("desktop", &["glyphs", "viz_fps"]),
+];
+
+/// What the file has and nobody reads: a key of another section, or one that doesn't exist.
+fn ignored(document: &Table) -> Vec<String> {
+    let section_of = |key: &str| {
+        let mut sections = KNOWN.iter();
+        sections.find_map(|(section, keys)| keys.contains(&key).then_some(*section))
+    };
+    let mut ignored = Vec::new();
+    for (name, value) in document {
+        let known = KNOWN.iter().find(|(section, _)| section == name);
+        // A key may have anything in quotes, and this goes in one line.
+        let shown = name.escape_debug();
+        match (known, value.as_table()) {
+            (Some((_, keys)), Some(table)) => {
+                for key in table.keys().filter(|key| !keys.contains(&key.as_str())) {
+                    let place = format!("{} em [{name}] é ignorado", key.escape_debug());
+                    ignored.push(match section_of(key) {
+                        Some(section) => format!("{place}; use [{section}]"),
+                        // Its name in the first versions of ishell-android.
+                        None if name == "playlist" && key == "intervalo" => {
+                            format!("{place}; use autosave_interval")
+                        }
+                        None => format!("{place}; chave desconhecida"),
+                    });
+                }
+            }
+            (Some(_), None) => ignored.push(format!("{shown} é ignorado; use [{name}]")),
+            (None, Some(_)) => {
+                ignored.push(format!("[{shown}] é ignorada; seção desconhecida"));
+            }
+            (None, None) if name == "schema_version" => {}
+            (None, None) => ignored.push(match section_of(name) {
+                Some(section) => format!("{shown} fora de seção é ignorado; use [{section}]"),
+                None => format!("{shown} fora de seção é ignorado; chave desconhecida"),
+            }),
+        }
+    }
+    ignored
 }
 
 /// The same text with another value in a key of this version.
@@ -210,6 +278,68 @@ mod tests {
         let (values, warnings) = read(text).unwrap();
         assert_eq!((&*values.theme, &*values.glyphs), ("nord", "ascii"));
         assert_eq!(warnings, [""; 0]);
+    }
+
+    #[test]
+    fn what_nobody_reads_is_told() {
+        let warnings = |text: &str| read(text).unwrap().1;
+        for (text, expected) in [
+            (
+                "[look]\nglyphs = \"nerd\"\n",
+                "glyphs em [look] é ignorado; use [desktop]",
+            ),
+            (
+                "[desktop]\ntheme = \"nord\"\n",
+                "theme em [desktop] é ignorado; use [look]",
+            ),
+            (
+                "[look]\ntema = \"nord\"\n",
+                "tema em [look] é ignorado; chave desconhecida",
+            ),
+            (
+                "glyphs = \"nerd\"\n",
+                "glyphs fora de seção é ignorado; use [desktop]",
+            ),
+            (
+                "nada = 1\n",
+                "nada fora de seção é ignorado; chave desconhecida",
+            ),
+            (
+                "[visual]\ntheme = \"nord\"\n",
+                "[visual] é ignorada; seção desconhecida",
+            ),
+            ("look = 1\n", "look é ignorado; use [look]"),
+            (
+                "[playlist]\nintervalo = 60\n",
+                "intervalo em [playlist] é ignorado; use autosave_interval",
+            ),
+            (
+                "[look]\n\"a\\u001b\" = 1\n",
+                "a\\u{1b} em [look] é ignorado; chave desconhecida",
+            ),
+        ] {
+            assert_eq!(warnings(text), [expected], "{text}");
+            assert_eq!(read(text).unwrap().0, Values::default(), "{text}");
+        }
+        // The rest of the file counts.
+        let text = "[look]\nglyphs = \"nerd\"\ntheme = \"nord\"\n";
+        assert_eq!(theme(text), "nord");
+    }
+
+    /// The same file is of both, and the desktop doesn't complain of what is only for Android.
+    #[test]
+    fn the_keys_of_android_are_known() {
+        let text = concat!(
+            "schema_version = 1\n",
+            "[look]\ntheme = \"nord\"\nviz = \"bars\"\ndensity = \"compact\"\n",
+            "cover = \"pixel\"\nwallpaper = \"image\"\nplayer_wallpaper = \"system\"\n",
+            "player_cava = true\nwallpaper_dim = 40\nlyrics_style = \"x\"\nfont = 14\n",
+            "panes = 80\nfullscreen = true\n",
+            "[playlist]\nautosave = true\nautosave_interval = 60\n",
+            "[history]\nhistory = true\n[lock]\nlock_on_screen_off = true\n",
+            "[profile]\nnick = \"ana\"\n[desktop]\nglyphs = \"nerd\"\nviz_fps = 30\n",
+        );
+        assert_eq!(read(text).unwrap().1, [""; 0]);
     }
 
     #[test]

@@ -457,7 +457,10 @@ mod tests {
             let values = [("viz", viz), ("viz_fps", fps)];
             let values = values.map(|(key, value)| (key.to_owned(), value.to_owned()));
             let values = values.into();
-            self.signals.hear(&News::Config(ConfigState { values }));
+            self.signals.hear(&News::Config(ConfigState {
+                values,
+                warning: None,
+            }));
         }
 
         /// Lets this many tenths of a second go by, one millisecond at a time.

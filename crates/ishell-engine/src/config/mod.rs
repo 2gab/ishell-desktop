@@ -93,7 +93,7 @@ impl Config {
         {
             let mut known = config.known();
             config.refresh(&mut known);
-            config.tell(&known.values);
+            config.tell(&known);
         }
         config
     }
@@ -101,10 +101,10 @@ impl Config {
     /// Reads the file again: it may have been edited by hand.
     pub fn reload(&self) {
         let mut known = self.known();
-        let before = known.values.clone();
+        let before = (known.values.clone(), known.warning.clone());
         self.refresh(&mut known);
-        if known.values != before {
-            self.tell(&known.values);
+        if (&known.values, &known.warning) != (&before.0, &before.1) {
+            self.tell(&known);
         }
     }
 
@@ -168,10 +168,10 @@ impl Config {
         if changed != text {
             replace(&self.path, &changed).map_err(|error| Error::File(error.to_string()))?;
         }
-        let before = known.values.clone();
+        let before = (known.values.clone(), known.warning.clone());
         self.refresh(&mut known);
-        if known.values != before {
-            self.tell(&known.values);
+        if (&known.values, &known.warning) != (&before.0, &before.1) {
+            self.tell(&known);
         }
         Ok(())
     }
@@ -194,22 +194,21 @@ impl Config {
         let warning = match self.text().and_then(|text| file::read(&text)) {
             Ok((values, warnings)) => {
                 known.values = values;
-                (!warnings.is_empty()).then(|| warnings.join(" · "))
+                (!warnings.is_empty()).then(|| format!("config.toml: {}", warnings.join(" · ")))
             }
-            Err(reason) => Some(format!("não deu para ler ({reason})")),
+            Err(reason) => Some(format!("config.toml: não deu para ler ({reason})")),
         };
         if known.warning != warning {
             known.warning = warning;
-            if let Some(warning) = &known.warning {
-                (self.listener)(News::Echo(Echo {
-                    text: format!("config.toml: {warning}"),
-                    level: Level::Warn,
-                }));
+            if let Some(text) = known.warning.clone() {
+                let level = Level::Warn;
+                (self.listener)(News::Echo(Echo { text, level }));
             }
         }
     }
 
-    fn tell(&self, values: &Values) {
+    fn tell(&self, known: &Known) {
+        let values = &known.values;
         let values = [
             ("theme", values.theme.clone()),
             ("glyphs", values.glyphs.clone()),
@@ -224,6 +223,7 @@ impl Config {
         ];
         (self.listener)(News::Config(ConfigState {
             values: values.map(|(key, value)| (key.to_owned(), value)).into(),
+            warning: known.warning.clone(),
         }));
     }
 }
@@ -435,10 +435,28 @@ mod tests {
         fs::write(bench.path(), "[look\n").unwrap();
         config.reload();
         config.reload();
-        assert_eq!(bench.told(), ["config.toml: não deu para ler (linha 1)"]);
+        let broken = "config.toml: não deu para ler (linha 1)";
+        assert_eq!(bench.told(), [broken, "nord"]);
         assert_eq!(config.get("theme").unwrap(), "nord");
         assert!(config.set("theme", "matrix").is_err());
         assert_eq!(bench.text(), "[look\n");
+    }
+
+    #[test]
+    fn a_key_in_the_wrong_section_is_told_until_it_is_fixed() {
+        let bench = Bench::new("[look]\nglyphs = \"nerd\"\n");
+        let config = bench.open();
+        let warning = "config.toml: glyphs em [look] é ignorado; use [desktop]";
+        assert_eq!(bench.told(), [warning, "ishell"]);
+        assert_eq!(config.known().warning.as_deref(), Some(warning));
+        // It stays where it is, and the others still change.
+        config.set("theme", "nord").unwrap();
+        assert_eq!(bench.told(), ["nord"]);
+        assert!(bench.text().contains("glyphs = \"nerd\""));
+        fs::write(bench.path(), "[desktop]\nglyphs = \"nerd\"\n").unwrap();
+        config.reload();
+        assert_eq!(config.known().warning, None);
+        assert_eq!(config.get("glyphs").unwrap(), "nerd");
     }
 
     #[test]

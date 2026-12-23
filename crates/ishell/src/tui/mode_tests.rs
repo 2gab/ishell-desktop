@@ -561,6 +561,40 @@ fn the_monitor_is_only_followed_while_it_is_open() {
 }
 
 #[test]
+fn what_is_wrong_with_the_config_is_said_on_opening() {
+    let warning = "config.toml: glyphs em [look] é ignorado; use [desktop]";
+    let opened = |keymap: Option<&str>| {
+        let mut bench = Bench::new();
+        if let Some(problem) = keymap {
+            bench.app.warn(problem);
+        }
+        bench.connect();
+        for request in bench.requests() {
+            if request["method"] == "state/get" {
+                let config = json!({
+                    "rev": 1, "values": {"theme": "nord"}, "warning": warning,
+                });
+                // The daemon has said other things since it read the file.
+                let echo = json!({"rev": 9, "text": ": next", "level": "info"});
+                bench.answer(&request, &json!({"config": config, "echo": echo}));
+            }
+        }
+        bench
+    };
+    let mut bench = opened(None);
+    assert_eq!(bench.echo(), warning);
+    assert!(bench.rows(90, 24).concat().contains(warning));
+    // The rest of the file counts.
+    assert_eq!(bench.app.theme().name, "nord");
+    // It is not in the way of what comes next.
+    bench.keys("2");
+    assert_eq!(bench.echo(), ": 2");
+    let problem = "keymap.toml: visual desconhecido";
+    let both = format!("{problem} · {warning}");
+    assert_eq!(opened(Some(problem)).echo(), both);
+}
+
+#[test]
 fn the_visualizer_is_chosen_from_a_list() {
     for (line, key, value) in [
         ("viz", "viz", "blocks"),

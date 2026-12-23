@@ -641,6 +641,9 @@ impl App {
         }
         if let Some(new) = config {
             self.set_config(&new.state.values);
+            if let Some(warning) = new.state.warning {
+                self.warn_of_config(&warning);
+            }
         }
         // Whatever is there is newer: it was said by this interface.
         if let Some(new) = echo
@@ -651,6 +654,19 @@ impl App {
         // The first ones were already asked for.
         if library.is_some() && self.shell.counts.is_some() {
             self.library_changed();
+        }
+    }
+
+    /// On opening, before the last thing that the daemon said. The keymap may have something
+    /// wrong too, and one doesn't hide the other.
+    fn warn_of_config(&mut self, warning: &str) {
+        let said = self.shell.echo.as_ref().map(|echo| echo.text.clone());
+        match said {
+            None => self.warn(warning),
+            Some(said) if said.starts_with("keymap.toml") && !said.contains(warning) => {
+                self.warn(format!("{said} · {warning}"));
+            }
+            Some(_) => {}
         }
     }
 

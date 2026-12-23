@@ -206,7 +206,10 @@ fn every_event() -> Vec<Event> {
         }),
         Event::Config(Rev {
             rev: 7,
-            state: ConfigState { values },
+            state: ConfigState {
+                values,
+                warning: Some("config.toml: a em [look] é ignorado".into()),
+            },
         }),
         Event::Echo(Rev {
             rev: 8,

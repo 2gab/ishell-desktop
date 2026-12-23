@@ -59,6 +59,9 @@ repeat. The dot of `now playing` is green while it plays.
 - On a short screen the parts go away whole, first the ones that say the least.
 - `3 / 14` is the place of the track among the ones of the queue that can play.
 
+With `viz=off` there is no `cava` in the home, and `library` is beside `now playing`, as wide
+as what it says.
+
 ## Monitor
 
 `7` or `:monitor`. The daemon only measures the levels and itself while it is open.

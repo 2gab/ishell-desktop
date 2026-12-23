@@ -338,6 +338,10 @@ pub struct LyricsLine {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ConfigState {
     pub values: BTreeMap<String, String>,
+    /// What is wrong with the file, or ignored in it, while it is there. It is ready to show:
+    /// the echo of when it was read may be long gone.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub warning: Option<String>,
 }
 
 /// What goes on the echo line: the result of a command, or news of something that
