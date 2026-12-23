@@ -40,7 +40,13 @@ impl Depth {
 pub fn look(glyphs: Glyphs) -> Look {
     Look {
         glyphs,
-        measure: |text| Span::raw(text).width(),
+        measure: |text| {
+            if is_plain(text) {
+                text.chars().count()
+            } else {
+                Span::raw(text).width()
+            }
+        },
     }
 }
 
@@ -99,6 +105,13 @@ enum Layer {
     Text,
 }
 
+/// One column for each character, and none joins with the next. It is what bars, covers and
+/// borders are made of, and a frame has thousands of them: this spares the Unicode tables.
+fn is_plain(text: &str) -> bool {
+    let is_plain = |c| matches!(c, ' '..='~' | '─'..='▟' | '⠀'..='⣿');
+    text.chars().all(is_plain)
+}
+
 fn place(buffer: &mut Buffer, lines: &[Placed], theme: &Theme, layer: Layer) {
     let area = buffer.area;
     for placed in lines {
@@ -116,7 +129,10 @@ fn place(buffer: &mut Buffer, lines: &[Placed], theme: &Theme, layer: Layer) {
         }
         let mut at = x;
         for span in &placed.line {
-            if layer != Layer::Solid && span.bg.is_none() && span.text.trim().is_empty() {
+            if layer != Layer::Solid
+                && span.bg.is_none()
+                && span.text.bytes().all(|byte| byte == b' ')
+            {
                 at += u16::try_from(span.text.len())
                     .unwrap_or(u16::MAX)
                     .min(area.width - at);
@@ -138,6 +154,22 @@ fn place(buffer: &mut Buffer, lines: &[Placed], theme: &Theme, layer: Layer) {
             if span.italic {
                 style = style.add_modifier(Modifier::ITALIC);
             }
+            if is_plain(&span.text) {
+                for symbol in span.text.chars() {
+                    if at >= area.width {
+                        break;
+                    }
+                    // Between the bars of a wallpaper there is what is under it.
+                    if layer != Layer::Behind || symbol != ' ' || bg.is_some() {
+                        buffer[(at, y)].set_char(symbol).set_style(style);
+                    }
+                    at += 1;
+                }
+                if at >= area.width {
+                    break;
+                }
+                continue;
+            }
             let room = usize::from(area.width - at);
             (at, _) = buffer.set_stringn(at, y, &span.text, room, style);
             if at >= area.width {
@@ -154,6 +186,18 @@ fn rgb(Rgb(r, g, b): Rgb) -> Color {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn what_is_plain_has_one_column_for_each_character() {
+        let plain = (' '..='~').chain('─'..='▟').chain('⠀'..='⣿');
+        for symbol in plain {
+            let text = symbol.to_string();
+            assert!(is_plain(&text) && Span::raw(&text).width() == 1, "{text}");
+        }
+        for text in ["é", "a\u{301}", "漢", "🔊", "\u{a0}"] {
+            assert!(!is_plain(text), "{text}");
+        }
+    }
 
     #[test]
     fn true_color_only_where_it_is_known() {

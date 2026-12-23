@@ -8,7 +8,7 @@
 
 use ishell_proto::library::Cover;
 
-use crate::text::{Line, Look, Span, span};
+use crate::text::{Line, Look, span};
 use crate::theme::{Rgb, Token};
 
 /// The side of the covers that the daemon sends. One is drawn with a multiple of it, so that
@@ -68,24 +68,20 @@ impl Picture {
             let mut line: Line = Vec::new();
             for x in 0..columns {
                 let (upper, lower) = (color(x, row * 2), color(x, row * 2 + 1));
-                let cell = match look.glyphs.upper_half() {
-                    Some(half) => span(half, upper).on(lower),
-                    // Only the background: a pixel for each cell.
-                    None => span(" ", upper).on(upper),
+                // In ASCII there is only the background: a pixel for each cell.
+                let (text, fg, bg) = match look.glyphs.upper_half() {
+                    Some(half) => (half, upper, lower),
+                    None => (" ", upper, upper),
                 };
                 match line.last_mut() {
-                    Some(last) if same_colors(last, &cell) => last.text += &cell.text,
-                    _ => line.push(cell),
+                    Some(last) if (last.fg, last.bg) == (fg, Some(bg)) => last.text += text,
+                    _ => line.push(span(text, fg).on(bg)),
                 }
             }
             line
         };
         (0..columns / 2).map(row).collect()
     }
-}
-
-fn same_colors(one: &Span, other: &Span) -> bool {
-    (one.fg, one.bg) == (other.fg, other.bg)
 }
 
 /// `String.hashCode()` of Java, which is the seed on Android.

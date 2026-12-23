@@ -206,22 +206,28 @@ fn wave(bars: &[u16], place: Place, width: usize, height: usize, look: &Look) ->
     (0..height).map(|row| dots.line(row, |_| color)).collect()
 }
 
-/// Cells with the same colors are one span.
+/// Cells with the same colors are one span. A blank one with no background has no color, and
+/// goes with the ones beside it: a row of bars is one span, and not one for each.
 pub(crate) fn merge<'a>(cells: impl IntoIterator<Item = (&'a str, Token, Option<Token>)>) -> Line {
     let mut line = Line::new();
+    // The last span only has blanks: it takes the color of what comes.
+    let mut is_blank = false;
     for (text, fg, bg) in cells {
-        // What is blank is a span of its own: it shows what is under it.
-        let is_blank = text == " " && bg.is_none();
+        let blank = text == " " && bg.is_none();
         if let Some(last) = line.last_mut()
             && last.bg == bg
-            && (last.fg == fg || is_blank)
-            && last.text.starts_with(' ') == (text == " ")
+            && (blank || is_blank || last.fg == fg)
         {
+            if is_blank && !blank {
+                last.fg = fg;
+            }
+            is_blank &= blank;
             last.text.push_str(text);
         } else {
             let mut cell = span(text, fg);
             cell.bg = bg;
             line.push(cell);
+            is_blank = blank;
         }
     }
     line
