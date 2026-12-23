@@ -12,6 +12,7 @@ publish.workspace = true
 
 [dependencies]
 cpal.workspace = true
+image.workspace = true
 ishell-audiohash.workspace = true
 ishell-core.workspace = true
 ishell-proto.workspace = true

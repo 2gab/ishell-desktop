@@ -43,6 +43,7 @@ A request has an `id` and gets one response with the same `id`. A notification h
 | `library/albums` | `artist`, `folder`, page | list of `title`, `year`, `tracks`, `duration_ms` |
 | `library/tracks` | `artist`, `album`, `folder`, page | list of tracks |
 | `library/track` | `recording_id` | the track |
+| `library/cover` | `recording_id` | `cover`: `side` and `pixels` |
 | `library/ids` | `folder`, `artist`, `album` | `recording_ids` of everything there |
 | `library/search` | `query`, page | list of tracks |
 | `library/recent` | page | list of tracks, the last added first |
@@ -146,6 +147,8 @@ Subscribing again to a topic replaces its options.
 {"jsonrpc":"2.0","id":28,"result":{"recording_ids":["01JC","01JD","01JA"]}}
 {"jsonrpc":"2.0","id":29,"method":"library/track","params":{"recording_id":"01JB"}}
 {"jsonrpc":"2.0","id":29,"result":{"recording_id":"01JB","title":"Farol (ao vivo)","artist":"Lia Prado","added_at_ms":1798000000000}}
+{"jsonrpc":"2.0","id":32,"method":"library/cover","params":{"recording_id":"01JA"}}
+{"jsonrpc":"2.0","id":32,"result":{"cover":{"side":2,"pixels":"0f3a5f2dd4bf1e8a9af5a35c"}}}
 {"jsonrpc":"2.0","id":18,"method":"library/search","params":{"query":"mare farol"}}
 {"jsonrpc":"2.0","id":18,"result":{"total":0,"items":[]}}
 ```
@@ -163,6 +166,10 @@ Subscribing again to a topic replaces its options.
   the ones of a folder, an artist or an album in one answer, by artist, album and number. An
   `album` with no `title`, as in `"album":{}`, is the tracks that have no album.
 - `bitrate` is in kbit/s, and `sample_rate` in Hz.
+- `library/cover` has the picture in the tags of the track or, without one, `cover` or
+  `folder` (`.jpg`, `.jpeg` or `.png`) in its folder. It comes as small as it is shown: a
+  square of `side` pixels, 16 for now, row by row, with six hexadecimal digits for each.
+  Without a picture that can be read there is no `cover`, and each interface draws its own.
 - `library/search` wants every word in the title, the artist or the album. Case and
   accents don't matter.
 - A field that a track doesn't have is missing.

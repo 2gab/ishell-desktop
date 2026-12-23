@@ -7,6 +7,7 @@
 //! time, in a thread of its own, as a job that everyone can follow and stop. When there is
 //! no scan, another thread reads the files whose audio hash is missing.
 
+mod cover;
 mod details;
 mod error;
 pub mod rules;
@@ -34,11 +35,12 @@ use ishell_core::playlist::SqlitePlaylistStore;
 use ishell_proto::event::{Echo, Job, JobState, Level, LibraryState};
 use ishell_proto::library::{
     Album, Artist, Candidate, Candidates, Counts, Folder, Ids, IdsParams, Listing, MissingTrack,
-    Page, Reason, Track, TracksParams, fold,
+    Page, Reason, Track, TrackCover, TracksParams, fold,
 };
 
 use crate::jobs::{JobList, Owner};
 use crate::{Listener, News};
+use cover::Covers;
 pub use error::Error;
 use rules::Overlap;
 use scan::{Reader, Shelved, Summary};
@@ -80,6 +82,7 @@ struct Shared {
     /// Every track, in memory, for what the core doesn't answer. Made when someone needs
     /// it, and dropped when the index changes.
     tracks: Mutex<Option<Arc<Vec<Shelved>>>>,
+    covers: Covers,
 }
 
 #[derive(Default)]
@@ -165,6 +168,7 @@ impl Library {
             jobs_changed: Condvar::new(),
             watch: Mutex::new(watch),
             tracks: Mutex::default(),
+            covers: Covers::default(),
         });
         shared.tell_library()?;
         // Weak: this one ends when nobody else has the library.
@@ -486,6 +490,12 @@ impl Library {
 }
 
 impl Library {
+    pub fn cover(&self, recording_id: &str) -> Result<TrackCover, Error> {
+        let (_, path) = self.file(recording_id)?;
+        let cover = self.shared.covers.of(&path);
+        Ok(TrackCover { cover })
+    }
+
     /// The tracks that the queue, the playlists and the history have, and that are gone.
     pub fn missing(&self, page: Page) -> Result<Listing<MissingTrack>, Error> {
         let missing = self.shared.index.missing_tracks()?;

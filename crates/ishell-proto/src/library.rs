@@ -119,6 +119,48 @@ pub struct TrackParams {
     pub recording_id: String,
 }
 
+/// The result of `library/cover`. A track without a picture has none.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TrackCover {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cover: Option<Cover>,
+}
+
+/// A square picture, as small as it is shown.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Cover {
+    /// How many pixels each side has.
+    pub side: u32,
+    /// The pixels, row by row, each in six hexadecimal digits: red, green and blue.
+    pub pixels: String,
+}
+
+impl Cover {
+    /// `colors` has `side` times `side` of them, row by row.
+    pub fn new(side: u32, colors: impl Iterator<Item = [u8; 3]>) -> Self {
+        let hex = |[red, green, blue]: [u8; 3]| format!("{red:02x}{green:02x}{blue:02x}");
+        Self {
+            side,
+            pixels: colors.map(hex).collect(),
+        }
+    }
+
+    /// The colors, if there are as many as `side` says.
+    pub fn colors(&self) -> Option<Vec<[u8; 3]>> {
+        let pixels = self.pixels.as_bytes().chunks(6).map(|digits| {
+            let digits = std::str::from_utf8(digits).ok()?;
+            // It would also take a sign.
+            let is_hex = digits.len() == 6 && digits.bytes().all(|c| c.is_ascii_hexdigit());
+            let color = u32::from_str_radix(digits, 16).ok().filter(|_| is_hex)?;
+            let [_, red, green, blue] = color.to_be_bytes();
+            Some([red, green, blue])
+        });
+        let colors: Vec<_> = pixels.collect::<Option<_>>()?;
+        let count = self.side.checked_mul(self.side)?;
+        (count > 0 && colors.len() == count as usize).then_some(colors)
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SearchParams {
     /// Every word has to be in the title, the artist or the album. Case and accents
@@ -295,6 +337,26 @@ mod tests {
         assert_eq!(page(0, None).items.len(), 100);
         assert_eq!(page(0, Some(u32::MAX)).items.len(), 500);
         assert!(page(u32::MAX, None).items.is_empty());
+    }
+
+    #[test]
+    fn a_cover_has_as_many_colors_as_it_says() {
+        let colors = [[255, 0, 16], [0, 0, 0], [1, 2, 3], [171, 205, 239]];
+        let cover = Cover::new(2, colors.into_iter());
+        assert_eq!(cover.pixels, "ff0010000000010203abcdef");
+        assert_eq!(cover.colors().unwrap(), colors);
+        for (side, pixels) in [
+            (0, ""),
+            (1, ""),
+            (2, "ff0010"),
+            (1, "ff001"),
+            (1, "+f0010"),
+            (1, "ação"),
+            (u32::MAX, "ff0010"),
+        ] {
+            let pixels = pixels.to_owned();
+            assert_eq!(Cover { side, pixels }.colors(), None);
+        }
     }
 
     #[test]
