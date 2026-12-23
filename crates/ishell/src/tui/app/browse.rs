@@ -253,6 +253,7 @@ impl App {
                 .result::<LibraryTracks>()
                 .map(|page| browse.tracks.take(id, page, &mut library.tracks)),
         };
+        library.settle();
         match next {
             Ok(Some(offset)) => self.ask_page(level, offset),
             Ok(None) => library.known |= level == library.level(),
@@ -277,8 +278,7 @@ impl App {
         if library.filter().trim() == query
             && let Ok(found) = response.result::<LibrarySearch>()
         {
-            library.found.set(found.items);
-            library.settle();
+            library.set_found(found.items);
         }
     }
 

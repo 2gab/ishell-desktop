@@ -1,0 +1,28 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.rows(width, height).join(\"\\n\")"
+---
+ 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config   🔊 72% 
+                                                                                          
+ ~/music/Vela Norte/Costa Clara                                                           
+ ┌─ tracks ──────── /vela ─┐ ┌─ search ───────────────────────────────────────────── 1 ─┐ 
+ │ ▶ Farol Aceso      2:42 │ │   Vela Norte - Quando o Vento Vira no Fim da Tarde  4:11 │ 
+ │   Maré de Vidro    3:35 │ └──────────────────────────────────────────────────────────┘ 
+ │   Quando o Vento…  3:08 │ ┌─ preview ────────────────────────────────────────────────┐ 
+ │   Sal              1:37 │ │ Farol Aceso                                              │ 
+ └─────────────────────────┘ │ 2:42 · flac · 2019                                       │ 
+                             │ plays 9 · last 2d                                        │ 
+                             └──────────────────────────────────────────────────────────┘ 
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+ 2gab ▶ LIBRARY ▶ ⎇ maré* ▶ ▶                                         ◀ ● ishelld · local 
+ /vela

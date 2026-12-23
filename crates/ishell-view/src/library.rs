@@ -5,6 +5,8 @@
 //!
 //! What is in it comes from the daemon. Here is where the user is, and how it is drawn.
 
+use std::collections::HashSet;
+
 use ishell_proto::history::TrackPlays;
 use ishell_proto::library::{Album, AlbumTitle, Artist, Folder, IdsParams, Track, fold};
 
@@ -99,8 +101,11 @@ pub struct Library {
     pub artists: Shelf<Artist>,
     pub albums: Shelf<Album>,
     pub tracks: Shelf<Track>,
-    /// What the whole library has with the words of the filter.
-    pub found: Shelf<Track>,
+    /// What the whole library has with the words of the filter, but not what the open list
+    /// already shows.
+    found: Shelf<Track>,
+    /// The same, with everything.
+    results: Vec<Track>,
     filter: String,
     /// The keys act on what was found, and not on the open list.
     in_found: bool,
@@ -170,6 +175,9 @@ impl Library {
     /// Filters the open list. What was found in the library comes later.
     pub fn set_filter(&mut self, filter: &str) {
         filter.clone_into(&mut self.filter);
+        // What the open list stops showing is not of the new filter: it doesn't go to the
+        // search while the answer comes.
+        self.results = self.found.items().to_vec();
         match self.level {
             Level::Folders => self.folders.filter(filter),
             Level::Artists => self.artists.filter(filter),
@@ -177,15 +185,39 @@ impl Library {
             Level::Tracks => self.tracks.filter(filter),
         }
         if filter.trim().is_empty() {
+            self.results.clear();
             self.found.clear();
-            self.in_found = false;
         }
+        self.leave_out();
         self.in_found &= self.is_empty();
     }
 
-    /// The list with keys, when the filter left nothing in the open one.
+    /// What the library has with the words of the filter.
+    pub fn set_found(&mut self, results: Vec<Track>) {
+        self.results = results;
+        self.settle();
+    }
+
+    /// After the open list or the search change: takes from one what is in the other. The
+    /// keys go to the search when the filter left nothing in the open list.
     pub fn settle(&mut self) {
-        self.in_found = self.in_found || (self.is_empty() && !self.found.is_empty());
+        self.leave_out();
+        self.in_found |= self.is_empty() && !self.found.is_empty();
+    }
+
+    fn leave_out(&mut self) {
+        // The other lists have no tracks.
+        let shown = if self.level == Level::Tracks {
+            self.tracks.len()
+        } else {
+            0
+        };
+        let shown = (0..shown).filter_map(|at| self.tracks.get(at));
+        let shown: HashSet<&str> = shown.map(|track| &*track.recording_id).collect();
+        let others = self.results.iter();
+        let others = others.filter(|track| !shown.contains(&*track.recording_id));
+        self.found.set(others.cloned().collect());
+        self.in_found &= !self.found.is_empty();
     }
 
     fn is_empty(&self) -> bool {
@@ -199,7 +231,7 @@ impl Library {
 
     /// The keys go to the other list, if there is one.
     pub fn next_pane(&mut self) {
-        self.in_found = !self.in_found && !self.filter.trim().is_empty();
+        self.in_found = !self.in_found && !self.found.is_empty();
     }
 
     pub fn step(&mut self, rows: isize) {
@@ -388,7 +420,7 @@ impl Library {
         let before = self
             .before()
             .map(|level| self.list(level, Highlight::Open, stage));
-        let found = (!self.filter.trim().is_empty()).then(|| {
+        let found = (!self.found.is_empty()).then(|| {
             let corner = self.found.items().len().to_string();
             let track = |at| {
                 self.found
@@ -456,7 +488,7 @@ impl Library {
             rows.max().unwrap_or_default() + if scrolls { 2 } else { 0 }
         };
         let mut wanted = vec![0; count];
-        let searching = !self.filter.trim().is_empty();
+        let searching = !self.found.is_empty();
         if count > 1 && self.level == Level::Tracks {
             wanted[usize::from(!searching)] = needs(&self.tracks, Some(&self.artist));
         }
@@ -801,8 +833,7 @@ mod tests {
         assert!(matches!(library.chosen(), Some(Chosen::Track(all, 1)) if all.len() == 3));
         library.set_filter("areia");
         assert_eq!(library.chosen(), None);
-        library.found.set(vec![track("Areia", "Costa Clara")]);
-        library.settle();
+        library.set_found(vec![track("Areia", "Costa Clara")]);
         assert_eq!(library.track().unwrap().title, "Areia");
         let area = Area { width: 120, ..AREA };
         let rows = draw(&library, 3, area).join("\n");
@@ -810,6 +841,49 @@ mod tests {
         library.back();
         assert_eq!(library.level(), Level::Tracks);
         assert_eq!(library.track().unwrap().title, "Farol");
+    }
+
+    #[test]
+    fn the_search_has_only_what_the_open_list_does_not() {
+        let mut library = open_at_tracks();
+        let area = Area { width: 120, ..AREA };
+        let rows = |library: &Library| draw(library, 3, area).join("\n");
+        library.set_filter("farol");
+        let farol = track("Farol", "Vela Norte");
+        library.set_found(vec![farol.clone(), track("Farol Baixo", "Lia Prado")]);
+        let both = rows(&library);
+        assert!(both.contains("Farol Baixo · Lia Prado"));
+        assert!(!both.contains("Farol · Vela Norte"));
+        library.next_pane();
+        assert_eq!(library.track().unwrap().title, "Farol Baixo");
+        // With nothing else, there is no column, the keys don't go there, and the list before
+        // is back in its place.
+        library.set_found(vec![farol.clone()]);
+        assert_eq!(library.track().unwrap().title, "Farol");
+        library.next_pane();
+        assert_eq!(library.track().unwrap().title, "Farol");
+        let alone = rows(&library);
+        assert!(!alone.contains("search") && alone.contains("albums"));
+        // Until the answer comes, what left the open list is not of the search.
+        library.set_filter("farolx");
+        assert!(!rows(&library).contains("search"));
+        // The list may come after the search, or change.
+        library.set_filter("farol");
+        let tracks = library.tracks.items().to_vec();
+        library.tracks.clear();
+        library.set_found(vec![farol]);
+        assert!(rows(&library).contains("Farol · Vela Norte"));
+        library.tracks.set(tracks);
+        library.tracks.filter("farol");
+        library.settle();
+        assert!(!rows(&library).contains("search"));
+        // The artists are not tracks: nothing is repeated.
+        library.back();
+        library.back();
+        library.back();
+        library.set_filter("vela");
+        library.set_found(vec![track("Farol", "Vela Norte")]);
+        assert!(rows(&library).contains("Farol · Vela Norte"));
     }
 
     #[test]
@@ -847,7 +921,7 @@ mod tests {
         let mut library = open_at_tracks();
         library.set_filter("v");
         let long = "Vela Norte - Quando o Vento Vira no Fim da Tarde (ao vivo)";
-        library.found.set(vec![track(long, "Vela Norte")]);
+        library.set_found(vec![track(long, "Vela Norte")]);
         let rows = |width, columns| {
             let area = Area { width, ..AREA };
             draw(&library, columns, area).join("\n")
@@ -857,13 +931,13 @@ mod tests {
         assert!(rows(100, 2).contains(&format!("{long}  2:29")));
         // There is no more room to take.
         assert!(rows(80, 2).contains("…  2:29"));
-        let short = track("Sal", "Vela Norte");
-        library.found.set(vec![short]);
+        let short = track("Neblina", "Vela Norte");
+        library.set_found(vec![short]);
         let area = Area { width: 160, ..AREA };
         assert!(
             draw(&library, 3, area)
                 .join("\n")
-                .contains("Sal · Vela Norte")
+                .contains("Neblina · Vela Norte")
         );
     }
 
@@ -893,9 +967,10 @@ mod tests {
         assert!(rows(&library, 80, 2).contains("…  2:29"));
         // The search is served first, and the tracks have what is left.
         library.set_filter("v");
-        library.found.set(vec![track(&title, "Vela Norte")]);
+        let other = title.replace("Vela Norte", "Lia Prado");
+        library.set_found(vec![track(&other, "Lia Prado")]);
         let both = rows(&library, 160, 3);
-        assert!(both.contains(&format!("{title}  2:29")) && both.contains("…  2:29"));
+        assert!(both.contains(&format!("{other}  2:29")) && both.contains("…  2:29"));
     }
 
     #[test]

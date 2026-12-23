@@ -93,6 +93,13 @@ impl Shell {
         let mut lines = Vec::new();
         let mut put = |y, line| lines.push(Placed { x: 0, y, line });
 
+        let picker = self.picker.as_ref();
+        let over = picker.map_or(Vec::new(), |picker| picker.draw(width, height, look));
+        // What the picker says is not said twice, and is still the last echo when it closes.
+        // Without room for the picker, this is the only place that says it.
+        let said =
+            |echo: &&Echo| !over.is_empty() && picker.is_some_and(|picker| picker.says(&echo.text));
+
         // On a screen this short, the echo is the last to go.
         if height >= 3 {
             put(0, tabs(mode, volume, width, look));
@@ -103,7 +110,10 @@ impl Shell {
         if height >= 1 {
             let hints = self.hints(look);
             let hints: Vec<_> = hints.iter().map(String::as_str).collect();
-            let (typing, last) = (self.typing.as_ref(), self.echo.as_ref());
+            let (typing, last) = (
+                self.typing.as_ref(),
+                self.echo.as_ref().filter(|echo| !said(echo)),
+            );
             let line = echo(typing, last, &hints, width, look);
             put(height - 1, line);
         }
@@ -156,11 +166,7 @@ impl Shell {
             _ => {}
         }
 
-        let picker = self.picker.as_ref();
-        Screen {
-            lines,
-            over: picker.map_or(Vec::new(), |picker| picker.draw(width, height, look)),
-        }
+        Screen { lines, over }
     }
 
     /// What the keys do now, the most useful last.
@@ -203,6 +209,36 @@ impl Shell {
 mod tests {
     use super::*;
     use crate::text::tests::LOOK;
+
+    #[test]
+    fn the_echo_does_not_repeat_the_picker() {
+        let reason = "E37: fila não salva";
+        let mut picker = Picker::new("co", Vec::new());
+        picker.notes = vec![[reason.to_owned(), String::new()]];
+        let mut shell = Shell {
+            echo: Some(Echo {
+                text: reason.to_owned(),
+                level: ishell_proto::event::Level::Error,
+            }),
+            picker: Some(picker),
+            ..Shell::default()
+        };
+        let last = |shell: &Shell, height: usize| {
+            let screen = shell.draw(90, height, &LOOK);
+            let mut lines = screen.lines.iter();
+            let line = lines.find(|placed| placed.y == height - 1).unwrap();
+            crate::text::tests::plain(&line.line)
+        };
+        assert!(!last(&shell, 24).contains(reason));
+        // There is no room for the picker.
+        assert!(last(&shell, 3).contains(reason));
+        // Another message is not in the picker.
+        shell.echo.as_mut().unwrap().text = ": next".to_owned();
+        assert!(last(&shell, 24).contains(": next"));
+        shell.echo.as_mut().unwrap().text = reason.to_owned();
+        shell.picker = None;
+        assert!(last(&shell, 24).contains(reason));
+    }
 
     /// Whatever the size, nothing is drawn outside the screen.
     #[test]

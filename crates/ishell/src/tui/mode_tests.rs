@@ -365,6 +365,9 @@ fn refused(library: bool, reason: &str) -> (Bench, Value) {
     bench.refuse(&request, reason);
     // Nothing else is sent until something is chosen.
     assert!(bench.serve().is_empty());
+    // The picker says why, and only it.
+    assert_eq!(bench.screen().matches("E37").count(), 1);
+    assert!(!bench.echo().contains("E37"));
     (bench, request["params"].clone())
 }
 
@@ -377,6 +380,7 @@ fn what_was_not_saved_can_be_saved_first() {
         let (mut bench, call) = refused(library, DIRTY);
         assert!(bench.screen().contains("= :w"));
         bench.press(KeyCode::Enter);
+        assert_eq!(bench.echo(), ": w");
         let write = bench.serve();
         assert_eq!(write.len(), 1);
         assert_eq!(write[0]["params"], json!({"line": "w"}));
@@ -401,6 +405,7 @@ fn what_was_not_saved_is_only_discarded_when_chosen() {
         bench.press(KeyCode::Down);
         assert!(bench.screen().contains(&format!("= {command}")));
         bench.press(KeyCode::Enter);
+        assert_eq!(bench.echo(), command.replacen(':', ": ", 1));
         call["args"]["force"] = true.into();
         call["confirm"] = true.into();
         assert_eq!(bench.command(), call);
@@ -439,6 +444,7 @@ fn a_loose_queue_is_saved_in_a_new_playlist_first() {
     let (mut bench, _) = refused(true, LOOSE);
     bench.press(KeyCode::Enter);
     bench.press(KeyCode::Esc);
+    assert_eq!(bench.echo(), LOOSE);
     bench.run("branch noite");
     let branch = bench.serve().remove(0);
     bench.answer(&branch, &echo);
@@ -556,6 +562,36 @@ fn the_search_has_the_room_it_needs() {
     bench.serve();
     for (width, height) in [(90, 24), (120, 36), (190, 50)] {
         let name = format!("search_{width}");
+        insta::assert_snapshot!(name, bench.rows(width, height).join("\n"));
+    }
+}
+
+#[test]
+fn the_search_does_not_repeat_the_open_list() {
+    let mut bench = Bench::at_tracks();
+    bench.keys("/vela");
+    bench.serve();
+    // `r2` is in both, and `r5` only in the search.
+    for (width, height) in [(90, 24), (120, 36), (190, 50)] {
+        let name = format!("search_in_tracks_{width}");
+        insta::assert_snapshot!(name, bench.rows(width, height).join("\n"));
+    }
+    // Here it finds only `r2`.
+    bench.press(KeyCode::Esc);
+    bench.keys("/m");
+    let asked = bench.requests();
+    let found = json!({"total": 1, "items": [track("r2", "Maré de Vidro", 215_000)]});
+    for request in &asked {
+        let method = request["method"].as_str().unwrap();
+        if method == "library/search" {
+            bench.answer(request, &found);
+        } else if let Some(result) = answer(method, &request["params"]) {
+            bench.answer(request, &result);
+        }
+    }
+    bench.serve();
+    for (width, height) in [(90, 24), (120, 36)] {
+        let name = format!("search_nothing_else_{width}");
         insta::assert_snapshot!(name, bench.rows(width, height).join("\n"));
     }
 }

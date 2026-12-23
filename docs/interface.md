@@ -37,14 +37,17 @@ for a track, its preview.
 - The tracks and the search take from the columns beside them the room their longest row
   needs. The artist is not said twice: under `Vela Norte`, `Vela Norte - Farol` is `Farol`.
 - `/` filters the open list as it is typed, without minding case and accents. Beside it is
-  what the whole library has with the same words, from the search of the core: `tab` goes
-  to it.
+  what else the library has with the same words, from the search of the core: `tab` goes
+  to it. A track that the open list shows is not there again, and with nothing else there
+  is no such column.
 - `▶` is the current track, and `•` the artist and the album it is in.
 - `:queue add`, `:add-to <nome>` and `:library play` act on the selected track, album,
   artist or folder.
 - `enter` on a track plays the list it is in from there, in the place of the queue. With
   `autosave`, the playlist is saved before. Without it, when there is something that was
-  not saved, a picker asks: to save it first with `:w`, to discard it, or to cancel.
+  not saved, a picker asks: to save it first with `:w`, to discard it, or to cancel. The
+  picker says the `E37`, and the last line only says it after it was closed with nothing
+  chosen.
 - A scan, or the hashing of the audio, is in the modeline while it runs.
 
 ## Playlist

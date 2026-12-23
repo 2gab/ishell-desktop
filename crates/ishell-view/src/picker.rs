@@ -88,6 +88,11 @@ impl Picker {
         self
     }
 
+    /// Whether it is one of the notes.
+    pub fn says(&self, text: &str) -> bool {
+        self.notes.iter().any(|[note, _]| note == text)
+    }
+
     /// Where the selected entry is, among all of them.
     pub fn at(&self) -> Option<usize> {
         let selected = self.selected()?;
