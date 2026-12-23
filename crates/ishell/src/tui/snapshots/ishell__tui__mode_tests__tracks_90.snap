@@ -1,0 +1,28 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.rows(width, height).join(\"\\n\")"
+---
+ 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config   🔊 72% 
+                                                                                          
+ ~/music/Maré Alta                                                                        
+ ┌─ artists ──────────────────┐ ┌─ tracks ──────────────────────────────────────────────┐ 
+ │   Bruma Lenta              │ │   Sal                                            1:37 │ 
+ │   Lia Prado                │ │   Quando o Vento Vira no Fim da Tarde (ao vivo)  4:11 │ 
+ │   Maré Alta      14 faixas │ └───────────────────────────────────────────────────────┘ 
+ │ • Vela Norte               │ ┌─ preview ─────────────────────────────────────────────┐ 
+ └────────────────────────────┘ │ Maré Alta - Quando o Vento Vira no Fim da Tarde (ao…  │ 
+                                │ 4:11 · flac · 2019                                    │ 
+                                │ nunca tocada                                          │ 
+                                └───────────────────────────────────────────────────────┘ 
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+ 2gab ▶ LIBRARY ▶ ⎇ maré* ▶ ▶                                         ◀ ● ishelld · local 
+ : 4                        t playlist · a fila · ⏎ toca · / filtra · : comando · ? ajuda

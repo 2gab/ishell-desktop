@@ -530,6 +530,23 @@ fn an_artist_with_no_album_goes_straight_to_the_tracks() {
 }
 
 #[test]
+fn the_tracks_have_the_room_they_need() {
+    let mut bench = Bench::at("4");
+    bench.keys("jj");
+    bench.press(KeyCode::Enter);
+    let asked = bench.requests();
+    let long = "Maré Alta - Quando o Vento Vira no Fim da Tarde (ao vivo)";
+    let tracks = [track("r2", "Sal", 97_000), track("r5", long, 251_000)];
+    bench.answer(&asked[0], &json!({"total": 2, "items": tracks}));
+    bench.keys("j");
+    bench.serve();
+    for (width, height) in [(90, 24), (120, 36), (190, 50)] {
+        let name = format!("tracks_{width}");
+        insta::assert_snapshot!(name, bench.rows(width, height).join("\n"));
+    }
+}
+
+#[test]
 fn the_search_has_the_room_it_needs() {
     let mut bench = Bench::at("4");
     bench.keys("/vela");

@@ -35,13 +35,13 @@ pub fn ago(now_ms: u64, then_ms: u64) -> String {
     }
 }
 
-/// `plays 9 · last 2d`
+/// `plays 9 · last 2d`, or `nunca tocada`
 pub fn plays(plays: &TrackPlays, now_ms: u64) -> String {
     match plays.last_played_at_ms {
         Some(last) if plays.plays > 0 => {
             format!("plays {} · last {}", plays.plays, ago(now_ms, last))
         }
-        _ => "plays 0 · nunca".to_owned(),
+        _ => "nunca tocada".to_owned(),
     }
 }
 
@@ -90,7 +90,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_plays_are_written_as_on_android() {
+    fn the_plays_say_how_many_and_when() {
         const MINUTE: u64 = 60_000;
         let line = |count, minutes: u64| {
             let last_played_at_ms = Some(1_000_000 * MINUTE - minutes * MINUTE);
@@ -100,7 +100,7 @@ mod tests {
             };
             plays(&track, 1_000_000 * MINUTE)
         };
-        assert_eq!(line(0, 0), "plays 0 · nunca");
+        assert_eq!(line(0, 0), "nunca tocada");
         for (minutes, ago) in [
             (0, "agora"),
             (59, "59min"),

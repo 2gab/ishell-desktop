@@ -34,6 +34,8 @@ folder, it opens at the artists. The other column has the list that this one cam
 for a track, its preview.
 
 - An artist without any album in the tags has no list of albums: `enter` goes to the tracks.
+- The tracks and the search take from the columns beside them the room their longest row
+  needs. The artist is not said twice: under `Vela Norte`, `Vela Norte - Farol` is `Farol`.
 - `/` filters the open list as it is typed, without minding case and accents. Beside it is
   what the whole library has with the same words, from the search of the core: `tab` goes
   to it.

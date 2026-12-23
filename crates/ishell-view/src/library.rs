@@ -393,7 +393,7 @@ impl Library {
             let track = |at| {
                 self.found
                     .get(at)
-                    .map(|track| track_row(track, true, stage))
+                    .map(|track| track_row(track, None, stage))
             };
             let list = list(
                 "search",
@@ -441,25 +441,39 @@ impl Library {
         placed
     }
 
-    /// The columns are all the same, but the one of the search takes from the others what
-    /// its longest row needs, down to the narrowest pane.
+    /// The columns are all the same, but the ones with tracks take from the others what
+    /// their longest row needs, down to the narrowest pane. The search comes first.
     fn widths(&self, area: Area, room: usize, stage: &Stage) -> Vec<usize> {
         let count = stage.columns;
         let all = area.width.saturating_sub(stage.gap * (count - 1));
         let same = all / count;
-        if count == 1 || self.filter.trim().is_empty() {
-            return vec![same; count];
+        // All of the rows, and not only the ones in view: it must not change on scrolling.
+        let needs = |shelf: &Shelf<Track>, under: Option<&str>| {
+            let rows = shelf.items().iter();
+            let rows = rows.map(|track| track_row(track, under, stage).pane_width(stage.look));
+            // Below it there may be the preview, and then the scroll bar comes sooner.
+            let scrolls = shelf.len() + 2 + if count == 2 { 6 } else { 0 } > room;
+            rows.max().unwrap_or_default() + if scrolls { 2 } else { 0 }
+        };
+        let mut wanted = vec![0; count];
+        let searching = !self.filter.trim().is_empty();
+        if count > 1 && self.level == Level::Tracks {
+            wanted[usize::from(!searching)] = needs(&self.tracks, Some(&self.artist));
         }
-        // All of them, and not only the ones in view: it must not change while it scrolls.
-        let rows = self.found.items().iter();
-        let rows = rows.map(|track| track_row(track, true, stage).pane_width(stage.look));
-        // Below it there may be the preview, and then the scroll bar comes sooner.
-        let scrolls = self.found.len() + 2 + if count == 2 { 6 } else { 0 } > room;
-        let needs = rows.max().unwrap_or_default() + if scrolls { 2 } else { 0 };
-        let most = all.saturating_sub((count - 1) * NARROWEST).max(same);
-        let search = needs.clamp(same, most);
-        let mut widths = vec![(all - search) / (count - 1); count];
-        widths[1] = search;
+        if count > 1 && searching {
+            wanted[1] = needs(&self.found, None);
+        }
+        let mut widths = vec![same; count];
+        if wanted.iter().all(|wanted| *wanted <= same) {
+            return widths;
+        }
+        let mut left = all;
+        for (others, at) in (0..count).rev().zip([1, 0, 2]) {
+            let even = left / (others + 1);
+            let most = left.saturating_sub(others * NARROWEST).max(even);
+            widths[at] = wanted[at].clamp(even, most);
+            left -= widths[at];
+        }
         widths
     }
 
@@ -537,7 +551,7 @@ impl Library {
             ),
             Level::Tracks => list("tracks", &self.tracks, highlight, self.known, stage, |at| {
                 let track = self.tracks.get(at);
-                track.map(|track| track_row(track, false, stage))
+                track.map(|track| track_row(track, Some(&self.artist), stage))
             }),
         }
     }
@@ -561,11 +575,7 @@ impl Library {
         if let Some((id, known)) = &self.plays
             && *id == track.recording_id
         {
-            say(if known.plays == 0 {
-                "nunca tocada".to_owned()
-            } else {
-                plays(known, stage.now_ms)
-            });
+            say(plays(known, stage.now_ms));
         }
         Some(Block::text("preview", lines))
     }
@@ -596,10 +606,15 @@ fn list<'a, T: Item>(
     Block::list(label, shelf.len(), selected, highlight, stage.look, row)
 }
 
-fn track_row(track: &Track, with_artist: bool, stage: &Stage) -> Row {
-    let artist = track.artist.clone();
-    let artist = artist.filter(|artist| with_artist && !starts_with(&track.title, artist));
-    let text = join([Some(track.title.clone()), artist]);
+/// A track with its artist or, under the name of one, without it. It is never said twice.
+fn track_row(track: &Track, under: Option<&str>, stage: &Stage) -> Row {
+    let text = if let Some(artist) = under {
+        without_artist(&track.title, artist).to_owned()
+    } else {
+        let artist = track.artist.clone();
+        let artist = artist.filter(|artist| !starts_with(&track.title, artist));
+        join([Some(track.title.clone()), artist])
+    };
     let row = Row::new(text, track.duration_ms.map_or(String::new(), time));
     match stage.playing(|item| item.recording_id.as_ref() == Some(&track.recording_id)) {
         Some(mark) => row.mark(mark, Token::Accent),
@@ -612,6 +627,19 @@ fn starts_with(title: &str, artist: &str) -> bool {
     let (title, artist) = (fold(title.trim()), fold(artist.trim()));
     let rest = title.strip_prefix(&artist).filter(|_| !artist.is_empty());
     rest.is_some_and(|rest| !rest.starts_with(char::is_alphanumeric))
+}
+
+/// `Farol`, from `Vela Norte - Farol`. Only with a dash or the like between them: in
+/// `Vela Norte (ao vivo)` the name is part of the title.
+fn without_artist<'a>(title: &'a str, artist: &str) -> &'a str {
+    let whole = title.trim();
+    let artist = fold(artist.trim());
+    let mut ends = whole.char_indices().rev().map(|(at, _)| at);
+    let end = ends.find(|at| !artist.is_empty() && fold(&whole[..*at]) == artist);
+    let rest = end.map(|at| whole[at..].trim_start());
+    let rest = rest.and_then(|rest| rest.strip_prefix(['-', '–', '—', ':', '|', '·']));
+    let rest = rest.filter(|rest| rest.starts_with(char::is_whitespace));
+    rest.map_or(title, str::trim_start)
 }
 
 /// The artist that the library has the track under.
@@ -845,6 +873,46 @@ mod tests {
         assert!(starts_with("Ícaro", "icaro"));
         assert!(!starts_with("Marejada", "Maré"));
         assert!(!starts_with("Farol", " "));
+    }
+
+    #[test]
+    fn the_tracks_are_as_wide_as_their_titles() {
+        let mut library = open_at_tracks();
+        let long = "Quando o Vento Vira no Fim da Tarde, Outra Vez (ao vivo)";
+        let title = format!("Vela Norte - {long}");
+        library.tracks.set(vec![track(&title, "Vela Norte")]);
+        let rows = |library: &Library, width, columns| {
+            let area = Area { width, ..AREA };
+            draw(library, columns, area).join("\n")
+        };
+        for (width, columns) in [(160, 3), (100, 2)] {
+            let rows = rows(&library, width, columns);
+            assert!(rows.contains(&format!("  {long}  2:29")), "{rows}");
+        }
+        // There is no more room to take.
+        assert!(rows(&library, 80, 2).contains("…  2:29"));
+        // The search is served first, and the tracks have what is left.
+        library.set_filter("v");
+        library.found.set(vec![track(&title, "Vela Norte")]);
+        let both = rows(&library, 160, 3);
+        assert!(both.contains(&format!("{title}  2:29")) && both.contains("…  2:29"));
+    }
+
+    #[test]
+    fn the_title_loses_only_the_artist_it_is_under() {
+        for (title, artist, left) in [
+            ("Vela Norte - Farol", "Vela Norte", "Farol"),
+            ("ÍCARO — Sal", "Icaro", "Sal"),
+            ("I\u{301}caro: Sal", "Ícaro", "Sal"),
+            ("Vela Norte (ao vivo)", "Vela Norte", "Vela Norte (ao vivo)"),
+            ("Vela Norte", "Vela Norte", "Vela Norte"),
+            ("Vela Norte - ", "Vela Norte", "Vela Norte - "),
+            ("Maré-cheia", "Maré", "Maré-cheia"),
+            ("Marejada - Sal", "Maré", "Marejada - Sal"),
+            ("- Sal", "", "- Sal"),
+        ] {
+            assert_eq!(without_artist(title, artist), left);
+        }
     }
 
     #[test]

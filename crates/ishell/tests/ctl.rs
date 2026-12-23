@@ -465,7 +465,7 @@ fn the_history_is_shown_and_cleared() {
     assert!(line.starts_with(played), "{line}");
     assert!(line.ends_with("  até o fim · não conta\n"), "{line}");
     let song = "Farol — Lia Prado";
-    let current = format!("plays  0\natual  {song}  plays 0 · nunca");
+    let current = format!("plays  0\natual  {song}  nunca tocada");
     assert_eq!(shown(&["history"]), current);
 
     // As a daemon that died leaves it.
@@ -497,5 +497,5 @@ fn the_history_is_shown_and_cleared() {
     assert_eq!(text(&output.stderr), refused);
     let cleared = shown(&["history", "clear", "--confirm"]);
     assert_eq!(cleared, "histórico apagado, 2 plays");
-    assert_eq!(shown(&["history", "track", id]), "plays 0 · nunca");
+    assert_eq!(shown(&["history", "track", id]), "nunca tocada");
 }
