@@ -4,23 +4,23 @@ expression: "bench.snapshot(width, height)"
 ---
 | 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config   🔊 72% |
 |                                                                                          |
-| ┌─ ● now playing ─────────────────────────────────────────────┐ ┌─ library ────────────┐ |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  Farol Aceso                               │ │ folders  1           │ |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  artist   Vela Norte                       │ │ artists  87          │ |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  album    Costa Clara                      │ │ albums   112         │ |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  time     1:01 / 2:42                      │ │ tracks   1204        │ |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                            │ │ time     78h 2min    │ |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                            │ └──────────────────────┘ |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                            │                          |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                            │                          |
-| └─────────────────────────────────────────────────────────────┘                          |
-|                                                                                          |
-|                                                                                          |
-|                                                                                          |
-|                                                                                          |
-|                                                                                          |
-|                                                                                          |
-|                                                                                          |
+| ┌─ ● now playing ──────────────────────────┐ ┌─ cava ──────────────────────────────────┐ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  Farol Aceso            │ │                                         │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  artist   Vela Norte    │ │                                         │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  album    Costa Clara   │ │                                         │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  time     1:01 / 2:42   │ │                                         │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                         │ │                                         │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                         │ │                                         │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                         │ │                                         │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                         │ │                                         │ |
+| └──────────────────────────────────────────┘ └─────────────────────────────────────────┘ |
+| ┌─ library ────────────────────────────────┐                                             |
+| │ folders  1                               │                                             |
+| │ artists  87                              │                                             |
+| │ albums   112                             │                                             |
+| │ tracks   1204                            │                                             |
+| │ time     78h 2min                        │                                             |
+| └──────────────────────────────────────────┘                                             |
 |                                                                                          |
 |                                                                                          |
 |                                                                                          |
@@ -29,23 +29,23 @@ expression: "bench.snapshot(width, height)"
 
 ababbbbacdceeeeeeccdceeeeeeeeccdceeeeeeeccdceeeeeeccdceeeeeeeccdceeeeeccdceeeeeecccefceeec
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-ghhgigjjjgjjjjjjjghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhghhgjjjjjjjghhhhhhhhhhhhhg
-ghkllmnllomnnnmmmookkpppppkpppppkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhghkqqqqqqqkkrkkkkkkkkkkkhg
-ghksstullvwwwllxxsukkqqqqqqkkkrrrrkrrrrrkkkkkkkkkkkkkkkkkkkkkkkhghkqqqqqqqkkrrkkkkkkkkkkhg
-ghkmmoooonmmmnlllmlkkqqqqqkkkkrrrrrkrrrrrkkkkkkkkkkkkkkkkkkkkkkhghkqqqqqqkkkrrrkkkkkkkkkhg
-ghkoonyoouoyywyooznkkqqqqkkkkkrrrrkrkrrrrkkkkkkkkkkkkkkkkkkkkkkhghkqqqqqqkkkrrrrkkkkkkkkhg
-ghkmmmlllllnnmollmnkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhghkqqqqkkkkkrrrkrrrrkkkkhg
-ghkAAvnttwBllByuuzmkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhghhhhhhhhhhhhhhhhhhhhhhhhg
-ghkmmnmmmoooonllllnkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhgggggggggggggggggggggggggg
-ghkwwCnCCnAuuuCxxvCkkDDDDDEEEEEFFFFFGGGGGaaaaaHHHHHIIIIIJJJJJkkhgggggggggggggggggggggggggg
-ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgggggggggggggggggggggggggg
-gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ghhgigjjjgjjjjjjjghhhhhhhhhhhhhhhhhhhhhhhhhhhghhgjjjjghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
+ghkllmnllomnnnmmmookkpppppkpppppkkkkkkkkkkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
+ghkqqrslltuuullvvqskkwwwwwwkkkxxxxkxxxxxkkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
+ghkmmoooonmmmnlllmlkkwwwwwkkkkxxxxxkxxxxxkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
+ghkoonyoosoyyuyooznkkwwwwkkkkkxxxxkxkxxxxkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
+ghkmmmlllllnnmollmnkkkkkkkkkkkkkkkkkkkkkkkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
+ghkAAtnrruBllBysszmkkkkkkkkkkkkkkkkkkkkkkkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
+ghkmmnmmmoooonllllnkkkkkkkkkkkkkkkkkkkkkkkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
+ghkuuCnCCnAsssCvvtCkkDDEEFFGGaaHHIIJJkkkkkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
+ghhgjjjjjjjghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhggggggggggggggggggggggggggggggggggggggggggggg
+ghkwwwwwwwkkxkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhggggggggggggggggggggggggggggggggggggggggggggg
+ghkwwwwwwwkkxxkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhggggggggggggggggggggggggggggggggggggggggggggg
+ghkwwwwwwkkkxxxkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhggggggggggggggggggggggggggggggggggggggggggggg
+ghkwwwwwwkkkxxxxkkkkkkkkkkkkkkkkkkkkkkkkkkkkhggggggggggggggggggggggggggggggggggggggggggggg
+ghkwwwwkkkkkxxxkxxxxkkkkkkkkkkkkkkkkkkkkkkkkhggggggggggggggggggggggggggggggggggggggggggggg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
@@ -68,14 +68,14 @@ m #fabd2f on #fabd2f
 n #fe8019 on #fe8019
 o #b8bb26 on #b8bb26
 p #fe8019 on #262627 bold
-q #a89984 on #262627
-r #ebdbb2 on #262627
-s #79740e on #fe8019
-t #fe8019 on #b8bb26
-u #fe8019 on #fabd2f
-v #79740e on #b8bb26
-w #fabd2f on #fe8019
-x #fabd2f on #b8bb26
+q #79740e on #fe8019
+r #fe8019 on #b8bb26
+s #fe8019 on #fabd2f
+t #79740e on #b8bb26
+u #fabd2f on #fe8019
+v #fabd2f on #b8bb26
+w #a89984 on #262627
+x #ebdbb2 on #262627
 y #b8bb26 on #79740e
 z #b8bb26 on #fabd2f
 A #b8bb26 on #fe8019

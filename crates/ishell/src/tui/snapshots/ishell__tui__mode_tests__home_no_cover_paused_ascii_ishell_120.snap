@@ -5,24 +5,24 @@ expression: "bench.snapshot(width, height)"
 | 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config                                vol 72% |
 |------------------------------------------------------------------------------------------------------------------------|
 |                                                                                                                        |
-|  +- * now playing ------------------------------------------------------------------------+  +- library ------------+  |
-|  |                                   Maré de Vidro                              .l.       |  | folders  1           |  |
-|  |                                   artist   Vela Norte                      .. 'll      |  | artists  87          |  |
-|  |                                   album    Costa Clara             ..   .  'll 'll.    |  | albums   112         |  |
-|  |                                   time     1:00 / 2:42           .llll. 'll 'll. cl.   |  | tracks   1204        |  |
-|  |                                   codec    flac 912k 44.1k       lllllll 'll. ll. ll   |  | time     78h 2min    |  |
-|  |                                   queue    2 / 3          ......  'llllll  ll  ll 'll  |  +----------------------+  |
-|  |                                                         .lllllcll. 'lllll; 'll :l; cl  |                            |
-|  |                                                        lll'..:;.:ll clllll  ll  ll :l; |                            |
-|  |                                                       :lll l:..::ll clllll  cl' ll :l; |                            |
-|  |                                                       :lll.'l..cl' .lllll   ll .ll cl; |                            |
-|  |                                                        cllll..::..llllll   :ll cl' ll  |                            |
-|  |                                                         'lllllllllllll'   .ll .ll :l;  |                            |
-|  |                                                           ''cllllll''     c' .ll .ll   |                            |
-|  |                                                                              '' .ll    |                            |
-|  |                                                                                 ''     |                            |
-|  |                                                                                        |                            |
-|  +----------------------------------------------------------------------------------------+                            |
+|  +- * now playing ---------------------------------------+  +- cava ------------------------------------------------+  |
+|  |                   Maré de Vidro                       |  |                                                       |  |
+|  |                   artist   Vela Norte                 |  |                                                       |  |
+|  |                   album    Costa Clara                |  |                                                       |  |
+|  |                   time     1:00 / 2:42                |  |                                                       |  |
+|  |                   codec    flac 912k 44.1k            |  |                                                       |  |
+|  |                   queue    2 / 3                      |  |                                                       |  |
+|  |                                                       |  |                                                       |  |
+|  |                                                       |  |                                                       |  |
+|  +-------------------------------------------------------+  +-------------------------------------------------------+  |
+|  +- library ---------------------------------------------+                                                             |
+|  | folders  1                                            |                                                             |
+|  | artists  87                                           |                                                             |
+|  | albums   112                                          |                                                             |
+|  | tracks   1204                                         |                                                             |
+|  | time     78h 2min                                     |                                                             |
+|  +-------------------------------------------------------+                                                             |
+|                                                                                                                        |
 |                                                                                                                        |
 |                                                                                                                        |
 |                                                                                                                        |
@@ -42,24 +42,24 @@ expression: "bench.snapshot(width, height)"
 ababbbbacdceeeeeeccdceeeeeeeeccdceeeeeeeccdceeeeeeccdceeeeeeeccdceeeeeccdceeeeeecccccccccccccccccccccccccccccccceeeceeec
 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-ggffghghhhghhhhhhhgfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffggffghhhhhhhgfffffffffffffgg
-ggfijjjkkkkkkkkjjjaakkkkkkaakkklllaaiimmmmimmimmmmmiiiiiiiiiiiiiiiiiiiiiiiiiiiiiinnniiiiiiifggfioooooooiipiiiiiiiiiiifgg
-ggfijjjkkkkkkkkjjjaakkkkkkaakkklllaaiiooooooiiippppipppppiiiiiiiiiiiiiiiiiiiiiiqqinnniiiiiifggfioooooooiippiiiiiiiiiifgg
-ggfiaaaaaallkkkkkkaalllaaallrrraaajjiioooooiiiipppppipppppiiiiiiiiiiiiissiiitiiqqqinnnniiiifggfiooooooiiipppiiiiiiiiifgg
-ggfijjjaaakkkkkjjjjjaaajjjaaaaaaaajjiiooooiiiiippppipippppiiiiiiiiiiissssssitttiqqqqinnniiifggfiooooooiiippppiiiiiiiifgg
-ggfillllllaaaaakkkaakkkllljjaaalllkkiioooooiiiippppippppipppppiiiiiiisssssssittttiqqqinniiifggfiooooiiiiipppippppiiiifgg
-ggfillllllaaaaakkkaakkkllljjaaalllkkiioooooiiiipipipiiiiiiiiiissssssiisssssssiittiiqqinnniifggffffffffffffffffffffffffgg
-ggfilllrrraakkkjjjjjkkkjjjkkjjjjjjkkiiiiiiiiiiiiiiiiiiiiiiiissssssssssisssssssitttiqqqinniifgggggggggggggggggggggggggggg
-ggfiaaalllkkaaakkklljjjkkkjjaaajjjkkiiiiiiiiiiiiiiiiiiiiiiissssssssssssissssssiittiiqqinnnifgggggggggggggggggggggggggggg
-ggfillljjjaakkkjjjkkkkkaaakklllaaakkiiiiiiiiiiiiiiiiiiiiiissssissssssssissssssiitttiqqinnnifgggggggggggggggggggggggggggg
-ggfillljjjaakkkjjjkkkkkaaakklllaaakkiiiiiiiiiiiiiiiiiiiiiissssssssssssissssssiiittiqqqinnnifgggggggggggggggggggggggggggg
-ggfiaaakkkjjaaaaaalllllkkklljjjkkkjjiiiiiiiiiiiiiiiiiiiiiiisssssssssssssssssiiitttiqqqinniifgggggggggggggggggggggggggggg
-ggfijjjkkkaalllaaallllljjjllkkkkkkkkiiiiiiiiiiiiiiiiiiiiiiiisssssssssssssssiiitttiqqqinnniifgggggggggggggggggggggggggggg
-ggfikkkjjjkkjjjlllaajjjkkkllllllllkkiiiiiiiiiiiiiiiiiiiiiiiiiisssssssssssiiiiittiqqqinnniiifgggggggggggggggggggggggggggg
-ggfikkkjjjkkjjjlllaajjjkkkllllllllkkiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiqqinnniiiifgggggggggggggggggggggggggggg
-ggfiaaajjjjjkkkjjjllkkkaaakkkkkkkkkkiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiinniiiiifgggggggggggggggggggggggggggg
-ggfikkkjjjjjkkkllljjaaajjjlllllkkkkkiiccccccuuuuuuvvvvvvwwwwwwaaaaaajjjjjjkkkkkkxxxxxxiiiiifgggggggggggggggggggggggggggg
-ggffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgggggggggggggggggggggggggggg
+ggffghghhhghhhhhhhgffffffffffffffffffffffffffffffffffffffffggffghhhhgfffffffffffffffffffffffffffffffffffffffffffffffffgg
+ggfijjkkkkjakkkakklaiimmmmimmimmmmmiiiiiiiiiiiiiiiiiiiiiiifggfiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiifgg
+ggfiaaalkkkallalnnajiiooooooiiippppipppppiiiiiiiiiiiiiiiiifggfiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiifgg
+ggfilllaaakakkljaalkiioooooiiiipppppipppppiiiiiiiiiiiiiiiifggfiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiifgg
+ggfillnakkjjkkjkjjjkiiooooiiiiippppipippppiiiiiiiiiiiiiiiifggfiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiifgg
+ggfilljakkjkkkakllakiioooooiiiippppippppipppppiiiiiiiiiiiifggfiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiifgg
+ggfiaakjaaalllkljjkjiioooooiiiipipipiiiiiiiiiiiiiiiiiiiiiifggfiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiifgg
+ggfikkjkjjlajjkllllkiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiifggfiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiifgg
+ggfiaajjkkjlkkakkkkkiiccccqqqqrrrrssssaaaajjjjkkkkttttiiiifggfiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiifgg
+ggfffffffffffffffffffffffffffffffffffffffffffffffffffffffffggfffffffffffffffffffffffffffffffffffffffffffffffffffffffffgg
+ggffghhhhhhhgffffffffffffffffffffffffffffffffffffffffffffffggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ggfioooooooiipiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiifggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ggfioooooooiippiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiifggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ggfiooooooiiipppiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiifggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ggfiooooooiiippppiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiifggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ggfiooooiiiiipppippppiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiifggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ggfffffffffffffffffffffffffffffffffffffffffffffffffffffffffggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
@@ -73,7 +73,7 @@ gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
-lyyylzabbbbaABCCCCBDDDDEBFccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccFBGBHHHHHHHBHBHHHHHB
+luuulvabbbbawxyyyyxzzzzAxBccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccBxCxDDDDDDDxDxDDDDDx
 cececccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccceceeeeeeecececeeeeec
 
 a — on #2dd4bf
@@ -89,24 +89,20 @@ j — on #22d3ee
 k — on #1e8a9a
 l — on #18505a
 m #2dd4bf on #0e1318 bold
-n #1a8698 on #0e1318
+n — on #fb923c
 o #8a9ba6 on #0e1318
 p #d6e4ea on #0e1318
-q #1eadc3 on #0e1318
-r — on #fb923c
-s #2dd4bf on #0e1318
-t #22d3ee on #0e1318
-u — on #26323c
-v — on #8a9ba6
-w — on #d6e4ea
-x — on #f5c26b
-y #d6e4ea on #18505a
-z #18505a on #2dd4bf
-A #2dd4bf on #1a2229
-B — on #1a2229
-C #5c6b75 on #1a2229
-D #86efac on #1a2229 italic
-E #fb923c on #1a2229
-F #1a2229 on #0f1419
-G #86efac on #1a2229
-H #d6e4ea on #1a2229
+q — on #26323c
+r — on #8a9ba6
+s — on #d6e4ea
+t — on #f5c26b
+u #d6e4ea on #18505a
+v #18505a on #2dd4bf
+w #2dd4bf on #1a2229
+x — on #1a2229
+y #5c6b75 on #1a2229
+z #86efac on #1a2229 italic
+A #fb923c on #1a2229
+B #1a2229 on #0f1419
+C #86efac on #1a2229
+D #d6e4ea on #1a2229

@@ -30,6 +30,8 @@ pub(super) const NOW: u64 = THEN + 1_000;
 pub(super) struct Bench {
     pub app: App,
     pub rev: u64,
+    /// What was asked of the frames, which goes with the screen and not with the keys.
+    pub frames: Vec<Value>,
 }
 
 impl Bench {
@@ -37,6 +39,7 @@ impl Bench {
         Self {
             app: App::new(Keymap::default(), Some("/home/ana".to_owned())),
             rev: 10,
+            frames: Vec::new(),
         }
     }
 
@@ -89,8 +92,22 @@ impl Bench {
 
     pub fn requests(&mut self) -> Vec<Value> {
         let lines = self.app.take_requests();
-        let parsed = lines.iter().map(|line| serde_json::from_str(line).unwrap());
-        parsed.collect()
+        let parsed = lines
+            .iter()
+            .map(|line| serde_json::from_str::<Value>(line).unwrap());
+        let of_frames = |request: &Value| {
+            let topics = request["params"]["topics"].as_array();
+            let topics = topics.filter(|_| request["method"] != "state/get");
+            let mut topics = topics.into_iter().flatten();
+            topics.any(|topic| {
+                ["viz", "levels", "monitor"]
+                    .iter()
+                    .any(|name| topic == name)
+            })
+        };
+        let (frames, others) = parsed.partition(of_frames);
+        self.frames.extend::<Vec<_>>(frames);
+        others
     }
 
     pub fn receive(&mut self, message: &Value) {
@@ -403,7 +420,7 @@ fn what_is_not_there_yet_says_so() {
         ("5", "E492: Not an editor command: 5"),
         ("lock", "não se aplica no desktop"),
         ("rm", "rm: nada selecionado"),
-        ("viz", "viz: chega no D11"),
+        ("viz full", "viz full: ainda não disponível nesta versão"),
         ("about", "about: chega no D15"),
     ] {
         bench.run(line);

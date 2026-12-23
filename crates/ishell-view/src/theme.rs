@@ -45,6 +45,15 @@ pub enum Token {
     /// The last two waves of the logo, each fainter than the one before. The first is `Accent2`.
     Wave2,
     Wave3,
+    /// The visualizer, by how far up it is, from 0 to 100: `Deep`, `Accent` and `Accent2`.
+    Level(u8),
+    /// The same behind the panes, with 45% of it over `Bg`.
+    FaintLevel(u8),
+    /// The mountains, from the farthest.
+    Far,
+    Middle,
+    Near,
+    Star,
     /// Of no theme: a pixel of a cover.
     Exact(Rgb),
 }
@@ -214,6 +223,24 @@ impl Theme {
             Token::AccentPanel => colors.accent.over(self.color(Token::Panel), 0.2),
             Token::Wave2 => colors.accent2.over(self.color(Token::Panel), 0.8),
             Token::Wave3 => colors.accent2.over(self.color(Token::Panel), 0.6),
+            Token::Level(at) => {
+                let (from, to, share) = if at < 50 {
+                    (colors.deep, colors.accent, f64::from(at) / 50.0)
+                } else {
+                    let share = (f64::from(at) - 50.0) / 50.0;
+                    (colors.accent, colors.accent2, share.min(1.0))
+                };
+                to.over(from, share)
+            }
+            Token::FaintLevel(at) => self.color(Token::Level(at)).over(colors.bg, 0.45),
+            // In gruvbox, `deep_dark` is an olive that is no color for a mountain.
+            Token::Far if self.name == "gruvbox" => colors.surface.over(colors.bg, 0.5),
+            Token::Middle if self.name == "gruvbox" => colors.surface,
+            Token::Near if self.name == "gruvbox" => colors.border,
+            Token::Far => colors.deep_dark.over(colors.bg, 0.18),
+            Token::Middle => colors.deep_dark.over(colors.bg, 0.35),
+            Token::Near => colors.deep_dark.over(colors.bg, 0.55),
+            Token::Star => colors.deep.over(colors.bg, 0.5),
             Token::Exact(color) => color,
         }
     }
@@ -294,6 +321,17 @@ mod tests {
         let ishell = &Theme::all()[0];
         assert_eq!(ishell.color(Token::PanelOpaque), Rgb(0x0f, 0x14, 0x19));
         assert_eq!(ishell.color(Token::Panel), Rgb(0x0e, 0x13, 0x18));
+    }
+
+    #[test]
+    fn the_visualizer_goes_through_three_colors() {
+        let ishell = &Theme::all()[0];
+        let color = |token| ishell.color(token);
+        for (at, token) in [(0, Token::Deep), (50, Token::Accent), (100, Token::Accent2)] {
+            assert_eq!(color(Token::Level(at)), color(token));
+            let faint = color(token).over(color(Token::Bg), 0.45);
+            assert_eq!(color(Token::FaintLevel(at)), faint);
+        }
     }
 
     #[test]

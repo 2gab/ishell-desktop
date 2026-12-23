@@ -11,11 +11,14 @@ use crate::home::{self, Area, arrange};
 use crate::library::Library;
 use crate::mode::Mode;
 use crate::now::{Details, Now};
+use crate::pane::{NARROWEST, Pane};
 use crate::picker::Picker;
 use crate::player;
 use crate::playlist::{Focus, Playlists};
 use crate::text::{Look, Placed, span};
 use crate::theme::Token;
+use crate::viz::{self, Style};
+use crate::wallpaper::{self, Wallpaper};
 
 /// Everything the screen shows.
 #[derive(Debug, Clone, Default)]
@@ -33,13 +36,31 @@ pub struct Shell {
     pub library: Library,
     pub playlists: Playlists,
     pub picker: Option<Picker>,
+    pub looks: Looks,
+    /// The last bars that came, from 0 to 1000. None when nothing plays.
+    pub bars: Vec<u16>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// What the config says of the visualizer and of what is behind the panes.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Looks {
+    pub viz: Style,
+    /// Of every mode but the player.
+    pub wallpaper: Wallpaper,
+    pub player_wallpaper: Wallpaper,
+    /// The bars over the wallpaper of the player.
+    pub player_cava: bool,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Screen {
+    /// Behind the lines: it shows where they are blank and have no background.
+    pub under: Vec<Placed>,
     pub lines: Vec<Placed>,
     /// Over the lines, which get darker.
     pub over: Vec<Placed>,
+    /// How many bars of the visualizer it has room for, if it has them.
+    pub bars: Option<usize>,
 }
 
 /// What the modes draw with.
@@ -150,25 +171,20 @@ impl Shell {
             columns: if size == Size::Wide { 3 } else { columns },
             gap: margin,
         };
+        // Up to the bars, or to the lines that are next to them.
+        let edge = if size == Size::Wide { 2 } else { 1 };
+        let behind = Area {
+            x: 0,
+            y: edge,
+            width,
+            height: height.saturating_sub(edge * 2 + 1),
+        };
+        let (under, mut bars) = self.under(behind, look);
         match mode {
             Mode::Home => {
-                let library = self.counts.as_ref().map(home::library);
-                // One under the other, the cover leaves room for the library.
-                let below = library.as_ref().filter(|_| columns == 1);
-                let below = below.map_or(0, |pane| pane.lines.len() + 2);
-                let room = area.height.saturating_sub(below).max(area.height.min(6));
-                let widths = match (&now, &library) {
-                    (Some(_), Some(library)) if columns > 1 => {
-                        home::columns(library, margin, area, look).to_vec()
-                    }
-                    (None, Some(library)) if columns > 1 => {
-                        vec![home::columns(library, margin, area, look)[1]]
-                    }
-                    _ => vec![area.width],
-                };
-                let now = now.map(|now| home::now_playing(&now, widths[0], room, look));
-                let panes = now.into_iter().chain(library);
-                lines.extend(arrange(panes.collect(), &widths, margin, area, look));
+                let (panes, widths, count) = self.home(now, columns > 1, margin, area, look);
+                bars = count.or(bars);
+                lines.extend(arrange(panes, &widths, margin, area, look));
             }
             Mode::Player => {
                 if let Some(now) = &now {
@@ -189,7 +205,83 @@ impl Shell {
             _ => {}
         }
 
-        Screen { lines, over }
+        Screen {
+            under,
+            lines,
+            over,
+            bars,
+        }
+    }
+
+    /// The wallpaper of the mode, and how many bars it has.
+    fn under(&self, area: Area, look: &Look) -> (Vec<Placed>, Option<usize>) {
+        let Looks {
+            viz: style,
+            wallpaper,
+            player_wallpaper,
+            player_cava,
+        } = self.looks;
+        let is_player = self.modeline.mode == Mode::Player;
+        let chosen = if is_player {
+            player_wallpaper
+        } else {
+            wallpaper
+        };
+        let chosen = chosen.with(style);
+        let mut placed = Vec::new();
+        if chosen == Wallpaper::Mountains {
+            placed.extend(wallpaper::mountains(area, look));
+        }
+        let has_bars = chosen == Wallpaper::Cava || (is_player && player_cava);
+        let has_bars = has_bars && style != Style::Off && area.width > 0 && area.height > 0;
+        if has_bars {
+            placed.extend(wallpaper::cava(&self.bars, style, area, look));
+        }
+        (placed, has_bars.then(|| viz::count(area.width)))
+    }
+
+    /// The panes of the home, how wide each column is, and how many bars there are in `cava`:
+    /// the wallpaper has as many as it, as on Android.
+    fn home(
+        &self,
+        now: Option<Now>,
+        side_by_side: bool,
+        gap: usize,
+        area: Area,
+        look: &Look,
+    ) -> (Vec<Pane>, Vec<usize>, Option<usize>) {
+        const FEWEST_ROWS: usize = 3;
+        const MOST_ROWS: usize = 8;
+        let library = self.counts.as_ref().map(home::library);
+        let below = library.as_ref().map_or(0, Pane::height);
+        let widths = if side_by_side {
+            let half = area.width.saturating_sub(gap) / 2;
+            vec![area.width.saturating_sub(gap + half), half]
+        } else {
+            vec![area.width]
+        };
+        let Some(now) = now else {
+            return (library.into_iter().collect(), widths, None);
+        };
+        // The cover leaves room for the library.
+        let room = area.height.saturating_sub(below).max(area.height.min(6));
+        let now = home::now_playing(&now, widths[0], room, look);
+        let width = widths[widths.len() - 1];
+        // As tall as the pane beside it or, one under the other, with what is left.
+        let rows = if side_by_side {
+            now.lines.len()
+        } else {
+            let left = area.height.saturating_sub(now.height() + below + 2);
+            left.min(MOST_ROWS)
+        };
+        let fits = side_by_side || rows >= FEWEST_ROWS;
+        let style = self.looks.viz;
+        let cava = fits.then(|| home::cava(&self.bars, style, width, rows, look));
+        let is_seen = cava.is_some() && width >= NARROWEST && now.height() <= area.height;
+        let bars = is_seen && style != Style::Off;
+        let panes = [Some(now), cava, library].into_iter().flatten();
+        let bars = bars.then(|| viz::count(width - 4));
+        (panes.collect(), widths, bars)
     }
 
     fn now(&self) -> Option<Now<'_>> {
@@ -291,29 +383,32 @@ mod tests {
     /// Whatever the size, nothing is drawn outside the screen.
     #[test]
     fn it_fits_in_any_size() {
-        for mode in [
-            Mode::Home,
-            Mode::Player,
-            Mode::Stats,
-            Mode::Library,
-            Mode::Playlist,
-        ] {
+        let check = |mode| {
             let mut shell = Shell {
                 player: Some(PlayerState::default()),
                 counts: Some(Counts::default()),
                 picker: Some(Picker::new("vazio", Vec::new())),
+                bars: viz::still(20),
                 ..Shell::default()
             };
             shell.modeline.mode = mode;
+            shell.looks.wallpaper = Wallpaper::Mountains;
+            shell.looks.player_wallpaper = Wallpaper::Cava;
             for width in 0..140 {
                 for height in 0..45 {
                     let screen = shell.draw(width, height, &LOOK);
-                    for placed in screen.lines.iter().chain(&screen.over) {
+                    let behind = screen.under.iter().chain(&screen.over);
+                    for placed in screen.lines.iter().chain(behind) {
                         let end = placed.x + LOOK.width(&placed.line);
                         assert!(end <= width && placed.y < height, "{width}×{height}");
                     }
                 }
             }
-        }
+        };
+        std::thread::scope(|scope| {
+            for mode in Mode::ALL {
+                scope.spawn(move || check(mode));
+            }
+        });
     }
 }

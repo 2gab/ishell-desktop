@@ -3,6 +3,8 @@
 
 //! From the lines of `ishell-view` to the cells of ratatui.
 
+use std::collections::HashMap;
+
 use ishell_view::glyphs::Glyphs;
 use ishell_view::screen::Screen;
 use ishell_view::text::{Look, Placed};
@@ -47,7 +49,13 @@ pub fn paint(buffer: &mut Buffer, screen: &Screen, theme: &Theme, depth: Depth) 
         .fg(rgb(theme.color(Token::Fg)))
         .bg(rgb(theme.color(Token::Bg)));
     buffer.set_style(buffer.area, base);
-    place(buffer, &screen.lines, theme);
+    place(buffer, &screen.under, theme, Layer::Behind);
+    let lines = if screen.under.is_empty() {
+        Layer::Solid
+    } else {
+        Layer::Text
+    };
+    place(buffer, &screen.lines, theme, lines);
     if !screen.over.is_empty() {
         let bg = theme.color(Token::Bg);
         let darker = |color: &mut Color| {
@@ -59,12 +67,17 @@ pub fn paint(buffer: &mut Buffer, screen: &Screen, theme: &Theme, depth: Depth) 
             darker(&mut cell.fg);
             darker(&mut cell.bg);
         }
-        place(buffer, &screen.over, theme);
+        place(buffer, &screen.over, theme, Layer::Solid);
     }
     if depth == Depth::Colors256 {
-        let fewer = |color: &mut Color| {
+        // A screen has few colors in many cells, and each takes a look at all of the 256.
+        let mut known = HashMap::new();
+        let mut fewer = |color: &mut Color| {
             if let Color::Rgb(r, g, b) = *color {
-                *color = Color::Indexed(Rgb(r, g, b).to_256());
+                let nearest = known
+                    .entry((r, g, b))
+                    .or_insert_with(|| Rgb(r, g, b).to_256());
+                *color = Color::Indexed(*nearest);
             }
         };
         for cell in &mut buffer.content {
@@ -74,7 +87,19 @@ pub fn paint(buffer: &mut Buffer, screen: &Screen, theme: &Theme, depth: Depth) 
     }
 }
 
-fn place(buffer: &mut Buffer, lines: &[Placed], theme: &Theme) {
+/// What a span with no background does to what is already there.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Layer {
+    /// Covers the text, and keeps the background.
+    Solid,
+    /// The same, but a blank span changes nothing.
+    Behind,
+    /// The same, and any other text gets the background of the theme, to be read over
+    /// anything.
+    Text,
+}
+
+fn place(buffer: &mut Buffer, lines: &[Placed], theme: &Theme, layer: Layer) {
     let area = buffer.area;
     for placed in lines {
         let (Ok(x), Ok(y)) = (u16::try_from(placed.x), u16::try_from(placed.y)) else {
@@ -91,9 +116,19 @@ fn place(buffer: &mut Buffer, lines: &[Placed], theme: &Theme) {
         }
         let mut at = x;
         for span in &placed.line {
+            if layer != Layer::Solid && span.bg.is_none() && span.text.trim().is_empty() {
+                at += u16::try_from(span.text.len())
+                    .unwrap_or(u16::MAX)
+                    .min(area.width - at);
+                if at >= area.width {
+                    break;
+                }
+                continue;
+            }
             let theme = span.theme.unwrap_or(theme);
             let mut style = Style::new().fg(rgb(theme.color(span.fg)));
-            if let Some(bg) = span.bg {
+            let bg = span.bg.or((layer == Layer::Text).then_some(Token::Bg));
+            if let Some(bg) = bg {
                 style = style.bg(rgb(theme.color(bg)));
             }
             style = style.remove_modifier(Modifier::BOLD | Modifier::ITALIC);

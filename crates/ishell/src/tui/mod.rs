@@ -108,6 +108,8 @@ fn show(
             let screen = app.screen(area.width, area.height, now_ms());
             draw::paint(frame.buffer_mut(), &screen, app.theme(), depth);
         })?;
+        // The new screen may follow something else.
+        send(app, writer);
         let first = match app.next_change_ms(now_ms()) {
             Some(ms) => inputs.recv_timeout(Duration::from_millis(ms)),
             None => inputs.recv().map_err(|_| RecvTimeoutError::Disconnected),
@@ -150,6 +152,11 @@ fn take(app: &mut App, input: Input, writer: &mut Option<UnixStream>) {
         }
         Input::Daemon(News::Down(reason)) => app.down(reason),
     }
+    send(app, writer);
+}
+
+/// What the interface asks of the daemon.
+fn send(app: &mut App, writer: &mut Option<UnixStream>) {
     for mut request in app.take_requests() {
         request.push('\n');
         if let Some(writer) = writer {

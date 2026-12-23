@@ -8,7 +8,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 `ishell` with no arguments opens the terminal interface. It connects to `ishelld`, or
 starts one. `q` closes it, and the music goes on.
 
-> In this stage (D10) there are the home, the player, the library and the playlist. The other modes say
+> In this stage (D11) there are the home, the player, the library and the playlist. The other modes say
 > in which stage of the [roadmap](roadmap.md) their content comes.
 
 The look and the texts are the ones of ishell-android (`docs/design.md` and
@@ -34,8 +34,9 @@ on is in the accent color.
 - `now playing` has the cover, what is known of the track, and the palette of the theme, with
   the colors of the samples in `:set theme`. With one column, the cover is only there if the
   library still fits below it.
-- `library` is as wide as what it says, and `now playing` has the rest. `albums` is not there
-  when no track has one in the tags.
+- `cava` has the [visualizer](#visualizer), as tall as `now playing` and beside it. With one
+  column it is between the two others, with the rows that they leave.
+- `library` is below `now playing`. `albums` is not there when no track has one in the tags.
 - A wide pane has the cover twice as large, if the title is still whole beside it, and, if no text touches it, the logo.
 
 ## Player
@@ -57,6 +58,40 @@ repeat. The dot of `now playing` is green while it plays.
 - After the last track, the line of the next one says `fim da fila`.
 - On a short screen the parts go away whole, first the ones that say the least.
 - `3 / 14` is the place of the track among the ones of the queue that can play.
+
+## Visualizer
+
+The bars in the home, and behind the panes where a wallpaper has them. The daemon measures the
+sound, and only for the bars that are on the screen: a mode without them asks for none.
+
+- `:viz` chooses the style, and `:set viz=mirror` changes it directly:
+
+  | `viz` | |
+  |---|---|
+  | `bars` | the default: one column for each bar, with eight heights in each row |
+  | `blocks` | eight heights in all, and no space between the bars |
+  | `mirror` | from the middle, up and down |
+  | `wave` | a line over the tops, in braille |
+  | `off` | nothing is drawn, and nothing is measured |
+
+- There are as many bars as fit, from 8 to 96. The color goes with the height, from `deep` to
+  `accent` and to `accent2`.
+- `viz_fps`, in `[desktop]`, is the most frames a second, from 5 to 60: 30 without it. Paused
+  there are none.
+- With `glyphs = "ascii"`, a row has three heights: `.`, `:` and `#`.
+
+## Wallpaper
+
+What is behind the panes: `wallpaper` in every mode but the player, which has
+`player_wallpaper`.
+
+- `none` is the background of the theme, and the default of `wallpaper`. The one of
+  `player_wallpaper` is `cava`, as on Android.
+- `cava` is the visualizer, fainter. With `viz=off`, the mountains take its place.
+- `mountains` are the ones of Android: three layers and a few stars, in dark colors.
+- `player_cava=on` puts the bars over the mountains of the player.
+- It is only seen where the screen is empty: a pane and a text always have a background.
+- `:set wallpaper` and `:set player_wallpaper`, without a value, show the options.
 
 ## Library
 

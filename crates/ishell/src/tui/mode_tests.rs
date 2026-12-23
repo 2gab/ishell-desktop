@@ -322,6 +322,170 @@ fn the_current_track_in_every_width_and_font() {
     }
 }
 
+/// The keys of the config that these screens have besides the font.
+fn config(glyphs: &str, look: &[(&str, &str)]) -> Value {
+    let mut values = json!({"theme": "ishell", "glyphs": glyphs, "nick": "ana"});
+    for (key, value) in look {
+        values[*key] = (*value).into();
+    }
+    json!({ "values": values })
+}
+
+impl Bench {
+    /// With the bars of a spectrum that never changes, as many as the screen asks for.
+    fn spectrum(&mut self, width: u16, height: u16) {
+        self.rows(width, height);
+        self.requests();
+        if let Some(asked) = self.frames.last() {
+            let count = asked["params"]["viz"]["bars"].as_u64().unwrap();
+            let bars = ishell_view::viz::still(count as usize);
+            self.event("viz", json!({ "bars": bars }));
+        }
+    }
+}
+
+const SIZES: [(u16, u16); 3] = [(90, 24), (120, 36), (190, 50)];
+
+#[test]
+fn the_visualizer_in_every_width_and_font() {
+    type Scene = (
+        &'static str,
+        &'static str,
+        &'static [(&'static str, &'static str)],
+    );
+    let scenes: [Scene; 9] = [
+        ("viz_home", "1", &[]),
+        ("viz_home_blocks", "1", &[("viz", "blocks")]),
+        ("viz_home_mirror", "1", &[("viz", "mirror")]),
+        ("viz_home_wave", "1", &[("viz", "wave")]),
+        ("viz_home_off", "1", &[("viz", "off")]),
+        ("viz_player", "2", &[("player_wallpaper", "cava")]),
+        ("wallpaper_cava", "3", &[("wallpaper", "cava")]),
+        ("wallpaper_mountains", "3", &[("wallpaper", "mountains")]),
+        (
+            "wallpaper_player_cava",
+            "2",
+            &[("player_wallpaper", "mountains"), ("player_cava", "on")],
+        ),
+    ];
+    for (name, mode, look) in scenes {
+        for glyphs in ["unicode", "nerd", "ascii"] {
+            for (width, height) in SIZES {
+                let mut bench = Bench::at(mode);
+                bench.event("config", config(glyphs, look));
+                bench.spectrum(width, height);
+                let name = format!("{name}_{glyphs}_{width}");
+                // The colors don't depend on the font.
+                if glyphs == "unicode" {
+                    insta::assert_snapshot!(name, bench.snapshot(width, height));
+                } else {
+                    insta::assert_snapshot!(name, bench.rows(width, height).join("\n"));
+                }
+                if glyphs == "ascii" {
+                    let symbols = bench.rows(width, height).concat();
+                    let symbols = symbols.replace(['·', '…'], "");
+                    let symbols = symbols.replace(char::is_alphabetic, "");
+                    assert!(symbols.is_ascii(), "{symbols}");
+                }
+            }
+        }
+    }
+}
+
+/// Whatever the wallpaper, what is read is the same.
+#[test]
+fn a_wallpaper_is_only_seen_where_nothing_is() {
+    for mode in ["1", "2", "3", "4"] {
+        let rows = |look: &[(&str, &str)]| {
+            let mut bench = Bench::at(mode);
+            bench.event("config", config("unicode", look));
+            bench.spectrum(120, 36);
+            bench.rows(120, 36)
+        };
+        let plain = rows(&[]);
+        let behind = "▁▂▃▄▅▆▇█·";
+        for wallpaper in ["cava", "mountains", "none", "image"] {
+            let look = [("wallpaper", wallpaper), ("player_wallpaper", wallpaper)];
+            let mut seen = false;
+            for (row, with) in plain.iter().zip(rows(&look)) {
+                let count = row.chars().count();
+                assert_eq!(count, with.chars().count(), "{with}");
+                for (one, other) in row.chars().zip(with.chars()) {
+                    let is_behind = one != other;
+                    seen |= is_behind;
+                    assert!(!is_behind || one == ' ' && behind.contains(other), "{with}");
+                }
+            }
+            let drawn = ["cava", "mountains"].contains(&wallpaper);
+            assert_eq!(seen, drawn, "{mode} {wallpaper}");
+        }
+    }
+}
+
+#[test]
+fn the_frames_are_only_followed_while_they_are_seen() {
+    let mut bench = Bench::at("1");
+    let asked = |bench: &mut Bench, width: u16| {
+        bench.rows(width, 36);
+        assert!(bench.serve().is_empty());
+        let frames = std::mem::take(&mut bench.frames);
+        let what = |request: &Value| {
+            let bars = request["params"]["viz"]["bars"].clone();
+            (request["method"].as_str().unwrap().to_owned(), bars)
+        };
+        frames.iter().map(what).collect::<Vec<_>>()
+    };
+    let subscribe = |bars: u32| vec![("subscribe".to_owned(), json!(bars))];
+    let nothing: Vec<(String, Value)> = Vec::new();
+    let unsubscribe = vec![("unsubscribe".to_owned(), Value::Null)];
+    // Asked for already, when the mode was served.
+    bench.frames.clear();
+    assert_eq!(asked(&mut bench, 120), subscribe(27));
+    assert_eq!(asked(&mut bench, 120), nothing);
+    assert_eq!(asked(&mut bench, 190), subscribe(44));
+    // The library has no bars, and what still comes is for nobody.
+    bench.keys("4");
+    assert_eq!(asked(&mut bench, 190), unsubscribe);
+    bench.event("viz", json!({"bars": [1000, 1000]}));
+    bench.event("config", config("unicode", &[("wallpaper", "cava")]));
+    assert_eq!(asked(&mut bench, 190), subscribe(95));
+    assert!(!bench.rows(190, 36).concat().contains('█'));
+    // With the visualizer off, the mountains take the place of the bars.
+    let off = [("wallpaper", "cava"), ("viz", "off")];
+    bench.event("config", config("unicode", &off));
+    assert_eq!(asked(&mut bench, 190), unsubscribe);
+    // Another daemon doesn't know of it.
+    bench.event("config", config("unicode", &[("wallpaper", "cava")]));
+    assert_eq!(asked(&mut bench, 190), subscribe(95));
+    bench.app.lost();
+    assert_eq!(asked(&mut bench, 190), nothing);
+    bench.connect();
+    bench.serve();
+    bench.frames.clear();
+    bench.event("config", config("unicode", &[("wallpaper", "cava")]));
+    assert_eq!(asked(&mut bench, 190), subscribe(95));
+}
+
+#[test]
+fn the_visualizer_is_chosen_from_a_list() {
+    for (line, key, value) in [
+        ("viz", "viz", "blocks"),
+        ("set viz", "viz", "blocks"),
+        ("set wallpaper", "wallpaper", "mountains"),
+        ("set player_wallpaper", "player_wallpaper", "mountains"),
+    ] {
+        let mut bench = Bench::at("1");
+        let first = [("viz", "bars"), ("wallpaper", "cava")];
+        let look = [&first[..], &[("player_wallpaper", "cava")]].concat();
+        bench.event("config", config("unicode", &look));
+        bench.run(line);
+        bench.press(KeyCode::Down);
+        bench.press(KeyCode::Enter);
+        let command = bench.command();
+        assert_eq!(command["line"], format!("set {key}={value}"));
+    }
+}
+
 /// The last track, whose title starts with the artist.
 #[test]
 fn the_end_of_the_queue_in_every_width() {

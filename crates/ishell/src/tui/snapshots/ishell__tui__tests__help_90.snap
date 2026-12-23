@@ -10,17 +10,17 @@ expression: "bench.snapshot(90, 24)"
 | │ ▀│  :library        abre a biblioteca                                           █ │  │ |
 | │ ▀│  :lyrics         abre a letra                                                █ │  │ |
 | │ ▀│  :monitor        abre o monitor                                              █ │  │ |
-| │ ▀│  :stats          estatísticas do período: week, month, year ou all; top art… █ │──┘ |
-| │ ▀│  :config         abre a configuração                                         █ │    |
-| │ ▀│  :q              volta para a home; na home, fecha a interface e a música s… █ │    |
-| └──│  :play           toca; com um item da fila selecionado, toca ele             █ │    |
-|    │  :pause          pausa                                                       █ │    |
-|    │  :toggle         toca ou pausa                                               █ │    |
-|    │  :stop           para e volta ao começo da faixa                             █ │    |
-|    │  :next           próxima faixa                                               █ │    |
-|    │  :prev           faixa anterior                                              █ │    |
-|    │  :seek           vai para um ponto da faixa; +5s e -5s avançam e voltam      █ │    |
-|    │  :vol            volume do ishell, de 0 a 100; +5 e -5 somam e tiram; o do…  █ │    |
+| │ ▀│  :stats          estatísticas do período: week, month, year ou all; top art… █ │  │ |
+| │ ▀│  :config         abre a configuração                                         █ │  │ |
+| │ ▀│  :q              volta para a home; na home, fecha a interface e a música s… █ │  │ |
+| └──│  :play           toca; com um item da fila selecionado, toca ele             █ │──┘ |
+| ┌─ │  :pause          pausa                                                       █ │    |
+| │ f│  :toggle         toca ou pausa                                               █ │    |
+| │ a│  :stop           para e volta ao começo da faixa                             █ │    |
+| │ a│  :next           próxima faixa                                               █ │    |
+| │ t│  :prev           faixa anterior                                              █ │    |
+| │ t│  :seek           vai para um ponto da faixa; +5s e -5s avançam e voltam      █ │    |
+| └──│  :vol            volume do ishell, de 0 a 100; +5 e -5 somam e tiram; o do…  █ │    |
 |    │  :repeat         muda a repetição: desligada, tudo, uma faixa                █ │    |
 |    │                                                                                │    |
 |    │ [⏎ escolher]  [esc fechar]                                                     │    |
@@ -35,21 +35,21 @@ impvckkssssssssskkkkkkkttttktkttttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
 impwxkksssssssskkkkkkkkttttktkttttttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkklkuppmi
 impyzkkssssssskkkkkkkkkttttktktttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkklkuppmi
 impwxkksssssssskkkkkkkkttttktktttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkklkuppmi
-impAckksssssskkkkkkkkkkttttttttttttkttkttttttttktttttkttttttkttttkttkttttktttkttttkBkjmmmi
-impwxkkssssssskkkkkkkkkttttktkttttttttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkBkjiiii
-impCckksskkkkkkkkkkkkkktttttkttttktktttttkttktttttktttttktktttttttttktktkttttttkttkBkjiiii
-immmjkkssssskkkkkkkkkkktttttktttkttkttttkttkttttkttttttttttttkttttktttkkkkkkkkkkkkkBkjiiii
-iiiijkksssssskkkkkkkkkktttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkBkjiiii
-iiiijkkssssssskkkkkkkkkttttkttktttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkBkjiiii
-iiiijkkssssskkkkkkkkkkkttttktktttttkttkttttttkttktttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkBkjiiii
-iiiijkkssssskkkkkkkkkkktttttttktttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkBkjiiii
-iiiijkkssssskkkkkkkkkkktttttkttttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkBkjiiii
-iiiijkkssssskkkkkkkkkkktttkttttkttktttttkttkttttttktttktktttktttttttktkttttttkkkkkkBkjiiii
-iiiijkksssskkkkkkkkkkkkttttttkttktttttttkttktktkttttkttktkttktttttktkttttttktktttkkBkjiiii
+impAckksssssskkkkkkkkkkttttttttttttkttkttttttttktttttkttttttkttttkttkttttktttkttttkBkuppmi
+impwxkkssssssskkkkkkkkkttttktkttttttttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkBkuppmi
+impCckksskkkkkkkkkkkkkktttttkttttktktttttkttktttttktttttktktttttttttktktkttttttkttkBkuppmi
+immmjkkssssskkkkkkkkkkktttttktttkttkttttkttkttttkttttttttttttkttttktttkkkkkkkkkkkkkBkjmmmi
+immijkksssssskkkkkkkkkktttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkBkjiiii
+impDukkssssssskkkkkkkkkttttkttktttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkBkjiiii
+impDukkssssskkkkkkkkkkkttttktktttttkttkttttttkttktttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkBkjiiii
+impDukkssssskkkkkkkkkkktttttttktttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkBkjiiii
+impDukkssssskkkkkkkkkkktttttkttttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkBkjiiii
+impDukkssssskkkkkkkkkkktttkttttkttktttttkttkttttttktttktktttktttttttktkttttttkkkkkkBkjiiii
+immmjkksssskkkkkkkkkkkkttttttkttktttttttkttktktkttttkttktkttktttttktkttttttktktttkkBkjiiii
 iiiijkkssssssskkkkkkkkkttttktkttttttttttkttttttttttktttttktttktttttkkkkkkkkkkkkkkkkBkjiiii
 iiiijkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjiiii
 iiiijkllklllllllllkkttttktttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjiiii
-DEEErkFkFFFFFkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkGHHHI
+EFFFrkGkGGGGGkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkHIIIJ
 hghgffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgggh
 
 a — on #154a47
@@ -81,9 +81,10 @@ z #2dd4bf on #10343c
 A #10343c on #154a47
 B #1a2229 on #0f1419
 C #523620 on #154a47
-D — on #0e2329
-E #474f54 on #0e2329
-F #5c6b75 on #0f1419
-G #2dd4bf on #0f151a
-H #474f54 on #0f151a
-I — on #0f151a
+D #303940 on #0b1015
+E — on #0e2329
+F #474f54 on #0e2329
+G #5c6b75 on #0f1419
+H #2dd4bf on #0f151a
+I #474f54 on #0f151a
+J — on #0f151a

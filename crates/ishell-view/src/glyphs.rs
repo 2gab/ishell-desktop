@@ -148,6 +148,37 @@ impl Glyphs {
         self.pick("⏎", "enter")
     }
 
+    /// A cell filled from below, by eighths of it. ASCII has three heights.
+    pub fn eighths(self, filled: usize) -> &'static str {
+        const BLOCKS: [&str; 9] = [" ", "▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"];
+        match (self, filled) {
+            (Self::Ascii, 0) => " ",
+            (Self::Ascii, 1..=2) => ".",
+            (Self::Ascii, 3..=5) => ":",
+            (Self::Ascii, _) => "#",
+            _ => BLOCKS[filled.min(8)],
+        }
+    }
+
+    /// A cell with these dots, of the 2×4 of a braille character. ASCII says how many.
+    pub fn dots(self, dots: u8) -> String {
+        let count = dots.count_ones() as usize;
+        match self {
+            _ if dots == 0 => " ".to_owned(),
+            Self::Ascii => self.eighths(count).to_owned(),
+            _ => char::from_u32(0x2800 + u32::from(dots)).map_or(String::new(), String::from),
+        }
+    }
+
+    pub fn star(self) -> &'static str {
+        self.pick("·", ".")
+    }
+
+    /// Between the things that the sound goes through.
+    pub fn then(self) -> &'static str {
+        self.pick("→", ">")
+    }
+
     /// One row of a scroll bar.
     pub fn scroll(self) -> &'static str {
         self.pick("█", "#")

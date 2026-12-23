@@ -9,9 +9,10 @@ use ishell_proto::library::Counts;
 use crate::cover::SIDE;
 use crate::logo;
 use crate::now::Now;
-use crate::pane::{NARROWEST, Pane, field};
+use crate::pane::{Pane, field};
 use crate::text::{Line, Look, Placed, span};
 use crate::theme::{SAMPLE, Token};
+use crate::viz::{self, Place, Style};
 use crate::words::long_time;
 
 /// Where the panes may be.
@@ -21,6 +22,30 @@ pub struct Area {
     pub y: usize,
     pub width: usize,
     pub height: usize,
+}
+
+/// The bars of the visualizer, in `rows` rows.
+pub fn cava(bars: &[u16], style: Style, width: usize, rows: usize, look: &Look) -> Pane {
+    let inside = width.saturating_sub(4);
+    let lines = if style == Style::Off {
+        let text = "viz off";
+        let before = inside.saturating_sub((look.measure)(text)) / 2;
+        let mut lines = vec![Line::new(); rows];
+        if let Some(middle) = lines.get_mut(rows.saturating_sub(1) / 2) {
+            *middle = vec![
+                span(" ".repeat(before), Token::Fg),
+                span(text, Token::Faint),
+            ];
+        }
+        lines
+    } else {
+        viz::draw(bars, style, Place::Pane, inside, rows, look)
+    };
+    Pane {
+        label: "cava".to_owned(),
+        lines,
+        ..Pane::default()
+    }
 }
 
 /// How many columns each size of the cover has, and the least that a pane has inside with it.
@@ -146,16 +171,6 @@ pub fn library(counts: &Counts) -> Pane {
         lines,
         ..Pane::default()
     }
-}
-
-/// The width of the current track and of the library beside it, which has the one of its
-/// content, up to half.
-pub fn columns(library: &Pane, gap: usize, area: Area, look: &Look) -> [usize; 2] {
-    let room = area.width.saturating_sub(gap);
-    let content = library.lines.iter().map(|line| look.width(line) + 4).max();
-    let content = content.unwrap_or_default().max(NARROWEST);
-    let library = content.min(room / 2);
-    [room - library, library]
 }
 
 /// The panes side by side, in columns of these widths, or one under the other if there is only
@@ -291,24 +306,25 @@ mod tests {
     }
 
     #[test]
-    fn the_library_is_as_wide_as_what_it_says() {
+    fn a_library_without_albums_does_not_say_it() {
         let counts = |albums, tracks| Counts {
             folders: 1,
             albums,
             tracks,
             ..Counts::default()
         };
-        let area = Area {
-            x: 0,
-            y: 0,
-            width: 101,
-            height: 30,
-        };
-        let widths = |counts: &Counts| columns(&library(counts), 1, area, &LOOK);
-        assert_eq!(widths(&counts(112, 1204)), [76, 24]);
-        assert_eq!(widths(&Counts::default()), [58, 42]);
         let rows = |albums| library(&counts(albums, 9)).lines.len();
         assert_eq!((rows(112), rows(0)), (5, 4));
+    }
+
+    #[test]
+    fn without_the_visualizer_the_pane_says_so() {
+        let pane = cava(&[500; 8], Style::Off, 24, 3, &LOOK);
+        let rows: Vec<_> = pane.lines.iter().map(|line| plain(line)).collect();
+        assert_eq!(rows, ["", "      viz off", ""]);
+        let pane = cava(&[500; 8], Style::Bars, 24, 3, &LOOK);
+        assert_eq!((pane.lines.len(), LOOK.width(&pane.lines[0])), (3, 20));
+        assert!(cava(&[], Style::Off, 24, 0, &LOOK).lines.is_empty());
     }
 
     #[test]
