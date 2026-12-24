@@ -369,6 +369,13 @@ fn a_shuffle_plays_everything_once_and_leaves_the_queue_as_it_is() {
     fixture.play("c");
     assert_eq!(text(fixture.queue().toggle_shuffle()), ": shuffle on");
     assert_eq!(fixture.titles(), "a b c d e f");
+    // Whoever follows the queue knows what comes, and not only what is next.
+    let state = fixture.state();
+    let title = |id: &String| {
+        let item = state.items.iter().find(|item| item.item_id == *id);
+        item.unwrap().title.clone()
+    };
+    let told: Vec<_> = state.order.iter().map(title).collect();
     let mut heard = vec![fixture.playing().0];
     for _ in 1..titles.len() {
         fixture.queue().next().unwrap();
@@ -376,9 +383,11 @@ fn a_shuffle_plays_everything_once_and_leaves_the_queue_as_it_is() {
     }
     fixture.queue().next().unwrap();
     assert_eq!(&fixture.playing().0, heard.last().unwrap());
+    assert_eq!(heard, told);
     heard.sort();
     assert_eq!(heard, titles);
     assert_eq!(text(fixture.queue().toggle_shuffle()), ": shuffle off");
+    assert!(fixture.state().order.is_empty());
     fixture.play("c");
     fixture.queue().next().unwrap();
     assert_eq!(fixture.playing().0, "d");

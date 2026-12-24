@@ -197,6 +197,9 @@ pub enum Repeat {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct QueueState {
     pub items: Vec<QueueItem>,
+    /// The `item_id` of all of them in the order they play. Only when it is another: shuffled.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub order: Vec<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]

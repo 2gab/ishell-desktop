@@ -164,6 +164,7 @@ fn every_event() -> Vec<Event> {
             rev: 1,
             state: QueueState {
                 items: vec![item(None)],
+                order: vec!["i1".into()],
             },
         }),
         Event::Playlist(Rev {
