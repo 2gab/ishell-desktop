@@ -37,7 +37,7 @@ expression: "bench.snapshot(width, height)"
 |█ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ |
 |────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
 | ana ▶ PLAYLIST ▶ ▶                                                                                 ◀ ● ishelld · local |
-| : 3                                 J K move · d tira · w salva · ⏎ toca · tab painel · / filtra · : comando · ? ajuda |
+| :                                   J K move · d tira · w salva · ⏎ toca · tab painel · / filtra · : comando · ? ajuda |
 
 abaccccaabaccccccadedeeeeeeeedabacccccccaabaccccccaabacccccccaabacccccaabaccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacfaccca
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
@@ -74,7 +74,7 @@ YhYhYhYhYhYhYhYhYhYhYhYhYhYhYhYhYhYhYhYhYhYhYhYhYhYhYhYhYhYhYhYhYhYhYhYhYhYhYhYh
 ZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZhZh
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 ΑΒΒΒΑΓdeeeeeeeedbacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaΔΕΖΕΗΗΗΗΗΗΗΕΗΕΗΗΗΗΗΕ
-acacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacacaccccacacaccccacacacccccacacaccccacacccaccccccacacaccccccacacacccccccacacaccccca
+aΘaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacacaccccacacaccccacacacccccacacaccccacacccaccccccacacaccccccacacacccccccacacaccccca
 
 a — on #0f1419
 b #2dd4bf on #0f1419
@@ -135,3 +135,4 @@ Z #134851 on #0a0f14
 Ε — on #1a2229
 Ζ #86efac on #1a2229
 Η #d6e4ea on #1a2229
+Θ #5c6b75 on #0f1419

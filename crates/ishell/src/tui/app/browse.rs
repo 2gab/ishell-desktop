@@ -88,14 +88,6 @@ impl App {
         self.filtering = None;
         self.shell.lyrics.follow();
         self.shell.modeline.mode = mode;
-        if let Some(summary) = self
-            .shell
-            .monitor
-            .summary()
-            .filter(|_| mode == Mode::Monitor)
-        {
-            self.say(&summary);
-        }
         self.refresh();
     }
 

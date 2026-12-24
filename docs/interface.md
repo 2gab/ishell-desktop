@@ -21,7 +21,8 @@ The look and the texts are the ones of ishell-android (`docs/design.md` and
   the state of the daemon. It never repeats what the screen shows.
   `⎇ maré*` is a playlist with changes that no commit has, and `⎇ fila solta*` a queue with
   tracks that is of no playlist: `:branch <nome>` saves it as one.
-- **Echo**: the last result or, with `:`, the command being typed. On the right, what the
+- **Echo**: the last result or, with `:`, the command being typed. Going to a mode leaves it
+  empty, since the tabs show the mode. On the right, what the
   keys do with what is selected.
 - **Sizes**: from 120×36, the layout of the board; from 80 columns, two columns; below
   that, one. A pane without room goes away whole.
@@ -95,7 +96,7 @@ and `linha` or `palavra` for how fine the times are, or `plain` without them.
 - `output` has what the sound goes through, how long it takes to be heard, how much of it is
   ready, and how much of one core the daemon takes.
 - `jobs` has what the daemon is doing, what waits and the last of each kind that ended.
-  `:kill 3` stops one. On opening the mode, the echo counts them.
+  `:kill 3` stops one. `:monitor` counts them in the echo.
 - With less than 80 columns the panes are one under the other.
 - In `track` and `output`, what isn't known has no line, and a pane without lines isn't there.
   Android has the line, with `—`.

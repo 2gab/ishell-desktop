@@ -51,7 +51,7 @@ expression: "bench.snapshot(width, height)"
 |                                                                                                                                                                                              |
 |──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
 | ana ▶ PLAYER ▶ ⎇ maré* ▶                                                                                                                                                 ◀ ● ishelld · local |
-| : 2                                                                                                       s shuffle · r repeat · p anterior · n próxima · espaço pausa · : comando · ? ajuda |
+| :                                                                                                         s shuffle · r repeat · p anterior · n próxima · espaço pausa · : comando · ? ajuda |
 
 abaccccadedeeeeeedabaccccccccaabacccccccaabaccccccaabacccccccaabacccccaabaccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacfaccca
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
@@ -102,7 +102,7 @@ hhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihMh
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 NOOONAdeeeeeedPQRQSSSSTQUaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaUQVQWWWWWWWQWQWWWWWQ
-acacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacacccccccacacaccccccacacaccccccccacacacccccccacaccccccacccccacacacccccccacacaccccca
+aXaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacacccccccacacaccccccacacaccccccccacacacccccccacaccccccacccccacacacccccccacacaccccca
 
 a — on #22232d
 b #bd93f9 on #22232d
@@ -153,3 +153,4 @@ T #ffb86c on #343746
 U #343746 on #22232d
 V #50fa7b on #343746
 W #f8f8f2 on #343746
+X #6272a4 on #22232d

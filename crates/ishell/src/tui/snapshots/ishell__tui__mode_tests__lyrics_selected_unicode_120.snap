@@ -37,7 +37,7 @@ expression: "bench.snapshot(width, height)"
 |                                                                                                                        |
 |────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
 | ana ▶ LYRICS ▶ ⎇ maré* ▶                                                                           ◀ ● ishelld · local |
-| : 6                                                               esc volta · ⏎ vai para a linha · : comando · ? ajuda |
+| :                                                                 esc volta · ⏎ vai para a linha · : comando · ? ajuda |
 
 abaccccaabaccccccaabaccccccccaabacccccccadedeeeeeedabacccccccaabacccccaabaccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacfaccca
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
@@ -74,7 +74,7 @@ hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 FGGGFHdeeeeeedIJKJLLLLMJNaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaNJOJPPPPPPPJPJPPPPPJ
-acacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccacccccacacacccaccccacacccccacacacccccccacacaccccca
+aQaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccacccccacacacccaccccacacccccacacacccccccacacaccccca
 
 a — on #0f1419
 b #2dd4bf on #0f1419
@@ -118,3 +118,4 @@ M #fb923c on #1a2229
 N #1a2229 on #0f1419
 O #86efac on #1a2229
 P #d6e4ea on #1a2229
+Q #5c6b75 on #0f1419

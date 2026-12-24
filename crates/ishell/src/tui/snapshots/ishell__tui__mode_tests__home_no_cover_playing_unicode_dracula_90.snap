@@ -25,7 +25,7 @@ expression: "bench.snapshot(width, height)"
 |                                                                                          |
 |                                                                                          |
 | ana ▶ HOME ▶ ⎇ maré* ▶                                               ◀ ● ishelld · local |
-| : 1                                                                  : comando · ? ajuda |
+| :                                                                    : comando · ? ajuda |
 
 ababbbbacdceeeeeeccdceeeeeeeeccdceeeeeeeccdceeeeeeccdceeeeeeeccdceeeeeccdceeeeeecccefceeec
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
@@ -50,7 +50,7 @@ gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 HOOOHtabbbbaPQRQSSSSTQUcccccccccccccccccccccccccccccccccccccccccccccccUQVQWWWWWWWQWQWWWWWQ
-cececccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccceceeeeeeecececeeeeec
+cXcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccceceeeeeeecececeeeeec
 
 a — on #bd93f9
 b #282a36 on #bd93f9 bold
@@ -101,3 +101,4 @@ T #ffb86c on #343746
 U #343746 on #22232d
 V #50fa7b on #343746
 W #f8f8f2 on #343746
+X #6272a4 on #22232d

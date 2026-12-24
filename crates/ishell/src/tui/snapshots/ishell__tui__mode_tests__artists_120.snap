@@ -37,7 +37,7 @@ expression: "bench.snapshot(120, 36)"
 |                                                                                                                        |
 |────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
 | 2gab ▶ LIBRARY ▶ ⎇ maré* ▶ ▶                                                                       ◀ ● ishelld · local |
-| : 4                                                          a fila · P toca · ⏎ abre · / filtra · : comando · ? ajuda |
+| :                                                            a fila · P toca · ⏎ abre · / filtra · : comando · ? ajuda |
 
 abaccccaabaccccccaabaccccccccadedeeeeeeedabaccccccaabacccccccaabacccccaabaccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacfaccca
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
@@ -74,7 +74,7 @@ hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 qrrrrqsdeeeeeeedtuvuwwwwxuyacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaayuzuAAAAAAAuAuAAAAAu
-acacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacaccccacacaccccacacaccccacacaccccccacacacccccccacacaccccca
+aBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacaccccacacaccccacacaccccacacaccccccacacacccccccacacaccccca
 
 a — on #0f1419
 b #2dd4bf on #0f1419
@@ -103,3 +103,4 @@ x #fb923c on #1a2229
 y #1a2229 on #0f1419
 z #86efac on #1a2229
 A #d6e4ea on #1a2229
+B #5c6b75 on #0f1419

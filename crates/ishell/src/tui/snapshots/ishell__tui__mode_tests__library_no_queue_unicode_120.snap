@@ -37,7 +37,7 @@ expression: "bench.snapshot(width, height)"
 |                                                                                                                        |
 |────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
 | ana ▶ LIBRARY ▶                                                                                    ◀ ● ishelld · local |
-| : 4                                                      t playlist · a fila · ⏎ toca · / filtra · : comando · ? ajuda |
+| :                                                        t playlist · a fila · ⏎ toca · / filtra · : comando · ? ajuda |
 
 abaccccaabaccccccaabaccccccccadedeeeeeeedabaccccccaabacccccccaabacccccaabaccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacfaccca
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
@@ -74,7 +74,7 @@ hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 uvvvuwdeeeeeeedbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaxmymnnnnnnnmnmnnnnnm
-acacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacaccccccccacacaccccacacaccccacacaccccccacacacccccccacacaccccca
+azaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacaccccccccacacaccccacacaccccacacaccccccacacacccccccacacaccccca
 
 a — on #0f1419
 b #2dd4bf on #0f1419
@@ -101,3 +101,4 @@ v #d6e4ea on #18505a
 w #18505a on #2dd4bf
 x #1a2229 on #0f1419
 y #86efac on #1a2229
+z #5c6b75 on #0f1419

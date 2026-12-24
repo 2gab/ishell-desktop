@@ -37,7 +37,7 @@ expression: "bench.snapshot(width, height)"
 |                                               └─────────────────────────────────────────────────────────────────────┘  |
 |────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
 | ana ▶ LYRICS ▶ ⎇ maré* ▶                                                                           ◀ ● ishelld · local |
-| : 6                                                              0 zera · < > offset · j k linha · : comando · ? ajuda |
+| :                                                                0 zera · < > offset · j k linha · : comando · ? ajuda |
 
 abaccccaabaccccccaabaccccccccaabacccccccadedeeeeeedabacccccccaabacccccaabaccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacfaccca
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
@@ -74,7 +74,7 @@ hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmoooommmmwmmmmmmmmmmmmmmmmmmmmmm
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhh
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 EFFFEGdeeeeeedHIJIKKKKLIMaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaMINIOOOOOOOIOIOOOOOI
-acacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacaccccacacacaccccccacacacacccccacacacccccccacacaccccca
+aPaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacaccccacacacaccccccacacacacccccacacacccccccacacaccccca
 
 a — on #0f1419
 b #2dd4bf on #0f1419
@@ -117,3 +117,4 @@ L #fb923c on #1a2229
 M #1a2229 on #0f1419
 N #86efac on #1a2229
 O #d6e4ea on #1a2229
+P #5c6b75 on #0f1419

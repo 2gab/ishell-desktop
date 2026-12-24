@@ -25,4 +25,4 @@ expression: "bench.rows(width, height).join(\"\\n\")"
  └────────────────────────── 1 / 3 ─┘ ▄ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ ▅ ▂ 
                                                                                           
  ana  PLAYER  ⎇ maré*                                               ● ishelld · local 
- : 2   s shuffle · r repeat · p anterior · n próxima · espaço pausa · : comando · ? ajuda
+ :     s shuffle · r repeat · p anterior · n próxima · espaço pausa · : comando · ? ajuda

@@ -564,8 +564,8 @@ fn the_monitor_is_only_followed_while_it_is_open() {
     bench.frames.clear();
     bench.keys("4");
     assert_eq!(asked(&mut bench), [r#"unsubscribe ["levels","monitor"]"#]);
-    // On coming back it says what the daemon is doing.
-    bench.keys("7");
+    // By its name, it says what the daemon is doing.
+    bench.run("monitor");
     assert_eq!(bench.echo(), ": jobs · 1 run · 1 wait · 2 done");
     assert_eq!(asked(&mut bench), [r#"subscribe ["levels","monitor"]"#]);
     // And another daemon has another monitor.
@@ -602,7 +602,7 @@ fn what_is_wrong_with_the_config_is_said_on_opening() {
     assert_eq!(bench.app.theme().name, "nord");
     // It is not in the way of what comes next.
     bench.keys("2");
-    assert_eq!(bench.echo(), ": 2");
+    assert_eq!(bench.echo(), ":");
     let problem = "keymap.toml: visual desconhecido";
     let both = format!("{problem} · {warning}");
     assert_eq!(opened(Some(problem)).echo(), both);
@@ -1333,4 +1333,30 @@ fn a_queue_of_no_playlist_says_so() {
     // Without changes there is nothing to lose.
     bench.event("playlist", json!({"dirty": false}));
     assert!(!bench.screen().contains('⎇'));
+}
+
+#[test]
+fn going_to_a_mode_leaves_no_echo() {
+    let mut bench = Bench::at("1");
+    let ways = [
+        "6",
+        "gt",
+        "gT",
+        ":lyrics\n",
+        ":6\n",
+        ":7\n",
+        ":stats\n",
+        ":q\n",
+    ];
+    for way in ways {
+        bench.app.warn("algo de antes");
+        assert_eq!(bench.echo(), "algo de antes");
+        for key in way.chars() {
+            match key {
+                '\n' => bench.press(KeyCode::Enter),
+                key => bench.keys(&key.to_string()),
+            }
+        }
+        assert_eq!(bench.echo(), ":", "{way}");
+    }
 }

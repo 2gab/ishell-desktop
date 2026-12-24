@@ -988,11 +988,22 @@ impl App {
     }
 
     /// Runs a line, typed or of a key, without the `:`. The echo shows it at once, and then
-    /// what the daemon answers.
+    /// what the daemon answers. Going to a mode has no echo: the tabs show it.
     fn run(&mut self, line: &str) {
-        self.say(line);
+        let route = route(line);
+        let is_mode = matches!(
+            route,
+            Ok(Route::Interface(
+                Command::SwitchMode(_) | Command::Stats { .. } | Command::Monitor | Command::Quit
+            ))
+        );
+        if is_mode {
+            self.shell.echo = None;
+        } else {
+            self.say(line);
+        }
         let later = |what: &str, stage: &str| format!("{what}: chega no {stage}");
-        match route(line) {
+        match route {
             Err(error) => self.echo(error.to_string(), Level::Error),
             Ok(Route::NotOnDesktop) => self.warn("não se aplica no desktop"),
             Ok(Route::Selection(command)) => self.run_on_selection(line, command),
@@ -1013,7 +1024,13 @@ impl App {
             Ok(Route::Interface(command)) => match command {
                 Command::SwitchMode(number) => self.switch(number),
                 Command::Stats { .. } => self.enter(Mode::Stats),
-                Command::Monitor => self.enter(Mode::Monitor),
+                Command::Monitor => {
+                    self.enter(Mode::Monitor);
+                    // By its name it is a question, and this is the answer.
+                    if let Some(summary) = self.shell.monitor.summary() {
+                        self.say(&summary);
+                    }
+                }
                 Command::Quit if self.shell.modeline.mode == Mode::Home => self.quit = true,
                 Command::Quit => self.enter(Mode::Home),
                 Command::Help => self.show_help(),

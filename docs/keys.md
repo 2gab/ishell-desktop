@@ -9,7 +9,7 @@ The default keys, which are in [`keymap.toml`](../crates/ishell/assets/keymap.to
 change some, see [interface.md](interface.md#keys).
 
 A key that is the same as a command shows it in the echo line: whoever uses the keys learns
-the commands.
+the commands. The ones that go to a mode don't, since the tabs show it.
 
 ## In every mode
 
