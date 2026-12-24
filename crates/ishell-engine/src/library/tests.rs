@@ -877,6 +877,27 @@ fn the_audio_hash_blocks_nobody_and_gives_way_to_a_scan() {
 }
 
 #[test]
+fn the_audio_hash_gives_way_to_a_scan_that_already_ended() {
+    let (arrived, arrivals) = mpsc::channel();
+    let (go, gate) = mpsc::channel::<()>();
+    let gate = Mutex::new(gate);
+    let (tell, told) = mpsc::channel();
+    let fixture = Fixture::hashing(move |_, cancelled| {
+        let _ = arrived.send(());
+        // It only asks when it is let through.
+        let _ = gate.lock().unwrap().recv();
+        let _ = tell.send(cancelled());
+        None
+    });
+    fixture.put("a.flac", "Farol");
+    fixture.add();
+    arrivals.recv_timeout(PATIENCE).unwrap();
+    assert_eq!(fixture.scan(), ": scan +0 ~0 -0");
+    go.send(()).unwrap();
+    assert_eq!(told.recv_timeout(PATIENCE), Ok(true));
+}
+
+#[test]
 fn a_moved_file_with_other_tags_is_known_by_its_audio() {
     let fixture = Fixture::hashing(details::read);
     fixture.put("a.flac", "Farol");
