@@ -251,6 +251,7 @@ its `rev`.
 ```json
 {"jsonrpc":"2.0","method":"event/player","params":{"rev":43,"playing":true,"position_ms":80000,"at_ms":1798000000000,"item":{"item_id":"01JF","recording_id":"01JA","title":"Farol","artist":"Maré Cheia","duration_ms":215000},"next":{"item_id":"01JG","recording_id":"01JC","title":"Vazante","artist":"Maré Cheia","duration_ms":188000},"volume":70,"repeat":"off","shuffle":false}}
 {"jsonrpc":"2.0","method":"event/history","params":{"rev":7,"plays":128,"last":{"recording_id":"01JA","title":"Farol","artist":"Lia Prado","started_at_ms":1798000000000,"ended_at_ms":1798000215000,"played_ms":215000,"track_ms":215000,"end":"completed","counted":true}}}
+{"jsonrpc":"2.0","method":"event/lyrics","params":{"rev":3,"recording_id":"01JA","source":"lrc","lines":[{"at_ms":12000,"text":"a maré subiu"},{"at_ms":15500,"text":""}],"offset_ms":120,"file":"Farol.lrc"}}
 {"jsonrpc":"2.0","method":"event/viz","params":{"rev":1,"bars":[120,480,1000,310]}}
 {"jsonrpc":"2.0","method":"event/monitor","params":{"rev":9,"cpu":21,"output":{"route":["cpal","alsa","pipewire"],"latency_ms":43,"buffer_ms":1950,"target_ms":2000}}}
 ```
@@ -263,7 +264,7 @@ its `rev`.
 | `library` | the number of tracks; it says that the library changed |
 | `jobs` | what is running: number, kind, state, percent, whether `:kill` stops it; and `done`, the last one of each kind that ended |
 | `history` | how many plays count, and the last thing that played |
-| `lyrics` | the lines of the current track and the offset |
+| `lyrics` | the lines of the current track, where they are from and the offset |
 | `config` | every key, with its value as `:set` writes it, and in `warning` what is wrong with the file |
 | `echo` | the last text for the echo line, from any client |
 | `viz` | the bars of the visualizer, 0 to 1000 |
@@ -283,6 +284,15 @@ its `rev`.
 - **History**: there is an event when something that played is recorded, even if it doesn't
   count (`counted` is false), after `:history clear`, and when plays go to another track by
   `relink`. `end` is `completed`, `skipped`, `stopped` or `error`.
+- **Lyrics**: `source` is `lrc`, the file next to the track, or `tag`, and is missing without
+  lyrics; `file` is the name that the `.lrc` has, there or not. A line has no `at_ms` when they
+  aren't synced, and an empty `text` in a pause. `words` is only there if the source has the
+  time of each one. There is an event when the track or a file changes, and with
+  `:lyrics offset`. While `recording_id` is not the one of `player`, they are still of the track
+  before.
+- **The current line** is never sent: it is the last one whose `at_ms` is not after the
+  position plus `offset_ms` and `source_offset_ms`, which is 0 when missing. To go to a line,
+  `seek` to its `at_ms` minus both.
 - **Queue**: an item with no `recording_id` has left the library, and can't play. Its
   `identity_id` is what `library/candidates` and `relink` take.
 - **Playlist**: `changes` is what `:w` would save: the `item_id` of the items that are

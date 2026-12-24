@@ -326,11 +326,10 @@ fn every_key_shows_its_command() {
             {
                 format!("{line}: nada selecionado")
             }
-            // The monitor says what is running.
-            Action::Run(line) if line == "7" => ": jobs · 1 run · 0 done".to_owned(),
+            // The tabs show the mode. The line is empty.
+            Action::Run(line) if Mode::ALL.iter().any(|mode| mode.key() == line) => ":".to_owned(),
             Action::Run(line) => format!(": {line}"),
-            Action::NextMode => ": 2".to_owned(),
-            Action::PreviousMode => ": c".to_owned(),
+            Action::NextMode | Action::PreviousMode => ":".to_owned(),
             // These don't change anything.
             _ => continue,
         };
@@ -340,7 +339,7 @@ fn every_key_shows_its_command() {
         assert_eq!(bench.echo(), expected, "{keys}");
         checked += 1;
     }
-    assert_eq!(checked, 27);
+    assert_eq!(checked, 30);
 }
 
 #[test]
@@ -364,7 +363,7 @@ fn the_keys_change_the_mode() {
         assert!(screen.contains(text), "{keys}: {screen}");
     };
     shows("4", " LIBRARY ");
-    shows("gt", "lyrics · chega no D12");
+    shows("gt", "sem letra");
     shows("gT", " LIBRARY ");
     shows("c", "config · chega no D15");
     shows("gt", "now playing");
@@ -499,7 +498,7 @@ fn the_state_of_the_daemon_is_in_the_modeline() {
     // Only once.
     bench.keys("4");
     bench.app.down("sem ele".to_owned());
-    assert_eq!(bench.echo(), ": 4");
+    assert_eq!(bench.echo(), ":");
 
     // The new one starts counting again.
     bench.connect();

@@ -99,6 +99,36 @@ impl Look {
             .map_or("", |end| &text[..end])
     }
 
+    /// The text in as many rows as it needs, broken at the spaces, and a word that is too long
+    /// anywhere. One without text has one row.
+    pub fn wrap(&self, text: &str, width: usize) -> Vec<String> {
+        let mut rows = vec![String::new()];
+        for mut word in text.split_whitespace() {
+            let row = rows.last_mut().expect("there is always one");
+            let space = usize::from(!row.is_empty());
+            if (self.measure)(row) + space + (self.measure)(word) <= width {
+                row.push_str(&" "[..space]);
+                row.push_str(word);
+                continue;
+            }
+            while (self.measure)(word) > width {
+                let start = self.start(word, width);
+                if start.is_empty() {
+                    // Not even one character fits.
+                    return rows;
+                }
+                rows.push(start.to_owned());
+                word = &word[start.len()..];
+            }
+            rows.push(word.to_owned());
+        }
+        rows.retain(|row| !row.is_empty());
+        if rows.is_empty() {
+            rows.push(String::new());
+        }
+        rows
+    }
+
     /// The text, or an ellipsis and the end of it: for a path.
     pub fn tail(&self, text: &str, width: usize) -> String {
         if (self.measure)(text) <= width {
@@ -198,6 +228,22 @@ pub(crate) mod tests {
         assert_eq!(LOOK.fit("灯台の光", 4), "灯…");
         assert_eq!(LOOK.fit("Farol", 0), "");
         assert_eq!(LOOK.end("Farol Aceso", 5), "Aceso");
+    }
+
+    #[test]
+    fn a_text_breaks_at_the_spaces() {
+        assert_eq!(
+            LOOK.wrap("a maré  sobe devagar", 7),
+            ["a maré", "sobe", "devagar"]
+        );
+        assert_eq!(
+            LOOK.wrap("sim, inacreditável", 6),
+            ["sim,", "inacre", "ditáve", "l"]
+        );
+        assert_eq!(LOOK.wrap("灯台 a", 4), ["灯台", "a"]);
+        assert_eq!(LOOK.wrap(" ", 4), [""]);
+        assert_eq!(LOOK.wrap("灯", 1), [""]);
+        assert_eq!(LOOK.wrap("a", 0), [""]);
     }
 
     #[test]

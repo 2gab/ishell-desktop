@@ -156,7 +156,8 @@ impl Library {
             .to_str()
             .ok_or_else(|| Error::Database("o caminho precisa ser UTF-8".to_owned()))?;
         let (changed, changes) = mpsc::channel();
-        let watch = Watch::new(changed)
+        let lyrics = Arc::clone(&news);
+        let watch = Watch::new(changed, move || lyrics(News::LyricsFiles))
             .inspect_err(|error| tracing::warn!(kind = ?error.kind, "can't watch folders"))
             .ok();
         let shared = Arc::new(Shared {
@@ -477,16 +478,21 @@ impl Library {
     pub fn file(&self, recording_id: &str) -> Result<(Track, PathBuf), Error> {
         let index = &self.shared.index;
         let row = index.track(recording_id)?.ok_or(Error::UnknownTrack)?;
-        // The same track may be in more than one folder, and one of them on a disk that is
-        // out.
-        let path = index
-            .locations(recording_id)?
-            .into_iter()
-            .filter(|location| location.source_kind == SourceKind::File)
+        let path = self.paths(recording_id)?.into_iter().next();
+        let path = path.filter(|path| path.is_file());
+        Ok((track(&row), path.ok_or(Error::TrackUnavailable)?))
+    }
+
+    /// Every file of a track, first the ones that are there: the same track may be in more
+    /// than one folder, and one of them on a disk that is out.
+    pub(crate) fn paths(&self, recording_id: &str) -> Result<Vec<PathBuf>, Error> {
+        let locations = self.shared.index.locations(recording_id)?.into_iter();
+        let files = locations.filter(|location| location.source_kind == SourceKind::File);
+        let mut paths: Vec<_> = files
             .filter_map(|location| rules::file_path(&location.uri))
-            .find(|path| path.is_file())
-            .ok_or(Error::TrackUnavailable)?;
-        Ok((track(&row), path))
+            .collect();
+        paths.sort_by_cached_key(|path| !path.is_file());
+        Ok(paths)
     }
 }
 
@@ -726,6 +732,8 @@ impl Shared {
                 tracing::error!(%error, "could not count the tracks");
             }
         }
+        // A folder in the network may not tell about its changes.
+        (self.news)(News::LyricsFiles);
         let (asked, stopping) = {
             let mut jobs = self.jobs();
             let ended = jobs.running.take();

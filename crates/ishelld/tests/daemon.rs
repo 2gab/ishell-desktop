@@ -175,7 +175,7 @@ impl Client {
                 "effects": ["pure", "playback", "read-file", "write-queue", "write-library",
                     "write-file", "network"],
                 "topics": ["player", "queue", "playlist", "library", "echo", "jobs", "history",
-                    "config", "viz", "levels", "monitor"],
+                    "lyrics", "config", "viz", "levels", "monitor"],
             }),
         )
     }
@@ -290,8 +290,8 @@ fn initialize_comes_first_and_only_once() {
     let effects = result["capabilities"]["effects"].as_array().unwrap();
     assert!(!effects.contains(&json!("network")));
     let topics = json!([
-        "player", "queue", "playlist", "library", "echo", "jobs", "history", "config", "viz",
-        "levels", "monitor"
+        "player", "queue", "playlist", "library", "echo", "jobs", "history", "lyrics", "config",
+        "viz", "levels", "monitor"
     ]);
     assert_eq!(result["capabilities"]["topics"], topics);
     assert_eq!(client.initialize().unwrap_err()["code"], -32600);
@@ -1516,4 +1516,65 @@ fn the_plays_go_with_the_track_that_is_linked() {
     assert_eq!(last_play(&mut follower)["recording_id"], *new);
     let plays = client.call("history/track", json!({"recording_id": new}));
     assert_eq!(plays.unwrap()["plays"], 1);
+}
+
+/// Only invented lyrics.
+#[test]
+fn the_lyrics_come_with_the_track_and_follow_the_file() {
+    let home = Home::new();
+    let path = home.put("a.wav");
+    fs::write(&path, silence(60)).unwrap();
+    let lrc = path.with_extension("lrc");
+    fs::write(
+        &lrc,
+        "[offset:+50]\n[00:01.00]<00:01.00>luz <00:01.50>acesa\n[00:05]",
+    )
+    .unwrap();
+    let mut daemon = home.start();
+    let (mut client, mut follower) = (home.client(), follower(&home, "lyrics"));
+    assert_eq!(
+        client.topic("lyrics"),
+        json!({"rev": 0, "lines": [], "offset_ms": 0})
+    );
+    let warned = client.run(":lyrics offset +100").unwrap();
+    let text = ": lyrics offset +100 · sem letra sincronizada";
+    assert_eq!(warned["echo"], json!({"text": text, "level": "warn"}));
+    let id = only_track(&mut client);
+    client
+        .command("queue add", &json!({"recording_ids": [id]}))
+        .unwrap();
+    client.run(":next").unwrap();
+    let words = json!([{"at_ms": 1_000, "text": "luz "}, {"at_ms": 1_500, "text": "acesa"}]);
+    let lines = json!([
+        {"at_ms": 1_000, "text": "luz acesa", "words": words},
+        {"at_ms": 5_000, "text": ""},
+    ]);
+    let mut expected = json!({
+        "rev": 1, "recording_id": id, "source": "lrc", "lines": lines, "offset_ms": 0,
+        "source_offset_ms": 50, "file": "a.lrc",
+    });
+    assert_eq!(follower.receive()["params"], expected);
+
+    // Only this track, and still there after a restart.
+    let echo = client.run(":lyrics offset -80").unwrap()["echo"].take();
+    let text = ": lyrics offset -80 → -80 ms";
+    assert_eq!(echo, json!({"text": text, "level": "info"}));
+    expected["rev"] = 2.into();
+    expected["offset_ms"] = (-80).into();
+    assert_eq!(follower.receive()["params"], expected);
+    client.run(":shutdown").unwrap();
+    daemon.wait();
+    let offsets = home.directory.path().join("data/ishell/lyrics_offsets.tsv");
+    assert_eq!(
+        fs::read_to_string(&offsets).unwrap(),
+        format!("{id}\t-80\n")
+    );
+    let _daemon = home.start();
+    let mut client = home.client();
+    assert_eq!(client.topic("lyrics")["offset_ms"], -80);
+
+    // Whoever asks gets what is in the file now.
+    fs::write(&lrc, "sem tempo nenhum").unwrap();
+    let state = client.topic("lyrics");
+    assert_eq!(state["lines"], json!([{"text": "sem tempo nenhum"}]));
 }

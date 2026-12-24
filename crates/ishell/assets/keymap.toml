@@ -23,8 +23,8 @@
 #   add-to          chooses a playlist for what is selected
 #   none            nothing
 #
-# [normal] has the keys of every mode. [player], [library] and [playlist] have the ones of a
-# single mode, which come first.
+# [normal] has the keys of every mode. [player], [library], [playlist] and [lyrics] have the
+# ones of a single mode, which come first.
 #
 # While a command is typed, or a list is open, the keys are the ones of a text field.
 
@@ -88,3 +88,8 @@
 "delete" = ":rm"
 "t" = "add-to"
 "w" = ":w"
+
+[lyrics]
+"<" = ":lyrics offset -100"
+">" = ":lyrics offset +100"
+"0" = ":lyrics offset 0"

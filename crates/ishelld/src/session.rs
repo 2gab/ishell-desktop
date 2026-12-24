@@ -5,16 +5,18 @@
 
 use std::io;
 use std::sync::Arc;
+use std::time::Duration;
 
 use ishell_engine::config::{self, Config};
 use ishell_engine::history::History;
 use ishell_engine::library::{self, Asked, Library};
+use ishell_engine::lyrics::Lyrics;
 use ishell_engine::player::{self, Player};
 use ishell_engine::queue::{self, Queue};
 use ishell_proto::command::call::{
-    AddToArgs, BranchArgs, Call, CheckoutArgs, MoveArgs, NameArgs, NumberArgs, PathArgs, PlayArgs,
-    PlayTracksArgs, QueueAddArgs, QueueItemArgs, RelinkArgs, SeekArgs, SetArgs, VolumeArgs,
-    WriteArgs,
+    AddToArgs, BranchArgs, Call, CheckoutArgs, LyricsOffsetArgs, MoveArgs, NameArgs, NumberArgs,
+    PathArgs, PlayArgs, PlayTracksArgs, QueueAddArgs, QueueItemArgs, RelinkArgs, SeekArgs, SetArgs,
+    VolumeArgs, WriteArgs,
 };
 use ishell_proto::command::spec::{Effect, commands};
 use ishell_proto::daemon::MAX_LINE_BYTES;
@@ -51,6 +53,10 @@ const OUTBOX: usize = 256;
 /// An echo is one line on a screen, and goes to every subscriber.
 const MAX_ECHO_CHARS: usize = 500;
 
+/// How long who asks for the lyrics waits for the files. On a disk that is slower, what is new
+/// comes in an event.
+const LYRICS_PATIENCE: Duration = Duration::from_secs(1);
+
 /// What the commands act on.
 pub struct Engine {
     pub config: Arc<Config>,
@@ -58,6 +64,7 @@ pub struct Engine {
     pub player: Arc<Player>,
     pub queue: Queue,
     pub history: History,
+    pub lyrics: Lyrics,
 }
 
 pub async fn run(stream: UnixStream, hub: Arc<Hub>, engine: Arc<Engine>) {
@@ -186,7 +193,7 @@ impl Session {
                 )
             }
             StateGet::NAME => {
-                self.reload_config(request).await;
+                self.reload_files(request).await;
                 reply::<StateGet>(request, |params| self.state(&params, &granted))
             }
             Subscribe::NAME => {
@@ -344,15 +351,22 @@ impl Session {
         Ok(self.hub.get(&params.topics))
     }
 
-    /// Whoever asks for the config gets what is in the file now, even if it was edited by
-    /// hand.
-    async fn reload_config(&self, request: &Request) {
+    /// Whoever asks for the config or for the lyrics gets what is in the files now, even if
+    /// they were edited by hand.
+    async fn reload_files(&self, request: &Request) {
         let asked = request.params::<StateGet>();
-        if asked.is_ok_and(|params| params.topics.contains(&Topic::Config)) {
+        let topics = asked.map(|params| params.topics).unwrap_or_default();
+        let [config, lyrics] = [Topic::Config, Topic::Lyrics].map(|t| topics.contains(&t));
+        if config || lyrics {
             let engine = Arc::clone(&self.engine);
-            // It only fails if it panics, and then the config is the last one.
+            // It only fails if it panics, and then they are the last ones.
             let _ = blocking(move || {
-                engine.config.reload();
+                if config {
+                    engine.config.reload();
+                }
+                if lyrics {
+                    engine.lyrics.reload(LYRICS_PATIENCE);
+                }
                 Ok(())
             })
             .await;
@@ -504,6 +518,16 @@ impl Session {
             Call::ClearHistory(_) => {
                 let engine = Arc::clone(&self.engine);
                 blocking(move || clear_history(&engine.history)).await
+            }
+            Call::LyricsOffset(LyricsOffsetArgs { ms, relative }) => {
+                let (engine, ms, relative) = (Arc::clone(&self.engine), *ms, *relative);
+                blocking(move || {
+                    Ok(Done {
+                        echo: Some(engine.lyrics.offset(ms, relative)),
+                        output: None,
+                    })
+                })
+                .await
             }
             // The others come in later stages.
             _ => Err(ErrorObject::new(

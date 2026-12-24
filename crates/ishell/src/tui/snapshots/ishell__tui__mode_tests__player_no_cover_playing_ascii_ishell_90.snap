@@ -25,7 +25,7 @@ expression: "bench.snapshot(width, height)"
 | +-------------------------- 2 / 3 -+                                                     |
 |                                                                                          |
 | ana > PLAYER > git: maré* >                                          < * ishelld · local |
-| : 2   s shuffle · r repeat · p anterior · n próxima · espaço pausa · : comando · ? ajuda |
+| :     s shuffle · r repeat · p anterior · n próxima · espaço pausa · : comando · ? ajuda |
 
 abaccccadedeeeeeedabaccccccccaabacccccccaabaccccccaabacccccccaabacccccaabaccccccaacccaccca
 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
@@ -50,7 +50,7 @@ fgjlllkkkkklllmmmkkdddkkkmmmmmllllljgfffffffffffffffffffffffffffffffffffffffffff
 fgggggggggggggggggggggggggggfxfxfxfggfffffffffffffffffffffffffffffffffffffffffffffffffffff
 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 myyymzdeeeeeedABCCCCBDDDDEBFaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaFBGBHHHHHHHBHBHHHHHB
-acacaaacacccccccacacaccccccacacaccccccccacacacccccccacaccccccacccccacacacccccccacacaccccca
+aIaaaaacacccccccacacaccccccacacaccccccccacacacccccccacaccccccacccccacacacccccccacacaccccca
 
 a — on #0f1419
 b #2dd4bf on #0f1419
@@ -86,3 +86,4 @@ E #fb923c on #1a2229
 F #1a2229 on #0f1419
 G #86efac on #1a2229
 H #d6e4ea on #1a2229
+I #5c6b75 on #0f1419

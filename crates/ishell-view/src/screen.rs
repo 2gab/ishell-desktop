@@ -9,6 +9,7 @@ use ishell_proto::library::{Counts, Track};
 use crate::bars::{Modeline, Typing, echo, tabs};
 use crate::home::{self, Area, arrange};
 use crate::library::Library;
+use crate::lyrics::Lyrics;
 use crate::mode::Mode;
 use crate::monitor::Monitor;
 use crate::now::{Details, Now};
@@ -41,6 +42,7 @@ pub struct Shell {
     /// The last bars that came, from 0 to 1000. None when nothing plays.
     pub bars: Vec<u16>,
     pub monitor: Monitor,
+    pub lyrics: Lyrics,
 }
 
 /// What the config says of the visualizer and of what is behind the panes.
@@ -63,6 +65,8 @@ pub struct Screen {
     pub over: Vec<Placed>,
     /// How many bars of the visualizer it has room for, if it has them.
     pub bars: Option<usize>,
+    /// How far the lyrics that are not synced may scroll.
+    pub lyrics_bottom: usize,
 }
 
 /// What the modes draw with.
@@ -182,6 +186,7 @@ impl Shell {
             height: height.saturating_sub(edge * 2 + 1),
         };
         let (mut under, mut bars) = self.under(behind, look);
+        let mut lyrics_bottom = 0;
         match mode {
             Mode::Home => {
                 let (panes, widths, count) = self.home(now, columns > 1, margin, area, look);
@@ -199,6 +204,14 @@ impl Shell {
             }
             Mode::Library => lines.extend(self.library.draw(area, &stage)),
             Mode::Playlist => lines.extend(self.playlists.draw(area, &stage)),
+            Mode::Lyrics => {
+                if let Some(now) = &now {
+                    let lyrics = &self.lyrics;
+                    let drawn = lyrics.draw(now, self.now_ms, columns > 1, margin, area, look);
+                    lines.extend(drawn.placed);
+                    lyrics_bottom = drawn.bottom;
+                }
+            }
             Mode::Monitor => {
                 let title = now.as_ref().filter(|now| now.item().is_some());
                 lines.extend(self.monitor.draw(
@@ -227,6 +240,7 @@ impl Shell {
             lines,
             over,
             bars,
+            lyrics_bottom,
         }
     }
 
@@ -383,9 +397,17 @@ impl Shell {
                 hints.push(format!("espaço {does}"));
                 hints
             }
+            Mode::Lyrics if self.lyrics.selected().is_some() => {
+                vec![text("esc volta"), enter("vai para a linha")]
+            }
+            Mode::Lyrics if self.lyrics.state().is_synced() => {
+                vec![text("0 zera"), text("< > offset"), text("j k linha")]
+            }
+            Mode::Lyrics if !self.lyrics.state().lines.is_empty() => vec![text("j k rola")],
             _ => Vec::new(),
         };
-        if !hints.is_empty() && self.modeline.mode != Mode::Player {
+        let filters = !matches!(self.modeline.mode, Mode::Player | Mode::Lyrics);
+        if !hints.is_empty() && filters {
             hints.push(text("/ filtra"));
         }
         hints.extend([text(": comando"), text("? ajuda")]);
@@ -395,7 +417,7 @@ impl Shell {
 
 #[cfg(test)]
 mod tests {
-    use ishell_proto::event::{ChannelLevel, Job, JobState, LevelsFrame};
+    use ishell_proto::event::{ChannelLevel, Job, JobState, LevelsFrame, LyricsLine, LyricsState};
 
     use super::*;
     use crate::text::tests::LOOK;
@@ -457,6 +479,19 @@ mod tests {
                 let channels = vec![channel; 2];
                 shell.monitor.levels(LevelsFrame { channels });
             }
+            let line = |at: u64| LyricsLine {
+                at_ms: Some(at * 1_000),
+                text: "a maré sobe devagar".to_owned(),
+                ..LyricsLine::default()
+            };
+            shell.lyrics.set(LyricsState {
+                lines: (0..30).map(line).collect(),
+                ..LyricsState::default()
+            });
+            if let Some(player) = &mut shell.player {
+                player.item = Some(QueueItem::default());
+            }
+            shell.position_ms = 20_000;
             shell.modeline.mode = mode;
             shell.looks.wallpaper = Wallpaper::Mountains;
             shell.looks.player_wallpaper = Wallpaper::Cava;

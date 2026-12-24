@@ -9,7 +9,7 @@ The default keys, which are in [`keymap.toml`](../crates/ishell/assets/keymap.to
 change some, see [interface.md](interface.md#keys).
 
 A key that is the same as a command shows it in the echo line: whoever uses the keys learns
-the commands.
+the commands. The ones that go to a mode don't, since the tabs show it.
 
 ## In every mode
 
@@ -71,6 +71,16 @@ While the filter is typed, the arrows go through the list, `enter` keeps the fil
 | `d` `delete` | `:rm` |
 | `w` | `:w` |
 | `t` | chooses a playlist for the track |
+
+## In the lyrics (`6`)
+
+| Key | What it does |
+|---|---|
+| `<` `>` | `:lyrics offset -100`, which delays the lyrics, and `:lyrics offset +100` |
+| `0` | `:lyrics offset 0` |
+| `down` `j`, `up` `k`, and the others of a list | select a line; without times, scroll |
+| `enter` | `:seek` to the selected line |
+| `esc` | follows the current line again, which also happens after five seconds |
 
 ## In a picker
 

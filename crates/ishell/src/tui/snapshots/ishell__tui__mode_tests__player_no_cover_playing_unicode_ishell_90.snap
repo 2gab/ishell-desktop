@@ -25,7 +25,7 @@ expression: "bench.snapshot(width, height)"
 | └────────────────────────── 2 / 3 ─┘                                                     |
 |                                                                                          |
 | ana ▶ PLAYER ▶ ⎇ maré* ▶                                             ◀ ● ishelld · local |
-| : 2   s shuffle · r repeat · p anterior · n próxima · espaço pausa · : comando · ? ajuda |
+| :     s shuffle · r repeat · p anterior · n próxima · espaço pausa · : comando · ? ajuda |
 
 abaccccadedeeeeeedabaccccccccaabacccccccaabaccccccaabacccccccaabacccccaabaccccccaaacfaccca
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
@@ -50,7 +50,7 @@ ghkmmmlllllmmmooollnnnlllooooommmmmkhggggggggggggggggggggggggggggggggggggggggggg
 ghhhhhhhhhhhhhhhhhhhhhhhhhhhgMgMgMghhggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 NOOONwdeeeeeedPQRQSSSSTQUaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaUQVQWWWWWWWQWQWWWWWQ
-acacaaacacccccccacacaccccccacacaccccccccacacacccccccacaccccccacccccacacacccccccacacaccccca
+aXaaaaacacccccccacacaccccccacacaccccccccacacacccccccacaccccccacccccacacacccccccacacaccccca
 
 a — on #0f1419
 b #2dd4bf on #0f1419
@@ -101,3 +101,4 @@ T #fb923c on #1a2229
 U #1a2229 on #0f1419
 V #86efac on #1a2229
 W #d6e4ea on #1a2229
+X #5c6b75 on #0f1419

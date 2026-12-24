@@ -21,6 +21,7 @@ use ishell_engine::News;
 use ishell_engine::config::Config;
 use ishell_engine::history::{self, History};
 use ishell_engine::library::Library;
+use ishell_engine::lyrics::{self, Lyrics};
 use ishell_engine::player::{Alsa, Null, Player};
 use ishell_engine::queue::{self, Queue};
 use ishell_engine::viz::{self, Viz};
@@ -89,15 +90,17 @@ fn run(options: &Options) -> Result<(), StartError> {
     let database = xdg::database()?;
     let watched = viz::signals();
     let hub = Arc::new(Hub::new(watched.clone()));
-    // The queue and the history follow the others, and need them to open.
+    // These follow the others, and need them to open.
     let (signals, inbox) = queue::signals();
     let (plays, played) = history::signals();
+    let (sung, to_sing) = lyrics::signals();
     let news = || {
         let (hub, signals, plays) = (Arc::clone(&hub), signals.clone(), plays.clone());
-        let watched = watched.clone();
+        let (watched, sung) = (watched.clone(), sung.clone());
         move |news: News| {
             signals.hear(&news);
             plays.hear(&news);
+            sung.hear(&news);
             watched.hear(&news);
             hub.tell(news);
         }
@@ -109,6 +112,13 @@ fn run(options: &Options) -> Result<(), StartError> {
     // What a daemon that died was playing is recorded before anything else plays.
     let history = History::open(played, &library, xdg::checkpoint()?, news())
         .map_err(|error| StartError::failed("histórico", error))?;
+    let lyrics = Lyrics::open(
+        to_sing,
+        Arc::clone(&library),
+        xdg::lyrics_offsets()?,
+        news(),
+    )
+    .map_err(|error| StartError::failed("letra", error))?;
     let player = match options.audio {
         Audio::Alsa => Player::start(Alsa, news()),
         Audio::Null => Player::start(Null, news()),
@@ -138,6 +148,7 @@ fn run(options: &Options) -> Result<(), StartError> {
         player,
         queue,
         history,
+        lyrics,
     });
     let idle = (options.idle_timeout > 0).then(|| Duration::from_secs(options.idle_timeout));
     let done = tokio::runtime::Builder::new_current_thread()

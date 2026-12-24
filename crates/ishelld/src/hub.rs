@@ -11,21 +11,22 @@ use std::time::Instant;
 use ishell_engine::News;
 use ishell_engine::viz::{self, Wants};
 use ishell_proto::event::{
-    ConfigState, Echo, Event, HistoryState, JobsState, LibraryState, PlayerState, PlaylistState,
-    QueueState, Rev, Topic, VizFrame,
+    ConfigState, Echo, Event, HistoryState, JobsState, LibraryState, LyricsState, PlayerState,
+    PlaylistState, QueueState, Rev, Topic, VizFrame,
 };
 use ishell_proto::jsonrpc::Message;
 use ishell_proto::method::{DaemonState, StateGetResult, VizOptions};
 use tokio::sync::{mpsc, watch};
 
 /// The topics this version has.
-pub const TOPICS: [Topic; 11] = [
+pub const TOPICS: [Topic; 12] = [
     Topic::Player,
     Topic::Queue,
     Topic::Playlist,
     Topic::Library,
     Topic::Jobs,
     Topic::History,
+    Topic::Lyrics,
     Topic::Config,
     Topic::Echo,
     Topic::Viz,
@@ -55,6 +56,7 @@ struct State {
     library: Rev<LibraryState>,
     jobs: Rev<JobsState>,
     history: Rev<HistoryState>,
+    lyrics: Rev<LyricsState>,
     config: Rev<ConfigState>,
     /// Only the revisions: a frame is not kept.
     levels_rev: u64,
@@ -137,12 +139,13 @@ impl Hub {
                     state: frame,
                 })
             }
-            News::Ended | News::Heard(_) | News::Hearing(_) => return,
+            News::Ended | News::Heard(_) | News::Hearing(_) | News::LyricsFiles => return,
             News::Queue(new) => Event::Queue(state.queue.next(new)),
             News::Playlist(new) => Event::Playlist(state.playlist.next(new)),
             News::Library(new) => Event::Library(state.library.next(new)),
             News::Jobs(new) => Event::Jobs(state.jobs.next(new)),
             News::History(new) => Event::History(state.history.next(new)),
+            News::Lyrics(new) => Event::Lyrics(state.lyrics.next(new)),
             News::Config(new) => Event::Config(state.config.next(new)),
             News::Echo(echo) => {
                 state.echo_rev += 1;
@@ -189,6 +192,9 @@ impl Hub {
         }
         if topics.contains(&Topic::History) {
             result.history = Some(state.history.clone());
+        }
+        if topics.contains(&Topic::Lyrics) {
+            result.lyrics = Some(state.lyrics.clone());
         }
         if topics.contains(&Topic::Config) {
             result.config = Some(state.config.clone());
@@ -251,10 +257,12 @@ impl State {
             Topic::Library => self.library.rev,
             Topic::Jobs => self.jobs.rev,
             Topic::History => self.history.rev,
+            Topic::Lyrics => self.lyrics.rev,
             Topic::Config => self.config.rev,
             Topic::Levels => self.levels_rev,
             Topic::Monitor => self.monitor_rev,
-            Topic::Viz | Topic::Lyrics => 0,
+            // Each client has its own.
+            Topic::Viz => 0,
         }
     }
 }

@@ -37,7 +37,7 @@ expression: "bench.snapshot(width, height)"
 |                                                                                                                        |
 |────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
 | ana ▶ PLAYLIST ▶ ▶                                                                                 ◀ ● ishelld · local |
-| : 3                               J K move · d tira · w salva · ⏎ religa · tab painel · / filtra · : comando · ? ajuda |
+| :                                 J K move · d tira · w salva · ⏎ religa · tab painel · / filtra · : comando · ? ajuda |
 
 abaccccaabaccccccadedeeeeeeeedabacccccccaabaccccccaabacccccccaabacccccaabaccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacfaccca
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
@@ -74,7 +74,7 @@ hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 wxxxwydeeeeeeeedbacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaazABACCCCCCCACACCCCCA
-acacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacacaccccacacaccccacacacccccacacaccccccacacccaccccccacacaccccccacacacccccccacacaccccca
+aDaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacacaccccacacaccccacacacccccacacaccccccacacccaccccccacacaccccccacacacccccccacacaccccca
 
 a — on #0f1419
 b #2dd4bf on #0f1419
@@ -105,3 +105,4 @@ z #1a2229 on #0f1419
 A — on #1a2229
 B #86efac on #1a2229
 C #d6e4ea on #1a2229
+D #5c6b75 on #0f1419

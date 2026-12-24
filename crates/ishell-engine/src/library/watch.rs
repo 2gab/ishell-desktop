@@ -16,6 +16,7 @@ use notify::event::{AccessKind, AccessMode, CreateKind, Event, EventKind, Modify
 use notify::{ErrorKind, RecommendedWatcher, RecursiveMode, Watcher};
 
 use super::rules::is_audio;
+use crate::lyrics::is_lrc;
 
 /// How long to wait for more changes: an album is copied one file at a time.
 pub const QUIET: Duration = Duration::from_secs(2);
@@ -32,9 +33,13 @@ pub struct Watch {
 }
 
 impl Watch {
-    /// Every change that matters sends something to `changes`.
-    pub fn new(changes: Sender<()>) -> notify::Result<Self> {
+    /// Every change that matters sends something to `changes`, and `lyrics` is called when
+    /// it may be of a `.lrc`. It must not wait.
+    pub fn new(changes: Sender<()>, lyrics: impl Fn() + Send + 'static) -> notify::Result<Self> {
         let watcher = notify::recommended_watcher(move |event: notify::Result<Event>| {
+            if event.as_ref().map_or(true, matters_to_lyrics) {
+                lyrics();
+            }
             // An error means that something may have been missed.
             if event.as_ref().map_or(true, matters) {
                 // It only fails when the library is closing.
@@ -80,17 +85,26 @@ impl Watch {
 /// Whether a scan could find something new after this. Reading must never matter: the
 /// scan itself reads.
 fn matters(event: &Event) -> bool {
-    let audio = || event.paths.iter().any(|path| is_audio(path));
+    changes(event, is_audio)
+}
+
+/// The same, for the lyrics of a track. They don't wait for a scan, which doesn't read them.
+fn matters_to_lyrics(event: &Event) -> bool {
+    changes(event, is_lrc)
+}
+
+fn changes(event: &Event, is_wanted: fn(&Path) -> bool) -> bool {
+    let wanted = || event.paths.iter().any(|path| is_wanted(path));
     event.need_rescan()
         || match event.kind {
-            EventKind::Access(AccessKind::Close(AccessMode::Write)) => audio(),
-            EventKind::Create(CreateKind::File) | EventKind::Remove(RemoveKind::File) => audio(),
+            EventKind::Access(AccessKind::Close(AccessMode::Write)) => wanted(),
+            EventKind::Create(CreateKind::File) | EventKind::Remove(RemoveKind::File) => wanted(),
             // A folder can have any name.
             EventKind::Create(_)
             | EventKind::Remove(_)
             | EventKind::Modify(ModifyKind::Name(_)) => true,
             // The time of a file.
-            EventKind::Modify(ModifyKind::Metadata(_)) => audio(),
+            EventKind::Modify(ModifyKind::Metadata(_)) => wanted(),
             // The others come before a file is closed, or change nothing.
             _ => false,
         }
@@ -154,6 +168,21 @@ mod tests {
         assert!(matters(
             &Event::new(EventKind::Other).set_flag(Flag::Rescan)
         ));
+    }
+
+    #[test]
+    fn the_lyrics_have_their_own_files() {
+        let event = |kind, path: &str| Event::new(kind).add_path(path.into());
+        let written = EventKind::Access(AccessKind::Close(AccessMode::Write));
+        let removed = EventKind::Remove(RemoveKind::File);
+        let renamed = EventKind::Modify(ModifyKind::Name(RenameMode::To));
+        for kind in [written, removed, renamed] {
+            assert!(matters_to_lyrics(&event(kind, "/a/b.lrc")), "{kind:?}");
+        }
+        assert!(!matters_to_lyrics(&event(written, "/a/b.mp3")));
+        assert!(!matters(&event(written, "/a/b.lrc")));
+        let read = EventKind::Access(AccessKind::Close(AccessMode::Read));
+        assert!(!matters_to_lyrics(&event(read, "/a/b.lrc")));
     }
 
     #[test]

@@ -87,8 +87,8 @@ impl Modeline {
     /// and, last, a daemon that is out.
     pub fn line(&self, width: usize, look: &Look) -> Line {
         let mut state = self.clone();
-        // The home and the player show it themselves.
-        if matches!(self.mode, Mode::Home | Mode::Player) {
+        // These show it themselves.
+        if matches!(self.mode, Mode::Home | Mode::Player | Mode::Lyrics) {
             state.playing = None;
         }
         if self.mode == Mode::Playlist {

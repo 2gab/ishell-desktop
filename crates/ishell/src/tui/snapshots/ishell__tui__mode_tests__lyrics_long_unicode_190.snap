@@ -1,0 +1,148 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.snapshot(width, height)"
+---
+| 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config                                                                                                       🔊 72% |
+|──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
+|                                                                                                                                                                                              |
+|  ┌─ ● now playing ───────────────────────────────────────────────────┐  ┌─ lyrics · synced ───────────────────────────────────────────────────────────────────────────────────────── lrc ─┐  |
+|  │ ▀▀▀▀▀▀▀▀                                                          │  │ 0:18    que o vento sabe o caminho                                                                            █ │  |
+|  │ ▀▀▀▀▀▀▀▀  Farol Aceso                                             │  │ 0:20    e traz de longe o cheiro de sal, de lenha molhada e de café passado agora                             █ │  |
+|  │ ▀▀▀▀▀▀▀▀  Vela Norte · 1:01 / 2:42                                │  │ 0:22    o cais acorda antes do sol                                                                            █ │  |
+|  │ ▀▀▀▀▀▀▀▀                                                          │  │ 0:24    o cais acorda antes do sol                                                                            █ │  |
+|  └───────────────────────────────────────────────────────────────────┘  │ 0:26    a rede seca no portão                                                                                 █ │  |
+|  ┌──────────────────┐ ┌─────────────────────────┐ ┌──────────────────┐  │ 0:28    ninguém pergunta pela hora                                                                            █ │  |
+|  │     −100 ms      │ │       offset +120       │ │     +100 ms      │  │ 0:30    ·                                                                                                     █ │  |
+|  └──────────────────┘ └─────────────────────────┘ └──────────────────┘  │ 0:32    mas o farol segue aceso, contando as ondas uma a uma até o barco voltar                               █ │  |
+|                                                                         │ 0:34    a maré devolve a garrafa                                                                              █ │  |
+|                                                                         │ 0:36    sem carta e sem endereço                                                                              █ │  |
+|                                                                         │ 0:38    ·                                                                                                     █ │  |
+|                                                                         │ 0:40    deixa a janela encostada                                                                              █ │  |
+|                                                                         │ 0:42    que o vento sabe o caminho                                                                            █ │  |
+|                                                                         │ 0:44    e traz de longe o cheiro de sal, de lenha molhada e de café passado agora                             █ │  |
+|                                                                         │ 0:46    o cais acorda antes do sol                                                                            █ │  |
+|                                                                         │ 0:48    o cais acorda antes do sol                                                                            █ │  |
+|                                                                         │ 0:50    a rede seca no portão                                                                                 █ │  |
+|                                                                         │ 0:52    ninguém pergunta pela hora                                                                            █ │  |
+|                                                                         │ 0:54    ·                                                                                                     █ │  |
+|                                                                         │ 0:56    mas o farol segue aceso, contando as ondas uma a uma até o barco voltar                               █ │  |
+|                                                                         │ 0:58    a maré devolve a garrafa                                                                              █ │  |
+|                                                                         │ 1:00  > sem carta e sem endereço                                                                              █ │  |
+|                                                                         │ 1:02    ·                                                                                                     █ │  |
+|                                                                         │ 1:04    deixa a janela encostada                                                                              █ │  |
+|                                                                         │ 1:06    que o vento sabe o caminho                                                                            █ │  |
+|                                                                         │ 1:08    e traz de longe o cheiro de sal, de lenha molhada e de café passado agora                             █ │  |
+|                                                                         │ 1:10    o cais acorda antes do sol                                                                            █ │  |
+|                                                                         │ 1:12    o cais acorda antes do sol                                                                            █ │  |
+|                                                                         │ 1:14    a rede seca no portão                                                                                 █ │  |
+|                                                                         │ 1:16    ninguém pergunta pela hora                                                                            █ │  |
+|                                                                         │ 1:18    ·                                                                                                     █ │  |
+|                                                                         │ 1:20    mas o farol segue aceso, contando as ondas uma a uma até o barco voltar                               █ │  |
+|                                                                         │ 1:22    a maré devolve a garrafa                                                                              █ │  |
+|                                                                         │ 1:24    sem carta e sem endereço                                                                              █ │  |
+|                                                                         │ 1:26    ·                                                                                                     █ │  |
+|                                                                         │ 1:28    deixa a janela encostada                                                                              █ │  |
+|                                                                         │ 1:30    que o vento sabe o caminho                                                                            █ │  |
+|                                                                         │ 1:32    e traz de longe o cheiro de sal, de lenha molhada e de café passado agora                             █ │  |
+|                                                                         │ 1:34    o cais acorda antes do sol                                                                            █ │  |
+|                                                                         │ 1:36    o cais acorda antes do sol                                                                            █ │  |
+|                                                                         │ 1:38    a rede seca no portão                                                                                 █ │  |
+|                                                                         │ 1:40    ninguém pergunta pela hora                                                                            █ │  |
+|                                                                         └─────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘  |
+|──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
+| ana ▶ LYRICS ▶ ⎇ maré* ▶                                                                                                                                                 ◀ ● ishelld · local |
+| :                                                                                                                                      0 zera · < > offset · j k linha · : comando · ? ajuda |
+
+abaccccaabaccccccaabaccccccccaabacccccccadedeeeeeedabacccccccaabacccccaabaccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacfaccca
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhgghihjjjhjjjjjjjhgggggggggggggggggggggggggggggggggggggggggggggggggggghhkkhjjjjjjhjhjjjjjjhkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhlllhkkhh
+hhgmnnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmghhkmoooommmmooomomooooomoooomomooooooommmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmpmkhh
+hhgmnnnqqqnnmmrrrrrmrrrrrmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmghhkmoooommmmomoooomoomooooomomoooooomoomoooomoomooooomooooooomomoomoooomooooooomooooommmmmmmmmmmmmmmmmmmmmmmmmmmmmpmkhh
+hhgmsttuuvttmmwwwwmwwwwwmwmwwwwmwmwwwwmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmghhkmoooommmmomoooomoooooomooooomoomooommmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmpmkhh
+hhgmxxxyzxxxmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmghhkmoooommmmomoooomoooooomooooomoomooommmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmpmkhh
+hhggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghhkmoooommmmomoooomoooomoomoooooommmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmpmkhh
+hhgggggggggggggggggggghkkkkkkkkkkkkkkkkkkkkkkkkkkkhgggggggggggggggggggghhkmoooommmmooooooomoooooooomoooomoooommmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmpmkhh
+hhgmmmmmAAAAmAAmmmmmmghkBBBBBBBCCCCCCBCCCCBBBBBBBkhgmmmmmAAAAmAAmmmmmmghhkmoooommmmommmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmDmkhh
+hhgggggggggggggggggggghkkkkkkkkkkkkkkkkkkkkkkkkkkkhgggggggggggggggggggghhkmoooommmmooomomooooomooooomoooooomoooooooomoomooooomooomomooomooomomooooomoooooommmmmmmmmmmmmmmmmmmmmmmmmmmmmmmDmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmoooommmmomoooomooooooomomooooooommmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmDmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmoooommmmooomooooomomooomoooooooommmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmDmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmoooommmmommmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmDmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmoooommmmooooomomoooooomooooooooommmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmDmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmoooommmmooomomooooomoooomomooooooommmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmDmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmoooommmmomoooomoomooooomomoooooomoomoooomoomooooomooooooomomoomoooomooooooomooooommmmmmmmmmmmmmmmmmmmmmmmmmmmmDmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmoooommmmomoooomoooooomooooomoomooommmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmDmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmoooommmmomoooomoooooomooooomoomooommmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmDmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmoooommmmomoooomoooomoomoooooommmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmDmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmoooommmmooooooomoooooooomoooomoooommmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmDmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmoooommmmommmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmDmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmoooommmmooomomooooomooooomoooooomoooooooomoomooooomooomomooomooomomooooomoooooommmmmmmmmmmmmmmmmmmmmmmmmmmmmmmDmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmoooommmmomoooomooooooomomooooooommmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmDmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmDDDDmmrmrrrmrrrrrmrmrrrmrrrrrrrrmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmDmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmoooommmmAmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmDmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmoooommmmAAAAAmAmAAAAAAmAAAAAAAAAmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmDmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmoooommmmwwwmwmwwwwwmwwwwmwmwwwwwwwmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmDmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmoooommmmwmwwwwmwwmwwwwwmwmwwwwwwmwwmwwwwmwwmwwwwwmwwwwwwwmwmwwmwwwwmwwwwwwwmwwwwwmmmmmmmmmmmmmmmmmmmmmmmmmmmmmDmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmoooommmmwmwwwwmwwwwwwmwwwwwmwwmwwwmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmDmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmoooommmmwmwwwwmwwwwwwmwwwwwmwwmwwwmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmDmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmoooommmmwmwwwwmwwwwmwwmwwwwwwmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmDmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmoooommmmwwwwwwwmwwwwwwwwmwwwwmwwwwmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmDmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmoooommmmwmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmDmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmoooommmmwwwmwmwwwwwmwwwwwmwwwwwwmwwwwwwwwmwwmwwwwwmwwwmwmwwwmwwwmwmwwwwwmwwwwwwmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmDmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmoooommmmwmwwwwmwwwwwwwmwmwwwwwwwmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmDmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmoooommmmwwwmwwwwwmwmwwwmwwwwwwwwmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmDmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmoooommmmwmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmDmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmoooommmmwwwwwmwmwwwwwwmwwwwwwwwwmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmpmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmoooommmmwwwmwmwwwwwmwwwwmwmwwwwwwwmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmpmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmoooommmmwmwwwwmwwmwwwwwmwmwwwwwwmwwmwwwwmwwmwwwwwmwwwwwwwmwmwwmwwwwmwwwwwwwmwwwwwmmmmmmmmmmmmmmmmmmmmmmmmmmmmmpmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmoooommmmwmwwwwmwwwwwwmwwwwwmwwmwwwmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmpmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmoooommmmwmwwwwmwwwwwwmwwwwwmwwmwwwmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmpmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmoooommmmwmwwwwmwwwwmwwmwwwwwwmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmpmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmoooommmmwwwwwwwmwwwwwwwwmwwwwmwwwwmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmpmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhh
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+EFFFEGdeeeeeedHIJIKKKKLIMaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaMINIOOOOOOOIOIOOOOOI
+aPaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacaccccacacacaccccccacacacacccccacacacccccccacacaccccca
+
+a — on #0f1419
+b #2dd4bf on #0f1419
+c #8a9ba6 on #0f1419
+d — on #2dd4bf
+e #0a0f14 on #2dd4bf bold
+f — on Reset
+g #26323c on #0a0f14
+h — on #0a0f14
+i #86efac on #0a0f14
+j #5c6b75 on #0a0f14
+k #2dd4bf on #0a0f14
+l #8a9ba6 on #0a0f14
+m — on #0e1318
+n #2b1f4a on #2b1f4a
+o #5c6b75 on #0e1318
+p #1a2229 on #0e1318
+q #f5a35c on #f5a35c
+r #2dd4bf on #0e1318 bold
+s #2b1f4a on #3fa7d6
+t #2b1f4a on #103a5c
+u #f5a35c on #103a5c
+v #f5a35c on #3fa7d6
+w #8a9ba6 on #0e1318
+x #103a5c on #103a5c
+y #103a5c on #3fa7d6
+z #3fa7d6 on #103a5c
+A #d6e4ea on #0e1318
+B — on #143a39
+C #2dd4bf on #143a39
+D #2dd4bf on #0e1318
+E — on #18505a
+F #d6e4ea on #18505a
+G #18505a on #2dd4bf
+H #2dd4bf on #1a2229
+I — on #1a2229
+J #5c6b75 on #1a2229
+K #86efac on #1a2229 italic
+L #fb923c on #1a2229
+M #1a2229 on #0f1419
+N #86efac on #1a2229
+O #d6e4ea on #1a2229
+P #5c6b75 on #0f1419

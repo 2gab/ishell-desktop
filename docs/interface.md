@@ -8,8 +8,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 `ishell` with no arguments opens the terminal interface. It connects to `ishelld`, or
 starts one. `q` closes it, and the music goes on.
 
-> In this stage (D11) there are the home, the player, the library, the playlist and the monitor. The other modes say
-> in which stage of the [roadmap](roadmap.md) their content comes.
+> In this stage (D12) there are the home, the player, the playlist, the library, the lyrics and
+> the monitor. The other modes say in which stage of the [roadmap](roadmap.md) their content comes.
 
 The look and the texts are the ones of ishell-android (`docs/design.md` and
 `docs/style.md` there).
@@ -19,7 +19,10 @@ The look and the texts are the ones of ishell-android (`docs/design.md` and
 - **Tabs**: the modes and, on the right, the volume of ishell.
 - **Modeline**: the nick, the mode, the playlist, what is happening now (`⟳ scan 42%`) and
   the state of the daemon. It never repeats what the screen shows.
-- **Echo**: the last result or, with `:`, the command being typed. On the right, what the
+  `⎇ maré*` is a playlist with changes that no commit has, and `⎇ fila solta*` a queue with
+  tracks that is of no playlist: `:branch <nome>` saves it as one.
+- **Echo**: the last result or, with `:`, the command being typed. Going to a mode leaves it
+  empty, since the tabs show the mode. On the right, what the
   keys do with what is selected.
 - **Sizes**: from 120×36, the layout of the board; from 80 columns, two columns; below
   that, one. A pane without room goes away whole.
@@ -62,6 +65,27 @@ repeat. The dot of `now playing` is green while it plays.
 With `viz=off` there is no `cava` in the home, and `library` is beside `now playing`, as wide
 as what it says.
 
+## Lyrics
+
+`6` or `:lyrics`. The lyrics of the current track, from the `.lrc` next to its file or from its
+tags; [daemon.md](daemon.md#lyrics) has which one comes first. The corner says it: `lrc` or `tag`,
+with `palavra` if each word has its time, or `plain` without any. While a line is selected, it
+says which one instead: `linha selecionada: 5 de 12`.
+
+- **Synced**: the current line is in the accent color and stays in the middle. What was sung is
+  faint, and the next two lines are the clearest. The interface knows the line from the clock of
+  the track, without asking the daemon, so a pause and a `:seek` are seen at once.
+- `j` and `k` select a line, starting at the current one, and Enter goes to its time. After five seconds without a key, the
+  current one is followed again.
+- The pane is as tall as the lyrics. When they don't fit, it takes the whole height and scrolls.
+- **Not synced**: the same keys scroll. Nothing moves by itself.
+- **None**: it says the name that the `.lrc` must have. One that is written while the mode is open
+  shows at once.
+- The buttons say the keys of the offset, `<`, `0` and `>`, and are faint when there is nothing
+  to adjust.
+- From 80 columns, `now playing` and the offset are on the left. Below that, over and under the
+  lyrics, which come first when the screen is short.
+
 ## Monitor
 
 `7` or `:monitor`. The daemon only measures the levels and itself while it is open.
@@ -73,7 +97,7 @@ as what it says.
 - `output` has what the sound goes through, how long it takes to be heard, how much of it is
   ready, and how much of one core the daemon takes.
 - `jobs` has what the daemon is doing, what waits and the last of each kind that ended.
-  `:kill 3` stops one. On opening the mode, the echo counts them.
+  `:kill 3` stops one. `:monitor` counts them in the echo.
 - With less than 80 columns the panes are one under the other.
 - In `track` and `output`, what isn't known has no line, and a pane without lines isn't there.
   Android has the line, with `—`.
@@ -187,7 +211,7 @@ The list is in [keys.md](keys.md). To change some, write only those in
 "x" = ":rm"
 ```
 
-`[normal]` has the keys of every mode, and `[player]`, `[library]` and `[playlist]` the ones
+`[normal]` has the keys of every mode, and `[player]`, `[library]`, `[playlist]` and `[lyrics]` the ones
 of a single mode, which come first.
 
 ## Terminal

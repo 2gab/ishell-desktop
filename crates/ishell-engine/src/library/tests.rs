@@ -505,7 +505,7 @@ fn a_scan_is_a_job_with_progress() {
                     .map(|job| (job.number, job.state, job.percent))
                     .collect::<Vec<_>>(),
             ),
-            News::Library(_) => {}
+            News::Library(_) | News::LyricsFiles => {}
             News::Echo(echo) => break echo,
             _ => unreachable!("the library only has its own news"),
         }

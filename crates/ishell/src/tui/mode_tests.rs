@@ -4,6 +4,8 @@
 //! The library and the playlist, with a daemon that answers from a small world of its own.
 
 use ishell_proto::library::Cover;
+use ishell_view::text::Span;
+use ishell_view::theme::Token;
 use ratatui::crossterm::event::KeyCode;
 use serde_json::{Value, json};
 
@@ -562,8 +564,8 @@ fn the_monitor_is_only_followed_while_it_is_open() {
     bench.frames.clear();
     bench.keys("4");
     assert_eq!(asked(&mut bench), [r#"unsubscribe ["levels","monitor"]"#]);
-    // On coming back it says what the daemon is doing.
-    bench.keys("7");
+    // By its name, it says what the daemon is doing.
+    bench.run("monitor");
     assert_eq!(bench.echo(), ": jobs · 1 run · 1 wait · 2 done");
     assert_eq!(asked(&mut bench), [r#"subscribe ["levels","monitor"]"#]);
     // And another daemon has another monitor.
@@ -600,7 +602,7 @@ fn what_is_wrong_with_the_config_is_said_on_opening() {
     assert_eq!(bench.app.theme().name, "nord");
     // It is not in the way of what comes next.
     bench.keys("2");
-    assert_eq!(bench.echo(), ": 2");
+    assert_eq!(bench.echo(), ":");
     let problem = "keymap.toml: visual desconhecido";
     let both = format!("{problem} · {warning}");
     assert_eq!(opened(Some(problem)).echo(), both);
@@ -1080,4 +1082,281 @@ fn the_log_and_the_diff_open_the_playlist() {
     let screen = bench.screen();
     assert!(screen.contains("diff · maré..viagem"), "{screen}");
     assert!(screen.contains("+ Ponte Baixa"));
+}
+
+/// Invented, as every lyrics in the tests. The track is at 1:01.
+fn lyrics() -> Value {
+    let texts = [
+        "o cais acorda antes do sol",
+        "a rede seca no portão",
+        "ninguém pergunta pela hora",
+        "",
+        "mas o farol segue aceso, contando as ondas uma a uma até o barco voltar",
+        "a maré devolve a garrafa",
+        "sem carta e sem endereço",
+        "",
+        "deixa a janela encostada",
+        "que o vento sabe o caminho",
+        "e traz de longe o cheiro de sal, de lenha molhada e de café passado agora",
+        "o cais acorda antes do sol",
+    ];
+    // One each five seconds, and the fifth is the current one.
+    let lines = texts
+        .iter()
+        .zip(0..)
+        .map(|(text, at)| json!({"at_ms": 40_000 + at * 5_000, "text": text}));
+    json!({
+        "recording_id": "r1", "source": "lrc", "lines": lines.collect::<Vec<_>>(),
+        "offset_ms": 120, "file": "01 Farol Aceso.lrc",
+    })
+}
+
+/// More lines than any of the screens has: 60, one each two seconds.
+fn long_lyrics() -> Value {
+    let mut long = lyrics();
+    let lines = long["lines"].as_array().unwrap().iter().cycle();
+    let lines = lines
+        .zip(0..60)
+        .map(|(line, at)| json!({"at_ms": at * 2_000, "text": line["text"]}));
+    long["lines"] = lines.collect::<Vec<_>>().into();
+    long
+}
+
+/// The same without the times.
+fn plain_lyrics() -> Value {
+    let mut lyrics = lyrics();
+    lyrics["source"] = "tag".into();
+    lyrics["offset_ms"] = 0.into();
+    for line in lyrics["lines"].as_array_mut().unwrap() {
+        line.as_object_mut().unwrap().remove("at_ms");
+    }
+    lyrics
+}
+
+fn no_lyrics() -> Value {
+    json!({
+        "recording_id": "r1", "lines": [], "offset_ms": 0, "file": "01 Farol Aceso.lrc",
+    })
+}
+
+#[test]
+fn the_lyrics_in_every_width_and_font() {
+    type Scene = (&'static str, fn() -> Value, &'static str);
+    let scenes: [Scene; 5] = [
+        ("lyrics_synced", lyrics, ""),
+        ("lyrics_long", long_lyrics, ""),
+        ("lyrics_selected", lyrics, "jj"),
+        ("lyrics_plain", plain_lyrics, ""),
+        ("lyrics_none", no_lyrics, ""),
+    ];
+    for (name, state, keys) in scenes {
+        for glyphs in ["unicode", "nerd", "ascii"] {
+            let mut bench = Bench::at("6");
+            bench.glyphs(glyphs);
+            bench.event("lyrics", state());
+            bench.keys(keys);
+            bench.serve();
+            for (width, height) in [(90, 24), (120, 36), (190, 50)] {
+                let name = format!("{name}_{glyphs}_{width}");
+                if glyphs == "unicode" {
+                    insta::assert_snapshot!(name, bench.snapshot(width, height));
+                } else {
+                    insta::assert_snapshot!(name, bench.rows(width, height).join("\n"));
+                }
+                if glyphs == "ascii" {
+                    let symbols = bench.rows(width, height).concat();
+                    let symbols = symbols.replace(['·', '…'], "");
+                    let symbols = symbols.replace(char::is_alphabetic, "");
+                    assert!(symbols.is_ascii(), "{symbols}");
+                }
+            }
+        }
+    }
+}
+
+/// The row of the current line, or nothing.
+fn current(bench: &mut Bench, now_ms: u64) -> String {
+    let screen = bench.app.screen(120, 36, now_ms);
+    let rows = screen.lines.iter().map(|placed| {
+        let texts = placed.line.iter().map(|span| span.text.as_str());
+        texts.collect::<String>()
+    });
+    let row = rows.filter_map(|row| Some(row.split_once("  > ")?.1.to_owned()));
+    let row = row.collect::<String>();
+    row.split("  ").next().unwrap_or_default().trim().to_owned()
+}
+
+#[test]
+fn the_lyrics_follow_the_track_without_asking() {
+    let now = super::tests::NOW;
+    let mut bench = Bench::at("6");
+    let player = |playing: bool, position: u64, at: u64| {
+        json!({
+            "playing": playing, "position_ms": position, "at_ms": at, "volume": 72,
+            "repeat": "off", "shuffle": false, "item": item("1", Some("r1"), "Farol Aceso"),
+        })
+    };
+    let mut state = lyrics();
+    state["offset_ms"] = 0.into();
+    bench.event("lyrics", state);
+    bench.event("player", player(true, 64_700, now));
+    bench.serve();
+    assert!(current(&mut bench, now).starts_with("mas o farol"));
+    // It wakes up when the line changes, and not only with the clock and the cursor.
+    let next = "a maré devolve a garrafa";
+    let mut at = now;
+    while !current(&mut bench, at).starts_with(next) {
+        assert!(at < now + 300, "{at}");
+        at += bench.app.next_change_ms(at).unwrap();
+    }
+    assert_eq!(at, now + 300);
+    // Paused, it stays, and nothing wakes up.
+    bench.event("player", player(false, 64_900, now));
+    assert!(current(&mut bench, now + 60_000).starts_with("mas o farol"));
+    assert_eq!(bench.app.next_change_ms(now + 60_000), None);
+    // A seek is seen at once.
+    bench.event("player", player(false, 80_000, now));
+    let after = "deixa a janela encostada";
+    assert!(current(&mut bench, now + 60_000).starts_with(after));
+    bench.event("player", player(false, 0, now));
+    assert_eq!(current(&mut bench, now), "");
+    assert!(bench.requests().is_empty());
+}
+
+#[test]
+fn a_line_is_a_place_to_go_to() {
+    let now = super::tests::NOW;
+    let mut bench = Bench::at("6");
+    bench.event("lyrics", lyrics());
+    bench.serve();
+    // Without a selection there is nowhere to go.
+    bench.press(KeyCode::Enter);
+    assert!(bench.serve().is_empty());
+    bench.app.screen(120, 36, now);
+    // The current line, and then the next one.
+    bench.keys("jj");
+    bench.press(KeyCode::Enter);
+    // The line is at 1:05, and the lyrics are 120 ms earlier.
+    let sent = bench.command();
+    assert_eq!(sent["name"], "seek");
+    assert_eq!(sent["args"]["position_ms"], 64_880);
+    assert_eq!(bench.echo(), ": seek 1:05");
+    // It lasts five seconds, also when nothing else changes.
+    bench.keys("k");
+    bench.app.screen(120, 36, now);
+    assert!(bench.app.screen(120, 36, now + 4_999).lines.len() > 1);
+    bench.press(KeyCode::Esc);
+    bench.press(KeyCode::Enter);
+    assert!(bench.serve().is_empty());
+    bench.keys("k");
+    bench.app.screen(120, 36, now);
+    bench.app.screen(120, 36, now + 5_000);
+    bench.press(KeyCode::Enter);
+    assert!(bench.serve().is_empty());
+}
+
+#[test]
+fn the_lyrics_are_of_the_track_that_plays() {
+    let mut bench = Bench::at("6");
+    bench.event("lyrics", lyrics());
+    assert!(bench.screen().contains("mas o farol segue aceso"));
+    // The next one plays, and its lyrics are still being read.
+    let player = json!({
+        "playing": true, "position_ms": 0, "at_ms": super::tests::NOW, "volume": 72,
+        "repeat": "off", "shuffle": false, "item": item("2", Some("r2"), "Maré de Vidro"),
+    });
+    bench.event("player", player);
+    let screen = bench.screen();
+    assert!(!screen.contains("farol segue") && !screen.contains("sem letra"));
+    let mut state = no_lyrics();
+    state["recording_id"] = "r2".into();
+    state["file"] = "Maré de Vidro.lrc".into();
+    bench.event("lyrics", state);
+    let text = "sem letra · coloque Maré de Vidro.lrc ao lado do áudio";
+    assert!(bench.screen().contains(text), "{}", bench.screen());
+    bench.no_queue();
+    assert!(bench.screen().contains("sem letra · nada tocando"));
+}
+
+#[test]
+fn the_lyrics_that_are_not_synced_scroll_by_hand() {
+    let mut bench = Bench::at("6");
+    bench.event("lyrics", plain_lyrics());
+    let first = "o cais acorda antes do sol";
+    let count = |bench: &mut Bench| bench.rows(90, 16).concat().matches(first).count();
+    assert_eq!(count(&mut bench), 1);
+    bench.keys("G");
+    let last = bench.rows(90, 16).concat();
+    assert!(
+        last.contains("café passado") && !last.contains("portão"),
+        "{last}"
+    );
+    bench.keys("gg");
+    assert!(bench.rows(90, 16).concat().contains("portão"));
+}
+
+#[test]
+fn the_selection_starts_at_the_current_line() {
+    let now = super::tests::NOW;
+    // The line in yellow, and its text.
+    let selected = |bench: &mut Bench| {
+        let screen = bench.app.screen(120, 36, now);
+        let is_selected = |span: &&Span| span.bg == Some(Token::Selection);
+        let spans = screen.lines.iter().flat_map(|placed| &placed.line);
+        let texts = spans.filter(is_selected).map(|span| span.text.as_str());
+        texts.collect::<String>().trim().to_owned()
+    };
+    for key in ["j", "k"] {
+        let mut bench = Bench::at("6");
+        bench.event("lyrics", lyrics());
+        bench.app.screen(120, 36, now);
+        // A seek that no screen has shown yet.
+        let player = json!({
+            "playing": true, "position_ms": 80_000, "at_ms": now, "volume": 72,
+            "repeat": "off", "shuffle": false, "item": item("1", Some("r1"), "Farol Aceso"),
+        });
+        bench.event("player", player);
+        bench.keys(key);
+        let row = selected(&mut bench);
+        assert!(row.starts_with("1:20  > deixa a janela"), "{key}: {row}");
+        bench.keys("j");
+        let row = selected(&mut bench);
+        assert!(row.starts_with("1:25    que o vento"), "{key}: {row}");
+    }
+}
+
+#[test]
+fn a_queue_of_no_playlist_says_so() {
+    let mut bench = Bench::at("6");
+    bench.event("playlist", json!({"dirty": true}));
+    assert!(bench.screen().contains("⎇ fila solta* "));
+    // Without changes there is nothing to lose.
+    bench.event("playlist", json!({"dirty": false}));
+    assert!(!bench.screen().contains('⎇'));
+}
+
+#[test]
+fn going_to_a_mode_leaves_no_echo() {
+    let mut bench = Bench::at("1");
+    let ways = [
+        "6",
+        "gt",
+        "gT",
+        ":lyrics\n",
+        ":6\n",
+        ":7\n",
+        ":stats\n",
+        ":q\n",
+    ];
+    for way in ways {
+        bench.app.warn("algo de antes");
+        assert_eq!(bench.echo(), "algo de antes");
+        for key in way.chars() {
+            match key {
+                '\n' => bench.press(KeyCode::Enter),
+                key => bench.keys(&key.to_string()),
+            }
+        }
+        assert_eq!(bench.echo(), ":", "{way}");
+    }
 }

@@ -61,11 +61,12 @@ const ACTIONS: [(&str, Action); 16] = [
 ];
 
 /// The keys of one mode, and the ones of all of them.
-const SECTIONS: [(&str, Option<Mode>); 4] = [
+const SECTIONS: [(&str, Option<Mode>); 5] = [
     ("normal", None),
     ("player", Some(Mode::Player)),
     ("library", Some(Mode::Library)),
     ("playlist", Some(Mode::Playlist)),
+    ("lyrics", Some(Mode::Lyrics)),
 ];
 
 #[derive(Debug, Clone, PartialEq, Eq)]

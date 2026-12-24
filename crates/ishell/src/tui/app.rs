@@ -29,6 +29,7 @@ use ishell_view::bars::{Connection, Playlist, Typing};
 use ishell_view::cover::Picture;
 use ishell_view::glyphs::Glyphs;
 use ishell_view::library::{Chosen, Level as Shelves};
+use ishell_view::lyrics::Lyrics;
 use ishell_view::mode::Mode;
 use ishell_view::monitor::Monitor;
 use ishell_view::picker::{Entry, Picker};
@@ -46,13 +47,14 @@ use select::{Then, Unsaved};
 
 /// What this interface always follows, when the daemon has it. The frames are only followed
 /// while a screen shows them.
-const TOPICS: [Topic; 8] = [
+const TOPICS: [Topic; 9] = [
     Topic::Player,
     Topic::Queue,
     Topic::Playlist,
     Topic::Library,
     Topic::Jobs,
     Topic::History,
+    Topic::Lyrics,
     Topic::Config,
     Topic::Echo,
 ];
@@ -222,8 +224,10 @@ impl App {
         self.shell.modeline.typing = self.line.is_some();
         let look = look(self.glyphs);
         self.follow_monitor(now_ms);
+        self.shell.lyrics.at(now_ms);
         let screen = self.shell.draw(width.into(), height.into(), &look);
         self.follow_bars(screen.bars);
+        self.shell.lyrics.set_bottom(screen.lyrics_bottom);
         screen
     }
 
@@ -280,11 +284,21 @@ impl App {
         (player.position_ms + since).min(end.unwrap_or(u64::MAX))
     }
 
-    /// How long until the screen changes by itself: when the clock of the track does.
+    /// How long until the screen changes by itself: when the clock of the track does, or the
+    /// lyrics.
     pub fn next_change_ms(&self, now_ms: u64) -> Option<u64> {
-        let shown = matches!(self.shell.modeline.mode, Mode::Home | Mode::Player);
-        let shown = shown && self.shell.player.is_some();
-        (shown && self.player.playing).then(|| 1000 - self.position(now_ms) % 1000)
+        let mode = self.shell.modeline.mode;
+        let shown = matches!(mode, Mode::Home | Mode::Player | Mode::Lyrics);
+        if !shown || self.shell.player.is_none() {
+            return None;
+        }
+        let (playing, position) = (self.player.playing, self.position(now_ms));
+        let clock = playing.then(|| 1000 - position % 1000);
+        let lyrics = &self.shell.lyrics;
+        let lyrics = (mode == Mode::Lyrics)
+            .then(|| lyrics.next_change_ms(playing, position, now_ms))
+            .flatten();
+        clock.into_iter().chain(lyrics).min()
     }
 
     /// The lines to send to the daemon, in order.
@@ -349,6 +363,7 @@ impl App {
         self.monitoring = false;
         self.shell.bars.clear();
         self.shell.monitor = Monitor::default();
+        self.shell.lyrics = Lyrics::default();
         self.counts_again = false;
         self.forget_browse();
         self.player = PlayerState::default();
@@ -435,6 +450,7 @@ impl App {
             Event::Library(new) => new.rev,
             Event::Jobs(new) => new.rev,
             Event::History(new) => new.rev,
+            Event::Lyrics(new) => new.rev,
             Event::Config(new) => new.rev,
             Event::Echo(new) => new.rev,
             _ => return,
@@ -459,6 +475,7 @@ impl App {
             }
             Event::Library(_) => self.library_changed(),
             Event::History(_) => self.history_changed(),
+            Event::Lyrics(new) => self.shell.lyrics.set(new.state),
             Event::Jobs(new) => self.set_jobs(new.state),
             Event::Config(new) => self.set_config(&new.state.values),
             Event::Echo(new) => self.shell.echo = Some(new.state),
@@ -619,6 +636,7 @@ impl App {
         let player = state.player.filter(|new| newer(Topic::Player, new.rev));
         let queue = state.queue.filter(|new| newer(Topic::Queue, new.rev));
         let history = state.history.filter(|new| newer(Topic::History, new.rev));
+        let lyrics = state.lyrics.filter(|new| newer(Topic::Lyrics, new.rev));
         let playlist = state.playlist.filter(|new| newer(Topic::Playlist, new.rev));
         let jobs = state.jobs.filter(|new| newer(Topic::Jobs, new.rev));
         let config = state.config.filter(|new| newer(Topic::Config, new.rev));
@@ -632,6 +650,9 @@ impl App {
         }
         if history.is_some() {
             self.history_changed();
+        }
+        if let Some(new) = lyrics {
+            self.shell.lyrics.set(new.state);
         }
         if let Some(new) = playlist {
             self.set_playlist(new.state);
@@ -678,10 +699,10 @@ impl App {
 
     fn set_playlist(&mut self, playlist: PlaylistState) {
         self.shell.playlists.set_state(playlist.clone());
-        // A loose queue that nobody changed has nothing to say.
+        // A queue that is of no playlist. If nobody changed it, it has nothing to say.
         let name = match playlist.checked_out {
             Some(head) => Some(head.name),
-            None => playlist.dirty.then(|| "detached".to_owned()),
+            None => playlist.dirty.then(|| "fila solta".to_owned()),
         };
         let dirty = playlist.dirty;
         self.shell.modeline.playlist = name.map(|name| Playlist { name, dirty });
@@ -967,11 +988,22 @@ impl App {
     }
 
     /// Runs a line, typed or of a key, without the `:`. The echo shows it at once, and then
-    /// what the daemon answers.
+    /// what the daemon answers. Going to a mode has no echo: the tabs show it.
     fn run(&mut self, line: &str) {
-        self.say(line);
+        let route = route(line);
+        let is_mode = matches!(
+            route,
+            Ok(Route::Interface(
+                Command::SwitchMode(_) | Command::Stats { .. } | Command::Monitor | Command::Quit
+            ))
+        );
+        if is_mode {
+            self.shell.echo = None;
+        } else {
+            self.say(line);
+        }
         let later = |what: &str, stage: &str| format!("{what}: chega no {stage}");
-        match route(line) {
+        match route {
             Err(error) => self.echo(error.to_string(), Level::Error),
             Ok(Route::NotOnDesktop) => self.warn("não se aplica no desktop"),
             Ok(Route::Selection(command)) => self.run_on_selection(line, command),
@@ -992,7 +1024,13 @@ impl App {
             Ok(Route::Interface(command)) => match command {
                 Command::SwitchMode(number) => self.switch(number),
                 Command::Stats { .. } => self.enter(Mode::Stats),
-                Command::Monitor => self.enter(Mode::Monitor),
+                Command::Monitor => {
+                    self.enter(Mode::Monitor);
+                    // By its name it is a question, and this is the answer.
+                    if let Some(summary) = self.shell.monitor.summary() {
+                        self.say(&summary);
+                    }
+                }
                 Command::Quit if self.shell.modeline.mode == Mode::Home => self.quit = true,
                 Command::Quit => self.enter(Mode::Home),
                 Command::Help => self.show_help(),

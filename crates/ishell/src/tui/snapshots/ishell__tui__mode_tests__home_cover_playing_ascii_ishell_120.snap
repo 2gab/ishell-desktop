@@ -37,7 +37,7 @@ expression: "bench.snapshot(width, height)"
 |                                                                                                                        |
 |------------------------------------------------------------------------------------------------------------------------|
 | ana > HOME > git: maré* >                                                                          < * ishelld · local |
-| : 1                                                                                                : comando · ? ajuda |
+| :                                                                                                  : comando · ? ajuda |
 
 ababbbbacdceeeeeeccdceeeeeeeeccdceeeeeeeccdceeeeeeccdceeeeeeeccdceeeeeccdceeeeeecccccccccccccccccccccccccccccccceeeceeec
 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
@@ -74,7 +74,7 @@ gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 yzzzyAabbbbaBCDDDDCEEEEFCGccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccGCHCIIIIIIICICIIIIIC
-cececccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccceceeeeeeecececeeeeec
+cJcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccceceeeeeeecececeeeeec
 
 a — on #2dd4bf
 b #0a0f14 on #2dd4bf bold
@@ -111,3 +111,4 @@ F #fb923c on #1a2229
 G #1a2229 on #0f1419
 H #86efac on #1a2229
 I #d6e4ea on #1a2229
+J #5c6b75 on #0f1419
