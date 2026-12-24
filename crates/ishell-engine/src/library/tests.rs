@@ -750,14 +750,21 @@ fn a_track_has_a_file_to_play() {
 /// The jobs that were told, by kind, until there are none.
 fn jobs_until_quiet(fixture: &Fixture) -> Vec<(String, Option<u8>)> {
     let mut seen = Vec::new();
-    loop {
-        if let News::Jobs(state) = fixture.next() {
-            if state.jobs.is_empty() && !fixture.library.is_busy() {
-                return seen;
-            }
+    let mut see = |news| match news {
+        News::Jobs(state) => {
+            let none = state.jobs.is_empty();
             seen.extend(state.jobs.into_iter().map(|job| (job.kind, job.percent)));
+            none
         }
+        _ => false,
+    };
+    while !see(fixture.next()) || fixture.library.is_busy() {}
+    // The news may be older than the answer: between a scan and the audio hash there are no
+    // jobs either. Now that both ended, what they told is all here.
+    for news in fixture.news.try_iter() {
+        see(news);
     }
+    seen
 }
 
 fn files(fixture: &Fixture) -> Vec<FileRow> {
