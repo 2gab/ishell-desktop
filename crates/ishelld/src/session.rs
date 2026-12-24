@@ -134,7 +134,8 @@ impl Session {
         }
     }
 
-    /// Notifications and responses get no answer: the daemon expects neither.
+    /// Notifications and responses get no answer: the daemon expects neither. `subscribe`
+    /// queues its own.
     async fn answer(&mut self, line: &Line) -> Option<Response> {
         let rejected = |code, message: String| {
             Some(Response {
@@ -157,6 +158,9 @@ impl Session {
             }
         };
         match Message::from_line(text) {
+            Ok(Message::Request(request)) if request.method == Subscribe::NAME => {
+                self.subscribe(&request).await
+            }
             Ok(Message::Request(request)) => Some(self.handle(&request).await),
             Ok(Message::Notification(_) | Message::Response(_)) => None,
             Err(rejected) => Some(rejected.into()),
@@ -167,14 +171,14 @@ impl Session {
         if request.method == Initialize::NAME {
             return reply::<Initialize>(request, |params| self.initialize(&params));
         }
-        let Some(granted) = self.granted.clone() else {
-            return Response {
-                id: Some(request.id.clone()),
-                outcome: Err(ErrorObject::new(
-                    ErrorCode::NOT_INITIALIZED,
-                    "initialize has to come first",
-                )),
-            };
+        let granted = match self.granted() {
+            Ok(granted) => granted.clone(),
+            Err(error) => {
+                return Response {
+                    id: Some(request.id.clone()),
+                    outcome: Err(error),
+                };
+            }
         };
         match request.method.as_str() {
             CommandList::NAME => reply::<CommandList>(request, |Empty {}| {
@@ -195,9 +199,6 @@ impl Session {
             StateGet::NAME => {
                 self.reload_files(request).await;
                 reply::<StateGet>(request, |params| self.state(&params, &granted))
-            }
-            Subscribe::NAME => {
-                reply::<Subscribe>(request, |params| self.subscribe(&params, &granted))
             }
             Unsubscribe::NAME => reply::<Unsubscribe>(request, |params| {
                 self.connection.unsubscribe(&params.topics);
@@ -315,6 +316,12 @@ impl Session {
         }
     }
 
+    fn granted(&self) -> Result<&Capabilities, ErrorObject> {
+        self.granted.as_ref().ok_or_else(|| {
+            ErrorObject::new(ErrorCode::NOT_INITIALIZED, "initialize has to come first")
+        })
+    }
+
     fn initialize(&mut self, params: &InitializeParams) -> Result<InitializeResult, ErrorObject> {
         if self.granted.is_some() {
             return Err(ErrorObject::new(
@@ -373,15 +380,29 @@ impl Session {
         }
     }
 
-    fn subscribe(
-        &self,
-        params: &SubscribeParams,
-        granted: &Capabilities,
-    ) -> Result<SubscribeResult, ErrorObject> {
-        check_topics(&params.topics, granted)?;
-        Ok(SubscribeResult {
-            revs: self.connection.subscribe(&params.topics, params.viz),
-        })
+    /// The answer is queued along with the subscription, and not after it: an event could
+    /// come between the two. Only a refusal is left to be sent.
+    async fn subscribe(&self, request: &Request) -> Option<Response> {
+        let answer = |outcome: Result<&SubscribeResult, ErrorObject>| {
+            Response::new::<Subscribe>(request.id.clone(), outcome)
+        };
+        let params = self.granted().and_then(|granted| {
+            let params = request.params::<Subscribe>()?;
+            check_topics(&params.topics, granted)?;
+            Ok(params)
+        });
+        let SubscribeParams { topics, viz } = match params {
+            Ok(params) => params,
+            Err(error) => return Some(answer(Err(error))),
+        };
+        // It waits for room before the subscription, because the hub can't. It fails if the
+        // client is gone, and then there is nobody to answer.
+        let room = self.outbox.reserve().await.ok()?;
+        self.connection.subscribe(&topics, viz, |revs| {
+            let response = answer(Ok(&SubscribeResult { revs }));
+            room.send(Message::Response(response).to_line());
+        });
+        None
     }
 
     /// A `library/*` method. Who may follow the library may read it.

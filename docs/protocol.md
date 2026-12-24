@@ -124,7 +124,8 @@ ae. Without `confirm` the command is refused with error -32002 and nothing chang
 {"jsonrpc":"2.0","id":13,"result":{}}
 ```
 
-Subscribing again to a topic replaces its options.
+Subscribing again to a topic replaces its options. The first event of a topic comes after
+the answer to the `subscribe` that asked for it, never before.
 
 - `daemon` comes in every answer of `state/get`, even with no `topics`. It is not a
   topic: it has no `rev` and no events. `clients` counts the open connections, the one
