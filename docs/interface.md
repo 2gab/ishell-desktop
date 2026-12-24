@@ -44,6 +44,10 @@ is in the corner.
 | `library` | `4` | how much there is |
 | `monitor` | `7` | the scan and the audio hash, while they run |
 
+- `tab` goes through the panes, and `enter` opens the mode of the one with the border in the accent
+  color. Back in the home, it is still that one. A click on a pane opens its mode too.
+- Only the home takes the clicks. To select text there with the mouse, hold `shift`, as the
+  terminals do; in the other modes, the mouse is of the terminal.
 - A pane with nothing to say isn't there: `queue` without tracks, `lyrics` without synced lyrics,
   `monitor` without jobs. What there is none of has no line.
 - The panes are as tall as what they have, and the room left is at the bottom.

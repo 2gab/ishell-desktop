@@ -37,7 +37,7 @@ expression: "bench.snapshot(width, height)"
 |                                                                                                                        |
 |────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
 | 2gab ▶ HOME ▶ ⎇ daft-mix* ▶                                                                        ◀ ● ishelld · local |
-| :                                                                                                  : comando · ? ajuda |
+| :                                                                                     tab painel · : comando · ? ajuda |
 
 ababbbbacdceeeeeeccdceeeeeeeeccdceeeeeeeccdceeeeeeccdceeeeeeeccdceeeeeccdceeeeeecccccccccccccccccccccccccccccccccefceeec
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
@@ -74,7 +74,7 @@ hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 PQQQQPrabbbbaRSTSUUUUUUUUVSWccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccWSRSXXXXXXXSXSXXXXXS
-cYcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccceceeeeeeecececeeeeec
+cYccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccceeeceeeeeecececeeeeeeecececeeeeec
 
 a — on #00ff41
 b #020702 on #00ff41 bold

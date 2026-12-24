@@ -143,16 +143,6 @@ impl Shell {
         if height >= 3 {
             put(0, tabs(mode, volume, width, look));
         }
-        if height >= 1 {
-            let hints = self.hints(look);
-            let hints: Vec<_> = hints.iter().map(String::as_str).collect();
-            let (typing, last) = (
-                self.typing.as_ref(),
-                self.echo.as_ref().filter(|echo| !said(echo)),
-            );
-            let line = echo(typing, last, &hints, width, look);
-            put(height - 1, line);
-        }
         if size == Size::Wide {
             let rule = look.glyphs.horizontal().repeat(width);
             for y in [1, height - 3] {
@@ -249,6 +239,18 @@ impl Shell {
         if height >= 2 {
             let line = self.modeline(&doors).line(width, look);
             let y = height - 2;
+            lines.push(Placed { x: 0, y, line });
+        }
+
+        if height >= 1 {
+            let hints = self.hints(&doors, look);
+            let hints: Vec<_> = hints.iter().map(String::as_str).collect();
+            let (typing, last) = (
+                self.typing.as_ref(),
+                self.echo.as_ref().filter(|echo| !said(echo)),
+            );
+            let line = echo(typing, last, &hints, width, look);
+            let y = height - 1;
             lines.push(Placed { x: 0, y, line });
         }
 
@@ -353,10 +355,14 @@ impl Shell {
     }
 
     /// What the keys do now, the most useful last.
-    fn hints(&self, look: &Look) -> Vec<String> {
+    fn hints(&self, doors: &[Door], look: &Look) -> Vec<String> {
         let enter = |does: &str| format!("{} {does}", look.glyphs.enter());
         let text = |hint: &str| hint.to_owned();
         let mut hints = match self.modeline.mode {
+            Mode::Home if doors.iter().any(|door| Some(door.mode) == self.focus) => {
+                vec![text("tab painel"), enter("abre")]
+            }
+            Mode::Home if !doors.is_empty() => vec![text("tab painel")],
             Mode::Library if self.library.track().is_some() => {
                 vec![text("t playlist"), text("a fila"), enter("toca")]
             }
@@ -395,7 +401,7 @@ impl Shell {
             Mode::Lyrics if !self.lyrics.state().lines.is_empty() => vec![text("j k rola")],
             _ => Vec::new(),
         };
-        let filters = !matches!(self.modeline.mode, Mode::Player | Mode::Lyrics);
+        let filters = !matches!(self.modeline.mode, Mode::Home | Mode::Player | Mode::Lyrics);
         if !hints.is_empty() && filters {
             hints.push(text("/ filtra"));
         }

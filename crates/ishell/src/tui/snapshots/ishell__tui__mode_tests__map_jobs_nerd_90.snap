@@ -25,4 +25,4 @@ expression: "bench.rows(width, height).join(\"\\n\")"
  │ audio hash  ■■■■■■■■■■■■■■■■■■■■  64%    │ │ tracks   1204                           │ 
  └──────────────────────────────────────────┘ └─────────────────────────────────────────┘ 
  ana  HOME                                                           ● ishelld · local 
- :                                                                    : comando · ? ajuda
+ :                                                       tab painel · : comando · ? ajuda

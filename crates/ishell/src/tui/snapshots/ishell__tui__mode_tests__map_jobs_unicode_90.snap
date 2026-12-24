@@ -25,7 +25,7 @@ expression: "bench.snapshot(width, height)"
 | │ audio hash  ■■■■■■■■■■■■■■■■■■■■  64%    │ │ tracks   1204                           │ |
 | └──────────────────────────────────────────┘ └─────────────────────────────────────────┘ |
 | ana ▶ HOME ▶                                                         ◀ ● ishelld · local |
-| :                                                                    : comando · ? ajuda |
+| :                                                       tab painel · : comando · ? ajuda |
 
 ababbbbacdceeeeeeccdceeeeeeeeccdceeeeeeeccdceeeeeeccdceeeeeeeccdceeeeeccdceeeeeecccefceeec
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
@@ -50,7 +50,7 @@ ghlrrrrlllllllllllllllllllllllllllllllllllllhghlqqqqqqlllrrrllllllllllllllllllll
 ghlrrrrrlrrrrllRRRRRRRRRRRRVVVVVVVVllrrrllllhghlqqqqqqlllrrrrlllllllllllllllllllllllllllhg
 ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
 WXXXWYabbbbadcccccccccccccccccccccccccccccccccccccccccccccccccccccccccZΑΒΑΓΓΓΓΓΓΓΑΓΑΓΓΓΓΓΑ
-cΔcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccceceeeeeeecececeeeeec
+cΔccccccccccccccccccccccccccccccccccccccccccccccccccccccceeeceeeeeecececeeeeeeecececeeeeec
 
 a — on #2dd4bf
 b #0a0f14 on #2dd4bf bold

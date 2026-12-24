@@ -24,6 +24,16 @@ the commands. The ones that go to a mode don't, since the tabs show it.
 | `left` `right` | `:seek -5s`, `:seek +5s` |
 | `-` `+` | `:vol -5`, `:vol +5` |
 
+## In the home (`1`)
+
+| Key | What it does |
+|---|---|
+| `tab`, `backtab` | the next pane, the previous one |
+| `enter` | opens the mode of the pane |
+| `esc` | leaves the panes |
+
+The key in the corner of a pane opens it too, and so does a click on it.
+
 ## In the player (`2`)
 
 | Key | What it does |

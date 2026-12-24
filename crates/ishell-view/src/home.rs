@@ -24,6 +24,12 @@ pub struct Area {
     pub height: usize,
 }
 
+impl Area {
+    pub fn has(&self, x: usize, y: usize) -> bool {
+        (self.x..self.x + self.width).contains(&x) && (self.y..self.y + self.height).contains(&y)
+    }
+}
+
 /// The bars of the visualizer, in `rows` rows.
 pub fn cava(bars: &[u16], style: Style, width: usize, rows: usize, look: &Look) -> Pane {
     Pane {

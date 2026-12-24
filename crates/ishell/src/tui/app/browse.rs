@@ -389,6 +389,9 @@ impl App {
 
     pub(super) fn go(&mut self, to: Move) {
         let mode = self.shell.modeline.mode;
+        if mode == Mode::Home {
+            return self.go_to_pane(to);
+        }
         // The last screen may be older than what the daemon said since then.
         let position = self.position(self.shell.now_ms);
         let (library, playlists) = (&mut self.shell.library, &mut self.shell.playlists);
@@ -417,9 +420,32 @@ impl App {
         }
     }
 
+    /// To another pane of the home, of the ones that are on the screen.
+    fn go_to_pane(&mut self, to: Move) {
+        let focus = self.shell.focus;
+        let at = self.doors.iter().position(|door| Some(door.mode) == focus);
+        let last = self.doors.len().checked_sub(1);
+        let next = match (to, at) {
+            (Move::NextPane, Some(at)) if Some(at) != last => Some(at + 1),
+            (Move::NextPane, _) => Some(0),
+            (Move::PreviousPane, Some(at)) if at > 0 => Some(at - 1),
+            (Move::PreviousPane, _) => last,
+            (Move::Back, _) => None,
+            _ => return,
+        };
+        self.shell.focus = next.and_then(|at| Some(self.doors.get(at)?.mode));
+    }
+
     /// The main thing to do with what is selected.
     pub(super) fn open(&mut self) {
         match self.shell.modeline.mode {
+            Mode::Home => {
+                let focus = self.shell.focus;
+                // One that went away opens nothing.
+                if let Some(door) = self.doors.iter().find(|door| Some(door.mode) == focus) {
+                    self.go_through(door.mode);
+                }
+            }
             Mode::Library => {
                 if self.shell.library.track().is_some() {
                     self.run("library play");

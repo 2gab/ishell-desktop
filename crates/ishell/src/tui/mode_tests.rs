@@ -1445,7 +1445,7 @@ impl Bench {
 #[test]
 fn the_home_in_every_width_and_font() {
     type Scene = (&'static str, fn(&mut Bench));
-    let scenes: [Scene; 4] = [
+    let scenes: [Scene; 5] = [
         ("full", |_| {}),
         ("no_lyrics", |bench| {
             bench.event(
@@ -1457,6 +1457,11 @@ fn the_home_in_every_width_and_font() {
             bench.event("queue", json!({"items": []}))
         }),
         ("jobs", |bench| bench.event("jobs", home_jobs())),
+        ("focused", |bench| {
+            // It goes through the panes that the last screen had.
+            bench.press(KeyCode::Tab);
+            bench.press(KeyCode::Tab);
+        }),
     ];
     for (name, change) in scenes {
         for glyphs in ["unicode", "nerd", "ascii"] {
@@ -1604,5 +1609,126 @@ fn the_home_cuts_nothing_without_saying_so() {
             assert!(shown == text.len() || next.starts_with('…'), "{screen}");
         }
         assert!(screen.contains("* ") && screen.contains(" +2 "), "{screen}");
+    }
+}
+
+impl Bench {
+    /// The mode that is open, by its tab.
+    fn mode(&mut self) -> String {
+        let row = self.rows(120, 36).swap_remove(34);
+        let is_mode = |word: &&str| word.len() > 3 && word.chars().all(char::is_uppercase);
+        row.split_whitespace().find(is_mode).unwrap().to_owned()
+    }
+
+    /// The labels of the panes whose border is in the accent color.
+    fn focused(&mut self) -> Vec<String> {
+        let screen = self.app.screen(120, 36, super::tests::NOW);
+        let is_label = |line: &&ishell_view::text::Placed| {
+            line.line[0].text.starts_with('┌') && line.line[0].fg == Token::Accent
+        };
+        let lines = screen.lines.iter().filter(is_label);
+        let label = |line: &ishell_view::text::Placed| line.line[2].text.trim().to_owned();
+        lines.map(label).collect()
+    }
+}
+
+#[test]
+fn tab_goes_through_the_panes_and_enter_opens_them() {
+    let mut bench = Bench::home();
+    bench.event("jobs", home_jobs());
+    assert!(bench.focused().is_empty());
+    // Nothing is chosen yet.
+    bench.press(KeyCode::Enter);
+    assert_eq!(bench.mode(), "HOME");
+    let panes = [
+        ("now playing", "PLAYER"),
+        ("queue", "PLAYLIST"),
+        ("lyrics", "LYRICS"),
+        ("library", "LIBRARY"),
+        ("monitor", "MONITOR"),
+    ];
+    for (label, mode) in panes {
+        bench.press(KeyCode::Tab);
+        assert_eq!(bench.focused(), [label]);
+        assert!(bench.screen().contains("tab painel · ⏎ abre"));
+        bench.press(KeyCode::Enter);
+        assert_eq!(bench.mode(), mode);
+        assert_eq!(bench.echo(), ":");
+        // Who comes back is where they were.
+        bench.keys("1");
+        assert_eq!(bench.focused(), [label]);
+    }
+    bench.press(KeyCode::Tab);
+    assert_eq!(bench.focused(), ["now playing"]);
+    bench.press(KeyCode::BackTab);
+    assert_eq!(bench.focused(), ["monitor"]);
+    // It goes away, and there is nothing to open.
+    bench.event("jobs", json!({"jobs": []}));
+    assert!(bench.focused().is_empty());
+    bench.press(KeyCode::Enter);
+    assert_eq!(bench.mode(), "HOME");
+    bench.press(KeyCode::BackTab);
+    assert_eq!(bench.focused(), ["library"]);
+    bench.press(KeyCode::Esc);
+    assert!(bench.focused().is_empty());
+    // The lists of the playlist are where they were.
+    bench.keys("3");
+    assert_eq!(bench.focused(), ["queue · working tree"]);
+}
+
+#[test]
+fn the_key_in_the_corner_opens_the_pane() {
+    let mut bench = Bench::home();
+    bench.event("jobs", home_jobs());
+    let screen = bench.app.screen(120, 36, super::tests::NOW);
+    assert_eq!(screen.doors.len(), 5);
+    for door in screen.doors {
+        let rows = bench.rows(120, 36);
+        let top: Vec<_> = rows[door.area.y].chars().skip(door.area.x).collect();
+        let top: String = top[..door.area.width].iter().collect();
+        let key = door.mode.key();
+        assert!(top.ends_with(&format!(" {key} ─┐")), "{top}");
+        bench.keys(key);
+        assert_eq!(bench.mode(), door.mode.name().to_uppercase());
+        bench.keys("1");
+    }
+}
+
+#[test]
+fn a_click_opens_the_pane_it_is_on() {
+    for (width, height) in SIZES {
+        let mut bench = Bench::home();
+        bench.event("jobs", home_jobs());
+        let doors = bench.app.screen(width, height, super::tests::NOW).doors;
+        assert_eq!(doors.len(), 5);
+        for door in doors {
+            let area = door.area;
+            let (right, bottom) = (area.x + area.width - 1, area.y + area.height - 1);
+            for (x, y) in [(area.x, area.y), (right, bottom)] {
+                bench.app.screen(width, height, super::tests::NOW);
+                bench.app.click(x as u16, y as u16);
+                assert_eq!(bench.mode(), door.mode.name().to_uppercase());
+                // In another mode the mouse is of the terminal.
+                assert!(!bench.app.takes_clicks());
+                bench.app.click(x as u16, y as u16);
+                assert_eq!(bench.mode(), door.mode.name().to_uppercase());
+                bench.keys("1");
+            }
+        }
+        // The bars, the space below and the tabs open nothing, and neither does what is behind a
+        // picker or a command.
+        bench.app.screen(width, height, super::tests::NOW);
+        let bars = (width - 6, 6);
+        for (x, y) in [bars, (width / 2, height - 1), (3, 0), (width, height)] {
+            bench.app.click(x, y);
+            assert_eq!(bench.mode(), "HOME");
+        }
+        for open in [":", "?"] {
+            bench.keys(open);
+            bench.app.screen(width, height, super::tests::NOW);
+            bench.app.click(5, 5);
+            bench.press(KeyCode::Esc);
+            assert_eq!(bench.mode(), "HOME");
+        }
     }
 }

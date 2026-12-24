@@ -21,7 +21,7 @@ expression: "bench.snapshot(width, height)"
 | │ scan        ■■■■■■■■■■■■■■■■■■■■  42%                  │ |
 | └────────────────────────────────────────────────────────┘ |
 | 2gab ▶ HOME ▶ ⎇ daft-mix* ▶            ◀ ● ishelld · local |
-| :                                      : comando · ? ajuda |
+| :                         tab painel · : comando · ? ajuda |
 
 abacdccdccdccdccdccdccdccccccccccccccccccccccccccccccefceeec
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
@@ -42,7 +42,7 @@ ghhgjjjjjjjghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgkghhg
 ghlyyyyllllllllMMMMMMMMNNNNNNNNNNNNllyyyllllllllllllllllllhg
 ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
 OPPPPOrabbbbaQRSRTTTTTTTTURVccccccccccccVRQRWWWWWWWRWRWWWWWR
-cXcccccccccccccccccccccccccccccccccccccceceeeeeeecececeeeeec
+cXccccccccccccccccccccccccceeeceeeeeecececeeeeeeecececeeeeec
 
 a — on #00ff41
 b #020702 on #00ff41 bold
