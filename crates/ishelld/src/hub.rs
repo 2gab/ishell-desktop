@@ -274,9 +274,15 @@ pub struct Connection {
 }
 
 impl Connection {
-    /// The revision each topic is at: the next event has the one after it. `viz` is only
-    /// for that topic.
-    pub fn subscribe(&self, topics: &[Topic], viz: Option<VizOptions>) -> BTreeMap<Topic, u64> {
+    /// `answer` gets the revision each topic is at: the next event has the one after it. No
+    /// event is sent before it returns, so what it queues comes first. It must not call the
+    /// hub. `viz` is only for that topic.
+    pub fn subscribe(
+        &self,
+        topics: &[Topic],
+        viz: Option<VizOptions>,
+        answer: impl FnOnce(BTreeMap<Topic, u64>),
+    ) {
         let mut state = self.hub.state();
         let mut frames = 0;
         if let Some(client) = state.clients.get_mut(&self.id) {
@@ -295,7 +301,7 @@ impl Connection {
             Topic::Viz => frames,
             topic => state.rev(*topic),
         };
-        topics.iter().map(|topic| (*topic, rev(topic))).collect()
+        answer(topics.iter().map(|topic| (*topic, rev(topic))).collect());
     }
 
     pub fn unsubscribe(&self, topics: &[Topic]) {
