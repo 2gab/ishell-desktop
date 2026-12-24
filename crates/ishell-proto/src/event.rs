@@ -316,22 +316,119 @@ pub struct HistoryState {
     pub last: Option<Play>,
 }
 
-/// The lyrics of the current track.
+/// The lyrics of the current track. While `recording_id` is not the one of `player`, they are of
+/// the track before, and there is nothing to show yet.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LyricsState {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub recording_id: Option<String>,
+    /// Where they are from. Missing without lyrics.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<LyricsSource>,
+    /// By time, when they are synced.
     pub lines: Vec<LyricsLine>,
     /// What `:lyrics offset` set for this track.
     pub offset_ms: i64,
+    /// The `[offset:]` of the lyrics themselves, which is added to the other.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub source_offset_ms: i64,
+    /// The name of the `.lrc` that goes next to the file of the track, there or not.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub file: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum LyricsSource {
+    /// The `.lrc` next to the file.
+    Lrc,
+    /// The tags of the file.
+    Tag,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LyricsLine {
     /// Missing in lyrics that are not synced.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub at_ms: Option<u64>,
+    /// Empty where nobody sings.
     pub text: String,
+    /// When each word starts, if the lyrics say it. Together they are the text.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub words: Vec<LyricsWord>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LyricsWord {
+    pub at_ms: u64,
+    pub text: String,
+    /// Without it, it lasts until the next one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub end_ms: Option<u64>,
+}
+
+fn is_zero(number: &i64) -> bool {
+    *number == 0
+}
+
+/// Which line is the current one, for whoever has the position of the track. A positive offset
+/// brings the lines earlier, as the `[offset:]` of a `.lrc`.
+impl LyricsState {
+    pub fn is_synced(&self) -> bool {
+        self.lines.first().is_some_and(|line| line.at_ms.is_some())
+    }
+
+    pub fn has_words(&self) -> bool {
+        self.lines.iter().any(|line| !line.words.is_empty())
+    }
+
+    /// The time of the lyrics at this position of the track.
+    fn time_at(&self, position_ms: u64) -> i64 {
+        signed(position_ms).saturating_add(self.whole_offset_ms())
+    }
+
+    fn whole_offset_ms(&self) -> i64 {
+        self.offset_ms.saturating_add(self.source_offset_ms)
+    }
+
+    /// How many lines have started.
+    fn started(&self, position_ms: u64) -> usize {
+        let now = self.time_at(position_ms);
+        let started = |line: &LyricsLine| line.at_ms.is_some_and(|at| signed(at) <= now);
+        self.lines.partition_point(started)
+    }
+
+    /// The line at this position: `None` before the first, and in lyrics that are not synced.
+    /// Of the ones with the same time, the last.
+    pub fn current(&self, position_ms: u64) -> Option<usize> {
+        self.started(position_ms).checked_sub(1)
+    }
+
+    /// How long the track plays from this position until the next line.
+    pub fn until_next_ms(&self, position_ms: u64) -> Option<u64> {
+        let at = self.lines.get(self.started(position_ms))?.at_ms?;
+        let left = signed(at).saturating_sub(self.time_at(position_ms));
+        u64::try_from(left).ok()
+    }
+
+    /// The position of the track where a line starts.
+    pub fn position_of(&self, line: usize) -> Option<u64> {
+        let at = signed(self.lines.get(line)?.at_ms?);
+        let position = at.saturating_sub(self.whole_offset_ms());
+        Some(u64::try_from(position).unwrap_or(0))
+    }
+}
+
+/// `+120`, `-80` or `0`: an offset, as it is written everywhere.
+pub fn signed_ms(ms: i64) -> String {
+    if ms == 0 {
+        return "0".to_owned();
+    }
+    format!("{ms:+}")
+}
+
+fn signed(ms: u64) -> i64 {
+    i64::try_from(ms).unwrap_or(i64::MAX)
 }
 
 /// Every key, with its value as `:set` writes it.

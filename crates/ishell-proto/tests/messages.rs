@@ -10,8 +10,9 @@ use ishell_proto::command::call::{Call, NameArgs, NoArgs, SeekArgs};
 use ishell_proto::command::spec::{Effect, commands};
 use ishell_proto::event::{
     Changes, ChannelLevel, ConfigState, Echo, Event, HistoryState, Job, JobState, JobsState, Level,
-    LevelsFrame, LibraryState, LyricsLine, LyricsState, MonitorFrame, OutputState, PlayerState,
-    PlaylistHead, PlaylistState, QueueItem, QueueState, RemovedItem, Repeat, Rev, Topic, VizFrame,
+    LevelsFrame, LibraryState, LyricsLine, LyricsSource, LyricsState, LyricsWord, MonitorFrame,
+    OutputState, PlayerState, PlaylistHead, PlaylistState, QueueItem, QueueState, RemovedItem,
+    Repeat, Rev, Topic, VizFrame,
 };
 use ishell_proto::history::{
     Play, PlayEnd, RecentParams, RecentTrack, RecentTracks, TrackPlays, TrackPlaysParams,
@@ -119,16 +120,31 @@ fn every_event() -> Vec<Event> {
         LyricsLine {
             at_ms: Some(1_500),
             text: "la la".into(),
+            words: vec![
+                LyricsWord {
+                    at_ms: 1_500,
+                    text: "la ".into(),
+                    end_ms: None,
+                },
+                LyricsWord {
+                    at_ms: 1_900,
+                    text: "la".into(),
+                    end_ms: Some(2_300),
+                },
+            ],
         },
         LyricsLine {
             at_ms: None,
-            text: String::new(),
+            ..LyricsLine::default()
         },
     ];
     let lyrics = LyricsState {
         recording_id: Some("r1".into()),
+        source: Some(LyricsSource::Lrc),
         lines,
         offset_ms: -120,
+        source_offset_ms: 80,
+        file: Some("Farol.lrc".into()),
     };
     let values = BTreeMap::from([("viz".to_owned(), "bars".to_owned())]);
     let level = ChannelLevel {
@@ -759,4 +775,66 @@ fn the_name_of_a_topic_is_the_one_in_the_messages() {
     for topic in Topic::ALL {
         assert_eq!(serde_json::to_value(topic).unwrap(), topic.name());
     }
+}
+
+fn lyrics(times: &[u64], offset_ms: i64, source_offset_ms: i64) -> LyricsState {
+    let line = |at: &u64| LyricsLine {
+        at_ms: Some(*at),
+        ..LyricsLine::default()
+    };
+    LyricsState {
+        lines: times.iter().map(line).collect(),
+        offset_ms,
+        source_offset_ms,
+        ..LyricsState::default()
+    }
+}
+
+#[test]
+fn the_current_line_follows_the_position_and_the_offsets() {
+    let state = lyrics(&[1_000, 5_000, 5_000, 9_000], 0, 0);
+    let current = [0, 999, 1_000, 4_999, 5_000, 8_999, 9_000, 1_000_000];
+    let expected = [
+        None,
+        None,
+        Some(0),
+        Some(0),
+        Some(2),
+        Some(2),
+        Some(3),
+        Some(3),
+    ];
+    assert_eq!(current.map(|at| state.current(at)), expected);
+    let left = [0, 1_000, 5_000, 9_000].map(|at| state.until_next_ms(at));
+    assert_eq!(left, [Some(1_000), Some(4_000), Some(4_000), None]);
+
+    // Positive is earlier, and both are added.
+    let early = lyrics(&[1_000, 5_000], 300, -100);
+    assert_eq!(early.current(799), None);
+    assert_eq!(early.current(800), Some(0));
+    assert_eq!(early.position_of(1), Some(4_800));
+    assert_eq!(early.current(early.position_of(1).unwrap()), Some(1));
+    // Before the start is the start.
+    assert_eq!(lyrics(&[100], 500, 0).position_of(0), Some(0));
+    assert_eq!(early.position_of(2), None);
+    // Whatever a file says.
+    let far = lyrics(&[u64::MAX], i64::MAX, i64::MAX);
+    assert_eq!(far.current(u64::MAX), Some(0));
+    let far = lyrics(&[u64::MAX], i64::MIN, i64::MIN);
+    assert_eq!(far.current(0), None);
+}
+
+#[test]
+fn lyrics_without_times_have_no_current_line() {
+    let line = LyricsLine {
+        text: "la".into(),
+        ..LyricsLine::default()
+    };
+    let state = LyricsState {
+        lines: vec![line],
+        ..LyricsState::default()
+    };
+    assert!(!state.is_synced());
+    assert_eq!((state.current(5_000), state.until_next_ms(0)), (None, None));
+    assert_eq!(state.position_of(0), None);
 }
