@@ -253,11 +253,8 @@ fn follow_shows_one_event_per_line() {
 }
 
 #[test]
-fn follow_refuses_a_topic_the_daemon_does_not_have() {
+fn follow_refuses_a_topic_that_does_not_exist() {
     let home = Home::new();
-    let output = home.run(&["follow", "lyrics"]);
-    assert_eq!(output.status.code(), Some(1));
-    assert_eq!(text(&output.stderr), "tópico não concedido: lyrics\n");
     assert_eq!(home.run(&["follow", "nope"]).status.code(), Some(2));
 }
 

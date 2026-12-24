@@ -16,8 +16,8 @@ use ishell_proto::command::call::{
 use ishell_proto::command::parser::Direction;
 use ishell_proto::command::spec::CommandSpec;
 use ishell_proto::event::{
-    Event, HistoryState, JobState, JobsState, Level, PlayerState, PlaylistState, QueueItem,
-    QueueState, Rev, Topic,
+    Event, HistoryState, JobState, JobsState, Level, LyricsSource, LyricsState, PlayerState,
+    PlaylistState, QueueItem, QueueState, Rev, Topic, signed_ms,
 };
 use ishell_proto::history::{
     Cleared, PlayEnd, RecentParams, RecentTrack, TrackPlays, TrackPlaysParams,
@@ -844,6 +844,7 @@ fn event_line(event: &Event) -> String {
         Event::Player(player) => format!("player  {}", player_line(&player.state)),
         Event::Jobs(jobs) => format!("jobs  {}", jobs_line(&jobs.state)),
         Event::History(history) => format!("history  {}", history_line(&history.state)),
+        Event::Lyrics(lyrics) => format!("lyrics  {}", lyrics_line(&lyrics.state)),
         Event::Library(library) => format!("library  {}", tracks(library.state.tracks)),
         Event::Queue(Rev {
             state: QueueState { items },
@@ -853,6 +854,23 @@ fn event_line(event: &Event) -> String {
         // The others get their own form in the stage that brings them.
         other => format!("{}  {}", other.topic().name(), json!(other)["params"]),
     }
+}
+
+/// `24 linhas · lrc · offset +120`, without the lyrics themselves: `--json` has them.
+fn lyrics_line(state: &LyricsState) -> String {
+    let source = match state.source {
+        None => return "sem letra".to_owned(),
+        Some(LyricsSource::Lrc) => "lrc",
+        Some(LyricsSource::Tag) => "tag",
+    };
+    let count = u32::try_from(state.lines.len()).unwrap_or(u32::MAX);
+    let offset = state.offset_ms;
+    words::join([
+        Some(words::count(count, "linha")),
+        Some(source.to_owned()),
+        (!state.is_synced()).then(|| "sem sincronia".to_owned()),
+        (offset != 0).then(|| format!("offset {}", signed_ms(offset))),
+    ])
 }
 
 fn jobs_line(state: &JobsState) -> String {
@@ -884,7 +902,7 @@ fn jobs_line(state: &JobsState) -> String {
 
 #[cfg(test)]
 mod tests {
-    use ishell_proto::event::{Echo, Job, Rev};
+    use ishell_proto::event::{Echo, Job, LyricsLine, Rev};
 
     use super::*;
 
@@ -898,6 +916,17 @@ mod tests {
             },
         });
         assert_eq!(event_line(&echo), "echo  ok     a\u{fffd}b\u{fffd}[2J");
+
+        let mut lyrics = LyricsState {
+            source: Some(LyricsSource::Lrc),
+            lines: vec![LyricsLine::default()],
+            ..LyricsState::default()
+        };
+        assert_eq!(lyrics_line(&lyrics), "1 linha · lrc · sem sincronia");
+        lyrics.lines[0].at_ms = Some(1_000);
+        lyrics.offset_ms = 120;
+        assert_eq!(lyrics_line(&lyrics), "1 linha · lrc · offset +120");
+        assert_eq!(lyrics_line(&LyricsState::default()), "sem letra");
 
         let job = |number, state, percent| Job {
             number,

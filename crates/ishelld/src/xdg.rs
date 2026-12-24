@@ -13,6 +13,7 @@ use crate::place::{StartError, private_directory};
 /// The names of the files are the same as on Android.
 const DATABASE: &str = "library.sqlite3";
 const CONFIG: &str = "config.toml";
+const LYRICS_OFFSETS: &str = "lyrics_offsets.tsv";
 
 /// What ishell-android writes first in a new config. Without a key, it has its default.
 const EMPTY_CONFIG: &str = "schema_version = 1\n";
@@ -43,9 +44,18 @@ fn absolute(variable: &str) -> Option<PathBuf> {
 
 /// The path of the database, in a directory that exists. The core creates the file.
 pub fn database() -> Result<PathBuf, StartError> {
+    data_file(DATABASE)
+}
+
+/// The offset of the lyrics of each track. Next to the database, since the ids are of it.
+pub fn lyrics_offsets() -> Result<PathBuf, StartError> {
+    data_file(LYRICS_OFFSETS)
+}
+
+fn data_file(name: &str) -> Result<PathBuf, StartError> {
     let directory = directory("XDG_DATA_HOME", ".local/share")?;
     private_directory(&directory, true)?;
-    Ok(directory.join(DATABASE))
+    Ok(directory.join(name))
 }
 
 /// What the daemon remembers from one run to the next. The log is in the same directory,

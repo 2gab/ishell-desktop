@@ -9,11 +9,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 What they say to each other is in [protocol.md](protocol.md), and the why in
 [adr/0001-architecture.md](adr/0001-architecture.md).
 
-> In this stage (D11) there is a library, a player, a queue, playlists, the listening
-> history and the visualizer. These commands still answer error -32008, "ainda não disponível nesta versão":
-> `:lyrics offset`, `:messages`, `:export`, `:import`, `:set all&` and the keys of `:set`
+> In this stage (D12) there is a library, a player, a queue, playlists, the listening
+> history, the visualizer and the lyrics. These commands still answer error -32008, "ainda não disponível nesta versão":
+> `:messages`, `:export`, `:import`, `:set all&` and the keys of `:set`
 > that are not in [Config](#config). The topics are `player`, `queue`, `playlist`,
-> `library`, `jobs`, `history`, `config`, `echo`, `viz`, `levels` and `monitor`.
+> `library`, `jobs`, `history`, `lyrics`, `config`, `echo`, `viz`, `levels` and `monitor`.
 
 ## Files
 
@@ -24,6 +24,7 @@ What they say to each other is in [protocol.md](protocol.md), and the why in
 | `$XDG_RUNTIME_DIR/ishell/ishelld.lock` | `0600` | always empty, and never deleted |
 | `$XDG_DATA_HOME/ishell/` | `0700` | |
 | `$XDG_DATA_HOME/ishell/library.sqlite3` | | the database, opened only by the daemon; SQLite keeps a `-wal` and a `-shm` next to it |
+| `$XDG_DATA_HOME/ishell/lyrics_offsets.tsv` | `0600` | what `:lyrics offset` set for each track; see [Lyrics](#lyrics) |
 | `$XDG_CONFIG_HOME/ishell/config.toml` | `0600` | created with only its version; see [Config](#config) |
 | `$XDG_STATE_HOME/ishell/state.toml` | `0600` | what a restart keeps; see [Queue](#queue) |
 | `$XDG_STATE_HOME/ishell/play-checkpoint.txt` | `0600` | what is playing, while it plays; see [History](#history) |
@@ -212,6 +213,23 @@ one replaces it.
 - **Only for who subscribes**: with nobody subscribed, paused or with `viz = "off"`, the player
   copies nothing and the thread of the visualizer sleeps. The levels don't depend on `viz`.
 - **The pace** is the one that the interface asks for, and never more than `viz_fps`.
+
+## Lyrics
+
+- **Only local files**, in the order of Android: the `.lrc` with the name of the track, in its
+  folder, as `farol.lrc` for `farol.flac`; what is synced in the tags; and then the text that
+  isn't. The `.lrc` comes first even without times. In the tags they are `SYLT` and `USLT`
+  (mp3, aac, wav), `LYRICS` and `UNSYNCEDLYRICS` (flac, ogg, opus) and `©lyr` (m4a). Any of the
+  texts may be a `.lrc`.
+- **What a `.lrc` may have**: `[mm:ss]` with up to three digits of fraction, many times in one
+  line, `<mm:ss.xx>` before each word and `[offset:±ms]`. UTF-8, UTF-16 with its mark, or
+  Latin-1. A line that isn't valid is skipped. One of more than 512 KiB is not read.
+- **When they are read**: when the track changes, as soon as a `.lrc` is written, renamed or
+  deleted in a folder of the library, after a scan, and when an interface opens the mode or
+  asks with `state/get`.
+- **`:lyrics offset +100`** brings the lyrics 100 ms earlier, `-100` delays them and `0` goes
+  back, up to 30 seconds. It is of the track, stays after a restart, and is added to the
+  `[offset:]` of the file. The `.lrc` and the tags are never written.
 
 ## Life cycle
 

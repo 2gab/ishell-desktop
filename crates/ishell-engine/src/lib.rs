@@ -17,8 +17,8 @@ pub mod viz;
 
 use ishell_core::history::PlayRecord;
 use ishell_proto::event::{
-    ConfigState, Echo, HistoryState, JobsState, LevelsFrame, LibraryState, MonitorFrame,
-    PlayerState, PlaylistState, QueueState, VizFrame,
+    ConfigState, Echo, HistoryState, JobsState, LevelsFrame, LibraryState, LyricsState,
+    MonitorFrame, PlayerState, PlaylistState, QueueState, VizFrame,
 };
 use ishell_proto::method::VizOptions;
 
@@ -38,6 +38,9 @@ pub enum News {
     Jobs(JobsState),
     Library(LibraryState),
     History(HistoryState),
+    Lyrics(LyricsState),
+    /// A `.lrc` of the library may have changed. It is for the lyrics, and not for the clients.
+    LyricsFiles,
     Config(ConfigState),
     Echo(Echo),
     /// For who asked for these bars.
