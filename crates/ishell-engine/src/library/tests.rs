@@ -21,7 +21,9 @@ use super::*;
 
 const PATIENCE: Duration = Duration::from_secs(10);
 
-/// A library with one folder, `music`, that is not in it yet.
+/// A library with one folder, `music`, that is not in it yet. It only scans when it is
+/// asked to: if it watched the folder too, what a test changes in it would start another
+/// scan, that could be running when the test asks for its own.
 struct Fixture {
     directory: TempDir,
     library: Library,
@@ -47,7 +49,22 @@ impl Fixture {
         Self::with(|_| {}, Some(Box::new(details)))
     }
 
+    /// With the scans that the changes in the folder start.
+    fn watching() -> Self {
+        Self::open(|_| {}, None)
+    }
+
     fn with(
+        before: impl Fn(&Path) + Send + Sync + 'static,
+        details: Option<Box<details::Reader>>,
+    ) -> Self {
+        let fixture = Self::open(before, details);
+        // As where the system can't watch folders.
+        *fixture.library.shared.watch() = None;
+        fixture
+    }
+
+    fn open(
         before: impl Fn(&Path) + Send + Sync + 'static,
         details: Option<Box<details::Reader>>,
     ) -> Self {
@@ -436,7 +453,7 @@ fn the_second_scan_opens_no_file_for_the_kernel_either() {
 
 #[test]
 fn a_change_in_a_folder_starts_a_scan() {
-    let fixture = Fixture::new();
+    let fixture = Fixture::watching();
     fixture.put("a.flac", "Farol");
     fixture.add();
     // The scan itself reads the files, and must not start another.
@@ -874,7 +891,7 @@ fn a_moved_file_with_other_tags_is_known_by_its_audio() {
         tag.remove_album();
         tag.remove_track();
     });
-    let _ = fixture.library.scan(true);
+    assert_eq!(fixture.library.scan(true), Ok(Asked::Started));
     let deadline = std::time::Instant::now() + PATIENCE;
     while !available() {
         assert!(std::time::Instant::now() < deadline);
