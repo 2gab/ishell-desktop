@@ -8,8 +8,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 `ishell` with no arguments opens the terminal interface. It connects to `ishelld`, or
 starts one. `q` closes it, and the music goes on.
 
-> In this stage (D11) there are the home, the player, the library, the playlist and the monitor. The other modes say
-> in which stage of the [roadmap](roadmap.md) their content comes.
+> In this stage (D12) there are the home, the player, the playlist, the library, the lyrics and
+> the monitor. The other modes say in which stage of the [roadmap](roadmap.md) their content comes.
 
 The look and the texts are the ones of ishell-android (`docs/design.md` and
 `docs/style.md` there).
@@ -61,6 +61,25 @@ repeat. The dot of `now playing` is green while it plays.
 
 With `viz=off` there is no `cava` in the home, and `library` is beside `now playing`, as wide
 as what it says.
+
+## Lyrics
+
+`6` or `:lyrics`. The lyrics of the current track, from the `.lrc` next to its file or from its
+tags; [daemon.md](daemon.md#lyrics) has which one comes first. The corner says it: `lrc` or `tag`,
+and `linha` or `palavra` for how fine the times are, or `plain` without them.
+
+- **Synced**: the current line is in the accent color and stays in the middle. What was sung is
+  faint, and the next two lines are the clearest. The interface knows the line from the clock of
+  the track, without asking the daemon, so a pause and a `:seek` are seen at once.
+- `j` and `k` select a line, and Enter goes to its time. After five seconds without a key, the
+  current one is followed again.
+- **Not synced**: the same keys scroll. Nothing moves by itself.
+- **None**: it says the name that the `.lrc` must have. One that is written while the mode is open
+  shows at once.
+- The buttons say the keys of the offset, `<`, `0` and `>`, and are faint when there is nothing
+  to adjust.
+- From 80 columns, `now playing` and the offset are on the left. Below that, over and under the
+  lyrics, which come first when the screen is short.
 
 ## Monitor
 
@@ -187,7 +206,7 @@ The list is in [keys.md](keys.md). To change some, write only those in
 "x" = ":rm"
 ```
 
-`[normal]` has the keys of every mode, and `[player]`, `[library]` and `[playlist]` the ones
+`[normal]` has the keys of every mode, and `[player]`, `[library]`, `[playlist]` and `[lyrics]` the ones
 of a single mode, which come first.
 
 ## Terminal

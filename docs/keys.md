@@ -72,6 +72,16 @@ While the filter is typed, the arrows go through the list, `enter` keeps the fil
 | `w` | `:w` |
 | `t` | chooses a playlist for the track |
 
+## In the lyrics (`6`)
+
+| Key | What it does |
+|---|---|
+| `<` `>` | `:lyrics offset -100`, which delays the lyrics, and `:lyrics offset +100` |
+| `0` | `:lyrics offset 0` |
+| `down` `j`, `up` `k`, and the others of a list | select a line; without times, scroll |
+| `enter` | `:seek` to the selected line |
+| `esc` | follows the current line again, which also happens after five seconds |
+
 ## In a picker
 
 | Key | What it does |

@@ -1,0 +1,28 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.rows(width, height).join(\"\\n\")"
+---
+ 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config  vol 72% 
+                                                                                          
+ +- * now playing ---------------+ +- lyrics · sem sincronia ------------------- plain -+ 
+ |           Farol Aceso         | | o cais acorda antes do sol                         | 
+ |           Vela Norte          | | a rede seca no portão                              | 
+ |           1:01 / 2:42         | | ninguém pergunta pela hora                         | 
+ |                               | |                                                    | 
+ +-------------------------------+ | mas o farol segue aceso, contando as ondas uma a   | 
+ +-------+ +-----------+ +-------+ | uma até o barco voltar                             | 
+ | -100  | | offset 0  | | +100  | | a maré devolve a garrafa                           | 
+ +-------+ +-----------+ +-------+ | sem carta e sem endereço                           | 
+                                   |                                                    | 
+                                   | deixa a janela encostada                           | 
+                                   | que o vento sabe o caminho                         | 
+                                   | e traz de longe o cheiro de sal, de lenha molhada  | 
+                                   | e de café passado agora                            | 
+                                   | o cais acorda antes do sol                         | 
+                                   +----------------------------------------------------+ 
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+ ana > LYRICS > git: maré* >                                          < * ishelld · local 
+ : 6                                                       j k rola · : comando · ? ajuda

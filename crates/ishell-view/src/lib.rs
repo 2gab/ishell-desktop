@@ -13,6 +13,7 @@ pub mod home;
 pub mod library;
 pub mod list;
 pub mod logo;
+pub mod lyrics;
 pub mod mode;
 pub mod monitor;
 pub mod now;

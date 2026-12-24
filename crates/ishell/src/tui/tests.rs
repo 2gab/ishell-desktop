@@ -340,7 +340,7 @@ fn every_key_shows_its_command() {
         assert_eq!(bench.echo(), expected, "{keys}");
         checked += 1;
     }
-    assert_eq!(checked, 27);
+    assert_eq!(checked, 30);
 }
 
 #[test]
@@ -364,7 +364,7 @@ fn the_keys_change_the_mode() {
         assert!(screen.contains(text), "{keys}: {screen}");
     };
     shows("4", " LIBRARY ");
-    shows("gt", "lyrics · chega no D12");
+    shows("gt", "sem letra");
     shows("gT", " LIBRARY ");
     shows("c", "config · chega no D15");
     shows("gt", "now playing");

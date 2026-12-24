@@ -3,7 +3,7 @@
 
 //! The library and the playlist: asks the daemon for what they show, and moves in them.
 
-use ishell_proto::command::call::{Call, CheckoutArgs, PlayArgs, QueueItemArgs};
+use ishell_proto::command::call::{Call, CheckoutArgs, PlayArgs, QueueItemArgs, SeekArgs};
 use ishell_proto::event::{QueueItem, Topic};
 use ishell_proto::history::TrackPlaysParams;
 use ishell_proto::jsonrpc::Response;
@@ -20,6 +20,7 @@ use ishell_view::library::{Chosen, Level};
 use ishell_view::mode::Mode;
 use ishell_view::playlist::Focus;
 use ishell_view::shelf::{Item, Shelf};
+use ishell_view::words::time;
 
 use super::{App, Asked, PAGE};
 use crate::tui::keymap::Move;
@@ -85,6 +86,7 @@ impl App {
     /// The screen of this mode is up to date from now on.
     pub(super) fn enter(&mut self, mode: Mode) {
         self.filtering = None;
+        self.shell.lyrics.follow();
         self.shell.modeline.mode = mode;
         if let Some(summary) = self
             .shell
@@ -114,6 +116,10 @@ impl App {
                 self.browse.diff = None;
                 self.ask::<PlaylistList>(Asked::Playlists, &Empty {});
                 self.ask::<PlaylistLog>(Asked::Commits, &Empty {});
+            }
+            // The daemon looks for the file again.
+            Mode::Lyrics if self.granted.contains(&Topic::Lyrics) => {
+                self.ask_state(vec![Topic::Lyrics]);
             }
             _ => {}
         }
@@ -382,6 +388,7 @@ impl App {
             Move::First => isize::MIN,
             Move::Last => isize::MAX,
             Move::Back if mode == Mode::Library => return library.back(),
+            Move::Back if mode == Mode::Lyrics => return self.shell.lyrics.follow(),
             Move::Back => return playlists.set_filter(""),
             Move::NextPane | Move::PreviousPane if mode == Mode::Library => {
                 return library.next_pane();
@@ -393,6 +400,7 @@ impl App {
         match mode {
             Mode::Library => library.step(rows),
             Mode::Playlist => playlists.step(rows),
+            Mode::Lyrics => self.shell.lyrics.step(rows, self.shell.position_ms),
             _ => {}
         }
     }
@@ -427,8 +435,29 @@ impl App {
                     self.open_item(&item);
                 }
             }
+            Mode::Lyrics => self.seek_to_line(),
             _ => {}
         }
+    }
+
+    /// Goes to the selected line, and follows the track from there.
+    fn seek_to_line(&mut self) {
+        let lyrics = &mut self.shell.lyrics;
+        let state = lyrics.state();
+        let line = lyrics.selected();
+        let Some((line, position)) = line.and_then(|line| {
+            let at = state.lines.get(line)?.at_ms?;
+            Some((at, i64::try_from(state.position_of(line)?).ok()?))
+        }) else {
+            return;
+        };
+        lyrics.follow();
+        self.say(&format!("seek {}", time(line)));
+        let args = SeekArgs {
+            position_ms: position,
+            relative: false,
+        };
+        self.call(Call::Seek(args), false);
     }
 
     fn open_item(&mut self, item: &QueueItem) {

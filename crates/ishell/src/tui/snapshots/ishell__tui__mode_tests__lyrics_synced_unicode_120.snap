@@ -1,0 +1,118 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.snapshot(width, height)"
+---
+| 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config                                 🔊 72% |
+|────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
+|                                                                                                                        |
+|  ┌─ ● now playing ─────────────────────────┐  ┌─ lyrics · synced ───────────────────────────────────── lrc · linha ─┐  |
+|  │ ▀▀▀▀▀▀▀▀                                │  │ 0:40    o cais acorda antes do sol                                  │  |
+|  │ ▀▀▀▀▀▀▀▀  Farol Aceso                   │  │ 0:45    a rede seca no portão                                       │  |
+|  │ ▀▀▀▀▀▀▀▀  Vela Norte · 1:01 / 2:42      │  │ 0:50    ninguém pergunta pela hora                                  │  |
+|  │ ▀▀▀▀▀▀▀▀                                │  │ 0:55    ·                                                           │  |
+|  └─────────────────────────────────────────┘  │ 1:00  > mas o farol segue aceso, contando as ondas uma a uma até o  │  |
+|  ┌──────────┐ ┌───────────────┐ ┌──────────┐  │         barco voltar                                                │  |
+|  │ −100 ms  │ │  offset +120  │ │ +100 ms  │  │ 1:05    a maré devolve a garrafa                                    │  |
+|  └──────────┘ └───────────────┘ └──────────┘  │ 1:10    sem carta e sem endereço                                    │  |
+|                                               │ 1:15    ·                                                           │  |
+|                                               │ 1:20    deixa a janela encostada                                    │  |
+|                                               │ 1:25    que o vento sabe o caminho                                  │  |
+|                                               │ 1:30    e traz de longe o cheiro de sal, de lenha molhada e de caf… │  |
+|                                               │ 1:35    o cais acorda antes do sol                                  │  |
+|                                               └─────────────────────────────────────────────────────────────────────┘  |
+|                                                                                                                        |
+|                                                                                                                        |
+|                                                                                                                        |
+|                                                                                                                        |
+|                                                                                                                        |
+|                                                                                                                        |
+|                                                                                                                        |
+|                                                                                                                        |
+|                                                                                                                        |
+|                                                                                                                        |
+|                                                                                                                        |
+|                                                                                                                        |
+|                                                                                                                        |
+|                                                                                                                        |
+|                                                                                                                        |
+|────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
+| ana ▶ LYRICS ▶ ⎇ maré* ▶                                                                           ◀ ● ishelld · local |
+| : 6                                                              0 zera · < > offset · j k linha · : comando · ? ajuda |
+
+abaccccaabaccccccaabaccccccccaabacccccccadedeeeeeedabacccccccaabacccccaabaccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacfaccca
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhgghihjjjhjjjjjjjhgggggggggggggggggggggggggghhkkhjjjjjjhjhjjjjjjhkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhlllhlhlllllhkkhh
+hhgmnnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmghhkmoooommmmomoooomoooooomooooomoomooommmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkhh
+hhgmnnnpppnnmmqqqqqmqqqqqmmmmmmmmmmmmmmmmmmmghhkmoooommmmomoooomoooomoomoooooommmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkhh
+hhgmrssttussmmvvvvmvvvvvmvmvvvvmvmvvvvmmmmmmghhkmoooommmmooooooomoooooooomoooomoooommmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkhh
+hhgmwwwxywwwmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmghhkmoooommmmommmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkhh
+hhggggggggggggggggggggggggggggggggggggggggggghhkmzzzzmmqmqqqmqmqqqqqmqqqqqmqqqqqqmqqqqqqqqmqqmqqqqqmqqqmqmqqqmqqqmqmmkhh
+hhgggggggggggghkkkkkkkkkkkkkkkkkhgggggggggggghhkmmmmmmmmmqqqqqmqqqqqqmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkhh
+hhgmAAAAmAAmmghkBBCCCCCCBCCCCBBkhgmAAAAmAAmmghhkmoooommmmAmAAAAmAAAAAAAmAmAAAAAAAmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkhh
+hhgggggggggggghkkkkkkkkkkkkkkkkkhgggggggggggghhkmoooommmmAAAmAAAAAmAmAAAmAAAAAAAAmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmoooommmmvmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmoooommmmvvvvvmvmvvvvvvmvvvvvvvvvmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmoooommmmvvvmvmvvvvvmvvvvmvmvvvvvvvmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmoooommmmvmvvvvmvvmvvvvvmvmvvvvvvmvvmvvvvmvvmvvvvvmvvvvvvvmvmvvmvvvvmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkmoooommmmvmvvvvmvvvvvvmvvvvvmvvmvvvmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+DEEEDFdeeeeeedGHIHJJJJKHLaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaLHMHNNNNNNNHNHNNNNNH
+acacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacaccccacacacaccccccacacacacccccacacacccccccacacaccccca
+
+a — on #0f1419
+b #2dd4bf on #0f1419
+c #8a9ba6 on #0f1419
+d — on #2dd4bf
+e #0a0f14 on #2dd4bf bold
+f — on Reset
+g #26323c on #0a0f14
+h — on #0a0f14
+i #86efac on #0a0f14
+j #5c6b75 on #0a0f14
+k #2dd4bf on #0a0f14
+l #8a9ba6 on #0a0f14
+m — on #0e1318
+n #2b1f4a on #2b1f4a
+o #5c6b75 on #0e1318
+p #f5a35c on #f5a35c
+q #2dd4bf on #0e1318 bold
+r #2b1f4a on #3fa7d6
+s #2b1f4a on #103a5c
+t #f5a35c on #103a5c
+u #f5a35c on #3fa7d6
+v #8a9ba6 on #0e1318
+w #103a5c on #103a5c
+x #103a5c on #3fa7d6
+y #3fa7d6 on #103a5c
+z #2dd4bf on #0e1318
+A #d6e4ea on #0e1318
+B — on #143a39
+C #2dd4bf on #143a39
+D — on #18505a
+E #d6e4ea on #18505a
+F #18505a on #2dd4bf
+G #2dd4bf on #1a2229
+H — on #1a2229
+I #5c6b75 on #1a2229
+J #86efac on #1a2229 italic
+K #fb923c on #1a2229
+L #1a2229 on #0f1419
+M #86efac on #1a2229
+N #d6e4ea on #1a2229
