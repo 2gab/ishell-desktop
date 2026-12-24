@@ -5,14 +5,15 @@
 
 use ishell_proto::command::call::{Call, CheckoutArgs, PlayArgs, QueueItemArgs, SeekArgs};
 use ishell_proto::event::{QueueItem, Topic};
-use ishell_proto::history::TrackPlaysParams;
+use ishell_proto::history::{RecentParams, TrackPlaysParams};
 use ishell_proto::jsonrpc::Response;
 use ishell_proto::library::{
     AlbumsParams, ArtistsParams, Listing, Page, SearchParams, TrackParams, TracksParams,
 };
 use ishell_proto::method::{
-    Empty, HistoryTrack, LibraryAlbums, LibraryArtists, LibraryCover, LibraryFile, LibraryFolders,
-    LibrarySearch, LibraryTrack, LibraryTracks, PlaylistDiff, PlaylistList, PlaylistLog,
+    Empty, HistoryRecent, HistoryTrack, LibraryAlbums, LibraryArtists, LibraryCover, LibraryFile,
+    LibraryFolders, LibrarySearch, LibraryTrack, LibraryTracks, PlaylistDiff, PlaylistList,
+    PlaylistLog,
 };
 use ishell_proto::playlist::{Diff, DiffParams};
 use ishell_view::bars::Connection;
@@ -71,6 +72,8 @@ pub(super) struct Browse {
     tracks: Load<ishell_proto::library::Track>,
     /// The folders changed while they were being asked for.
     folders_again: bool,
+    /// The history changed while the last tracks were being asked for.
+    pub(super) recent_again: bool,
     /// For which track, playlist or commit each was asked.
     current: Option<String>,
     current_plays: Option<String>,
@@ -113,11 +116,26 @@ impl App {
             Mode::Lyrics if self.granted.contains(&Topic::Lyrics) => {
                 self.ask_state(vec![Topic::Lyrics]);
             }
+            Mode::Home => self.ask_recent(),
             _ => {}
         }
     }
 
+    /// The tracks that the queue of the home starts with.
+    pub(super) fn ask_recent(&mut self) {
+        if self.is_waiting(&Asked::Recent) {
+            self.browse.recent_again = true;
+        } else {
+            // The current one may be among them, and is not one of the two.
+            let params = RecentParams { limit: Some(3) };
+            self.ask::<HistoryRecent>(Asked::Recent, &params);
+        }
+    }
+
     pub(super) fn history_changed(&mut self) {
+        if self.shell.modeline.mode == Mode::Home {
+            self.ask_recent();
+        }
         self.browse.plays = None;
         self.browse.current_plays = None;
     }

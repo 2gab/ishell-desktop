@@ -4,7 +4,7 @@ expression: "bench.snapshot(width, height)"
 ---
 | 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config   🔊 72% |
 |                                                                                          |
-| ┌─ ● now playing ──────────────────────────┐ ┌─ cava ──────────────────────────────────┐ |
+| ┌─ ● now playing ────────────────────── 2 ─┐ ┌─ cava ──────────────────────────────────┐ |
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  Farol Aceso            │ │                                         │ |
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  artist   Vela Norte    │ │                                         │ |
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  album    Costa Clara   │ │                                         │ |
@@ -14,43 +14,43 @@ expression: "bench.snapshot(width, height)"
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                         │ │                                         │ |
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                         │ │ ⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀ │ |
 | └──────────────────────────────────────────┘ └─────────────────────────────────────────┘ |
-| ┌─ library ────────────────────────────────┐                                             |
-| │ folders  1                               │                                             |
-| │ artists  87                              │                                             |
-| │ albums   112                             │                                             |
-| │ tracks   1204                            │                                             |
-| │ time     78h 2min                        │                                             |
-| └──────────────────────────────────────────┘                                             |
+| ┌─ monitor ──────────────────────────── 7 ─┐ ┌─ library ─────────────────────────── 4 ─┐ |
+| │ scan        ■■■■■■■■■■■■■■■■■■■■  42%    │ │ folders  1                              │ |
+| └──────────────────────────────────────────┘ │ artists  87                             │ |
+|                                              │ albums   112                            │ |
+|                                              │ tracks   1204                           │ |
+|                                              │ time     78h 2min                       │ |
+|                                              └─────────────────────────────────────────┘ |
 |                                                                                          |
 |                                                                                          |
 |                                                                                          |
-| 2gab ▶ HOME ▶ ⎇ daft-mix* ▶ ⟳ scan 42%                               ◀ ● ishelld · local |
+| 2gab ▶ HOME ▶ ⎇ daft-mix* ▶                                          ◀ ● ishelld · local |
 | :                                                                    : comando · ? ajuda |
 
 ababbbbacdceeeeeeccdceeeeeeeeccdceeeeeeeccdceeeeeeccdceeeeeeeccdceeeeeccdceeeeeecccefceeec
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-ghhgigjjjgjjjjjjjghhhhhhhhhhhhhhhhhhhhhhhhhhhghhgjjjjghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
-ghkllmnllomnnnmmmookkpppppkpppppkkkkkkkkkkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
-ghkqqrslltuuullvvqskkwwwwwwkkkxxxxkxxxxxkkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
-ghkmmoooonmmmnlllmlkkwwwwwkkkkxxxxxkxxxxxkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
-ghkoonyoosoyyuyooznkkwwwwkkkkkxxxxkxkxxxxkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
-ghkmmmlllllnnAollmnkkkkkkkkkkkkkkkkkkkkkkkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
-ghkBBtnrruCllCysszmkkkkkkkkkkkkkkkkkkkkkkkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
-ghkmmnmmmoooonllllnkkkkkkkkkkkkkkkkkkkkkkkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
-ghkDDEnEEnBsssEvvtEkkFFGGHHIIaaJJKKLLkkkkkkkhghkMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMkhg
+ghhgigjjjgjjjjjjjghhhhhhhhhhhhhhhhhhhhhhgkghhghhgjjjjghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
+ghlmmnommpnooonnnppllqqqqqlqqqqqllllllllllllhghlllllllllllllllllllllllllllllllllllllllllhg
+ghlrrstmmuvvvmmwwrtllxxxxxxlllyyyylyyyyyllllhghlllllllllllllllllllllllllllllllllllllllllhg
+ghlnnpppponnnommmnmllxxxxxllllyyyyylyyyyylllhghlllllllllllllllllllllllllllllllllllllllllhg
+ghlppozpptpzzvzppAollxxxxlllllyyyylylyyyylllhghlllllllllllllllllllllllllllllllllllllllllhg
+ghlnnnmmmmmooBpmmnolllllllllllllllllllllllllhghlllllllllllllllllllllllllllllllllllllllllhg
+ghlCCuossvDmmDzttAnlllllllllllllllllllllllllhghlllllllllllllllllllllllllllllllllllllllllhg
+ghlnnonnnppppommmmolllllllllllllllllllllllllhghlllllllllllllllllllllllllllllllllllllllllhg
+ghlEEFoFFoCtttFwwuFllGGHHIIJJaaKKLLMMlllllllhghlNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNlhg
 ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
-ghhgjjjjjjjghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhggggggggggggggggggggggggggggggggggggggggggggg
-ghkwwwwwwwkkxkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhggggggggggggggggggggggggggggggggggggggggggggg
-ghkwwwwwwwkkxxkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhggggggggggggggggggggggggggggggggggggggggggggg
-ghkwwwwwwkkkxxxkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhggggggggggggggggggggggggggggggggggggggggggggg
-ghkwwwwwwkkkxxxxkkkkkkkkkkkkkkkkkkkkkkkkkkkkhggggggggggggggggggggggggggggggggggggggggggggg
-ghkwwwwkkkkkxxxkxxxxkkkkkkkkkkkkkkkkkkkkkkkkhggggggggggggggggggggggggggggggggggggggggggggg
-ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhggggggggggggggggggggggggggggggggggggggggggggg
+ghhgjjjjjjjghhhhhhhhhhhhhhhhhhhhhhhhhhhhgkghhghhgjjjjjjjghhhhhhhhhhhhhhhhhhhhhhhhhhhgkghhg
+ghlyyyyllllllllOOOOOOOOPPPPPPPPPPPPllyyyllllhghlxxxxxxxllyllllllllllllllllllllllllllllllhg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhghlxxxxxxxllyylllllllllllllllllllllllllllllhg
+gggggggggggggggggggggggggggggggggggggggggggggghlxxxxxxlllyyyllllllllllllllllllllllllllllhg
+gggggggggggggggggggggggggggggggggggggggggggggghlxxxxxxlllyyyylllllllllllllllllllllllllllhg
+gggggggggggggggggggggggggggggggggggggggggggggghlxxxxlllllyyylyyyylllllllllllllllllllllllhg
+gggggggggggggggggggggggggggggggggggggggggggggghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-GNNNNGqabbbbaOPQPRRRRRRRRSPTcUcUUUUcUUUcccccccccccccccccccccccccccccccTPVPWWWWWWWPWPWWWWWP
-cXcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccceceeeeeeecececeeeeec
+HQQQQHrabbbbaRSTSUUUUUUUUVSWccccccccccccccccccccccccccccccccccccccccccWSXSYYYYYYYSYSYYYYYS
+cZcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccceceeeeeeecececeeeeec
 
 a — on #cba6f7
 b #181825 on #cba6f7 bold
@@ -62,43 +62,45 @@ g — on #181825
 h #45475a on #181825
 i #a6e3a1 on #181825
 j #6c7086 on #181825
-k — on #1d1d2c
-l #45475a on #45475a
-m #89b4fa on #89b4fa
-n #cba6f7 on #cba6f7
-o #a6e3a1 on #a6e3a1
-p #cba6f7 on #1d1d2c bold
-q #45475a on #cba6f7
-r #cba6f7 on #a6e3a1
-s #cba6f7 on #89b4fa
-t #45475a on #a6e3a1
-u #89b4fa on #cba6f7
-v #89b4fa on #a6e3a1
-w #9399b2 on #1d1d2c
-x #cdd6f4 on #1d1d2c
-y #a6e3a1 on #45475a
-z #a6e3a1 on #89b4fa
-A #fab387 on #fab387
-B #a6e3a1 on #cba6f7
-C #89b4fa on #45475a
-D #fab387 on #cba6f7
-E #45475a on #89b4fa
-F — on #1e1e2e
-G — on #45475a
-H — on #9399b2
-I — on #cdd6f4
-J — on #89b4fa
-K — on #a6e3a1
-L — on #f9e2af
-M #6c7086 on #1d1d2c
-N #cdd6f4 on #45475a
-O #cba6f7 on #313244
-P — on #313244
-Q #6c7086 on #313244
-R #a6e3a1 on #313244 italic
-S #fab387 on #313244
-T #313244 on #1e1e2d
-U #fab387 on #1e1e2d
-V #a6e3a1 on #313244
-W #cdd6f4 on #313244
-X #6c7086 on #1e1e2d
+k #9399b2 on #181825
+l — on #1d1d2c
+m #45475a on #45475a
+n #89b4fa on #89b4fa
+o #cba6f7 on #cba6f7
+p #a6e3a1 on #a6e3a1
+q #cba6f7 on #1d1d2c bold
+r #45475a on #cba6f7
+s #cba6f7 on #a6e3a1
+t #cba6f7 on #89b4fa
+u #45475a on #a6e3a1
+v #89b4fa on #cba6f7
+w #89b4fa on #a6e3a1
+x #9399b2 on #1d1d2c
+y #cdd6f4 on #1d1d2c
+z #a6e3a1 on #45475a
+A #a6e3a1 on #89b4fa
+B #fab387 on #fab387
+C #a6e3a1 on #cba6f7
+D #89b4fa on #45475a
+E #fab387 on #cba6f7
+F #45475a on #89b4fa
+G — on #1e1e2e
+H — on #45475a
+I — on #9399b2
+J — on #cdd6f4
+K — on #89b4fa
+L — on #a6e3a1
+M — on #f9e2af
+N #6c7086 on #1d1d2c
+O #a6e3a1 on #1d1d2c
+P #313244 on #1d1d2c
+Q #cdd6f4 on #45475a
+R #cba6f7 on #313244
+S — on #313244
+T #6c7086 on #313244
+U #a6e3a1 on #313244 italic
+V #fab387 on #313244
+W #313244 on #1e1e2d
+X #a6e3a1 on #313244
+Y #cdd6f4 on #313244
+Z #6c7086 on #1e1e2d

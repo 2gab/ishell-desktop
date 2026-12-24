@@ -4,7 +4,7 @@ expression: "bench.snapshot(width, height)"
 ---
 | 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config   🔊 72% |
 |                                                                                          |
-| ┌─ ● now playing ──────────────────────────┐ ┌─ cava ──────────────────────────────────┐ |
+| ┌─ ● now playing ────────────────────── 2 ─┐ ┌─ cava ──────────────────────────────────┐ |
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  Maré de Vidro          │ │                                         │ |
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  artist   Vela Norte    │ │                                         │ |
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  album    Costa Clara   │ │                                         │ |
@@ -14,43 +14,43 @@ expression: "bench.snapshot(width, height)"
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                         │ │                                         │ |
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                         │ │ ⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀ │ |
 | └──────────────────────────────────────────┘ └─────────────────────────────────────────┘ |
-| ┌─ library ────────────────────────────────┐                                             |
-| │ folders  1                               │                                             |
-| │ artists  87                              │                                             |
-| │ albums   112                             │                                             |
-| │ tracks   1204                            │                                             |
-| │ time     78h 2min                        │                                             |
-| └──────────────────────────────────────────┘                                             |
+| ┌─ queue ────────────────────────────── 3 ─┐ ┌─ library ─────────────────────────── 4 ─┐ |
+| │ ⎇ maré*                            +1 −1 │ │ folders  1                              │ |
+| │ -2 Onda Mansa                      12min │ │ artists  87                             │ |
+| │ -1 Farol Aceso                     agora │ │ albums   112                            │ |
+| │ ▶  Maré de Vidro                    2:42 │ │ tracks   1204                           │ |
+| │ 1  Sal                              2:42 │ │ time     78h 2min                       │ |
+| └──────────────────────────────────────────┘ └─────────────────────────────────────────┘ |
 |                                                                                          |
 |                                                                                          |
 |                                                                                          |
-| ana ▶ HOME ▶ ⎇ maré* ▶                                               ◀ ● ishelld · local |
+| ana ▶ HOME ▶                                                         ◀ ● ishelld · local |
 | :                                                                    : comando · ? ajuda |
 
 ababbbbacdceeeeeeccdceeeeeeeeccdceeeeeeeccdceeeeeeccdceeeeeeeccdceeeeeccdceeeeeecccefceeec
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-ghhgigjjjgjjjjjjjghhhhhhhhhhhhhhhhhhhhhhhhhhhghhgjjjjghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
-ghkllmmmmlnmmmnmmonkkppppkppkpppppkkkkkkkkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
-ghkqqnrmmsqttqtuunlkkvvvvvvkkkwwwwkwwwwwkkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
-ghkooonnnmnmmolnnomkkvvvvvkkkkwwwwwkwwwwwkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
-ghkttxyzzABssAsCClmkkvvvvkkkkkwwwwkwkwwwwkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
-ghkoolnmmlmmmnmoonmkkvvvvvkkkkwwwwkwwwwkkkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
-ghkqqmCDDnooosoAAmAkkvvvvvkkkkwkwkwkkkkkkkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
-ghkmmlmllonllmoooomkkkkkkkkkkkkkkkkkkkkkkkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
-ghkyyllmmBEzzqFFFmmkkGGHHIIJJaaKKLLMMkkkkkkkhghkNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNkhg
+ghhgigjjjgjjjjjjjghhhhhhhhhhhhhhhhhhhhhhgkghhghhgjjjjghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
+ghlmmnnnnmonnnonnpollqqqqlqqlqqqqqllllllllllhghlllllllllllllllllllllllllllllllllllllllllhg
+ghlrrosnntruuruvvomllwwwwwwlllxxxxlxxxxxllllhghlllllllllllllllllllllllllllllllllllllllllhg
+ghlpppooononnpmoopnllwwwwwllllxxxxxlxxxxxlllhghlllllllllllllllllllllllllllllllllllllllllhg
+ghluuyzAABCttBtDDmnllwwwwlllllxxxxlxlxxxxlllhghlllllllllllllllllllllllllllllllllllllllllhg
+ghlppmonnmnnnonpponllwwwwwllllxxxxlxxxxlllllhghlllllllllllllllllllllllllllllllllllllllllhg
+ghlrrnDEEoppptpBBnBllwwwwwllllxlxlxlllllllllhghlllllllllllllllllllllllllllllllllllllllllhg
+ghlnnmnmmpommnppppnlllllllllllllllllllllllllhghlllllllllllllllllllllllllllllllllllllllllhg
+ghlzzmmnnCFAArGGGnnllHHIIJJKKaaLLMMNNlllllllhghlOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOlhg
 ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
-ghhgjjjjjjjghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhggggggggggggggggggggggggggggggggggggggggggggg
-ghkvvvvvvvkkwkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhggggggggggggggggggggggggggggggggggggggggggggg
-ghkvvvvvvvkkwwkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhggggggggggggggggggggggggggggggggggggggggggggg
-ghkvvvvvvkkkwwwkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhggggggggggggggggggggggggggggggggggggggggggggg
-ghkvvvvvvkkkwwwwkkkkkkkkkkkkkkkkkkkkkkkkkkkkhggggggggggggggggggggggggggggggggggggggggggggg
-ghkvvvvkkkkkwwwkwwwwkkkkkkkkkkkkkkkkkkkkkkkkhggggggggggggggggggggggggggggggggggggggggggggg
-ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhggggggggggggggggggggggggggggggggggggggggggggg
+ghhgjjjjjghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgkghhghhgjjjjjjjghhhhhhhhhhhhhhhhhhhhhhhhhhhgkghhg
+ghlOlPPPPQllllllllllllllllllllllllllllRRlSSlhghlwwwwwwwllxllllllllllllllllllllllllllllllhg
+ghlOOlOOOOlOOOOOllllllllllllllllllllllOOOOOlhghlwwwwwwwllxxlllllllllllllllllllllllllllllhg
+ghlOOlOOOOOlOOOOOlllllllllllllllllllllOOOOOlhghlwwwwwwlllxxxllllllllllllllllllllllllllllhg
+ghlTUUTTTTUTTUTTTTTUUUUUUUUUUUUUUUUUUUUTTTTlhghlwwwwwwlllxxxxlllllllllllllllllllllllllllhg
+ghlwllxxxllllllllllllllllllllllllllllllwwwwlhghlwwwwlllllxxxlxxxxlllllllllllllllllllllllhg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-HOOOHtabbbbaPQRQSSSSTQUcccccccccccccccccccccccccccccccccccccccccccccccUQVQWWWWWWWQWQWWWWWQ
-cXcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccceceeeeeeecececeeeeec
+IVVVIuabbbbadcccccccccccccccccccccccccccccccccccccccccccccccccccccccccWXYXZZZZZZZXZXZZZZZX
+cΑcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccceceeeeeeecececeeeeec
 
 a — on #bd93f9
 b #282a36 on #bd93f9 bold
@@ -62,43 +62,46 @@ g — on #282a36
 h #44475a on #282a36
 i #50fa7b on #282a36
 j #6272a4 on #282a36
-k — on #22242e
-l #8be9fd on #8be9fd
-m #6272a4 on #6272a4
-n #bd93f9 on #bd93f9
-o #44475a on #44475a
-p #bd93f9 on #22242e bold
-q #bd93f9 on #8be9fd
-r #44475a on #6272a4
-s #6272a4 on #8be9fd
-t #44475a on #bd93f9
-u #ffb86c on #bd93f9
-v #a4aac6 on #22242e
-w #f8f8f2 on #22242e
-x #ffb86c on #44475a
-y #bd93f9 on #6272a4
-z #6272a4 on #bd93f9
-A #8be9fd on #6272a4
-B #8be9fd on #44475a
-C #8be9fd on #bd93f9
-D #bd93f9 on #44475a
-E #44475a on #8be9fd
-F #6272a4 on #44475a
-G — on #21222c
-H — on #44475a
-I — on #a4aac6
-J — on #f8f8f2
-K — on #8be9fd
-L — on #6272a4
-M — on #f1fa8c
-N #6272a4 on #22242e
-O #f8f8f2 on #44475a
-P #bd93f9 on #343746
-Q — on #343746
-R #6272a4 on #343746
-S #50fa7b on #343746 italic
-T #ffb86c on #343746
-U #343746 on #22232d
-V #50fa7b on #343746
-W #f8f8f2 on #343746
-X #6272a4 on #22232d
+k #a4aac6 on #282a36
+l — on #22242e
+m #8be9fd on #8be9fd
+n #6272a4 on #6272a4
+o #bd93f9 on #bd93f9
+p #44475a on #44475a
+q #bd93f9 on #22242e bold
+r #bd93f9 on #8be9fd
+s #44475a on #6272a4
+t #6272a4 on #8be9fd
+u #44475a on #bd93f9
+v #ffb86c on #bd93f9
+w #a4aac6 on #22242e
+x #f8f8f2 on #22242e
+y #ffb86c on #44475a
+z #bd93f9 on #6272a4
+A #6272a4 on #bd93f9
+B #8be9fd on #6272a4
+C #8be9fd on #44475a
+D #8be9fd on #bd93f9
+E #bd93f9 on #44475a
+F #44475a on #8be9fd
+G #6272a4 on #44475a
+H — on #21222c
+I — on #44475a
+J — on #a4aac6
+K — on #f8f8f2
+L — on #8be9fd
+M — on #6272a4
+N — on #f1fa8c
+O #6272a4 on #22242e
+P #50fa7b on #22242e italic
+Q #ffb86c on #22242e
+R #50fa7b on #22242e
+S #ff5555 on #22242e
+T #bd93f9 on #413a57 bold
+U — on #413a57
+V #f8f8f2 on #44475a
+W #343746 on #22232d
+X — on #343746
+Y #50fa7b on #343746
+Z #f8f8f2 on #343746
+Α #6272a4 on #22232d

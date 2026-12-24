@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Gabriel da Silva
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! The home, with the panes that already have something true to show. The whole board
-//! comes in D13.
+//! What some of the panes of the home have, and panes side by side. Where they go in the home
+//! is in `board`.
 
 use ishell_proto::library::Counts;
 
@@ -148,25 +148,34 @@ fn with_logo(text: &mut [Line], width: usize, look: &Look) {
     }
 }
 
-pub fn library(counts: &Counts) -> Pane {
-    let number = |key, count: u32| field(key, [span(count.to_string(), Token::Fg)]);
+/// How much there is, in at most so many rows: the number of tracks is the last to go. What
+/// there is none of has no line.
+pub fn library(counts: &Counts, width: usize, height: usize, look: &Look) -> Pane {
+    let rows = height.saturating_sub(2);
     let lines = if counts.folders == 0 {
         let text = "nenhuma pasta · :library add <caminho>";
-        vec![vec![span(text, Token::Dim)]]
+        let lines = look.wrap(text, width.saturating_sub(4)).into_iter();
+        lines.map(|line| vec![span(line, Token::Dim)]).collect()
     } else {
+        let number = |count: u32| (count > 0).then(|| count.to_string());
+        let time = (counts.duration_ms > 0).then(|| long_time(counts.duration_ms));
+        // With which of them goes first.
         let mut lines = vec![
-            number("folders", counts.folders),
-            number("artists", counts.artists),
+            (4, "folders", number(counts.folders)),
+            (2, "artists", number(counts.artists)),
+            (1, "albums", number(counts.albums)),
+            (0, "tracks", number(counts.tracks)),
+            (3, "time", time),
         ];
-        // Without any in the tags, as in the library.
-        if counts.albums > 0 {
-            lines.push(number("albums", counts.albums));
-        }
-        lines.extend([
-            number("tracks", counts.tracks),
-            field("time", [span(long_time(counts.duration_ms), Token::Fg)]),
-        ]);
-        lines
+        lines.retain(|(_, _, value)| value.is_some());
+        let mut ranks: Vec<_> = lines.iter().map(|(rank, ..)| *rank).collect();
+        ranks.sort_unstable();
+        ranks.truncate(rows);
+        lines.retain(|(rank, ..)| ranks.contains(rank));
+        let line = |(_, key, value): (u8, &str, Option<String>)| {
+            field(key, [span(value.unwrap_or_default(), Token::Fg)])
+        };
+        lines.into_iter().map(line).collect()
     };
     Pane {
         label: "library".to_owned(),
@@ -233,10 +242,12 @@ mod tests {
     fn panes() -> Vec<Pane> {
         let counts = Counts {
             folders: 1,
+            artists: 1,
             albums: 1,
-            ..Counts::default()
+            tracks: 1,
+            duration_ms: 1_000,
         };
-        vec![now_with(None, 40, 20), library(&counts)]
+        vec![now_with(None, 40, 20), library(&counts, 40, 20, &LOOK)]
     }
 
     #[test]
@@ -321,11 +332,19 @@ mod tests {
             width: 101,
             height: 30,
         };
-        let widths = |counts: &Counts| columns(&library(counts), 1, area, &LOOK);
+        let widths = |counts: &Counts| columns(&library(counts, 50, 9, &LOOK), 1, area, &LOOK);
         assert_eq!(widths(&counts(112, 1204)), [76, 24]);
         assert_eq!(widths(&Counts::default()), [58, 42]);
-        let rows = |albums| library(&counts(albums, 9)).lines.len();
-        assert_eq!((rows(112), rows(0)), (5, 4));
+        let rows = |albums, height| {
+            let lines = library(&counts(albums, 9), 50, height, &LOOK).lines;
+            let first = |line: &Line| plain(line).split(' ').next().unwrap().to_owned();
+            lines.iter().map(first).collect::<Vec<_>>().join(" ")
+        };
+        // Zero is not said, and the tracks are the last to go.
+        assert_eq!(rows(112, 9), "folders albums tracks");
+        assert_eq!(rows(0, 9), "folders tracks");
+        assert_eq!(rows(112, 4), "albums tracks");
+        assert_eq!(rows(112, 3), "tracks");
     }
 
     #[test]

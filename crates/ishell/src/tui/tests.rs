@@ -74,12 +74,13 @@ impl Bench {
                     "folders": 1, "artists": 87, "albums": 112, "tracks": 1204,
                     "duration_ms": 280_920_000,
                 }),
+                "history/recent" => json!({"tracks": []}),
                 _ => continue,
             };
             bench.answer(&request, &result);
             answers += 1;
         }
-        assert_eq!(answers, 2);
+        assert_eq!(answers, 3);
         bench
     }
 
@@ -481,7 +482,12 @@ fn the_state_of_the_daemon_is_in_the_modeline() {
     assert!(bench.screen().contains("ishelld · conectando"));
     bench = Bench::playing();
     assert!(bench.screen().contains("ishelld · local"));
+    // In the home it is in a pane, and not twice.
+    assert!(!bench.screen().contains("⟳ scan 42%"));
+    assert!(bench.screen().contains("─ monitor ─"));
+    bench.keys("8");
     assert!(bench.screen().contains("⟳ scan 42%"));
+    bench.keys("1");
 
     bench.app.lost();
     let screen = bench.screen();

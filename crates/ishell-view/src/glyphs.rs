@@ -126,6 +126,11 @@ impl Glyphs {
         self.pick("•", ".")
     }
 
+    /// Before the current line of the lyrics, in the home.
+    pub fn pointer(self) -> &'static str {
+        self.pick("▸", ">")
+    }
+
     /// Before what was taken out of the queue.
     pub fn minus(self) -> &'static str {
         self.pick("−", "-")

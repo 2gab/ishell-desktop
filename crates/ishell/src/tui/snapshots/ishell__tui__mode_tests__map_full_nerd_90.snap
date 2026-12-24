@@ -1,0 +1,28 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.rows(width, height).join(\"\\n\")"
+---
+ 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config    󰕾 72% 
+                                                                                          
+ ┌─ ● now playing ────────────────────── 2 ─┐ ┌─ cava ──────────────────────────────────┐ 
+ │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  Farol Aceso            │ │                 ▆ ▃                     │ 
+ │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  artist   Vela Norte    │ │         ▂ █ ▄ ▆ █ █ ▂ ▄ ▆               │ 
+ │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  album    Costa Clara   │ │         █ █ █ █ █ █ █ █ █ ▄             │ 
+ │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  time     1:01 / 2:42   │ │       ▄ █ █ █ █ █ █ █ █ █ █ ▃ ▄ ▁       │ 
+ │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  codec    flac 912k     │ │   ▅ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █       │ 
+ │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  queue    3 / 14        │ │   █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ ▃     │ 
+ │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                         │ │ ▂ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ ▄ ▆ │ 
+ │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                         │ │ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ │ 
+ └──────────────────────────────────────────┘ └─────────────────────────────────────────┘ 
+ ┌─ queue ────────────────────────────── 3 ─┐ ┌─ lyrics ──────────────────────────── 6 ─┐ 
+ │ ⎇ maré*                            +1 −1 │ │ que a noite vem devagar                 │ 
+ │ ▶  Farol Aceso                      2:42 │ │ ▸ o barco sabe o caminho                │ 
+ │ 1  Maré Baixa                       3:03 │ │ mesmo sem ver o mar                     │ 
+ │ 2  Rua Sete                         3:10 │ └─────────────────────────────────────────┘ 
+ │ 3  Vento de Agosto                  3:17 │ ┌─ library ─────────────────────────── 4 ─┐ 
+ │ 4  Quando o Vento Vira no Fim da T… 3:24 │ │ artists  87                             │ 
+ │ 5  Linha do Mar                     3:31 │ │ albums   112                            │ 
+ │ +6 · 23:33                               │ │ tracks   1204                           │ 
+ └──────────────────────────────────────────┘ └─────────────────────────────────────────┘ 
+ ana  HOME                                                           ● ishelld · local 
+ :                                                                    : comando · ? ajuda

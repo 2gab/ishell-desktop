@@ -4,7 +4,7 @@ expression: "bench.snapshot(width, height)"
 ---
 | 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config   🔊 72% |
 |                                                                                          |
-| ┌─ ● now playing ──────────────────────────┐ ┌─ cava ──────────────────────────────────┐ |
+| ┌─ ● now playing ────────────────────── 2 ─┐ ┌─ cava ──────────────────────────────────┐ |
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  Farol Aceso            │ │                                         │ |
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  artist   Vela Norte    │ │                                         │ |
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  album    Costa Clara   │ │                                         │ |
@@ -14,43 +14,43 @@ expression: "bench.snapshot(width, height)"
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                         │ │                                         │ |
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                         │ │ ⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀ │ |
 | └──────────────────────────────────────────┘ └─────────────────────────────────────────┘ |
-| ┌─ library ────────────────────────────────┐                                             |
-| │ folders  1                               │                                             |
-| │ artists  87                              │                                             |
-| │ albums   112                             │                                             |
-| │ tracks   1204                            │                                             |
-| │ time     78h 2min                        │                                             |
+| ┌─ queue ────────────────────────────── 3 ─┐ ┌─ library ─────────────────────────── 4 ─┐ |
+| │ ⎇ maré*                            +1 −1 │ │ folders  1                              │ |
+| │ -2 Cais Antigo                        1d │ │ artists  87                             │ |
+| │ -1 Onda Mansa                      12min │ │ albums   112                            │ |
+| │ ⏸  Farol Aceso                      2:42 │ │ tracks   1204                           │ |
+| │ 1  Maré de Vidro                    2:42 │ │ time     78h 2min                       │ |
+| │ 2  Sal                              2:42 │ └─────────────────────────────────────────┘ |
 | └──────────────────────────────────────────┘                                             |
 |                                                                                          |
 |                                                                                          |
-|                                                                                          |
-| ana ▶ HOME ▶ ⎇ maré* ▶                                               ◀ ● ishelld · local |
+| ana ▶ HOME ▶                                                         ◀ ● ishelld · local |
 | :                                                                    : comando · ? ajuda |
 
 ababbbbacdceeeeeeccdceeeeeeeeccdceeeeeeeccdceeeeeeccdceeeeeeeccdceeeeeccdceeeeeecccefceeec
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-ghhgigiiigiiiiiiighhhhhhhhhhhhhhhhhhhhhhhhhhhghhgiiiighhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
-ghjkkkkkkkkkkkkkkkkjjllllljllllljjjjjjjjjjjjhghjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjhg
-ghjkkkkkkkkmkkkkkkkjjnnnnnnjjjoooojooooojjjjhghjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjhg
-ghjkkkkkkpppppkkkkkjjnnnnnjjjjooooojooooojjjhghjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjhg
-ghjkkkkkqpppppqkkkkjjnnnnjjjjjoooojojoooojjjhghjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjhg
-ghjrsrrrrtuuuusrrrrjjnnnnnjjjjoooojoooojjjjjhghjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjhg
-ghjvwwwxvwwwxvwwwxvjjnnnnnjjjjojojojjjjjjjjjhghjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjhg
-ghjwwxvwwwxvwwwxvwwjjjjjjjjjjjjjjjjjjjjjjjjjhghjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjhg
-ghjxvwwwxvwwwxvwwwxjjccyyzzAAaaBBCCDDjjjjjjjhghjEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEjhg
+ghhgigiiigiiiiiiighhhhhhhhhhhhhhhhhhhhhhgjghhghhgiiiighhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
+ghkllllllllllllllllkkmmmmmkmmmmmkkkkkkkkkkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
+ghkllllllllnlllllllkkooooookkkppppkpppppkkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
+ghkllllllqqqqqlllllkkoooookkkkpppppkpppppkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
+ghklllllrqqqqqrllllkkooookkkkkppppkpkppppkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
+ghkstssssuvvvvtsssskkoooookkkkppppkppppkkkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
+ghkwxxxywxxxywxxxywkkoooookkkkpkpkpkkkkkkkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
+ghkxxywxxxywxxxywxxkkkkkkkkkkkkkkkkkkkkkkkkkhghkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
+ghkywxxxywxxxywxxxykkcczzAABBaaCCDDEEkkkkkkkhghkFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFkhg
 ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
-ghhgiiiiiiighhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhggggggggggggggggggggggggggggggggggggggggggggg
-ghjnnnnnnnjjojjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjhggggggggggggggggggggggggggggggggggggggggggggg
-ghjnnnnnnnjjoojjjjjjjjjjjjjjjjjjjjjjjjjjjjjjhggggggggggggggggggggggggggggggggggggggggggggg
-ghjnnnnnnjjjooojjjjjjjjjjjjjjjjjjjjjjjjjjjjjhggggggggggggggggggggggggggggggggggggggggggggg
-ghjnnnnnnjjjoooojjjjjjjjjjjjjjjjjjjjjjjjjjjjhggggggggggggggggggggggggggggggggggggggggggggg
-ghjnnnnjjjjjooojoooojjjjjjjjjjjjjjjjjjjjjjjjhggggggggggggggggggggggggggggggggggggggggggggg
+ghhgiiiiighhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgjghhghhgiiiiiiighhhhhhhhhhhhhhhhhhhhhhhhhhhgjghhg
+ghkFkGGGGHkkkkkkkkkkkkkkkkkkkkkkkkkkkkIIkJJkhghkoooooookkpkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
+ghkFFkFFFFkFFFFFFkkkkkkkkkkkkkkkkkkkkkkkkFFkhghkoooooookkppkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
+ghkFFkFFFFkFFFFFkkkkkkkkkkkkkkkkkkkkkkFFFFFkhghkooooookkkpppkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
+ghkKLLKKKKKLKKKKKLLLLLLLLLLLLLLLLLLLLLLKKKKkhghkooooookkkppppkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
+ghkokkppppkppkpppppkkkkkkkkkkkkkkkkkkkkooookhghkooookkkkkpppkppppkkkkkkkkkkkkkkkkkkkkkkkhg
+ghkokkpppkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkooookhghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
 ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-FGGGFHabbbbaIJKJLLLLMJNcccccccccccccccccccccccccccccccccccccccccccccccNJOJPPPPPPPJPJPPPPPJ
-cQcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccceceeeeeeecececeeeeec
+MNNNMOabbbbadcccccccccccccccccccccccccccccccccccccccccccccccccccccccccPQRQSSSSSSSQSQSSSSSQ
+cTcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccceceeeeeeecececeeeeec
 
 a — on #2dd4bf
 b #0a0f14 on #2dd4bf bold
@@ -61,37 +61,40 @@ f — on Reset
 g — on #0a0f14
 h #26323c on #0a0f14
 i #5c6b75 on #0a0f14
-j — on #0e1318
-k #2b1f4a on #2b1f4a
-l #2dd4bf on #0e1318 bold
-m #2b1f4a on #f5a35c
-n #8a9ba6 on #0e1318
-o #d6e4ea on #0e1318
-p #f5a35c on #f5a35c
-q #f5a35c on #2b1f4a
-r #2b1f4a on #103a5c
-s #2b1f4a on #3fa7d6
-t #f5a35c on #3fa7d6
-u #f5a35c on #103a5c
-v #3fa7d6 on #103a5c
-w #103a5c on #103a5c
-x #103a5c on #3fa7d6
-y — on #26323c
-z — on #8a9ba6
-A — on #d6e4ea
-B — on #22d3ee
-C — on #1e8a9a
-D — on #f5c26b
-E #5c6b75 on #0e1318
-F — on #18505a
-G #d6e4ea on #18505a
-H #18505a on #2dd4bf
-I #2dd4bf on #1a2229
-J — on #1a2229
-K #5c6b75 on #1a2229
-L #86efac on #1a2229 italic
-M #fb923c on #1a2229
-N #1a2229 on #0f1419
-O #86efac on #1a2229
-P #d6e4ea on #1a2229
-Q #5c6b75 on #0f1419
+j #8a9ba6 on #0a0f14
+k — on #0e1318
+l #2b1f4a on #2b1f4a
+m #2dd4bf on #0e1318 bold
+n #2b1f4a on #f5a35c
+o #8a9ba6 on #0e1318
+p #d6e4ea on #0e1318
+q #f5a35c on #f5a35c
+r #f5a35c on #2b1f4a
+s #2b1f4a on #103a5c
+t #2b1f4a on #3fa7d6
+u #f5a35c on #3fa7d6
+v #f5a35c on #103a5c
+w #3fa7d6 on #103a5c
+x #103a5c on #103a5c
+y #103a5c on #3fa7d6
+z — on #26323c
+A — on #8a9ba6
+B — on #d6e4ea
+C — on #22d3ee
+D — on #1e8a9a
+E — on #f5c26b
+F #5c6b75 on #0e1318
+G #86efac on #0e1318 italic
+H #fb923c on #0e1318
+I #86efac on #0e1318
+J #fb7185 on #0e1318
+K #2dd4bf on #143a39 bold
+L — on #143a39
+M — on #18505a
+N #d6e4ea on #18505a
+O #18505a on #2dd4bf
+P #1a2229 on #0f1419
+Q — on #1a2229
+R #86efac on #1a2229
+S #d6e4ea on #1a2229
+T #5c6b75 on #0f1419

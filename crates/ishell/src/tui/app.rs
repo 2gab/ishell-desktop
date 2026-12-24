@@ -20,9 +20,9 @@ use ishell_proto::event::{
 use ishell_proto::jsonrpc::{Id, Message, Request, Response};
 use ishell_proto::library::{Candidate, Folders, MissingTrack};
 use ishell_proto::method::{
-    Capabilities, CommandList, CommandRun, CommandRunParams, Empty, HistoryTrack, LibraryCounts,
-    LibraryCover, LibraryFile, LibraryTrack, Method, PlaylistList, PlaylistLog, StateGet,
-    StateGetResult, Subscribe, SubscribeParams, TopicsParams, Unsubscribe, VizOptions,
+    Capabilities, CommandList, CommandRun, CommandRunParams, Empty, HistoryRecent, HistoryTrack,
+    LibraryCounts, LibraryCover, LibraryFile, LibraryTrack, Method, PlaylistList, PlaylistLog,
+    StateGet, StateGetResult, Subscribe, SubscribeParams, TopicsParams, Unsubscribe, VizOptions,
 };
 use ishell_proto::playlist::Diff;
 use ishell_view::bars::{Connection, Playlist, Typing};
@@ -89,6 +89,8 @@ enum Asked {
     Folders,
     List(Shelves),
     Found(String),
+    /// The last tracks that played, for the home.
+    Recent,
     // What the home and the player say of the current track.
     Current(String),
     CurrentPlays(String),
@@ -295,9 +297,11 @@ impl App {
         let (playing, position) = (self.player.playing, self.position(now_ms));
         let clock = playing.then(|| 1000 - position % 1000);
         let lyrics = &self.shell.lyrics;
-        let lyrics = (mode == Mode::Lyrics)
-            .then(|| lyrics.next_change_ms(playing, position, now_ms))
-            .flatten();
+        let lyrics = match mode {
+            Mode::Lyrics => lyrics.next_change_ms(playing, position, now_ms),
+            Mode::Home if playing => lyrics.state().until_next_ms(position),
+            _ => None,
+        };
         clock.into_iter().chain(lyrics).min()
     }
 
@@ -369,6 +373,7 @@ impl App {
         self.player = PlayerState::default();
         let shell = &mut self.shell;
         (shell.player, shell.counts) = (None, None);
+        shell.recent.clear();
         shell.modeline.job = None;
         shell.modeline.playing = None;
         shell.modeline.playlist = None;
@@ -520,6 +525,14 @@ impl App {
                 }
                 if std::mem::take(&mut self.counts_again) {
                     self.ask_counts();
+                }
+            }
+            Asked::Recent => {
+                if let Ok(recent) = response.result::<HistoryRecent>() {
+                    self.shell.recent = recent.tracks;
+                }
+                if std::mem::take(&mut self.browse.recent_again) {
+                    self.ask_recent();
                 }
             }
             Asked::Folders => self.answer_folders(response),

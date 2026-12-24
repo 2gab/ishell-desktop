@@ -5,7 +5,7 @@ expression: "bench.snapshot(width, height)"
 | 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config                                                                                                      vol 72% |
 |----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 |                                                                                                                                                                                              |
-|  +- * now playing --------------------------------------------------------------------------+  +- cava -----------------------------------------------------------------------------------+  |
+|  +- * now playing ---------------------------------------------------------------------- 2 -+  +- cava -----------------------------------------------------------------------------------+  |
 |  |                                   Maré de Vidro                                .l.       |  |                                                                                          |  |
 |  |                                   artist   Vela Norte                        .. 'll      |  |                                                                                          |  |
 |  |                                   album    Costa Clara               ..   .  'll 'll.    |  |                                                                                          |  |
@@ -23,13 +23,13 @@ expression: "bench.snapshot(width, height)"
 |  |                                                                                   ''     |  |                                                                                          |  |
 |  |                                                                                          |  | ........................................................................................ |  |
 |  +------------------------------------------------------------------------------------------+  +------------------------------------------------------------------------------------------+  |
-|  +- library --------------------------------------------------------------------------------+                                                                                                |
-|  | folders  1                                                                               |                                                                                                |
-|  | artists  87                                                                              |                                                                                                |
-|  | albums   112                                                                             |                                                                                                |
-|  | tracks   1204                                                                            |                                                                                                |
-|  | time     78h 2min                                                                        |                                                                                                |
-|  +------------------------------------------------------------------------------------------+                                                                                                |
+|  +- queue ------------------------------------------------------------------------------ 3 -+  +- library ---------------------------------------------------------------------------- 4 -+  |
+|  | git: maré*                                                                         +1 -1 |  | folders  1                                                                               |  |
+|  | -2 Onda Mansa                                                                      12min |  | artists  87                                                                              |  |
+|  | -1 Farol Aceso                                                                     agora |  | albums   112                                                                             |  |
+|  | >  Maré de Vidro                                                                    2:42 |  | tracks   1204                                                                            |  |
+|  | 1  Sal                                                                              2:42 |  | time     78h 2min                                                                        |  |
+|  +------------------------------------------------------------------------------------------+  +------------------------------------------------------------------------------------------+  |
 |                                                                                                                                                                                              |
 |                                                                                                                                                                                              |
 |                                                                                                                                                                                              |
@@ -50,37 +50,37 @@ expression: "bench.snapshot(width, height)"
 |                                                                                                                                                                                              |
 |                                                                                                                                                                                              |
 |----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| ana > HOME > git: maré* >                                                                                                                                                < * ishelld · local |
+| ana > HOME >                                                                                                                                                             < * ishelld · local |
 | :                                                                                                                                                                        : comando · ? ajuda |
 
 ababbbbacdceeeeeeccdceeeeeeeeccdceeeeeeeccdceeeeeeccdceeeeeeeccdceeeeeccdceeeeeecccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccceeeceeec
 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-ggffghgiiigiiiiiiigfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffggffgiiiigffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgg
-ggfjkkkllllllllkkkaallllllaalllmmmaajjnnnnjnnjnnnnnjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjooojjjjjjjfggfjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjfgg
-ggfjkkkllllllllkkkaallllllaalllmmmaajjppppppjjjqqqqjqqqqqjjjjjjjjjjjjjjjjjjjjjjjjrrjooojjjjjjfggfjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjfgg
-ggfjaaaaaammllllllaammmaaammsssaaakkjjpppppjjjjqqqqqjqqqqqjjjjjjjjjjjjjjjttjjjujjrrrjoooojjjjfggfjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjfgg
-ggfjkkkaaalllllkkkkkaaakkkaaaaaaaakkjjppppjjjjjqqqqjqjqqqqjjjjjjjjjjjjjttttttjuuujrrrrjooojjjfggfjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjfgg
-ggfjmmmmmmaaaaalllaalllmmmkkaaammmlljjpppppjjjjqqqqjqqqqjqqqqqjjjjjjjjjtttttttjuuuujrrrjoojjjfggfjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjfgg
-ggfjmmmmmmaaaaalllaalllmmmkkaaammmlljjpppppjjjjqjqjqjjjjjjjjjjjjttttttjjtttttttjjuujjrrjooojjfggfjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjfgg
-ggfjmmmsssaalllkkkkklllkkkllkkkkkklljjjjjjjjjjjjjjjjjjjjjjjjjjttttttttttjtttttttjuuujrrrjoojjfggfjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjfgg
-ggfjaaammmllaaalllmmkkklllkkaaakkklljjjjjjjjjjjjjjjjjjjjjjjjjttttttttttttjttttttjjuujjrrjooojfggfjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjfgg
-ggfjmmmkkkaalllkkklllllaaallmmmaaalljjjjjjjjjjjjjjjjjjjjjjjjttttjttttttttjttttttjjuuujrrjooojfggfjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjfgg
-ggfjmmmkkkaalllkkklllllaaallmmmaaalljjjjjjjjjjjjjjjjjjjjjjjjttttttttttttjttttttjjjuujrrrjooojfggfjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjfgg
-ggfjaaalllkkaaaaaammmmmlllmmkkklllkkjjjjjjjjjjjjjjjjjjjjjjjjjtttttttttttttttttjjjuuujrrrjoojjfggfjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjfgg
-ggfjkkklllaammmaaammmmmkkkmmlllllllljjjjjjjjjjjjjjjjjjjjjjjjjjtttttttttttttttjjjuuujrrrjooojjfggfjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjfgg
-ggfjlllkkkllkkkmmmaakkklllmmmmmmmmlljjjjjjjjjjjjjjjjjjjjjjjjjjjjtttttttttttjjjjjuujrrrjooojjjfggfjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjfgg
-ggfjlllkkkllkkkmmmaakkklllmmmmmmmmlljjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjrrjooojjjjfggfjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjfgg
-ggfjaaakkkkklllkkkmmlllaaalllllllllljjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjoojjjjjfggfjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjfgg
-ggfjlllkkkkklllmmmkkaaakkkmmmmmllllljjccccccvvvvvvwwwwwwxxxxxxaaaaaakkkkkkllllllyyyyyyjjjjjjjfggfjzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzjfgg
+ggffghgiiigiiiiiiigffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgjgffggffgiiiigffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgg
+ggfklllmmmmmmmmlllaammmmmmaammmnnnaakkooookookoooookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkpppkkkkkkkfggfkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfgg
+ggfklllmmmmmmmmlllaammmmmmaammmnnnaakkqqqqqqkkkrrrrkrrrrrkkkkkkkkkkkkkkkkkkkkkkkksskpppkkkkkkfggfkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfgg
+ggfkaaaaaannmmmmmmaannnaaanntttaaallkkqqqqqkkkkrrrrrkrrrrrkkkkkkkkkkkkkkkuukkkvkkssskppppkkkkfggfkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfgg
+ggfklllaaammmmmlllllaaalllaaaaaaaallkkqqqqkkkkkrrrrkrkrrrrkkkkkkkkkkkkkuuuuuukvvvksssskpppkkkfggfkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfgg
+ggfknnnnnnaaaaammmaammmnnnllaaannnmmkkqqqqqkkkkrrrrkrrrrkrrrrrkkkkkkkkkuuuuuuukvvvvkssskppkkkfggfkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfgg
+ggfknnnnnnaaaaammmaammmnnnllaaannnmmkkqqqqqkkkkrkrkrkkkkkkkkkkkkuuuuuukkuuuuuuukkvvkksskpppkkfggfkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfgg
+ggfknnntttaammmlllllmmmlllmmllllllmmkkkkkkkkkkkkkkkkkkkkkkkkkkuuuuuuuuuukuuuuuuukvvvkssskppkkfggfkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfgg
+ggfkaaannnmmaaammmnnlllmmmllaaalllmmkkkkkkkkkkkkkkkkkkkkkkkkkuuuuuuuuuuuukuuuuuukkvvkksskpppkfggfkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfgg
+ggfknnnlllaammmlllmmmmmaaammnnnaaammkkkkkkkkkkkkkkkkkkkkkkkkuuuukuuuuuuuukuuuuuukkvvvksskpppkfggfkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfgg
+ggfknnnlllaammmlllmmmmmaaammnnnaaammkkkkkkkkkkkkkkkkkkkkkkkkuuuuuuuuuuuukuuuuuukkkvvkssskpppkfggfkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfgg
+ggfkaaammmllaaaaaannnnnmmmnnlllmmmllkkkkkkkkkkkkkkkkkkkkkkkkkuuuuuuuuuuuuuuuuukkkvvvkssskppkkfggfkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfgg
+ggfklllmmmaannnaaannnnnlllnnmmmmmmmmkkkkkkkkkkkkkkkkkkkkkkkkkkuuuuuuuuuuuuuuukkkvvvkssskpppkkfggfkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfgg
+ggfkmmmlllmmlllnnnaalllmmmnnnnnnnnmmkkkkkkkkkkkkkkkkkkkkkkkkkkkkuuuuuuuuuuukkkkkvvkssskpppkkkfggfkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfgg
+ggfkmmmlllmmlllnnnaalllmmmnnnnnnnnmmkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkksskpppkkkkfggfkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfgg
+ggfkaaalllllmmmlllnnmmmaaammmmmmmmmmkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkppkkkkkfggfkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfgg
+ggfkmmmlllllmmmnnnllaaalllnnnnnmmmmmkkccccccwwwwwwxxxxxxyyyyyyaaaaaallllllmmmmmmzzzzzzkkkkkkkfggfkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkfgg
 ggffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffggffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgg
-ggffgiiiiiiigfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-ggfjpppppppjjqjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjfgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-ggfjpppppppjjqqjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjfgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-ggfjppppppjjjqqqjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjfgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-ggfjppppppjjjqqqqjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjfgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-ggfjppppjjjjjqqqjqqqqjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjfgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-ggffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ggffgiiiiigffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgjgffggffgiiiiiiigffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgjgffgg
+ggfkAAAAkBBBBCkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkDDkEEkfggfkqqqqqqqkkrkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfgg
+ggfkAAkAAAAkAAAAAkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkAAAAAkfggfkqqqqqqqkkrrkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfgg
+ggfkAAkAAAAAkAAAAAkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkAAAAAkfggfkqqqqqqkkkrrrkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfgg
+ggfkFGGFFFFGFFGFFFFFGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGFFFFkfggfkqqqqqqkkkrrrrkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfgg
+ggfkqkkrrrkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqqqqkfggfkqqqqkkkkkrrrkrrrrkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfgg
+ggffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffggffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
@@ -101,8 +101,8 @@ gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
-mAAAmBabbbbaCDEEEEDFFFFGDHccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccHDIDJJJJJJJDJDJJJJJD
-cKcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccceceeeeeeecececeeeeec
+nHHHnIabbbbadcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccJKLKMMMMMMMKMKMMMMMK
+cNcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccceceeeeeeecececeeeeec
 
 a — on #2dd4bf
 b #0a0f14 on #2dd4bf bold
@@ -113,31 +113,34 @@ f #26323c on #0a0f14
 g — on #0a0f14
 h #86efac on #0a0f14
 i #5c6b75 on #0a0f14
-j — on #0e1318
-k — on #22d3ee
-l — on #1e8a9a
-m — on #18505a
-n #2dd4bf on #0e1318 bold
-o #1a8698 on #0e1318
-p #8a9ba6 on #0e1318
-q #d6e4ea on #0e1318
-r #1eadc3 on #0e1318
-s — on #fb923c
-t #2dd4bf on #0e1318
-u #22d3ee on #0e1318
-v — on #26323c
-w — on #8a9ba6
-x — on #d6e4ea
-y — on #f5c26b
-z #5c6b75 on #0e1318
-A #d6e4ea on #18505a
-B #18505a on #2dd4bf
-C #2dd4bf on #1a2229
-D — on #1a2229
-E #5c6b75 on #1a2229
-F #86efac on #1a2229 italic
-G #fb923c on #1a2229
-H #1a2229 on #0f1419
-I #86efac on #1a2229
-J #d6e4ea on #1a2229
-K #5c6b75 on #0f1419
+j #8a9ba6 on #0a0f14
+k — on #0e1318
+l — on #22d3ee
+m — on #1e8a9a
+n — on #18505a
+o #2dd4bf on #0e1318 bold
+p #1a8698 on #0e1318
+q #8a9ba6 on #0e1318
+r #d6e4ea on #0e1318
+s #1eadc3 on #0e1318
+t — on #fb923c
+u #2dd4bf on #0e1318
+v #22d3ee on #0e1318
+w — on #26323c
+x — on #8a9ba6
+y — on #d6e4ea
+z — on #f5c26b
+A #5c6b75 on #0e1318
+B #86efac on #0e1318 italic
+C #fb923c on #0e1318
+D #86efac on #0e1318
+E #fb7185 on #0e1318
+F #2dd4bf on #143a39 bold
+G — on #143a39
+H #d6e4ea on #18505a
+I #18505a on #2dd4bf
+J #1a2229 on #0f1419
+K — on #1a2229
+L #86efac on #1a2229
+M #d6e4ea on #1a2229
+N #5c6b75 on #0f1419

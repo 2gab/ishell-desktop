@@ -4,7 +4,7 @@ expression: "bench.rows(width, height).join(\"\\n\")"
 ---
  1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config    󰕾 72% 
                                                                                           
- ┌─ ● now playing ─────────────────────────────────────────────┐ ┌─ library ────────────┐ 
+ ┌─ ● now playing ───────────────────────────────────────── 2 ─┐ ┌─ library ──────── 4 ─┐ 
  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  Farol Aceso                               │ │ folders  1           │ 
  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  artist   Vela Norte                       │ │ artists  87          │ 
  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  album    Costa Clara                      │ │ albums   112         │ 
@@ -14,15 +14,15 @@ expression: "bench.rows(width, height).join(\"\\n\")"
  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                            │                          
  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                            │                          
  └─────────────────────────────────────────────────────────────┘                          
+ ┌─ queue ────────────────────────────── 3 ─┐                                             
+ │ ⎇ maré*                            +1 −1 │                                             
+ │ -2 Cais Antigo                        1d │                                             
+ │ -1 Onda Mansa                      12min │                                             
+ │ ▶  Farol Aceso                      2:42 │                                             
+ │ 1  Maré de Vidro                    2:42 │                                             
+ │ 2  Sal                              2:42 │                                             
+ └──────────────────────────────────────────┘                                             
                                                                                           
                                                                                           
-                                                                                          
-                                                                                          
-                                                                                          
-                                                                                          
-                                                                                          
-                                                                                          
-                                                                                          
-                                                                                          
- ana  HOME  ⎇ maré*                                                 ● ishelld · local 
+ ana  HOME                                                           ● ishelld · local 
  :                                                                    : comando · ? ajuda

@@ -4,45 +4,45 @@ expression: "bench.snapshot(width, height)"
 ---
 | 1  2  3  4  6  7  8  c                              🔊 72% |
 |                                                            |
-| ┌─ ● now playing ────────────────────────────────────────┐ |
-| │ Farol Aceso                                            │ |
-| │ artist   Vela Norte                                    │ |
-| │ album    Costa Clara                                   │ |
-| │ time     1:01 / 2:42                                   │ |
-| │                                                        │ |
+| ┌─ ● now playing ──────────────────────────────────── 2 ─┐ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  Farol Aceso                          │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  artist   Vela Norte                  │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  album    Costa Clara                 │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  time     1:01 / 2:42                 │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                       │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                       │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                       │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                       │ |
 | └────────────────────────────────────────────────────────┘ |
-| ┌─ library ──────────────────────────────────────────────┐ |
-| │ folders  1                                             │ |
-| │ artists  87                                            │ |
-| │ albums   112                                           │ |
+| ┌─ library ────────────────────────────────────────── 4 ─┐ |
 | │ tracks   1204                                          │ |
-| │ time     78h 2min                                      │ |
 | └────────────────────────────────────────────────────────┘ |
-|                                                            |
-|                                                            |
-| 2gab ▶ HOME ▶ ⎇ daft-mix* ▶ ⟳ scan 42% ◀ ● ishelld · local |
+| ┌─ monitor ────────────────────────────────────────── 7 ─┐ |
+| │ scan        ■■■■■■■■■■■■■■■■■■■■  42%                  │ |
+| └────────────────────────────────────────────────────────┘ |
+| 2gab ▶ HOME ▶ ⎇ daft-mix* ▶            ◀ ● ishelld · local |
 | :                                      : comando · ? ajuda |
 
 abacdccdccdccdccdccdccdccccccccccccccccccccccccccccccefceeec
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-ghhgigjjjgjjjjjjjghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
-ghklllllklllllkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
-ghkmmmmmmkkknnnnknnnnnkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
-ghkmmmmmkkkknnnnnknnnnnkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
-ghkmmmmkkkkknnnnknknnnnkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
-ghkccccccooooooppppppqqqqqqaaaaaarrrrrrssssssttttttkkkkkkkhg
+ghhgigjjjgjjjjjjjghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgkghhg
+ghlmmnommpnooonnnppllqqqqqlqqqqqllllllllllllllllllllllllllhg
+ghlrrstmmuvvvmmwwrtllxxxxxxlllyyyylyyyyyllllllllllllllllllhg
+ghlnnpppponnnommmnmllxxxxxllllyyyyylyyyyylllllllllllllllllhg
+ghlppozpptpzzvzppAollxxxxlllllyyyylylyyyylllllllllllllllllhg
+ghlnnnmmmmmooBpmmnolllllllllllllllllllllllllllllllllllllllhg
+ghlCCuossvDmmDzttAnlllllllllllllllllllllllllllllllllllllllhg
+ghlnnonnnppppommmmolllllllllllllllllllllllllllllllllllllllhg
+ghlEEFoFFoCtttFwwuFllccccGGGGHHHHIIIIaaaaJJJJKKKKLLLLlllllhg
 ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
-ghhgjjjjjjjghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
-ghkmmmmmmmkknkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
-ghkmmmmmmmkknnkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
-ghkmmmmmmkkknnnkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
-ghkmmmmmmkkknnnnkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
-ghkmmmmkkkkknnnknnnnkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhg
+ghhgjjjjjjjghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgkghhg
+ghlxxxxxxlllyyyyllllllllllllllllllllllllllllllllllllllllllhg
 ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
-gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-uvvvvuwabbbbaxyzyAAAAAAAAByCcDcDDDDcDDDcCyEyFFFFFFFyFyFFFFFy
-cGcccccccccccccccccccccccccccccccccccccceceeeeeeecececeeeeec
+ghhgjjjjjjjghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgkghhg
+ghlyyyyllllllllMMMMMMMMNNNNNNNNNNNNllyyyllllllllllllllllllhg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
+OPPPPOrabbbbaQRSRTTTTTTTTURVccccccccccccVRWRXXXXXXXRXRXXXXXR
+cYcccccccccccccccccccccccccccccccccccccceceeeeeeecececeeeeec
 
 a — on #2dd4bf
 b #0a0f14 on #2dd4bf bold
@@ -54,26 +54,44 @@ g — on #0a0f14
 h #26323c on #0a0f14
 i #86efac on #0a0f14
 j #5c6b75 on #0a0f14
-k — on #0e1318
-l #2dd4bf on #0e1318 bold
-m #8a9ba6 on #0e1318
-n #d6e4ea on #0e1318
-o — on #26323c
-p — on #8a9ba6
-q — on #d6e4ea
-r — on #22d3ee
-s — on #1e8a9a
-t — on #f5c26b
-u — on #18505a
-v #d6e4ea on #18505a
-w #18505a on #2dd4bf
-x #2dd4bf on #1a2229
-y — on #1a2229
-z #5c6b75 on #1a2229
-A #86efac on #1a2229 italic
-B #fb923c on #1a2229
-C #1a2229 on #0f1419
-D #fb923c on #0f1419
-E #86efac on #1a2229
-F #d6e4ea on #1a2229
-G #5c6b75 on #0f1419
+k #8a9ba6 on #0a0f14
+l — on #0e1318
+m #18505a on #18505a
+n #22d3ee on #22d3ee
+o #2dd4bf on #2dd4bf
+p #1e8a9a on #1e8a9a
+q #2dd4bf on #0e1318 bold
+r #18505a on #2dd4bf
+s #2dd4bf on #1e8a9a
+t #2dd4bf on #22d3ee
+u #18505a on #1e8a9a
+v #22d3ee on #2dd4bf
+w #22d3ee on #1e8a9a
+x #8a9ba6 on #0e1318
+y #d6e4ea on #0e1318
+z #1e8a9a on #18505a
+A #1e8a9a on #22d3ee
+B #fb923c on #fb923c
+C #1e8a9a on #2dd4bf
+D #22d3ee on #18505a
+E #fb923c on #2dd4bf
+F #18505a on #22d3ee
+G — on #26323c
+H — on #8a9ba6
+I — on #d6e4ea
+J — on #22d3ee
+K — on #1e8a9a
+L — on #f5c26b
+M #86efac on #0e1318
+N #1a2229 on #0e1318
+O — on #18505a
+P #d6e4ea on #18505a
+Q #2dd4bf on #1a2229
+R — on #1a2229
+S #5c6b75 on #1a2229
+T #86efac on #1a2229 italic
+U #fb923c on #1a2229
+V #1a2229 on #0f1419
+W #86efac on #1a2229
+X #d6e4ea on #1a2229
+Y #5c6b75 on #0f1419
