@@ -412,7 +412,10 @@ impl Shell {
 
 #[cfg(test)]
 mod tests {
-    use ishell_proto::event::{ChannelLevel, Job, JobState, LevelsFrame, LyricsLine, LyricsState};
+    use ishell_proto::event::{
+        ChannelLevel, Job, JobState, LevelsFrame, LyricsLine, LyricsState, PlaylistState,
+        QueueState,
+    };
 
     use super::*;
     use crate::text::tests::LOOK;
@@ -486,6 +489,22 @@ mod tests {
             if let Some(player) = &mut shell.player {
                 player.item = Some(QueueItem::default());
             }
+            let item = |at: usize| QueueItem {
+                item_id: at.to_string(),
+                recording_id: Some(at.to_string()),
+                title: "Quando o Vento Vira no Fim da Tarde, 灯台の光".to_owned(),
+                duration_ms: Some(200_000),
+                ..QueueItem::default()
+            };
+            shell.playlists.set_queue(QueueState {
+                items: (0..120).map(item).collect(),
+                ..QueueState::default()
+            });
+            shell.playlists.set_state(PlaylistState {
+                commit: Some("a41c9".to_owned()),
+                dirty: true,
+                ..PlaylistState::default()
+            });
             shell.position_ms = 20_000;
             shell.modeline.mode = mode;
             shell.looks.wallpaper = Wallpaper::Mountains;
@@ -497,6 +516,19 @@ mod tests {
                     for placed in screen.lines.iter().chain(behind) {
                         let end = placed.x + LOOK.width(&placed.line);
                         assert!(end <= width && placed.y < height, "{width}×{height}");
+                    }
+                    // And no pane of the home is over another.
+                    for (at, door) in screen.doors.iter().enumerate() {
+                        let area = door.area;
+                        let corners = [
+                            (area.x, area.y),
+                            (area.x + area.width - 1, area.y + area.height - 1),
+                        ];
+                        let others = screen.doors.iter().enumerate().filter(|(i, _)| *i != at);
+                        for (_, other) in others {
+                            let is_over = corners.iter().any(|(x, y)| other.area.has(*x, *y));
+                            assert!(!is_over, "{width}×{height}: {door:?} {other:?}");
+                        }
                     }
                 }
             }

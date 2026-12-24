@@ -9,7 +9,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 What they say to each other is in [protocol.md](protocol.md), and the why in
 [adr/0001-architecture.md](adr/0001-architecture.md).
 
-> In this stage (D12) there is a library, a player, a queue, playlists, the listening
+> In this stage (D13) there is a library, a player, a queue, playlists, the listening
 > history, the visualizer and the lyrics. These commands still answer error -32008, "ainda não disponível nesta versão":
 > `:messages`, `:export`, `:import`, `:set all&` and the keys of `:set`
 > that are not in [Config](#config). The topics are `player`, `queue`, `playlist`,
