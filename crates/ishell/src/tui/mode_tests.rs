@@ -1324,3 +1324,13 @@ fn the_selection_starts_at_the_current_line() {
         assert!(row.starts_with("1:25    que o vento"), "{key}: {row}");
     }
 }
+
+#[test]
+fn a_queue_of_no_playlist_says_so() {
+    let mut bench = Bench::at("6");
+    bench.event("playlist", json!({"dirty": true}));
+    assert!(bench.screen().contains("⎇ fila solta* "));
+    // Without changes there is nothing to lose.
+    bench.event("playlist", json!({"dirty": false}));
+    assert!(!bench.screen().contains('⎇'));
+}

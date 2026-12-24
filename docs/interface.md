@@ -19,6 +19,8 @@ The look and the texts are the ones of ishell-android (`docs/design.md` and
 - **Tabs**: the modes and, on the right, the volume of ishell.
 - **Modeline**: the nick, the mode, the playlist, what is happening now (`⟳ scan 42%`) and
   the state of the daemon. It never repeats what the screen shows.
+  `⎇ maré*` is a playlist with changes that no commit has, and `⎇ fila solta*` a queue with
+  tracks that is of no playlist: `:branch <nome>` saves it as one.
 - **Echo**: the last result or, with `:`, the command being typed. On the right, what the
   keys do with what is selected.
 - **Sizes**: from 120×36, the layout of the board; from 80 columns, two columns; below

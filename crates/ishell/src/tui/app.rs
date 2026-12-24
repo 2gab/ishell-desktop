@@ -699,10 +699,10 @@ impl App {
 
     fn set_playlist(&mut self, playlist: PlaylistState) {
         self.shell.playlists.set_state(playlist.clone());
-        // A loose queue that nobody changed has nothing to say.
+        // A queue that is of no playlist. If nobody changed it, it has nothing to say.
         let name = match playlist.checked_out {
             Some(head) => Some(head.name),
-            None => playlist.dirty.then(|| "detached".to_owned()),
+            None => playlist.dirty.then(|| "fila solta".to_owned()),
         };
         let dirty = playlist.dirty;
         self.shell.modeline.playlist = name.map(|name| Playlist { name, dirty });
