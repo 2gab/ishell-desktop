@@ -139,6 +139,17 @@ impl Fixture {
         }
     }
 
+    /// The state that a pause leaves. The test hears faster than the clock, or the clock goes
+    /// on without it, so there may be corrections of the position before it.
+    fn paused(&self) -> PlayerState {
+        loop {
+            let state = self.state();
+            if !state.playing {
+                return state;
+            }
+        }
+    }
+
     /// The next echo, and the last state before it.
     fn echo(&self) -> (Echo, Option<PlayerState>) {
         let mut last = None;
@@ -218,8 +229,8 @@ fn it_plays_pauses_and_goes_on() {
     assert!(loudest(&fixture.hear(RATE / 2)) > 0.1);
 
     player.pause().unwrap();
-    let state = fixture.state();
-    assert!(!state.playing && !state.stopped);
+    let state = fixture.paused();
+    assert!(!state.stopped);
     assert_eq!(state.position_ms, 500);
     fixture.hear(1_000);
     assert_eq!(loudest(&fixture.hear(RATE)), 0.0);
@@ -233,7 +244,7 @@ fn it_plays_pauses_and_goes_on() {
     player.play().unwrap();
     assert!(loudest(&fixture.hear(1_000)) > 0.1);
     player.pause().unwrap();
-    assert!(!fixture.state().playing);
+    assert!(!fixture.paused().stopped);
     // It was always the same stream.
     assert_eq!(fixture.card.lock().unwrap().opened, 1);
 }
