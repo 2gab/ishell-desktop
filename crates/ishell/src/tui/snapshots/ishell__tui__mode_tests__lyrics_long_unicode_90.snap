@@ -1,0 +1,95 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.snapshot(width, height)"
+---
+| 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config   🔊 72% |
+|                                                                                          |
+| ┌─ ● now playing ───────────────┐ ┌─ lyrics · synced ──────────────────── lrc · linha ─┐ |
+| │ ▀▀▀▀▀▀▀▀  Farol Aceso         │ │ 0:42    que o vento sabe o caminho               █ │ |
+| │ ▀▀▀▀▀▀▀▀  Vela Norte          │ │ 0:44    e traz de longe o cheiro de sal, de len… █ │ |
+| │ ▀▀▀▀▀▀▀▀  1:01 / 2:42         │ │ 0:46    o cais acorda antes do sol               █ │ |
+| │ ▀▀▀▀▀▀▀▀                      │ │ 0:48    o cais acorda antes do sol               █ │ |
+| └───────────────────────────────┘ │ 0:50    a rede seca no portão                    █ │ |
+| ┌───────┐ ┌───────────┐ ┌───────┐ │ 0:52    ninguém pergunta pela hora               █ │ |
+| │ −100  │ │   +120    │ │ +100  │ │ 0:54    ·                                        █ │ |
+| └───────┘ └───────────┘ └───────┘ │ 0:56    mas o farol segue aceso, contando as on… █ │ |
+|                                   │ 0:58    a maré devolve a garrafa                 █ │ |
+|                                   │ 1:00  > sem carta e sem endereço                 █ │ |
+|                                   │ 1:02    ·                                        █ │ |
+|                                   │ 1:04    deixa a janela encostada                 █ │ |
+|                                   │ 1:06    que o vento sabe o caminho               █ │ |
+|                                   │ 1:08    e traz de longe o cheiro de sal, de len… █ │ |
+|                                   │ 1:10    o cais acorda antes do sol               █ │ |
+|                                   │ 1:12    o cais acorda antes do sol               █ │ |
+|                                   │ 1:14    a rede seca no portão                    █ │ |
+|                                   │ 1:16    ninguém pergunta pela hora               █ │ |
+|                                   └────────────────────────────────────────────────────┘ |
+| ana ▶ LYRICS ▶ ⎇ maré* ▶                                             ◀ ● ishelld · local |
+| : 6                                0 zera · < > offset · j k linha · : comando · ? ajuda |
+
+abaccccaabaccccccaabaccccccccaabacccccccadedeeeeeedabacccccccaabacccccaabaccccccaaacfaccca
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ghhgigjjjgjjjjjjjghhhhhhhhhhhhhhhhgkkgjjjjjjgjgjjjjjjgkkkkkkkkkkkkkkkkkkkkglllglglllllgkkg
+ghmnnnnnnnnmmooooomooooommmmmmmmmhgkmppppmmmmpppmpmpppppmppppmpmpppppppmmmmmmmmmmmmmmmqmkg
+ghmnnnrrrnnmmssssmsssssmmmmmmmmmmhgkmppppmmmmpmppppmppmpppppmpmppppppmppmppppmppmppppmqmkg
+ghmtuuvvwuummssssmsmssssmmmmmmmmmhgkmppppmmmmpmppppmppppppmpppppmppmpppmmmmmmmmmmmmmmmqmkg
+ghmxxxyzxxxmmmmmmmmmmmmmmmmmmmmmmhgkmppppmmmmpmppppmppppppmpppppmppmpppmmmmmmmmmmmmmmmqmkg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgkmppppmmmmpmppppmppppmppmppppppmmmmmmmmmmmmmmmmmmmmqmkg
+ghhhhhhhhhgkkkkkkkkkkkkkghhhhhhhhhgkmppppmmmmpppppppmppppppppmppppmppppmmmmmmmmmmmmmmmqmkg
+ghmAAAAmmhgkBBBCCCCBBBBkghmAAAAmmhgkmppppmmmmpmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmDmkg
+ghhhhhhhhhgkkkkkkkkkkkkkghhhhhhhhhgkmppppmmmmpppmpmpppppmpppppmppppppmppppppppmppmpppmDmkg
+gggggggggggggggggggggggggggggggggggkmppppmmmmpmppppmpppppppmpmpppppppmmmmmmmmmmmmmmmmmDmkg
+gggggggggggggggggggggggggggggggggggkmDDDDmmomooomooooomomooomoooooooommmmmmmmmmmmmmmmmDmkg
+gggggggggggggggggggggggggggggggggggkmppppmmmmAmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmDmkg
+gggggggggggggggggggggggggggggggggggkmppppmmmmAAAAAmAmAAAAAAmAAAAAAAAAmmmmmmmmmmmmmmmmmqmkg
+gggggggggggggggggggggggggggggggggggkmppppmmmmsssmsmsssssmssssmsmsssssssmmmmmmmmmmmmmmmqmkg
+gggggggggggggggggggggggggggggggggggkmppppmmmmsmssssmssmsssssmsmssssssmssmssssmssmssssmqmkg
+gggggggggggggggggggggggggggggggggggkmppppmmmmsmssssmssssssmsssssmssmsssmmmmmmmmmmmmmmmqmkg
+gggggggggggggggggggggggggggggggggggkmppppmmmmsmssssmssssssmsssssmssmsssmmmmmmmmmmmmmmmqmkg
+gggggggggggggggggggggggggggggggggggkmppppmmmmsmssssmssssmssmssssssmmmmmmmmmmmmmmmmmmmmqmkg
+gggggggggggggggggggggggggggggggggggkmppppmmmmsssssssmssssssssmssssmssssmmmmmmmmmmmmmmmqmkg
+gggggggggggggggggggggggggggggggggggkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkg
+EFFFEGdeeeeeedHIJIKKKKLIMaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaMINIOOOOOOOIOIOOOOOI
+acacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacaccccacacacaccccccacacacacccccacacacccccccacacaccccca
+
+a — on #0f1419
+b #2dd4bf on #0f1419
+c #8a9ba6 on #0f1419
+d — on #2dd4bf
+e #0a0f14 on #2dd4bf bold
+f — on Reset
+g — on #0a0f14
+h #26323c on #0a0f14
+i #86efac on #0a0f14
+j #5c6b75 on #0a0f14
+k #2dd4bf on #0a0f14
+l #8a9ba6 on #0a0f14
+m — on #0e1318
+n #2b1f4a on #2b1f4a
+o #2dd4bf on #0e1318 bold
+p #5c6b75 on #0e1318
+q #1a2229 on #0e1318
+r #f5a35c on #f5a35c
+s #8a9ba6 on #0e1318
+t #2b1f4a on #3fa7d6
+u #2b1f4a on #103a5c
+v #f5a35c on #103a5c
+w #f5a35c on #3fa7d6
+x #103a5c on #103a5c
+y #103a5c on #3fa7d6
+z #3fa7d6 on #103a5c
+A #d6e4ea on #0e1318
+B — on #143a39
+C #2dd4bf on #143a39
+D #2dd4bf on #0e1318
+E — on #18505a
+F #d6e4ea on #18505a
+G #18505a on #2dd4bf
+H #2dd4bf on #1a2229
+I — on #1a2229
+J #5c6b75 on #1a2229
+K #86efac on #1a2229 italic
+L #fb923c on #1a2229
+M #1a2229 on #0f1419
+N #86efac on #1a2229
+O #d6e4ea on #1a2229

@@ -1111,6 +1111,17 @@ fn lyrics() -> Value {
     })
 }
 
+/// More lines than any of the screens has: 60, one each two seconds.
+fn long_lyrics() -> Value {
+    let mut long = lyrics();
+    let lines = long["lines"].as_array().unwrap().iter().cycle();
+    let lines = lines
+        .zip(0..60)
+        .map(|(line, at)| json!({"at_ms": at * 2_000, "text": line["text"]}));
+    long["lines"] = lines.collect::<Vec<_>>().into();
+    long
+}
+
 /// The same without the times.
 fn plain_lyrics() -> Value {
     let mut lyrics = lyrics();
@@ -1131,8 +1142,9 @@ fn no_lyrics() -> Value {
 #[test]
 fn the_lyrics_in_every_width_and_font() {
     type Scene = (&'static str, fn() -> Value, &'static str);
-    let scenes: [Scene; 4] = [
+    let scenes: [Scene; 5] = [
         ("lyrics_synced", lyrics, ""),
+        ("lyrics_long", long_lyrics, ""),
         ("lyrics_selected", lyrics, "jj"),
         ("lyrics_plain", plain_lyrics, ""),
         ("lyrics_none", no_lyrics, ""),

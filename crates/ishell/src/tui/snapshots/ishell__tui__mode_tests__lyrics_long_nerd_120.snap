@@ -1,0 +1,40 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.rows(width, height).join(\"\\n\")"
+---
+ 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config                                  󰕾 72% 
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+                                                                                                                        
+  ┌─ ● now playing ─────────────────────────┐  ┌─ lyrics · synced ───────────────────────────────────── lrc · linha ─┐  
+  │ ▀▀▀▀▀▀▀▀                                │  │ 0:32    mas o farol segue aceso, contando as ondas uma a uma até… █ │  
+  │ ▀▀▀▀▀▀▀▀  Farol Aceso                   │  │ 0:34    a maré devolve a garrafa                                  █ │  
+  │ ▀▀▀▀▀▀▀▀  Vela Norte · 1:01 / 2:42      │  │ 0:36    sem carta e sem endereço                                  █ │  
+  │ ▀▀▀▀▀▀▀▀                                │  │ 0:38    ·                                                         █ │  
+  └─────────────────────────────────────────┘  │ 0:40    deixa a janela encostada                                  █ │  
+  ┌──────────┐ ┌───────────────┐ ┌──────────┐  │ 0:42    que o vento sabe o caminho                                █ │  
+  │ −100 ms  │ │  offset +120  │ │ +100 ms  │  │ 0:44    e traz de longe o cheiro de sal, de lenha molhada e de c… █ │  
+  └──────────┘ └───────────────┘ └──────────┘  │ 0:46    o cais acorda antes do sol                                █ │  
+                                               │ 0:48    o cais acorda antes do sol                                █ │  
+                                               │ 0:50    a rede seca no portão                                     █ │  
+                                               │ 0:52    ninguém pergunta pela hora                                █ │  
+                                               │ 0:54    ·                                                         █ │  
+                                               │ 0:56    mas o farol segue aceso, contando as ondas uma a uma até… █ │  
+                                               │ 0:58    a maré devolve a garrafa                                  █ │  
+                                               │ 1:00  > sem carta e sem endereço                                  █ │  
+                                               │ 1:02    ·                                                         █ │  
+                                               │ 1:04    deixa a janela encostada                                  █ │  
+                                               │ 1:06    que o vento sabe o caminho                                █ │  
+                                               │ 1:08    e traz de longe o cheiro de sal, de lenha molhada e de c… █ │  
+                                               │ 1:10    o cais acorda antes do sol                                █ │  
+                                               │ 1:12    o cais acorda antes do sol                                █ │  
+                                               │ 1:14    a rede seca no portão                                     █ │  
+                                               │ 1:16    ninguém pergunta pela hora                                █ │  
+                                               │ 1:18    ·                                                         █ │  
+                                               │ 1:20    mas o farol segue aceso, contando as ondas uma a uma até… █ │  
+                                               │ 1:22    a maré devolve a garrafa                                  █ │  
+                                               │ 1:24    sem carta e sem endereço                                  █ │  
+                                               │ 1:26    ·                                                         █ │  
+                                               └─────────────────────────────────────────────────────────────────────┘  
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ana  LYRICS  ⎇ maré*                                                                             ● ishelld · local 
+ : 6                                                              0 zera · < > offset · j k linha · : comando · ? ajuda

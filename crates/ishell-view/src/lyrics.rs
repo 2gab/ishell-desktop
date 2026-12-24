@@ -509,6 +509,44 @@ mod tests {
     }
 
     #[test]
+    fn the_pane_is_as_tall_as_the_lyrics_up_to_the_whole_area() {
+        let area = Area {
+            x: 0,
+            y: 0,
+            width: 120,
+            height: 20,
+        };
+        let player = PlayerState {
+            item: Some(QueueItem {
+                recording_id: Some("r1".to_owned()),
+                ..QueueItem::default()
+            }),
+            ..PlayerState::default()
+        };
+        // The border takes two rows. The last one with more lines than rows, at any time.
+        for (count, position_ms, height) in [
+            (3, 0, 5),
+            (18, 0, 20),
+            (19, 0, 20),
+            (300, 0, 20),
+            (300, 150_000, 20),
+            (300, 300_000, 20),
+        ] {
+            let now = Now {
+                player: &player,
+                position_ms,
+                details: &Details::default(),
+                place: None,
+                queue_is_empty: false,
+            };
+            let drawn = seconds(count).draw(&now, 0, true, 2, area, &LOOK);
+            let right = drawn.placed.iter().filter(|placed| placed.x > 0);
+            let bottom = right.map(|placed| placed.y + 1).max();
+            assert_eq!(bottom, Some(height), "{count} at {position_ms}");
+        }
+    }
+
+    #[test]
     fn a_long_line_is_only_whole_when_it_is_sung() {
         let long = "a maré sobe devagar pela rua do porto";
         let lyrics = lyrics(&[(Some(1_000), long), (Some(2_000), ""), (Some(3_000), "fim")]);

@@ -73,6 +73,7 @@ and `linha` or `palavra` for how fine the times are, or `plain` without them.
   the track, without asking the daemon, so a pause and a `:seek` are seen at once.
 - `j` and `k` select a line, starting at the current one, and Enter goes to its time. After five seconds without a key, the
   current one is followed again.
+- The pane is as tall as the lyrics. When they don't fit, it takes the whole height and scrolls.
 - **Not synced**: the same keys scroll. Nothing moves by itself.
 - **None**: it says the name that the `.lrc` must have. One that is written while the mode is open
   shows at once.
