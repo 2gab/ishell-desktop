@@ -31,13 +31,13 @@ abaccccaabaccccccaabaccccccccaabacccccccadedeeeeeedabacccccccaabacccccaabacccccc
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 ghhgigjjjgjjjjjjjghhhhhhhhhhhhhhhhgkkgjjjjjjgjgjjjjjjgkkkkkkkkkkkkkkkkkkkkglllglglllllgkkg
 ghmnnnnnnnnmmooooomooooommmmmmmmmhgkmppppmmmmpmppppmppppppmpppppmppmpppmmmmmmmmmmmmmmmmmkg
-ghmnnnqqqnnmmrrrrmrrrrrmmmmmmmmmmhgkmssssttttstsssstsssstsstsssssstttttttttttttttttttttmkg
-ghmuvvwwxvvmmrrrrmrmrrrrmmmmmmmmmhgkmppppmmmmpppppppmppppppppmppppmppppmmmmmmmmmmmmmmmmmkg
-ghmyyyzAyyymmmmmmmmmmmmmmmmmmmmmmhgkmppppmmmmpmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkg
-ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgkmBBBBmmomooomomooooomooooomoooooomoooooooomoommmmmmmkg
+ghmnnnqqqnnmmrrrrmrrrrrmmmmmmmmmmhgkmppppmmmmpmppppmppppmppmppppppmmmmmmmmmmmmmmmmmmmmmmkg
+ghmsttuuvttmmrrrrmrmrrrrmmmmmmmmmhgkmppppmmmmpppppppmppppppppmppppmppppmmmmmmmmmmmmmmmmmkg
+ghmwwwxywwwmmmmmmmmmmmmmmmmmmmmmmhgkmppppmmmmpmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgkmzzzzmmomooomomooooomooooomoooooomoooooooomoommmmmmmkg
 ghhhhhhhhhgkkkkkkkkkkkkkghhhhhhhhhgkmmmmmmmmmooooomooomomooomooomomooooomoooooommmmmmmmmkg
-ghmCCCCmmhgkDDDEEEEDDDDkghmCCCCmmhgkmppppmmmmCmCCCCmCCCCCCCmCmCCCCCCCmmmmmmmmmmmmmmmmmmmkg
-ghhhhhhhhhgkkkkkkkkkkkkkghhhhhhhhhgkmppppmmmmCCCmCCCCCmCmCCCmCCCCCCCCmmmmmmmmmmmmmmmmmmmkg
+ghmAAAAmmhgkBBBCCCCBBBBkghmAAAAmmhgkmDDDDEEEEDEDDDDEDDDDDDDEDEDDDDDDDEEEEEEEEEEEEEEEEEEmkg
+ghhhhhhhhhgkkkkkkkkkkkkkghhhhhhhhhgkmppppmmmmAAAmAAAAAmAmAAAmAAAAAAAAmmmmmmmmmmmmmmmmmmmkg
 gggggggggggggggggggggggggggggggggggkmppppmmmmrmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkg
 gggggggggggggggggggggggggggggggggggkmppppmmmmrrrrrmrmrrrrrrmrrrrrrrrrmmmmmmmmmmmmmmmmmmmkg
 gggggggggggggggggggggggggggggggggggkmppppmmmmrrrmrmrrrrrmrrrrmrmrrrrrrrmmmmmmmmmmmmmmmmmkg
@@ -70,19 +70,19 @@ o #2dd4bf on #0e1318 bold
 p #5c6b75 on #0e1318
 q #f5a35c on #f5a35c
 r #8a9ba6 on #0e1318
-s #0f1419 on #f5c26b
-t — on #f5c26b
-u #2b1f4a on #3fa7d6
-v #2b1f4a on #103a5c
-w #f5a35c on #103a5c
-x #f5a35c on #3fa7d6
-y #103a5c on #103a5c
-z #103a5c on #3fa7d6
-A #3fa7d6 on #103a5c
-B #2dd4bf on #0e1318
-C #d6e4ea on #0e1318
-D — on #143a39
-E #2dd4bf on #143a39
+s #2b1f4a on #3fa7d6
+t #2b1f4a on #103a5c
+u #f5a35c on #103a5c
+v #f5a35c on #3fa7d6
+w #103a5c on #103a5c
+x #103a5c on #3fa7d6
+y #3fa7d6 on #103a5c
+z #2dd4bf on #0e1318
+A #d6e4ea on #0e1318
+B — on #143a39
+C #2dd4bf on #143a39
+D #0f1419 on #f5c26b
+E — on #f5c26b
 F — on #18505a
 G #d6e4ea on #18505a
 H #18505a on #2dd4bf

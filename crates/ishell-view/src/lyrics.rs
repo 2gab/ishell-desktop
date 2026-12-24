@@ -72,19 +72,21 @@ impl Lyrics {
         self.bottom = bottom;
     }
 
-    /// Selects a line, from the one that is selected or the current one. Lyrics that are not
-    /// synced only scroll.
+    /// Selects a line. The first key selects the current one, or the first before any is sung,
+    /// and the next ones go from there. Lyrics that are not synced only scroll.
     pub fn step(&mut self, rows: isize, position_ms: u64) {
         if !self.state.is_synced() {
             let top = self.top.min(self.bottom).saturating_add_signed(rows);
             self.top = top.min(self.bottom);
             return;
         }
-        let from = self.selected.or_else(|| self.state.current(position_ms));
-        // Before the first line, one down is the first.
-        let from = from.map_or(-1, |line| line as isize);
         let last = self.state.lines.len().saturating_sub(1);
-        self.selected = Some((from.saturating_add(rows).max(0) as usize).min(last));
+        self.selected = Some(match (rows, self.selected) {
+            (isize::MIN, _) => 0,
+            (isize::MAX, _) => last,
+            (_, Some(line)) => line.saturating_add_signed(rows).min(last),
+            (_, None) => self.state.current(position_ms).unwrap_or(0),
+        });
         self.until_ms = None;
     }
 
@@ -551,9 +553,14 @@ mod tests {
         lyrics.step(1, 0);
         assert_eq!(lyrics.selected(), Some(0));
         lyrics.follow();
+        // The current one first, whatever the key.
+        for rows in [1, -1, 10] {
+            lyrics.follow();
+            lyrics.step(rows, 5_000);
+            assert_eq!(lyrics.selected(), Some(4));
+        }
         lyrics.step(1, 5_000);
-        lyrics.step(1, 5_000);
-        assert_eq!(lyrics.selected(), Some(6));
+        assert_eq!(lyrics.selected(), Some(5));
         lyrics.at(100);
         lyrics.at(5_099);
         assert_eq!(lyrics.next_change_ms(false, 0, 5_099), Some(1));

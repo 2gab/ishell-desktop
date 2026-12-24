@@ -71,7 +71,7 @@ and `linha` or `palavra` for how fine the times are, or `plain` without them.
 - **Synced**: the current line is in the accent color and stays in the middle. What was sung is
   faint, and the next two lines are the clearest. The interface knows the line from the clock of
   the track, without asking the daemon, so a pause and a `:seek` are seen at once.
-- `j` and `k` select a line, and Enter goes to its time. After five seconds without a key, the
+- `j` and `k` select a line, starting at the current one, and Enter goes to its time. After five seconds without a key, the
   current one is followed again.
 - **Not synced**: the same keys scroll. Nothing moves by itself.
 - **None**: it says the name that the `.lrc` must have. One that is written while the mode is open

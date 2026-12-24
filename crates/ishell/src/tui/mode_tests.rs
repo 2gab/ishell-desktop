@@ -4,6 +4,8 @@
 //! The library and the playlist, with a daemon that answers from a small world of its own.
 
 use ishell_proto::library::Cover;
+use ishell_view::text::Span;
+use ishell_view::theme::Token;
 use ratatui::crossterm::event::KeyCode;
 use serde_json::{Value, json};
 
@@ -1219,7 +1221,8 @@ fn a_line_is_a_place_to_go_to() {
     bench.press(KeyCode::Enter);
     assert!(bench.serve().is_empty());
     bench.app.screen(120, 36, now);
-    bench.keys("j");
+    // The current line, and then the next one.
+    bench.keys("jj");
     bench.press(KeyCode::Enter);
     // The line is at 1:05, and the lyrics are 120 ms earlier.
     let sent = bench.command();
@@ -1278,4 +1281,34 @@ fn the_lyrics_that_are_not_synced_scroll_by_hand() {
     );
     bench.keys("gg");
     assert!(bench.rows(90, 16).concat().contains("portão"));
+}
+
+#[test]
+fn the_selection_starts_at_the_current_line() {
+    let now = super::tests::NOW;
+    // The line in yellow, and its text.
+    let selected = |bench: &mut Bench| {
+        let screen = bench.app.screen(120, 36, now);
+        let is_selected = |span: &&Span| span.bg == Some(Token::Selection);
+        let spans = screen.lines.iter().flat_map(|placed| &placed.line);
+        let texts = spans.filter(is_selected).map(|span| span.text.as_str());
+        texts.collect::<String>().trim().to_owned()
+    };
+    for key in ["j", "k"] {
+        let mut bench = Bench::at("6");
+        bench.event("lyrics", lyrics());
+        bench.app.screen(120, 36, now);
+        // A seek that no screen has shown yet.
+        let player = json!({
+            "playing": true, "position_ms": 80_000, "at_ms": now, "volume": 72,
+            "repeat": "off", "shuffle": false, "item": item("1", Some("r1"), "Farol Aceso"),
+        });
+        bench.event("player", player);
+        bench.keys(key);
+        let row = selected(&mut bench);
+        assert!(row.starts_with("1:20  > deixa a janela"), "{key}: {row}");
+        bench.keys("j");
+        let row = selected(&mut bench);
+        assert!(row.starts_with("1:25    que o vento"), "{key}: {row}");
+    }
 }

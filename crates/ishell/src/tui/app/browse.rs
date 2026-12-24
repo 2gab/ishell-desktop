@@ -379,6 +379,8 @@ impl App {
 
     pub(super) fn go(&mut self, to: Move) {
         let mode = self.shell.modeline.mode;
+        // The last screen may be older than what the daemon said since then.
+        let position = self.position(self.shell.now_ms);
         let (library, playlists) = (&mut self.shell.library, &mut self.shell.playlists);
         let rows = match to {
             Move::Down => 1,
@@ -400,7 +402,7 @@ impl App {
         match mode {
             Mode::Library => library.step(rows),
             Mode::Playlist => playlists.step(rows),
-            Mode::Lyrics => self.shell.lyrics.step(rows, self.shell.position_ms),
+            Mode::Lyrics => self.shell.lyrics.step(rows, position),
             _ => {}
         }
     }
