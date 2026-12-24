@@ -831,7 +831,8 @@ impl Shared {
         let cancelled = || {
             let jobs = self.jobs();
             let killed = jobs.details.as_ref().is_some_and(|job| job.cancelled);
-            jobs.stopping || killed || jobs.scanning()
+            // Also after a scan that came and went since the last time this was asked.
+            jobs.stopping || killed || jobs.scanning() || jobs.details_wanted
         };
         let (mut done, mut hashed) = (0, 0);
         for (folder, files) in pending {
