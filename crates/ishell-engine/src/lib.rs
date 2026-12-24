@@ -10,6 +10,7 @@ pub mod config;
 pub mod history;
 pub mod jobs;
 pub mod library;
+pub mod lyrics;
 pub mod player;
 pub mod queue;
 pub mod viz;
