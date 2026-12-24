@@ -69,7 +69,8 @@ as what it says.
 
 `6` or `:lyrics`. The lyrics of the current track, from the `.lrc` next to its file or from its
 tags; [daemon.md](daemon.md#lyrics) has which one comes first. The corner says it: `lrc` or `tag`,
-and `linha` or `palavra` for how fine the times are, or `plain` without them.
+with `palavra` if each word has its time, or `plain` without any. While a line is selected, it
+says which one instead: `linha selecionada: 5 de 12`.
 
 - **Synced**: the current line is in the accent color and stays in the middle. What was sung is
   faint, and the next two lines are the clearest. The interface knows the line from the clock of

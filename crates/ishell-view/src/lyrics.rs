@@ -117,7 +117,8 @@ impl Lyrics {
         [selection, line, blink].into_iter().flatten().min()
     }
 
-    /// `lrc · linha`: where they are from, and how fine their times are.
+    /// `lrc`: where they are from, and `palavra` if each word has its time. With a line
+    /// selected, only which one it is: a narrow pane has no room for both.
     fn origin(&self) -> String {
         let source = match self.state.source {
             None => return String::new(),
@@ -125,8 +126,14 @@ impl Lyrics {
             Some(LyricsSource::Lrc) => "lrc",
             Some(LyricsSource::Tag) => "tag",
         };
-        let has_words = self.state.has_words();
-        format!("{source} · {}", if has_words { "palavra" } else { "linha" })
+        match self.selected {
+            Some(line) => {
+                let count = self.state.lines.len();
+                format!("linha selecionada: {} de {count}", line + 1)
+            }
+            None if self.state.has_words() => format!("{source} · palavra"),
+            None => source.to_owned(),
+        }
     }
 
     /// `side_by_side`: without it, one part is under the other.
@@ -623,6 +630,18 @@ mod tests {
         state.lines.pop();
         lyrics.set(state);
         assert_eq!(lyrics.selected(), None);
+    }
+
+    #[test]
+    fn the_corner_only_has_a_line_when_one_is_selected() {
+        let mut lyrics = seconds(30);
+        assert_eq!(lyrics.origin(), "lrc");
+        lyrics.step(1, 5_000);
+        assert_eq!(lyrics.origin(), "linha selecionada: 5 de 30");
+        lyrics.follow();
+        assert_eq!(lyrics.origin(), "lrc");
+        lyrics.state.lines[0].words.push(Default::default());
+        assert_eq!(lyrics.origin(), "lrc · palavra");
     }
 
     #[test]

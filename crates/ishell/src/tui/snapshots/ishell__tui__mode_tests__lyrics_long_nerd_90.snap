@@ -4,7 +4,7 @@ expression: "bench.rows(width, height).join(\"\\n\")"
 ---
  1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config    󰕾 72% 
                                                                                           
- ┌─ ● now playing ───────────────┐ ┌─ lyrics · synced ──────────────────── lrc · linha ─┐ 
+ ┌─ ● now playing ───────────────┐ ┌─ lyrics · synced ──────────────────────────── lrc ─┐ 
  │ ▀▀▀▀▀▀▀▀  Farol Aceso         │ │ 0:42    que o vento sabe o caminho               █ │ 
  │ ▀▀▀▀▀▀▀▀  Vela Norte          │ │ 0:44    e traz de longe o cheiro de sal, de len… █ │ 
  │ ▀▀▀▀▀▀▀▀  1:01 / 2:42         │ │ 0:46    o cais acorda antes do sol               █ │ 
