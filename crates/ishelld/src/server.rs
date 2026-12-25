@@ -10,9 +10,10 @@ use tokio::signal::unix::{SignalKind, signal};
 use tokio::task::{JoinSet, spawn_blocking};
 use tokio::time::{Instant, sleep, sleep_until, timeout};
 
+use crate::commands::Engine;
 use crate::hub::Hub;
 use crate::place::{Place, StartError};
-use crate::session::{self, Engine};
+use crate::session;
 
 /// How long the clients have to read what is left for them.
 const GOODBYE: Duration = Duration::from_secs(1);
