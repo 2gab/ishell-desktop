@@ -398,7 +398,7 @@ impl Library {
         let tracks = self.shared.tracks()?;
         let inside: Vec<_> = tracks
             .iter()
-            .filter(|track| *track.artist == *artist && track.is_in(Some(&folder)))
+            .filter(|track| is_same(&track.artist, artist) && track.is_in(Some(&folder)))
             .collect();
         let albums = inside.chunk_by(|a, b| a.album == b.album);
         let albums: Vec<_> = albums
@@ -442,8 +442,12 @@ impl Library {
         let wanted = tracks.iter().filter(|track| {
             let artist = params.artist.as_deref();
             let album = params.album.as_ref().map(|album| album.title.as_deref());
-            artist.is_none_or(|artist| *track.artist == *artist)
-                && album.is_none_or(|album| track.album.as_deref() == album)
+            let is_album = |album: Option<&str>| match (track.album.as_deref(), album) {
+                (Some(one), Some(other)) => is_same(one, other),
+                (one, other) => one == other,
+            };
+            artist.is_none_or(|artist| is_same(&track.artist, artist))
+                && album.is_none_or(is_album)
                 && track.is_in(folder.as_deref())
         });
         Ok(Ids {
@@ -597,6 +601,12 @@ fn folder_uri(path: &str) -> String {
 
 fn unsigned(number: i64) -> u64 {
     u64::try_from(number).unwrap_or(0)
+}
+
+/// Names that only differ in case and accents are of the same artist or album, as in the index:
+/// the history may have another spelling than the library.
+fn is_same(one: &str, other: &str) -> bool {
+    one == other || fold(one.trim()) == fold(other.trim())
 }
 
 fn track(row: &TrackRow) -> Track {
