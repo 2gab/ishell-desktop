@@ -125,12 +125,13 @@ fn embedded(track: &Path) -> Option<Vec<u8>> {
     Some(picture.data().to_vec())
 }
 
-fn in_folder(track: &Path) -> Option<PathBuf> {
+/// The file that is the cover of the folder of the track.
+pub fn in_folder(track: &Path) -> Option<PathBuf> {
     let files = fs::read_dir(track.parent()?).ok()?.flatten();
     let covers = files.filter_map(|file| {
         let name = file.file_name().to_str()?.to_lowercase();
         let rank = NAMES.iter().position(|known| *known == name)?;
-        Some((rank, file.path()))
+        Some((rank, file.path())).filter(|(_, path)| path.is_file())
     });
     covers.min().map(|(_, path)| path)
 }
@@ -231,6 +232,23 @@ mod tests {
             embed(&track, &pictures);
             assert_eq!(row(covers.of(&track)), [RED, BLUE], "{extension}");
         }
+    }
+
+    #[test]
+    fn the_file_of_the_cover_is_only_the_one_in_the_folder() {
+        let directory = tempfile::tempdir().unwrap();
+        let track = directory.path().join("a.flac");
+        fs::copy(audio("flac"), &track).unwrap();
+        embed(
+            &track,
+            &[(PictureType::CoverFront, halves(RED, RED, 40, 40))],
+        );
+        // A folder with this name is not a picture.
+        fs::create_dir(directory.path().join("cover.jpg")).unwrap();
+        assert_eq!(in_folder(&track), None);
+        let cover = directory.path().join("Folder.png");
+        fs::write(&cover, halves(BLUE, BLUE, 40, 40)).unwrap();
+        assert_eq!(in_folder(&track), Some(cover));
     }
 
     #[test]
