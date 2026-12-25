@@ -303,7 +303,7 @@ impl Preview {
     pub fn of(key: &str, option: &str, viz: Style) -> Option<Self> {
         Some(match key {
             "viz" => Self::Viz(Style::named(option)),
-            "wallpaper" | "player_wallpaper" => Self::Wallpaper(Wallpaper::named(option), viz),
+            "wallpaper" | "player_wallpaper" => Self::Wallpaper(Wallpaper::of(key, option), viz),
             "lyrics_style" => Self::Lyrics(LyricsStyle::named(option)),
             "glyphs" => Self::Glyphs(Glyphs::named(option)),
             _ => return None,

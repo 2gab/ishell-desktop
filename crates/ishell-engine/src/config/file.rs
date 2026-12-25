@@ -8,7 +8,7 @@
 
 use ishell_proto::config::{
     GLYPHS, LYRICS_STYLES, MAX_NICK_CHARS, MAX_VIZ_FPS, MIN_VIZ_FPS, PLAYER_WALLPAPER, THEMES,
-    VIZ_FPS, VIZ_STYLES, WALLPAPER, WALLPAPERS,
+    VIZ_FPS, VIZ_STYLES, WALLPAPER, WALLPAPERS, in_place_of_image,
 };
 use ishell_proto::event::ConfigEntry;
 use toml::de::{DeTable, DeValue};
@@ -96,6 +96,32 @@ impl Values {
             _ => return None,
         })
     }
+
+    /// The keys that have `image`, and what is drawn in the place of each.
+    fn images(&self) -> impl Iterator<Item = (&'static str, &'static str)> {
+        let keys = [
+            ("wallpaper", &self.wallpaper),
+            ("player_wallpaper", &self.player_wallpaper),
+        ];
+        let images = keys.into_iter().filter(|(_, value)| *value == "image");
+        // Without the visualizer there are no bars, and the mountains take their place.
+        images.map(|(key, _)| match in_place_of_image(key) {
+            "cava" if self.viz == "off" => (key, "mountains"),
+            drawn => (key, drawn),
+        })
+    }
+
+    /// What to say of them all at once, if there is any.
+    pub fn about_images(&self) -> Option<String> {
+        let mut drawn: Vec<_> = self.images().map(|(_, drawn)| drawn).collect();
+        drawn.dedup();
+        (!drawn.is_empty()).then(|| no_image(&drawn.join(" e ")))
+    }
+}
+
+/// What is said of `image`, which this version doesn't draw.
+fn no_image(drawn: &str) -> String {
+    format!("image ainda não existe no desktop; usando {drawn}")
 }
 
 fn on_or_off(on: bool) -> String {
@@ -238,6 +264,10 @@ pub fn read(text: &str) -> Result<(Values, Vec<Problem>), String> {
             Some(nick) => values.nick = nick,
             None => warnings.push(Problem::invalid("profile", "nick", "nenhum")),
         }
+    }
+    for (key, drawn) in values.images() {
+        let text = format!("look.{key} {}", no_image(drawn));
+        warnings.push(Problem::new("look", key, text));
     }
     warnings.extend(ignored(&document));
     Ok((values, warnings))
@@ -787,7 +817,7 @@ mod tests {
         let text = concat!(
             "schema_version = 1\n",
             "[look]\ntheme = \"nord\"\nviz = \"bars\"\ndensity = \"compact\"\n",
-            "cover = \"pixel\"\nwallpaper = \"image\"\nplayer_wallpaper = \"system\"\n",
+            "cover = \"pixel\"\nwallpaper = \"cava\"\nplayer_wallpaper = \"system\"\n",
             "player_cava = true\nwallpaper_dim = 40\nlyrics_style = \"cursor\"\nfont = 14\n",
             "panes = 80\nfullscreen = true\n",
             "[playlist]\nautosave = true\nautosave_interval = 60\n",
@@ -842,11 +872,23 @@ mod tests {
             "viz = \"wave\"\nwallpaper = \"image\"\nplayer_wallpaper = \"none\"\nplayer_cava = true\n",
         );
         assert_eq!(values.viz, "wave");
-        // Not drawn here, but it is not wrong: the file may come from Android.
+        // Not drawn here, but it stays: the file may come from Android, and go back.
         assert_eq!(values.wallpaper, "image");
         assert_eq!(values.player_wallpaper, "none");
         assert!(values.player_cava);
-        assert_eq!(warnings, [""; 0]);
+        let about = "image ainda não existe no desktop; usando mountains";
+        assert_eq!(warnings, [format!("look.wallpaper {about}")]);
+        assert_eq!(values.about_images().as_deref(), Some(about));
+        let (values, warnings) = look("wallpaper = \"image\"\nplayer_wallpaper = \"image\"\n");
+        assert_eq!(values.about_images(), Some(format!("{about} e cava")));
+        assert_eq!(
+            warnings[1],
+            "look.player_wallpaper image ainda não existe no desktop; usando cava"
+        );
+        let (values, _) =
+            look("viz = \"off\"\nwallpaper = \"image\"\nplayer_wallpaper = \"image\"\n");
+        assert_eq!(values.about_images().as_deref(), Some(about));
+        assert_eq!(Values::default().about_images(), None);
         let (values, warnings) = look("viz = \"full\"\nwallpaper = 3\nplayer_wallpaper = \"x\"\n");
         assert_eq!(values, Values::default());
         let expected = [

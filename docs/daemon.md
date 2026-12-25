@@ -121,7 +121,9 @@ viz_fps = 30            # frames of the visualizer a second, at most: 5 to 60
 - **Only for Android**: `density`, `cover`, `wallpaper_dim`, `font`, `panes`, `fullscreen` and
   `lock_on_screen_off` stay in the file as they are. `:set` refuses them.
 - On Android the default of `wallpaper` is `mountains`; here it is `none`. `system` and
-  `image`, which only Android has, stay in the file and are the same as `none`.
+  `image`, which only Android has, stay in the file. `system` is the same as `none`. In the place
+  of `image` there are the mountains, or `cava` in the player, and the key says so: `image ainda
+  não existe no desktop; usando mountains`.
 - **Edited by hand**: the daemon follows the file, and every interface shows what changed at once. A
   config that is a link is followed where it points to.
 - **What is not read is told**: a key that doesn't exist, or that is in the wrong section, as in

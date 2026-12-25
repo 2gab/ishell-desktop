@@ -259,7 +259,7 @@ fn an_export_that_comes_back_is_the_same_database() {
     let imported = bench.import(&path).unwrap();
     bench.wait();
     assert_eq!(bench.dump(), before);
-    assert_eq!(imported.config, Ok(()));
+    assert_eq!(imported.config, Ok(None));
     assert_eq!(bench.config.get("theme").unwrap(), "nord");
     // The config of before is not the one of this database.
     let shown = bench.backup.shown(&imported.backup);
@@ -299,7 +299,9 @@ fn a_file_of_android_comes_in() {
     assert!(preview.file.playlists > 0 && preview.file.plays > 0);
     let imported = bench.import(&path).unwrap();
     bench.wait();
-    assert_eq!(imported.config, Ok(()));
+    // The pictures of the phone aren't here.
+    let about = "image ainda não existe no desktop; usando mountains";
+    assert_eq!(imported.config, Ok(Some(about.to_owned())));
     assert_eq!(bench.library.contents().unwrap(), preview.file);
     let playlists = bench.queue.playlists().unwrap().playlists;
     assert!(playlists.iter().any(|playlist| playlist.name == "estrada"));

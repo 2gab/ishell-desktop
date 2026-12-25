@@ -797,7 +797,7 @@ impl App {
         // A theme of a newer daemon is the default here.
         let theme = value("theme").and_then(Theme::named);
         self.glyphs = value("glyphs").map_or(Glyphs::default(), Glyphs::named);
-        let wallpaper = |key| value(key).map_or(Wallpaper::None, Wallpaper::named);
+        let wallpaper = |key| value(key).map_or(Wallpaper::None, |name| Wallpaper::of(key, name));
         self.shell.looks = Looks {
             theme: theme.unwrap_or(&Theme::all()[0]),
             viz: value("viz").map_or(Style::default(), Style::named),

@@ -121,8 +121,9 @@ pub struct Parts<'a> {
 pub struct Imported {
     /// The database as it was.
     pub backup: PathBuf,
-    /// The database is the one of the file, and the config could not be changed.
-    pub config: Result<(), config::Error>,
+    /// What to say of the config, if there is anything. With an error, the database is the one of
+    /// the file, and the config could not be changed.
+    pub config: Result<Option<String>, config::Error>,
 }
 
 pub struct Backup {

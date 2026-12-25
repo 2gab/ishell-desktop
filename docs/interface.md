@@ -209,6 +209,8 @@ What is behind the panes: `wallpaper` in every mode but the player, which has
   `player_wallpaper` is `cava`, as on Android.
 - `cava` is the visualizer, fainter. With `viz=off`, the mountains take its place.
 - `mountains` are the ones of Android: three layers and a few stars, in dark colors.
+- `image`, of Android, isn't drawn yet: in its place there are the mountains, or `cava` in the
+  player. The config says so on the key, and so does the echo of an `:import` that brings it.
 - `player_cava=on` puts the bars over the mountains of the player.
 - The bars of the player are only in what is free beside the cover, below the other parts. On
   Android they take the whole screen.

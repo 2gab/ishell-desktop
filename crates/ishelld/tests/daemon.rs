@@ -1713,3 +1713,29 @@ fn an_import_is_shown_and_confirmed_before_it_replaces_everything() {
     let refused = client.call("import/preview", params).unwrap_err();
     assert_eq!(refused["message"], "não é um arquivo do :export");
 }
+
+/// The file is of ishell-android, with invented data.
+#[test]
+fn an_import_from_the_phone_says_that_its_picture_is_not_here() {
+    let home = Home::new();
+    let _daemon = home.start();
+    let mut client = home.client();
+    let file = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../ishell-engine/tests/assets/android-schema-4.zip"
+    );
+    let line = format!(":import! {file}");
+    let imported = client.call("command/run", json!({"line": line, "confirm": true}));
+    let echo = imported.unwrap()["echo"].take();
+    let text = echo["text"].as_str().unwrap();
+    let about = "image ainda não existe no desktop; usando mountains";
+    let start = format!("✓ importado · {about} · banco de antes: ");
+    assert!(text.starts_with(&start), "{text}");
+    assert!(text.ends_with(".sqlite3"), "{text}");
+    let config = client.topic("config");
+    let entries = config["entries"].as_array().unwrap();
+    let entry = entries.iter().find(|entry| entry["key"] == "wallpaper");
+    let entry = entry.unwrap();
+    assert_eq!(entry["value"], "image");
+    assert_eq!(entry["warning"], format!("look.wallpaper {about}"));
+}

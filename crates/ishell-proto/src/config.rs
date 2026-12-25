@@ -23,8 +23,8 @@ pub const GLYPHS: [&str; 3] = ["unicode", "nerd", "ascii"];
 pub const VIZ_STYLES: [&str; 5] = ["bars", "blocks", "mirror", "wave", "off"];
 
 /// What may be behind the panes, in `wallpaper` and `player_wallpaper`. The names are the
-/// ones of ishell-android, and `system` and `image` come later: until then they are the same
-/// as `none`, and stay in the file.
+/// ones of ishell-android, and `system` and `image` come later. Until then they stay in the file:
+/// `system` is the same as `none`, and `image` has [`in_place_of_image`].
 pub const WALLPAPERS: [&str; 5] = ["cava", "mountains", "system", "image", "none"];
 
 /// The wallpapers that this version draws.
@@ -35,6 +35,15 @@ pub const WALLPAPER: &str = "none";
 
 /// The default of `player_wallpaper`, as on Android: the bars behind the player.
 pub const PLAYER_WALLPAPER: &str = "cava";
+
+/// What is drawn for `image`, which doesn't exist here yet: where Android has a picture, the
+/// screen isn't left empty.
+pub fn in_place_of_image(key: &str) -> &'static str {
+    match key {
+        "player_wallpaper" => PLAYER_WALLPAPER,
+        _ => "mountains",
+    }
+}
 
 /// How the current line of the lyrics is drawn, in `lyrics_style`. The first is the default.
 /// `typewriter` needs the time of each word, and without them is the same as `cursor`.

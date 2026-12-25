@@ -428,6 +428,36 @@ fn the_config_in_every_width_and_font() {
     }
 }
 
+/// As a config of Android comes in: the picture is not drawn here, and something else is.
+#[test]
+fn an_image_that_is_not_drawn_says_so_on_its_key() {
+    for glyphs in ["unicode", "nerd", "ascii"] {
+        let mut bench = Bench::at("c");
+        let mut state = whole_config(glyphs);
+        let mut all = Vec::new();
+        for (at, key, drawn) in [
+            (2, "wallpaper", "mountains"),
+            (3, "player_wallpaper", "cava"),
+        ] {
+            let warning = format!("look.{key} image ainda não existe no desktop; usando {drawn}");
+            state["values"][key] = "image".into();
+            state["entries"][at]["value"] = "image".into();
+            state["entries"][at]["warning"] = warning.clone().into();
+            all.push(warning);
+        }
+        state["warning"] = format!("config.toml: {}", all.join(" · ")).into();
+        bench.event("config", state);
+        for (width, height) in SIZES {
+            let name = format!("config_image_{glyphs}_{width}");
+            if glyphs == "unicode" {
+                insta::assert_snapshot!(name, bench.snapshot(width, height));
+            } else {
+                insta::assert_snapshot!(name, bench.rows(width, height).join("\n"));
+            }
+        }
+    }
+}
+
 #[test]
 fn a_key_is_changed_from_a_list_of_its_values() {
     let mut bench = Bench::at("c");
@@ -666,7 +696,7 @@ fn a_wallpaper_is_only_seen_where_nothing_is() {
                     assert!(!is_behind || one == ' ' && behind.contains(other), "{with}");
                 }
             }
-            let drawn = ["cava", "mountains"].contains(&wallpaper);
+            let drawn = ["cava", "mountains", "image"].contains(&wallpaper);
             assert_eq!(seen, drawn, "{mode} {wallpaper}");
         }
     }

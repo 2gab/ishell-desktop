@@ -249,7 +249,8 @@ impl Config {
     /// Takes the values of another config, after its database. What is only of this machine stays,
     /// as do the comments. Nothing from here back is undone, even if this fails: the config of
     /// before is not the one of this database. `copy` is where the database of before is.
-    pub(crate) fn import(&self, imported: &str, copy: String) -> Result<(), Error> {
+    /// Answers with what to say of the values that this version doesn't draw.
+    pub(crate) fn import(&self, imported: &str, copy: String) -> Result<Option<String>, Error> {
         let mut known = self.known();
         known.changes.clear();
         known.imported = Some(copy);
@@ -259,7 +260,7 @@ impl Config {
             replace(&self.path, &after).map_err(|error| Error::File(error.to_string()))?;
         }
         self.refresh_and_tell(&mut known);
-        Ok(())
+        Ok(known.values.about_images())
     }
 
     /// Takes back the last change made here, byte by byte. Another one before it may follow, up

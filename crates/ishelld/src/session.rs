@@ -705,7 +705,12 @@ fn run_import(engine: &Engine, path: &str) -> Result<Done, ErrorObject> {
     let backup::Imported { backup, config } = engine.backup.import(&parts, path)?;
     let shown = engine.backup.shown(&backup);
     let (text, level) = match config {
-        Ok(()) => (format!("✓ importado · banco de antes: {shown}"), Level::Ok),
+        Ok(about) => {
+            let about = about.map_or(String::new(), |about| format!("{about} · "));
+            // The path is the last thing: it is what stays on a narrow screen.
+            let text = format!("✓ importado · {about}banco de antes: {shown}");
+            (text, Level::Ok)
+        }
         Err(error) => (
             format!("importado sem o config ({error}) · banco de antes: {shown}"),
             Level::Warn,
