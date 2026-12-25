@@ -36,7 +36,7 @@ expression: "bench.rows(width, height).join(\"\\n\")"
   | mpris             = on                         sem D-Bus da sessão: teclas de mídia desligadas > |                                                                                        
   |                                                                                                  |                                                                                        
   | [sobre]                                                                                          |                                                                                        
-  | ishell 0.1.0 · GPL-3.0-or-later                                                                  |                                                                                        
+  | ishell 0.1.0-rc1 · GPL-3.0-or-later                                                              |                                                                                        
   | x restaurar padrões                                                                              |                                                                                        
   +--------------------------------------------------------------------------------------------------+                                                                                        
                                                                                                                                                                                               
