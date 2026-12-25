@@ -8,12 +8,64 @@ SPDX-License-Identifier: GPL-3.0-or-later
 ishell for Linux: a music player for your own files that lives in the terminal
 and is driven by `:` commands, with playlists that are versioned like git.
 
-> **Status: pre-alpha.** There is a daemon with the library, the queue, the
-> playlists and the listening history ([docs/daemon.md](docs/daemon.md)),
-> `ishell ctl`, and the terminal interface
-> ([docs/interface.md](docs/interface.md)), with the player, the library and
-> the playlist; the other modes are still empty. What comes next is in
+> **Status: release candidate**, 0.1.0-rc1. What it has is in [CHANGELOG.md](CHANGELOG.md), how
+> to use it in [docs/interface.md](docs/interface.md), and what comes next in
 > [docs/roadmap.md](docs/roadmap.md).
+
+## Installing
+
+### Arch, from the AUR
+
+The package is `ishell-desktop`. The one named `ishell` is another program, an SSH client, and the
+two can't be installed together.
+
+```sh
+git clone https://aur.archlinux.org/ishell-desktop.git
+cd ishell-desktop
+makepkg -si
+```
+
+### From a release
+
+For x86_64, with glibc 2.39 or newer, and ALSA and libopus from the system: `alsa-lib` and `opus` on
+Arch, `libasound2t64` and `libopus0` on Debian and Ubuntu. Download the `.tar.gz` and `SHA256SUMS`
+from [Releases](https://github.com/2gab/ishell-desktop/releases) and, in their folder:
+
+```sh
+sha256sum -c SHA256SUMS
+tar xf ishell-desktop-0.1.0-rc1-x86_64-unknown-linux-gnu.tar.gz
+cd ishell-desktop-0.1.0-rc1-x86_64-unknown-linux-gnu
+install -Dt ~/.local/bin ishell ishelld
+```
+
+`~/.local/bin` has to be in your `PATH`. Then `ishell` opens the interface, and
+`:library add ~/Music` reads your music.
+
+### The daemon with the session
+
+`ishell` starts the daemon when it needs one. To always have it, for the media keys for example,
+there is a unit of systemd. The AUR package has it installed. From a release, put it in place first:
+
+```sh
+mkdir -p ~/.config/systemd/user
+sed 's|/usr/bin|%h/.local/bin|' ishelld.service > ~/.config/systemd/user/ishelld.service
+systemctl --user daemon-reload
+```
+
+Then:
+
+```sh
+systemctl --user enable --now ishelld
+```
+
+i3 doesn't start `graphical-session.target`, which the unit waits for. There, also put this in
+`~/.config/i3/config`:
+
+```
+exec --no-startup-id systemctl --user start ishelld
+```
+
+The rest is in [docs/daemon.md](docs/daemon.md#systemd).
 
 ## How it works
 
@@ -79,7 +131,7 @@ bindsym XF86AudioPrev exec --no-startup-id playerctl -p ishell previous
 
 Without `-p ishell` the keys go to whichever player `playerctl` finds first. They don't start
 the daemon, which ends after 10 minutes with nothing to do: to always have it, see
-[systemd](docs/daemon.md#systemd).
+[The daemon with the session](#the-daemon-with-the-session).
 
 What is playing, in the bar, as a block of [i3blocks](https://github.com/vivien/i3blocks). It
 changes when the track does, and asks nothing in between:
