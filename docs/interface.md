@@ -167,7 +167,8 @@ and `salvo` at the top. What is wrong with the whole file takes the place of `sa
   back: `✓ theme gravado em config.toml:12 · u desfaz`.
 - A value in `dim` is the default, which the file doesn't have.
 - A key only of Android is `faint`, with `só no Android`. One that is unknown, invalid or in the
-  wrong section says so beside it.
+  wrong section says so beside it. So does one that is right and can't work here: without a D-Bus
+  session, `mpris` says that the media keys are off.
 - Changing the file with an editor changes the screen.
 - `✕ apagar histórico` and `✕ restaurar padrões` ask first, as `:history clear` and `:set all&` do.
   The first does not come back; the second does, with `u`.

@@ -248,6 +248,13 @@ impl Queue {
         self.shared.refresh()
     }
 
+    /// Reads something with no operation halfway: it waits for the one that is running, and the
+    /// next one waits for it. `read` must not call the queue.
+    pub fn at_rest<T>(&self, read: impl FnOnce() -> T) -> T {
+        let _state = self.shared.state();
+        read()
+    }
+
     /// Does `work`, which puts another queue in the database, with the music stopped and nobody
     /// changing this one. What the new one has is ready, and waits for `:play`.
     pub(crate) fn replace<E>(&self, work: impl FnOnce() -> Result<(), E>) -> Result<(), Error>

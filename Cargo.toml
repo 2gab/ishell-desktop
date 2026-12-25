@@ -42,6 +42,8 @@ tokio = { version = "1.55.0", default-features = false }
 tracing = { version = "0.1.44", default-features = false, features = ["std"] }
 tracing-subscriber = { version = "0.3.23", default-features = false, features = ["fmt", "std"] }
 walkdir = "2.5.0"
+# On the tokio of the daemon: `default-rt` would bring a second runtime.
+zbus = { version = "6.8.0", default-features = false, features = ["service", "tokio"] }
 # Only deflate, which is what an export of ishell-android has.
 zip = { version = "9.10.1", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 

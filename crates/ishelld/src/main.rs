@@ -3,9 +3,11 @@
 
 //! The ishell daemon. See `docs/daemon.md`.
 
+mod commands;
 mod hub;
 mod lines;
 mod log;
+mod mpris;
 mod place;
 mod server;
 mod session;
@@ -29,9 +31,9 @@ use ishell_engine::stats::{self, Stats};
 use ishell_engine::viz::{self, Viz};
 use ishell_proto::daemon::EXIT_ALREADY_RUNNING;
 
+use commands::Engine;
 use hub::Hub;
 use place::{Place, StartError};
-use session::Engine;
 
 /// O daemon do ishell. O `ishell ctl` sobe um quando precisa.
 #[derive(Debug, Parser)]

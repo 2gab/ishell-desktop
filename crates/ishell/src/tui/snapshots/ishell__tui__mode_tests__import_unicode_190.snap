@@ -33,12 +33,12 @@ expression: "bench.snapshot(width, height)"
 |  │ [desktop]                                                  │                                                              │                                  ▃▃▃▃▃▃▃▃▃▃▃▃▃▃               |
 |  │ glyphs            = unicode                                │  cancelar                                                    │                                                ▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂|
 |  │ viz_fps           = 30                                     │  substituir                                                  │                                                               |
-|▁▁│                                                            │                                                              │                                                               |
-|  │ [sobre]                                                    │ [⏎ escolher]  [esc cancelar]                                 │▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁                                            |
-|  │ ishell 0.1.0 · GPL-3.0-or-later                            │ = :import! ~/ishell-2026-12-25.zip                           │                                       ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄|
-|  │ ✕ restaurar padrões                                        └──────────────────────────────────────────────────────────────┘                   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                        |
-|  └──────────────────────────────────────────────────────────────────────────────────────────────────┘                                                                                        |
-|▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇                                                                                                                                                                           |
+|▁▁│ mpris             = on                         sem D-Bus da│                                                              │                                                               |
+|  │                                                            │ [⏎ escolher]  [esc cancelar]                                 │▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁                                            |
+|  │ [sobre]                                                    │ = :import! ~/ishell-2026-12-25.zip                           │                                       ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄|
+|  │ ishell 0.1.0 · GPL-3.0-or-later                            └──────────────────────────────────────────────────────────────┘                   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                        |
+|  │ ✕ restaurar padrões                                                                              │                                                                                        |
+|▇▇└──────────────────────────────────────────────────────────────────────────────────────────────────┘                                                                                        |
 |                                                                                                                                                                                              |
 |                                                 ▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂                        ▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆                             ▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂|
 |                        ▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅                             ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁                              ▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅                             |
@@ -84,12 +84,12 @@ hhliiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiyCDDDDDDCDDDCDDDD
 hhlinnnnnnnnniiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiyCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCHGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGFFFFFFFFFFFFFFhhhhhhhhhhhhhhh
 hhlivvvvvviiiiiiiiiiiiniwwwwwwwiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiyCCIIIIIIIICCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCHGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGFFFFFFFFFFFFFFF
 hhlivvvvvvviiiiiiiiiiinijjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiyCJKKKKKKKKKKJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJCHGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
-FFliiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiyCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCHGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
-GGlinnnnnnniiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiyCLLCLLLLLLLLLCCDDDDCDDDDDDDDDCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCHMMMMMMMMMMMMMMMMMMMGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
-GGlijjjjjjijjjjjijijjjjjjjjjjjjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiyCNCNNNNNNNNCNNNNNNNNNNNNNNNNNNNNNNNCCCCCCCCCCCCCCCCCCCCCCCCCCCHOOOOOOOOOOOOOOOOOOOGGGGGGGGGGGGGGGGGGGGMMMMMMMMMMMMMMMMMMMMMMMM
-GGliEiEEEEEEEEEiEEEEEEEiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyBPPPPPPPPPPPPPPPPPPPPPPPPPOOOOOOOOOOOOOOOOOOOMMMMMMMMMMMMMMMMMMMMOOOOOOOOOOOOOOOOOOOOOOOO
-GGllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO
-MMMMMMMMMMMMMMMMMMMOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO
+FFlivvvvviiiiiiiiiiiiinijjiiiiiiiiiiiiiiiiiiiiiiiiixxxixxxxxixxyCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCHGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+GGliiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiyCLLCLLLLLLLLLCCDDDDCDDDDDDDDDCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCHMMMMMMMMMMMMMMMMMMMGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+GGlinnnnnnniiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiyCNCNNNNNNNNCNNNNNNNNNNNNNNNNNNNNNNNCCCCCCCCCCCCCCCCCCCCCCCCCCCHOOOOOOOOOOOOOOOOOOOGGGGGGGGGGGGGGGGGGGGMMMMMMMMMMMMMMMMMMMMMMMM
+GGlijjjjjjijjjjjijijjjjjjjjjjjjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyBPPPPPPPPPPPPPPPPPPPPPPPPPOOOOOOOOOOOOOOOOOOOMMMMMMMMMMMMMMMMMMMMOOOOOOOOOOOOOOOOOOOOOOOO
+GGliEiEEEEEEEEEiEEEEEEEiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiilOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO
+MMllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO
 OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO
 OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOQQQQQQQQQQQQQQQQQQQQQQQQQQQQQOOOOOOOOOOOOOOOOOOOOOOOOQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQOOOOOOOOOOOOOOOOOOOOOOOOOOOOOQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ
 OOOOOOOOOOOOOOOOOOOOOOOOQQQQQQQQQQQQQQQQQQQQQQQQQRRRRRRRRRRRRRRRRRRRRRRRRRRRRRQQQQQQQQQQQQQQQQQQQQQQQQRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRQQQQQQQQQQQQQQQQQQQQQQQQQQQQQRRRRRRRRRRRRRRRRRRRRRRRRRRRRR

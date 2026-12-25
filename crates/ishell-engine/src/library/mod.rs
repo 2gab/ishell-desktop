@@ -523,6 +523,13 @@ impl Library {
         Ok(TrackCover { cover })
     }
 
+    /// The picture that is the cover, when it is a file of its own, in the folder of the track.
+    /// One that is only in the tags has none.
+    pub fn cover_file(&self, recording_id: &str) -> Result<Option<PathBuf>, Error> {
+        let (_, path) = self.file(recording_id)?;
+        Ok(cover::in_folder(&path))
+    }
+
     pub fn details(&self, recording_id: &str) -> Result<TrackFile, Error> {
         let (_, path) = self.file(recording_id)?;
         // It was there a moment ago.

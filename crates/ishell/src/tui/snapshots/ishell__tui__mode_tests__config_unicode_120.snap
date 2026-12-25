@@ -33,7 +33,7 @@ expression: "bench.snapshot(width, height)"
 |▄▄│ [desktop]                                                                                      █ │                  |
 |  │ glyphs            = unicode                                                                  › █ │                  |
 |  │ viz_fps           = 30                                                                       › █ │                  |
-|  │                                                                                                █ │                  |
+|  │ mpris             = on                       sem D-Bus da sessão: teclas de mídia desligadas › █ │                  |
 |  └──────────────────────────────────────────────────────────────────────────────────────────────────┘                  |
 |────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
 | ana ▶ CONFIG ▶ ⎇ maré* ▶ ▶                                                                         ◀ ● ishelld · local |
@@ -67,11 +67,11 @@ zzliiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii
 BBlimmmmmmmmmiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiinilCCCCCCCCCCCCCCCCCC
 CClinnnniiiiiiiiiiiiiimivvviiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiminilCCCCCCCCCCCCCCCCCC
 CCliiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiinilDDDDDDDDDDDDDDDDDD
-DDlimmmmmmmmmiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiinilEEEEEEEEEEEEEEEEEE
-EElinnnnnniiiiiiiiiiiimivvvvvvviiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiimiFilEEEEEEEEEEEEEEEEEE
-EElinnnnnnniiiiiiiiiiimijjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiimiFilEEEEEEEEEEEEEEEEEE
-EEliiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiFilEEEEEEEEEEEEEEEEEE
-EEllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllEEEEEEEEEEEEEEEEEE
+DDlimmmmmmmmmiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiEilFFFFFFFFFFFFFFFFFF
+FFlinnnnnniiiiiiiiiiiimivvvvvvviiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiimiEilFFFFFFFFFFFFFFFFFF
+FFlinnnnnnniiiiiiiiiiimijjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiimiEilFFFFFFFFFFFFFFFFFF
+FFlinnnnniiiiiiiiiiiiimijjiiiiiiiiiiiiiiiiiiiiiiiwwwiwwwwwiwwiwwwwwwwiwwwwwwiwwiwwwwwiwwwwwwwwwwimiEilFFFFFFFFFFFFFFFFFF
+FFllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllFFFFFFFFFFFFFFFFFF
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 GHHHGIdeeeeeedJKLKMMMMNKOacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaOKPKQQQQQQQKQKQQQQQK
 aRaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacaccccccacacaccccacacacccccccacacaccccca
@@ -106,8 +106,8 @@ A #fb7185 on #0e1318
 B #0f262d on #0d1b21
 C — on #0f262d
 D #12333b on #0f262d
-E — on #12333b
-F #1a2229 on #0e1318
+E #1a2229 on #0e1318
+F — on #12333b
 G — on #18505a
 H #d6e4ea on #18505a
 I #18505a on #2dd4bf

@@ -65,6 +65,34 @@ this in `~/.config/ishell/config.toml` and open `ishell` again. If the file alre
 glyphs = "nerd"
 ```
 
+## Media keys and i3
+
+`ishelld` is an [MPRIS](https://specifications.freedesktop.org/mpris-spec/latest/) player, so
+what controls the others controls it too, with the interface closed. With
+[playerctl](https://github.com/altdesktop/playerctl), in `~/.config/i3/config`:
+
+```
+bindsym XF86AudioPlay exec --no-startup-id playerctl -p ishell play-pause
+bindsym XF86AudioNext exec --no-startup-id playerctl -p ishell next
+bindsym XF86AudioPrev exec --no-startup-id playerctl -p ishell previous
+```
+
+Without `-p ishell` the keys go to whichever player `playerctl` finds first. They don't start
+the daemon, which ends after 10 minutes with nothing to do: to always have it, see
+[systemd](docs/daemon.md#systemd).
+
+What is playing, in the bar, as a block of [i3blocks](https://github.com/vivien/i3blocks). It
+changes when the track does, and asks nothing in between:
+
+```ini
+[ishell]
+command=playerctl -p ishell --follow metadata --format '{{ status }}: {{ artist }} - {{ title }}'
+interval=persist
+```
+
+`mpris = false` in `[desktop]` of `~/.config/ishell/config.toml`, or `:set mpris=off`, takes
+ishell off the D-Bus. The rest is in [docs/daemon.md](docs/daemon.md#mpris).
+
 ## License
 
 The code is GPL-3.0-or-later: see [LICENSE](LICENSE). The repository follows

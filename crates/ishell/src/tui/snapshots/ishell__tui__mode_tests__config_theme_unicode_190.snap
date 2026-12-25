@@ -33,12 +33,12 @@ expression: "bench.snapshot(width, height)"
 |  │ [desktop]                                                          │                                              │                                          ▃▃▃▃▃▃▃▃▃▃▃▃▃▃               |
 |  │ glyphs            = unicode                                        │ [⏎ escolher]  [esc fechar]                   │                                                        ▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂|
 |  │ viz_fps           = 30                                             │ = :set theme=ishell                          │                                                                       |
-|▁▁│                                                                    └──────────────────────────────────────────────┘                                                                       |
-|  │ [sobre]                                                                                          │▅▅▅▅▅                    ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁                                            |
-|  │ ishell 0.1.0 · GPL-3.0-or-later                                                                  │                                                                ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄|
-|  │ ✕ restaurar padrões                                                                              │                                            ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                        |
-|  └──────────────────────────────────────────────────────────────────────────────────────────────────┘                                                                                        |
-|▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇                                                                                                                                                                           |
+|▁▁│ mpris             = on                         sem D-Bus da sessão:└──────────────────────────────────────────────┘                                                                       |
+|  │                                                                                                  │▅▅▅▅▅                    ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁                                            |
+|  │ [sobre]                                                                                          │                                                                ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄|
+|  │ ishell 0.1.0 · GPL-3.0-or-later                                                                  │                                            ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                        |
+|  │ ✕ restaurar padrões                                                                              │                                                                                        |
+|▇▇└──────────────────────────────────────────────────────────────────────────────────────────────────┘                                                                                        |
 |                                                                                                                                                                                              |
 |                                                 ▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂                        ▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆                             ▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂|
 |                        ▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅                             ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁                              ▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅                             |
@@ -84,12 +84,12 @@ hhliiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiyCCLLLLLL
 hhlinnnnnnnnniiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiyCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCυμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμδδδδδδδδδδδδδδhhhhhhhhhhhhhhh
 hhlivvvvvviiiiiiiiiiiiniwwwwwwwiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiyCDDCDDDDDDDDDCCφφφφCφφφφφφφCCCCCCCCCCCCCCCCCCCυμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμδδδδδδδδδδδδδδδ
 hhlivvvvvvviiiiiiiiiiinijjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiyCχCχχχχCχχχχχχχχχχχχCCCCCCCCCCCCCCCCCCCCCCCCCCυμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμ
-δδliiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyBυυυυυυυυυυυυυυυυυμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμ
-μμlinnnnnnniiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiilψψψψψμμμμμμμμμμμμμμμμμμμμψψψψψψψψψψψψψψψψψψψμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμ
-μμlijjjjjjijjjjjijijjjjjjjjjjjjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiilωωωωωμμμμμμμμμμμμμμμμμμμμωωωωωωωωωωωωωωωωωωωμμμμμμμμμμμμμμμμμμμμψψψψψψψψψψψψψψψψψψψψψψψψ
-μμliΓiΓΓΓΓΓΓΓΓΓiΓΓΓΓΓΓΓiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiilωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωψψψψψψψψψψψψψψψψψψψψωωωωωωωωωωωωωωωωωωωωωωωω
-μμllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωω
-ψψψψψψψψψψψψψψψψψψψωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωω
+δδlivvvvviiiiiiiiiiiiinijjiiiiiiiiiiiiiiiiiiiiiiiiixxxixxxxxixxixxxxxxxyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyBυυυυυυυυυυυυυυυυυμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμ
+μμliiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiilψψψψψμμμμμμμμμμμμμμμμμμμμψψψψψψψψψψψψψψψψψψψμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμμ
+μμlinnnnnnniiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiilωωωωωμμμμμμμμμμμμμμμμμμμμωωωωωωωωωωωωωωωωωωωμμμμμμμμμμμμμμμμμμμμψψψψψψψψψψψψψψψψψψψψψψψψ
+μμlijjjjjjijjjjjijijjjjjjjjjjjjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiilωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωψψψψψψψψψψψψψψψψψψψψωωωωωωωωωωωωωωωωωωωωωωωω
+μμliΓiΓΓΓΓΓΓΓΓΓiΓΓΓΓΓΓΓiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiilωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωω
+ψψllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωω
 ωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωω
 ωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωωаааааааааааааааааааааааааааааωωωωωωωωωωωωωωωωωωωωωωωωааааааааааааааааааааааааааааааωωωωωωωωωωωωωωωωωωωωωωωωωωωωωааааааааааааааааааааааааааааа
 ωωωωωωωωωωωωωωωωωωωωωωωωааааааааааааааааааааааааабббббббббббббббббббббббббббббааааааааааааааааааааааааббббббббббббббббббббббббббббббаааааааааааааааааааааааааааааббббббббббббббббббббббббббббб

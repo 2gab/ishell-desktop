@@ -40,10 +40,12 @@ pub struct Values {
     pub history: bool,
     /// The name in the modeline. Empty, there is none.
     pub nick: String,
+    /// Of `[desktop]`: whether the media keys, through the D-Bus of the session, reach the player.
+    pub mpris: bool,
 }
 
 /// The keys that change something here, in the order that they are shown.
-pub const USED: [(&str, &str); 12] = [
+pub const USED: [(&str, &str); 13] = [
     ("look", "theme"),
     ("look", "viz"),
     ("look", "wallpaper"),
@@ -56,6 +58,7 @@ pub const USED: [(&str, &str); 12] = [
     ("profile", "nick"),
     ("desktop", "glyphs"),
     ("desktop", "viz_fps"),
+    ("desktop", "mpris"),
 ];
 
 impl Default for Values {
@@ -73,6 +76,7 @@ impl Default for Values {
             autosave_interval: 30,
             history: true,
             nick: String::new(),
+            mpris: true,
         }
     }
 }
@@ -93,6 +97,7 @@ impl Values {
             "autosave_interval" => self.autosave_interval.to_string(),
             "history" => on_or_off(self.history),
             "nick" => self.nick.clone(),
+            "mpris" => on_or_off(self.mpris),
             _ => return None,
         })
     }
@@ -145,7 +150,7 @@ pub fn typed(key: &str, value: &str) -> Option<Value> {
         "viz" => one_of(&VIZ_STYLES),
         "wallpaper" | "player_wallpaper" => one_of(&WALLPAPERS),
         "lyrics_style" => one_of(&LYRICS_STYLES),
-        "player_cava" | "autosave" | "history" => toggle(),
+        "player_cava" | "autosave" | "history" | "mpris" => toggle(),
         "autosave_interval" => {
             let seconds = value.strip_suffix('s').unwrap_or(value).parse();
             let seconds = seconds.ok().and_then(interval)?;
@@ -237,6 +242,7 @@ pub fn read(text: &str) -> Result<(Values, Vec<Problem>), String> {
         ("playlist", "autosave", &mut values.autosave),
         ("history", "history", &mut values.history),
         ("look", "player_cava", &mut values.player_cava),
+        ("desktop", "mpris", &mut values.mpris),
     ] {
         if let Some(found) = find(section, key) {
             match found.as_bool() {
@@ -300,7 +306,7 @@ const KNOWN: [(&str, &[&str]); 6] = [
     ("history", &["history"]),
     ("lock", &["lock_on_screen_off"]),
     ("profile", &["nick"]),
-    ("desktop", &["glyphs", "viz_fps"]),
+    ("desktop", &["glyphs", "viz_fps", "mpris"]),
 ];
 
 /// What the file has and nobody reads: a key of another section, or one that doesn't exist. And
@@ -822,7 +828,7 @@ mod tests {
             "panes = 80\nfullscreen = true\n",
             "[playlist]\nautosave = true\nautosave_interval = 60\n",
             "[history]\nhistory = true\n[lock]\nlock_on_screen_off = true\n",
-            "[profile]\nnick = \"ana\"\n[desktop]\nglyphs = \"nerd\"\nviz_fps = 30\n",
+            "[profile]\nnick = \"ana\"\n[desktop]\nglyphs = \"nerd\"\nviz_fps = 30\nmpris = false\n",
         );
         assert_eq!(read(text).unwrap().1, [""; 0]);
     }
@@ -1134,6 +1140,7 @@ mod tests {
             "profile.nick=",
             "desktop.glyphs=unicode",
             "desktop.viz_fps=30",
+            "desktop.mpris=on",
             ".solta=1 :2 - solta fora de seção é ignorado; chave desconhecida",
             "visual.a=[1,2] :11 - [visual] é ignorada; seção desconhecida",
         ];
