@@ -60,8 +60,8 @@ ishell ctl run ':library rm 1'
 - **One at a time**: during a scan, `:scan` answers `scan já em andamento`, and the others
   wait for their turn. `:kill` stops it, with the number that `follow` shows: what was read
   stays, and nothing leaves the library.
-- **The result** is an echo, as on Android: `: scan +12 ~1 -2` is new, changed and gone. A
-  scan nobody asked for says nothing if nothing changed.
+- **The result** is an echo: `: scan +12 ~1 -2` is new, changed and gone, and a zero isn't
+  there. Without changes it is `: scan · nada mudou`, or nothing if nobody asked for the scan.
 - **A deleted file** leaves the library, and its playlist items stay as unavailable. If it
   returns, or comes in with another name, they are linked to it again when it is certainly
   the same track. When more than one could be, none is chosen, and the echo ends with

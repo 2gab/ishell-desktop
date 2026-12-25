@@ -318,7 +318,7 @@ fn a_track_that_ends_is_followed_by_the_next() {
     fixture.queue().next().unwrap();
     // The last one stops.
     fixture.wait("the end", |f| f.playing() == ("c".to_owned(), false));
-    assert_eq!(fixture.echoes(), [": scan +3 ~0 -0"]);
+    assert_eq!(fixture.echoes(), [": scan +3"]);
 }
 
 #[test]
@@ -968,5 +968,5 @@ fn an_old_commit_is_compared_with_the_last() {
     assert_eq!(queue.compare("foco").unwrap().lines, []);
     let unknown = queue.compare("nope").unwrap_err();
     assert_eq!(unknown.to_string(), "nope não encontrado");
-    assert_eq!(fixture.echoes(), [": scan +2 ~0 -0"]);
+    assert_eq!(fixture.echoes(), [": scan +2"]);
 }

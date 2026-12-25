@@ -915,7 +915,7 @@ impl scan::Caller for Shared {
     }
 }
 
-/// As ishell-android writes it: `: scan +12 ~1 -2`.
+/// `: scan +12 ~1 -2`, with only the counts that are not zero.
 fn describe(summary: &Summary) -> (String, Level) {
     let Summary {
         added,
@@ -926,7 +926,12 @@ fn describe(summary: &Summary) -> (String, Level) {
         unreadable,
         offline,
     } = summary;
-    let mut text = format!(": scan +{added} ~{updated} -{removed}");
+    let mut text = ": scan".to_owned();
+    for (sign, count) in [('+', added), ('~', updated), ('-', removed)] {
+        if *count > 0 {
+            text += &format!(" {sign}{count}");
+        }
+    }
     if *relinked > 0 {
         // Not how many: the core counts rows of the database, several for each track.
         text += BACK;
@@ -939,6 +944,9 @@ fn describe(summary: &Summary) -> (String, Level) {
     }
     if !offline.is_empty() {
         text += &format!(" · fora do ar: {}", offline.join(", "));
+    }
+    if text == ": scan" {
+        text += " · nada mudou";
     }
     let level = if *unreadable > 0 || !offline.is_empty() {
         Level::Warn

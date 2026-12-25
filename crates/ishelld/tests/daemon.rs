@@ -577,7 +577,7 @@ fn one_client_adds_a_folder_and_another_follows_the_scan() {
     assert_eq!(added["echo"]["text"], ": library add ~/music");
     let events = follower.events_until(scanned);
     let echo = &events.last().unwrap()["params"];
-    assert_eq!(echo["text"], ": scan +2 ~0 -0");
+    assert_eq!(echo["text"], ": scan +2");
     assert_eq!(echo["level"], "ok");
     let jobs: Vec<_> = events
         .iter()
@@ -636,7 +636,7 @@ fn it_finds_what_changed_with_and_without_it_running() {
 
     home.put("novo/b.mp3");
     let events = client.events_until(scanned);
-    assert_eq!(events.last().unwrap()["params"]["text"], ": scan +1 ~0 -0");
+    assert_eq!(events.last().unwrap()["params"]["text"], ": scan +1");
     daemon.signal("TERM");
     daemon.wait();
 

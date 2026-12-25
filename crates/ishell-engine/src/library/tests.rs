@@ -169,9 +169,9 @@ fn a_scan_finds_every_format_and_the_next_one_opens_nothing() {
     fs::write(fixture.path("cover.jpg"), "not audio").unwrap();
     fs::write(fixture.path("._tone.mp3"), "not audio").unwrap();
 
-    assert_eq!(fixture.add(), ": scan +7 ~0 -0");
+    assert_eq!(fixture.add(), ": scan +7");
     assert_eq!(fixture.opened().len(), 7);
-    assert_eq!(fixture.scan(), ": scan +0 ~0 -0");
+    assert_eq!(fixture.scan(), ": scan · nada mudou");
     assert_eq!(fixture.opened(), [""; 0]);
 
     // Not even after a restart.
@@ -193,7 +193,7 @@ fn a_scan_finds_every_format_and_the_next_one_opens_nothing() {
         News::Echo(echo) => Some(echo),
         _ => None,
     });
-    assert_eq!(echo.unwrap().text, ": scan +0 ~0 -0");
+    assert_eq!(echo.unwrap().text, ": scan · nada mudou");
 }
 
 #[test]
@@ -206,7 +206,7 @@ fn only_what_changed_is_read_again() {
 
     retitle(&fixture.path("b.flac"), "Vazante");
     fixture.put("disco/c.flac", "Recife");
-    assert_eq!(fixture.scan(), ": scan +1 ~1 -0");
+    assert_eq!(fixture.scan(), ": scan +1 ~1");
     assert_eq!(fixture.opened(), ["b.flac", "c.flac"]);
     assert_eq!(fixture.titles(), ["Farol", "Recife", "Vazante"]);
 }
@@ -227,7 +227,7 @@ fn a_deleted_file_leaves_the_playlist_item_and_a_restored_one_returns_to_it() {
 
     let away = fixture.directory.path().join("away.flac");
     fs::rename(fixture.path("a.flac"), &away).unwrap();
-    assert_eq!(fixture.scan(), ": scan +0 ~0 -1");
+    assert_eq!(fixture.scan(), ": scan -1");
     assert_eq!(fixture.titles(), ["Maré"]);
     assert!(!item().available);
     assert_eq!(item().title, "Farol");
@@ -235,7 +235,7 @@ fn a_deleted_file_leaves_the_playlist_item_and_a_restored_one_returns_to_it() {
     fs::rename(&away, fixture.path("a.flac")).unwrap();
     assert_eq!(
         fixture.scan(),
-        ": scan +1 ~0 -0 · há faixas de volta às playlists"
+        ": scan +1 · há faixas de volta às playlists"
     );
     assert!(item().available);
 }
@@ -275,8 +275,8 @@ fn any_name_a_file_can_have_is_kept() {
     let strange = OsStr::from_bytes(b"mar\xe9 100%.flac");
     fixture.put(strange, "Farol");
     fixture.put("Lua Nova/02 coração #2?.flac", "Coração");
-    assert_eq!(fixture.add(), ": scan +2 ~0 -0");
-    assert_eq!(fixture.scan(), ": scan +0 ~0 -0");
+    assert_eq!(fixture.add(), ": scan +2");
+    assert_eq!(fixture.scan(), ": scan · nada mudou");
     assert_eq!(fixture.opened().len(), 2);
 
     let tracks = fixture.library.shared.tracks().unwrap();
@@ -290,9 +290,9 @@ fn any_name_a_file_can_have_is_kept() {
 fn a_file_with_no_tags_enters_with_its_name_and_is_opened_once() {
     let fixture = Fixture::new();
     fs::write(fixture.path("03 sem nome.mp3"), "not audio").unwrap();
-    assert_eq!(fixture.add(), ": scan +1 ~0 -0 · sem tags legíveis: 1");
+    assert_eq!(fixture.add(), ": scan +1 · sem tags legíveis: 1");
     assert_eq!(fixture.titles(), ["03 sem nome"]);
-    assert_eq!(fixture.scan(), ": scan +0 ~0 -0");
+    assert_eq!(fixture.scan(), ": scan · nada mudou");
     assert_eq!(fixture.opened().len(), 1);
 }
 
@@ -371,10 +371,7 @@ fn a_disk_that_is_out_loses_no_track() {
     // First without the folder, then with the empty one where the disk is mounted.
     for _ in 0..2 {
         let text = fixture.scan();
-        assert!(
-            text.starts_with(": scan +0 ~0 -0 · fora do ar: /"),
-            "{text}"
-        );
+        assert!(text.starts_with(": scan · fora do ar: /"), "{text}");
         assert_eq!(fixture.titles(), ["Farol"]);
         let _ = fs::create_dir(&music);
     }
@@ -396,7 +393,7 @@ fn what_can_not_be_read_now_is_not_deleted() {
     fixture.put("c.flac", "Recife");
     let text = fixture.scan();
     lock(0o700).unwrap();
-    assert_eq!(text, ": scan +1 ~0 -1");
+    assert_eq!(text, ": scan +1 -1");
     assert_eq!(fixture.titles(), ["Farol", "Recife"]);
 }
 
@@ -406,7 +403,7 @@ fn a_link_that_goes_in_circles_ends() {
     fixture.put("disco/a.flac", "Farol");
     symlink(fixture.path(""), fixture.path("disco/volta")).unwrap();
     symlink("nope", fixture.path("disco/nada.flac")).unwrap();
-    assert_eq!(fixture.add(), ": scan +1 ~0 -0");
+    assert_eq!(fixture.add(), ": scan +1");
 }
 
 /// By what the kernel says, not by what the scan does.
@@ -440,7 +437,7 @@ fn the_second_scan_opens_no_file_for_the_kernel_either() {
         }
     };
 
-    assert_eq!(fixture.scan(), ": scan +0 ~0 -0");
+    assert_eq!(fixture.scan(), ": scan · nada mudou");
     fs::File::open(music.join("b.flac")).unwrap();
     assert_eq!(opened_until("b.flac"), [music.join("b.flac")]);
 
@@ -569,7 +566,7 @@ fn a_killed_scan_keeps_what_it_read_and_removes_nothing() {
     assert_eq!(fixture.titles(), ["Farol", "Maré", "Recife"]);
 
     go.send(()).unwrap();
-    assert_eq!(fixture.scan(), ": scan +1 ~0 -1");
+    assert_eq!(fixture.scan(), ": scan +1 -1");
     assert_eq!(fixture.titles(), ["Farol", "Recife", "Vazante"]);
 }
 
@@ -892,7 +889,7 @@ fn the_audio_hash_gives_way_to_a_scan_that_already_ended() {
     fixture.put("a.flac", "Farol");
     fixture.add();
     arrivals.recv_timeout(PATIENCE).unwrap();
-    assert_eq!(fixture.scan(), ": scan +0 ~0 -0");
+    assert_eq!(fixture.scan(), ": scan · nada mudou");
     go.send(()).unwrap();
     assert_eq!(told.recv_timeout(PATIENCE), Ok(true));
 }

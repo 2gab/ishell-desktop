@@ -526,9 +526,9 @@ fn the_state_of_the_daemon_is_in_the_modeline() {
     bench.connect();
     assert_eq!(bench.echo(), ":");
     bench.rev = 0;
-    let echo = json!({"text": ": scan +1 ~0 -0", "level": "ok"});
+    let echo = json!({"text": ": scan +1", "level": "ok"});
     bench.event("echo", echo);
-    assert_eq!(bench.echo(), ": scan +1 ~0 -0");
+    assert_eq!(bench.echo(), ": scan +1");
 }
 
 #[test]
@@ -553,14 +553,14 @@ fn a_lost_event_is_asked_for() {
 fn a_command_being_typed_is_not_interrupted() {
     let mut bench = Bench::playing();
     bench.keys(":vol");
-    bench.event("echo", json!({"text": ": scan +1 ~0 -0", "level": "ok"}));
+    bench.event("echo", json!({"text": ": scan +1", "level": "ok"}));
     assert_eq!(bench.echo(), ":vol");
     assert!(bench.screen().contains(" CMD "));
     // A pasted line break does not send anything.
     bench.app.paste(" 70\n:stop\n");
     assert_eq!(bench.echo(), ":vol 70 :stop");
     bench.press(KeyCode::Esc);
-    assert_eq!(bench.echo(), ": scan +1 ~0 -0");
+    assert_eq!(bench.echo(), ": scan +1");
 }
 
 #[test]
