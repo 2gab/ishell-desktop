@@ -56,7 +56,8 @@ A request has an `id` and gets one response with the same `id`. A notification h
 | `history/track` | `recording_id` | `plays`, `last_played_at_ms` |
 | `history/recent` | `limit` | `tracks`, the last played first |
 
-`stats/*` is reserved for queries. Until they exist, they answer "method not found".
+`stats/*` is reserved for queries. Until they exist, they answer "method not found". What was
+heard in each period is in the topic `stats`.
 
 ### `initialize`
 
@@ -252,6 +253,7 @@ its `rev`.
 ```json
 {"jsonrpc":"2.0","method":"event/player","params":{"rev":43,"playing":true,"position_ms":80000,"at_ms":1798000000000,"item":{"item_id":"01JF","recording_id":"01JA","title":"Farol","artist":"Maré Cheia","duration_ms":215000},"next":{"item_id":"01JG","recording_id":"01JC","title":"Vazante","artist":"Maré Cheia","duration_ms":188000},"volume":70,"repeat":"off","shuffle":false}}
 {"jsonrpc":"2.0","method":"event/history","params":{"rev":7,"plays":128,"last":{"recording_id":"01JA","title":"Farol","artist":"Lia Prado","started_at_ms":1798000000000,"ended_at_ms":1798000215000,"played_ms":215000,"track_ms":215000,"end":"completed","counted":true}}}
+{"jsonrpc":"2.0","method":"event/stats","params":{"rev":4,"today":"2026-12-24","week":{"listening_ms":0,"plays":0,"tracks":0},"month":{"listening_ms":395000,"plays":2,"tracks":1,"timeline":{"by":"day","from":"2026-11-25","listening_ms":[0,215000,0,0,0,0,0,0,0,0,0,0,0,0,0,180000,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"top_tracks":[{"recording_id":"01JA","title":"Farol","artist":"Lia Prado","album":"Costa Clara","plays":2,"listening_ms":395000}],"top_artists":[{"name":"Lia Prado","plays":2,"listening_ms":395000}],"top_albums":[{"title":"Costa Clara","artist":"Lia Prado","plays":2,"listening_ms":395000}]},"year":{"listening_ms":395000,"plays":2,"tracks":1,"timeline":{"by":"month","from":"2026-01-01","listening_ms":[0,0,0,0,0,0,0,0,0,0,215000,180000]},"top_tracks":[{"recording_id":"01JA","title":"Farol","artist":"Lia Prado","album":"Costa Clara","plays":2,"listening_ms":395000}],"top_artists":[{"name":"Lia Prado","plays":2,"listening_ms":395000}],"top_albums":[{"title":"Costa Clara","artist":"Lia Prado","plays":2,"listening_ms":395000}]},"all":{"listening_ms":395000,"plays":2,"tracks":1,"timeline":{"by":"day","from":"2026-11-26","listening_ms":[215000,0,0,0,0,0,0,0,0,0,0,0,0,0,180000,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"top_tracks":[{"recording_id":"01JA","title":"Farol","artist":"Lia Prado","album":"Costa Clara","plays":2,"listening_ms":395000}],"top_artists":[{"name":"Lia Prado","plays":2,"listening_ms":395000}],"top_albums":[{"title":"Costa Clara","artist":"Lia Prado","plays":2,"listening_ms":395000}]}}}
 {"jsonrpc":"2.0","method":"event/lyrics","params":{"rev":3,"recording_id":"01JA","source":"lrc","lines":[{"at_ms":12000,"text":"a maré subiu"},{"at_ms":15500,"text":""}],"offset_ms":120,"file":"Farol.lrc"}}
 {"jsonrpc":"2.0","method":"event/viz","params":{"rev":1,"bars":[120,480,1000,310]}}
 {"jsonrpc":"2.0","method":"event/monitor","params":{"rev":9,"cpu":21,"output":{"route":["cpal","alsa","pipewire"],"latency_ms":43,"buffer_ms":1950,"target_ms":2000}}}
@@ -265,6 +267,7 @@ its `rev`.
 | `library` | the number of tracks; it says that the library changed |
 | `jobs` | what is running: number, kind, state, percent, whether `:kill` stops it; and `done`, the last one of each kind that ended |
 | `history` | how many plays count, and the last thing that played |
+| `stats` | what was heard in the week, in the month, in the year and in all: the time, how much, the most played, and how it goes along the period |
 | `lyrics` | the lines of the current track, where they are from and the offset |
 | `config` | every key, with its value as `:set` writes it, and in `warning` what is wrong with the file |
 | `echo` | the last text for the echo line, from any client |
@@ -285,6 +288,20 @@ its `rev`.
 - **History**: there is an event when something that played is recorded, even if it doesn't
   count (`counted` is false), after `:history clear`, and when plays go to another track by
   `relink`. `end` is `completed`, `skipped`, `stopped` or `error`.
+- **Stats**: there is an event when the history changes, when the library has other names for what
+  was heard, and when the day does. The history is only read while someone is subscribed, or when
+  `state/get` asks.
+  - `week` is the last 7 days and `month` the last 30, with `today`; `year` is the one of `today`,
+    since January; `all` is the whole history. A play is of the day it started, where the
+    daemon is. The distance from UTC is the one of now, for all of them.
+  - `listening_ms` is all that was heard, skips too, and `plays` only what counts. `tracks` is how
+    many different ones have a play.
+  - `top_tracks`, `top_artists` and `top_albums` have 20 at most, by `plays`, then by
+    `listening_ms` and by name. A track without `recording_id` has left the library, and an artist
+    or an album may have left it too. Tracks without an album are in no album.
+  - `timeline` has a time for each `day` or `month`, one after the other since `from`, and 0 where
+    nothing was heard. Up to 31 days it is by day.
+  - What a period has none of is missing.
 - **Lyrics**: `source` is `lrc`, the file next to the track, or `tag`, and is missing without
   lyrics; `file` is the name that the `.lrc` has, there or not. A line has no `at_ms` when they
   aren't synced, and an empty `text` in a pause. `words` is only there if the source has the

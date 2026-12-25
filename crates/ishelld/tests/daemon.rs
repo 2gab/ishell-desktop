@@ -55,7 +55,16 @@ impl Home {
     }
 
     fn start_with(&self, args: &[&str]) -> Daemon {
-        let mut daemon = Daemon(self.command().args(args).spawn().unwrap());
+        self.launch(self.command().args(args))
+    }
+
+    /// In this time zone, written as in the variable `TZ`.
+    fn start_in(&self, zone: &str) -> Daemon {
+        self.launch(self.command().env("TZ", zone))
+    }
+
+    fn launch(&self, command: &mut Command) -> Daemon {
+        let mut daemon = Daemon(command.spawn().unwrap());
         let deadline = Instant::now() + PATIENCE;
         while UnixStream::connect(self.socket()).is_err() {
             assert!(Instant::now() < deadline, "the daemon didn't open a socket");
@@ -175,7 +184,7 @@ impl Client {
                 "effects": ["pure", "playback", "read-file", "write-queue", "write-library",
                     "write-file", "network"],
                 "topics": ["player", "queue", "playlist", "library", "echo", "jobs", "history",
-                    "lyrics", "config", "viz", "levels", "monitor"],
+                    "stats", "lyrics", "config", "viz", "levels", "monitor"],
             }),
         )
     }
@@ -290,8 +299,8 @@ fn initialize_comes_first_and_only_once() {
     let effects = result["capabilities"]["effects"].as_array().unwrap();
     assert!(!effects.contains(&json!("network")));
     let topics = json!([
-        "player", "queue", "playlist", "library", "echo", "jobs", "history", "lyrics", "config",
-        "viz", "levels", "monitor"
+        "player", "queue", "playlist", "library", "echo", "jobs", "history", "stats", "lyrics",
+        "config", "viz", "levels", "monitor"
     ]);
     assert_eq!(result["capabilities"]["topics"], topics);
     assert_eq!(client.initialize().unwrap_err()["code"], -32600);
@@ -1465,6 +1474,43 @@ fn the_plays_are_asked_for_and_cleared() {
     assert_eq!(plays, json!({"plays": 0}));
     // The queue is not the history.
     assert_eq!(client.queue(), ["farol", "cais"]);
+}
+
+#[test]
+fn the_stats_have_the_day_of_the_place_and_follow_the_history() {
+    let home = Home::new();
+    let (mut daemon, mut client) = with_queue(&home, &["farol"]);
+    let id = ids(&mut client, &["farol"]).remove(0);
+    let nothing = json!({"listening_ms": 0, "plays": 0, "tracks": 0});
+    assert_eq!(client.topic("stats")["all"], nothing);
+    daemon.signal("TERM");
+    daemon.wait();
+
+    // Ten seconds before midnight, in a place three hours from Greenwich, where it is December.
+    leave_checkpoint(&home, &id, 1_796_093_990_000);
+    let _daemon = home.start_in("<-03>3");
+    let mut client = home.client();
+    let all = client.topic("stats")["all"].take();
+    assert_eq!(all["plays"], 1);
+    assert_eq!(all["listening_ms"], 40_000);
+    assert_eq!(all["top_tracks"][0]["recording_id"], id);
+    // By day or by month, as it is long ago.
+    let from = all["timeline"]["from"].as_str().unwrap();
+    assert!(["2026-11-30", "2026-11-01"].contains(&from), "{from}");
+
+    let mut follower = follower(&home, "stats");
+    client.run(":play").unwrap();
+    sleep(Duration::from_millis(300));
+    client.run(":stop").unwrap();
+    let event = follower.receive();
+    assert_eq!(event["method"], "event/stats");
+    // What was not enough for a play has a time.
+    let week = &event["params"]["week"];
+    assert_eq!(week["plays"], 0);
+    assert!(week["listening_ms"].as_u64().unwrap() >= 250, "{week}");
+    let clear = json!({"line": ":history clear", "confirm": true});
+    client.call("command/run", clear).unwrap();
+    assert_eq!(follower.receive()["params"]["all"], nothing);
 }
 
 #[test]

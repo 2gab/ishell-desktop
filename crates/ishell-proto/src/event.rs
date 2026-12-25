@@ -13,6 +13,7 @@ use serde_json::Value;
 
 use crate::history::Play;
 use crate::jsonrpc::{ErrorCode, ErrorObject, Notification};
+use crate::stats::StatsState;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -23,6 +24,7 @@ pub enum Topic {
     Library,
     Jobs,
     History,
+    Stats,
     Lyrics,
     Config,
     Echo,
@@ -32,13 +34,14 @@ pub enum Topic {
 }
 
 impl Topic {
-    pub const ALL: [Self; 12] = [
+    pub const ALL: [Self; 13] = [
         Self::Player,
         Self::Queue,
         Self::Playlist,
         Self::Library,
         Self::Jobs,
         Self::History,
+        Self::Stats,
         Self::Lyrics,
         Self::Config,
         Self::Echo,
@@ -56,6 +59,7 @@ impl Topic {
             Self::Library => "library",
             Self::Jobs => "jobs",
             Self::History => "history",
+            Self::Stats => "stats",
             Self::Lyrics => "lyrics",
             Self::Config => "config",
             Self::Echo => "echo",
@@ -106,6 +110,8 @@ pub enum Event {
     Jobs(Rev<JobsState>),
     #[serde(rename = "event/history")]
     History(Rev<HistoryState>),
+    #[serde(rename = "event/stats")]
+    Stats(Rev<StatsState>),
     #[serde(rename = "event/lyrics")]
     Lyrics(Rev<LyricsState>),
     #[serde(rename = "event/config")]
@@ -129,6 +135,7 @@ impl Event {
             Self::Library(_) => Topic::Library,
             Self::Jobs(_) => Topic::Jobs,
             Self::History(_) => Topic::History,
+            Self::Stats(_) => Topic::Stats,
             Self::Lyrics(_) => Topic::Lyrics,
             Self::Config(_) => Topic::Config,
             Self::Echo(_) => Topic::Echo,
