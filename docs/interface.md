@@ -42,6 +42,7 @@ is in the corner.
 | `queue` | `3` | what the queue is of, the last two tracks that played, the current one and the next ones |
 | `lyrics` | `6` | the current line, between the one before and the one after |
 | `library` | `4` | how much there is |
+| `stats` | `8` | how long you listened in the last 7 days, and the artist that played the most |
 | `monitor` | `7` | the scan and the audio hash, while they run |
 
 - `tab` goes through the panes, and `enter` opens the mode of the one with the border in the accent
@@ -49,7 +50,7 @@ is in the corner.
 - Only the home takes the clicks. To select text there with the mouse, hold `shift`, as the
   terminals do; in the other modes, the mouse is of the terminal.
 - A pane with nothing to say isn't there: `queue` without tracks, `lyrics` without synced lyrics,
-  `monitor` without jobs. What there is none of has no line.
+  `monitor` without jobs, `stats` without a history. What there is none of has no line.
 - The panes are as tall as what they have, and the room left is at the bottom.
 - The modeline leaves out what a pane says: the playlist, with `queue` on the screen, and the
   job, with `monitor`.
@@ -64,14 +65,15 @@ is in the corner.
 Where they go depends on the width:
 
 - **From 120×36**, the approved board: `now playing` and `cava` over three columns, `queue`,
-  `lyrics` and `library`, with `monitor` under the last. The first is a little wider.
-- **From 80 columns**, two below: `queue`, with `monitor` under it, and `lyrics` over `library`.
-  The queue is what gives way when a job starts, and nothing else moves.
-- **Below that**, one: `now playing`, `cava`, `queue`, `lyrics`, `library` and `monitor`.
+  `lyrics` and `library`, with `stats` and `monitor` under the last. The first is a little wider.
+- **From 80 columns**, two below: `queue`, with `monitor` under it, and `lyrics` over `library` and
+  `stats`. The queue is what gives way when a job starts, and nothing else moves.
+- **Below that**, one: `now playing`, `cava`, `queue`, `lyrics`, `library`, `stats` and
+  `monitor`.
 - When a pane isn't there, the others take its place, and two are always halves of the screen.
-- On a short screen, first `library` loses its lines, and the number of tracks is the last. Then
-  whole panes go away: `cava` when it is not beside another, `library`, `monitor`, `lyrics` and
-  `queue`.
+- On a short screen, first `stats` has everything in one line and `library` loses some, the number
+  of tracks the last. Then whole panes go away: `cava` when it is not beside another, `stats`,
+  `library`, `monitor`, `lyrics` and `queue`.
 
 ## Player
 

@@ -335,6 +335,7 @@ impl Shell {
             },
             lyrics: self.lyrics.state(),
             jobs: &self.monitor.jobs,
+            stats: self.stats.state(),
             focus: self.focus,
         }
     }

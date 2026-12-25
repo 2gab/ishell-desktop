@@ -2013,3 +2013,61 @@ fn the_period_and_the_list_have_commands() {
     let off = "histórico desligado · :set history=on";
     assert!(bench.screen().contains(off));
 }
+
+#[test]
+fn the_home_with_the_stats_in_every_width_and_font() {
+    type Scene = (&'static str, fn(&mut Bench));
+    let scenes: [Scene; 5] = [
+        ("full", |_| {}),
+        ("jobs", |bench| bench.event("jobs", home_jobs())),
+        ("no_lyrics", |bench| {
+            bench.event(
+                "lyrics",
+                json!({"recording_id": "r1", "lines": [], "offset_ms": 0}),
+            );
+        }),
+        ("no_queue", |bench| {
+            bench.event("queue", json!({"items": []}));
+        }),
+        ("quiet_week", |bench| bench.event("stats", old_stats())),
+    ];
+    for (name, change) in scenes {
+        for glyphs in ["unicode", "nerd", "ascii"] {
+            for (width, height) in SIZES {
+                let mut bench = Bench::home();
+                bench.event("stats", stats());
+                bench.event("config", config(glyphs, &[]));
+                bench.spectrum(width, height);
+                change(&mut bench);
+                let name = format!("home_stats_{name}_{glyphs}_{width}");
+                if glyphs == "unicode" {
+                    insta::assert_snapshot!(name, bench.snapshot(width, height));
+                } else {
+                    insta::assert_snapshot!(name, bench.rows(width, height).join("\n"));
+                }
+            }
+        }
+    }
+}
+
+/// With nothing in the history, the home is as it was before there were stats.
+#[test]
+fn the_stats_are_a_door_of_the_home() {
+    for (width, height) in SIZES {
+        let mut bench = Bench::home();
+        bench.spectrum(width, height);
+        let before = bench.snapshot(width, height);
+        bench.event("stats", no_stats());
+        assert_eq!(bench.snapshot(width, height), before);
+        bench.event("stats", stats());
+        let screen = bench.rows(width, height).join("\n");
+        assert!(screen.contains(" stats ─"), "{screen}");
+        assert!(screen.contains("week     3h 20min"), "{screen}");
+        let rows = bench.rows(width, height);
+        let is_corner = |row: &String| row.contains(" stats ─");
+        let y = rows.iter().position(is_corner).unwrap();
+        let x = rows[y].split(" stats ─").next().unwrap().chars().count();
+        bench.app.click(x as u16, y as u16);
+        assert!(bench.rows(width, height).concat().contains("stats · week"));
+    }
+}
