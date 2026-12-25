@@ -218,6 +218,17 @@ impl Library {
         ListeningHistory::new(self.shared.index.shared_connection())
     }
 
+    /// How many minutes the clock of this place is from UTC, at this instant. The standard library
+    /// doesn't say it, and SQLite does.
+    pub(crate) fn utc_offset_minutes(&self, now_ms: i64) -> Result<i32, Error> {
+        let connection = self.shared.index.shared_connection();
+        let connection = connection.lock().unwrap_or_else(PoisonError::into_inner);
+        let query = "SELECT CAST(strftime('%s', ?1, 'unixepoch', 'localtime') AS INTEGER) - ?1";
+        let seconds = connection.query_row(query, [now_ms / 1000], |row| row.get::<_, i64>(0));
+        let seconds = seconds.map_err(|error| Error::Database(error.to_string()))?;
+        Ok((seconds / 60) as i32)
+    }
+
     /// Looks for new, changed and deleted files. `asked` is whether someone wants to
     /// know the result; otherwise it is only told if something changed.
     pub fn scan(&self, asked: bool) -> Result<Asked, Error> {

@@ -139,7 +139,11 @@ impl Hub {
                     state: frame,
                 })
             }
-            News::Ended | News::Heard(_) | News::Hearing(_) | News::LyricsFiles => return,
+            News::Ended
+            | News::Heard(_)
+            | News::Hearing(_)
+            | News::Stats(_)
+            | News::LyricsFiles => return,
             News::Queue(new) => Event::Queue(state.queue.next(new)),
             News::Playlist(new) => Event::Playlist(state.playlist.next(new)),
             News::Library(new) => Event::Library(state.library.next(new)),
