@@ -341,12 +341,24 @@ playerctl -p ishell position 30
 
 ## systemd
 
-Optional: [ishelld.service](ishelld.service) is an example of a user unit. Copy it to
-`~/.config/systemd/user/`, fix the path in `ExecStart` and run:
+Optional: [ishelld.service](../packaging/systemd/ishelld.service) is a user unit that starts the
+daemon with the graphical session, and again if it fails. The package installs it; how to have it
+without the package is in the [README](../README.md#the-daemon-with-the-session).
 
 ```sh
-systemctl --user daemon-reload
 systemctl --user enable --now ishelld
 ```
 
-`ishell ctl` then finds that daemon, and starts none.
+- **It doesn't end when idle**: the unit has `--idle-timeout 0`, which comes before
+  `ISHELLD_IDLE_TIMEOUT`.
+- **`ishell` and `ishell ctl` find that daemon**, and start none. If one of them had already
+  started another, the unit ends with status 3 and is not tried again: `ishell ctl shutdown`, and
+  then `systemctl --user start ishelld`.
+- **`:shutdown` stops it** until the next session or `systemctl --user start ishelld`.
+- **It needs `graphical-session.target`**, which GNOME and KDE start. An i3 opened by `startx` or by
+  a display manager doesn't, and there `enable` alone never starts the daemon. In
+  `~/.config/i3/config`:
+
+  ```
+  exec --no-startup-id systemctl --user start ishelld
+  ```

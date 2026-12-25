@@ -479,6 +479,23 @@ fn it_stops_by_itself_only_without_clients() {
 }
 
 #[test]
+fn the_one_of_systemd_does_not_stop_by_itself() {
+    let unit = include_str!("../../../packaging/systemd/ishelld.service");
+    let line = unit
+        .lines()
+        .find_map(|line| line.strip_prefix("ExecStart="));
+    let args: Vec<_> = line.unwrap().split_whitespace().skip(1).collect();
+    let home = Home::new();
+    let mut command = home.command();
+    // What the unit says comes before what the session has in the variable.
+    command.env("ISHELLD_IDLE_TIMEOUT", "1").args(args);
+    let mut daemon = home.launch(&mut command);
+    sleep(Duration::from_millis(2_500));
+    assert_eq!(daemon.0.try_wait().unwrap(), None);
+    assert_eq!(home.client().clients(), 1);
+}
+
+#[test]
 fn only_one_runs_and_a_dead_one_is_replaced() {
     let home = Home::new();
     let mut first = home.start();
