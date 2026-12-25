@@ -8,24 +8,26 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Instant;
 
-use ishell_engine::News;
 use ishell_engine::viz::{self, Wants};
+use ishell_engine::{News, stats};
 use ishell_proto::event::{
     ConfigState, Echo, Event, HistoryState, JobsState, LibraryState, LyricsState, PlayerState,
     PlaylistState, QueueState, Rev, Topic, VizFrame,
 };
 use ishell_proto::jsonrpc::Message;
 use ishell_proto::method::{DaemonState, StateGetResult, VizOptions};
+use ishell_proto::stats::StatsState;
 use tokio::sync::{mpsc, watch};
 
 /// The topics this version has.
-pub const TOPICS: [Topic; 12] = [
+pub const TOPICS: [Topic; 13] = [
     Topic::Player,
     Topic::Queue,
     Topic::Playlist,
     Topic::Library,
     Topic::Jobs,
     Topic::History,
+    Topic::Stats,
     Topic::Lyrics,
     Topic::Config,
     Topic::Echo,
@@ -42,6 +44,8 @@ pub struct Hub {
     state: Mutex<State>,
     /// Who measures the sound, and has to know if anyone is watching.
     viz: viz::Signals,
+    /// The same, of who reads the history.
+    stats: stats::Signals,
 }
 
 #[derive(Default)]
@@ -56,6 +60,7 @@ struct State {
     library: Rev<LibraryState>,
     jobs: Rev<JobsState>,
     history: Rev<HistoryState>,
+    stats: Rev<StatsState>,
     lyrics: Rev<LyricsState>,
     config: Rev<ConfigState>,
     /// Only the revisions: a frame is not kept.
@@ -72,13 +77,22 @@ struct Client {
 }
 
 impl Hub {
-    pub fn new(viz: viz::Signals) -> Self {
+    pub fn new(viz: viz::Signals, stats: stats::Signals) -> Self {
         Self {
             started: Instant::now(),
             stopping: watch::Sender::new(false),
             state: Mutex::default(),
             viz,
+            stats,
         }
+    }
+
+    /// Tells who works for the subscribers what they are subscribed to.
+    fn want(&self, state: &State) {
+        self.viz.want(state.wants());
+        let mut clients = state.clients.values();
+        let has_stats = clients.any(|client| client.topics.contains(&Topic::Stats));
+        self.stats.want(has_stats);
     }
 
     /// No change to the state can be left halfway by a panic.
@@ -145,6 +159,7 @@ impl Hub {
             News::Library(new) => Event::Library(state.library.next(new)),
             News::Jobs(new) => Event::Jobs(state.jobs.next(new)),
             News::History(new) => Event::History(state.history.next(new)),
+            News::Stats(new) => Event::Stats(state.stats.next(new)),
             News::Lyrics(new) => Event::Lyrics(state.lyrics.next(new)),
             News::Config(new) => Event::Config(state.config.next(new)),
             News::Echo(echo) => {
@@ -192,6 +207,9 @@ impl Hub {
         }
         if topics.contains(&Topic::History) {
             result.history = Some(state.history.clone());
+        }
+        if topics.contains(&Topic::Stats) {
+            result.stats = Some(state.stats.clone());
         }
         if topics.contains(&Topic::Lyrics) {
             result.lyrics = Some(state.lyrics.clone());
@@ -257,6 +275,7 @@ impl State {
             Topic::Library => self.library.rev,
             Topic::Jobs => self.jobs.rev,
             Topic::History => self.history.rev,
+            Topic::Stats => self.stats.rev,
             Topic::Lyrics => self.lyrics.rev,
             Topic::Config => self.config.rev,
             Topic::Levels => self.levels_rev,
@@ -296,7 +315,7 @@ impl Connection {
             }
             frames = client.viz_rev;
         }
-        self.hub.viz.want(state.wants());
+        self.hub.want(&state);
         let rev = |topic: &Topic| match topic {
             Topic::Viz => frames,
             topic => state.rev(*topic),
@@ -312,7 +331,7 @@ impl Connection {
                 client.viz = None;
             }
         }
-        self.hub.viz.want(state.wants());
+        self.hub.want(&state);
     }
 }
 
@@ -320,6 +339,6 @@ impl Drop for Connection {
     fn drop(&mut self) {
         let mut state = self.hub.state();
         state.clients.remove(&self.id);
-        self.hub.viz.want(state.wants());
+        self.hub.want(&state);
     }
 }

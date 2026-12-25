@@ -29,7 +29,7 @@ use ishell_view::bars::{Connection, Playlist, Typing};
 use ishell_view::board::{Block, Door};
 use ishell_view::cover::Picture;
 use ishell_view::glyphs::Glyphs;
-use ishell_view::library::{Chosen, Level as Shelves};
+use ishell_view::library::{Chosen, Level as Shelves, Place};
 use ishell_view::lyrics::Lyrics;
 use ishell_view::mode::Mode;
 use ishell_view::monitor::Monitor;
@@ -48,13 +48,14 @@ use select::{Then, Unsaved};
 
 /// What this interface always follows, when the daemon has it. The frames are only followed
 /// while a screen shows them.
-const TOPICS: [Topic; 9] = [
+const TOPICS: [Topic; 10] = [
     Topic::Player,
     Topic::Queue,
     Topic::Playlist,
     Topic::Library,
     Topic::Jobs,
     Topic::History,
+    Topic::Stats,
     Topic::Lyrics,
     Topic::Config,
     Topic::Echo,
@@ -98,6 +99,10 @@ enum Asked {
     CurrentCover(String),
     Plays(String),
     Ids(Then),
+    /// The folders of the library, one of which may have the place.
+    FoldersOf(Place),
+    /// Whether the first of the folders has the place. The others are the next to try.
+    IsIn(Place, Vec<Option<String>>),
     // What the playlist shows.
     Playlists,
     Commits,
@@ -344,9 +349,14 @@ impl App {
             viz: None,
         };
         self.ask::<Subscribe>(Asked::Subscribe, &params);
+        // Apart, and the last: the daemon may have to read the whole history.
+        let (slow, topics) = topics.into_iter().partition(|topic| *topic == Topic::Stats);
         self.ask_state(topics);
         self.ask_counts();
         self.refresh();
+        if !Vec::is_empty(&slow) {
+            self.ask_state(slow);
+        }
     }
 
     pub fn lost(&mut self) {
@@ -373,6 +383,7 @@ impl App {
         self.shell.bars.clear();
         self.shell.monitor = Monitor::default();
         self.shell.lyrics = Lyrics::default();
+        self.shell.stats.forget();
         self.counts_again = false;
         self.forget_browse();
         self.player = PlayerState::default();
@@ -460,6 +471,7 @@ impl App {
             Event::Library(new) => new.rev,
             Event::Jobs(new) => new.rev,
             Event::History(new) => new.rev,
+            Event::Stats(new) => new.rev,
             Event::Lyrics(new) => new.rev,
             Event::Config(new) => new.rev,
             Event::Echo(new) => new.rev,
@@ -485,6 +497,7 @@ impl App {
             }
             Event::Library(_) => self.library_changed(),
             Event::History(_) => self.history_changed(),
+            Event::Stats(new) => self.shell.stats.set(new.state),
             Event::Lyrics(new) => self.shell.lyrics.set(new.state),
             Event::Jobs(new) => self.set_jobs(new.state),
             Event::Config(new) => self.set_config(&new.state.values),
@@ -568,6 +581,8 @@ impl App {
                 self.shell.library.plays = plays.map(|plays| (id, plays));
             }
             Asked::Ids(then) => self.answer_ids(then, response),
+            Asked::FoldersOf(place) => self.answer_folders_of(place, response),
+            Asked::IsIn(place, folders) => self.answer_is_in(place, folders, response),
             Asked::Playlists => {
                 if let Ok(list) = response.result::<PlaylistList>() {
                     self.shell.playlists.playlists.set(list.playlists);
@@ -654,6 +669,7 @@ impl App {
         let player = state.player.filter(|new| newer(Topic::Player, new.rev));
         let queue = state.queue.filter(|new| newer(Topic::Queue, new.rev));
         let history = state.history.filter(|new| newer(Topic::History, new.rev));
+        let stats = state.stats.filter(|new| newer(Topic::Stats, new.rev));
         let lyrics = state.lyrics.filter(|new| newer(Topic::Lyrics, new.rev));
         let playlist = state.playlist.filter(|new| newer(Topic::Playlist, new.rev));
         let jobs = state.jobs.filter(|new| newer(Topic::Jobs, new.rev));
@@ -668,6 +684,9 @@ impl App {
         }
         if history.is_some() {
             self.history_changed();
+        }
+        if let Some(new) = stats {
+            self.shell.stats.set(new.state);
         }
         if let Some(new) = lyrics {
             self.shell.lyrics.set(new.state);
@@ -749,6 +768,7 @@ impl App {
             player_wallpaper: wallpaper("player_wallpaper"),
             player_cava: value("player_cava") == Some("on"),
         };
+        self.shell.stats.is_off = value("history") == Some("off");
         self.values.clone_from(values);
         let nick = value("nick").filter(|nick| !nick.is_empty());
         self.shell.modeline.nick = nick.map(str::to_owned);
@@ -1037,7 +1057,13 @@ impl App {
         let is_mode = matches!(
             route,
             Ok(Route::Interface(
-                Command::SwitchMode(_) | Command::Stats { .. } | Command::Monitor | Command::Quit
+                Command::SwitchMode(_)
+                    | Command::Stats {
+                        period: None,
+                        top: None,
+                    }
+                    | Command::Monitor
+                    | Command::Quit
             ))
         );
         if is_mode {
@@ -1066,7 +1092,10 @@ impl App {
             },
             Ok(Route::Interface(command)) => match command {
                 Command::SwitchMode(number) => self.switch(number),
-                Command::Stats { .. } => self.enter(Mode::Stats),
+                Command::Stats { period, top } => {
+                    self.shell.stats.show(period, top);
+                    self.enter(Mode::Stats);
+                }
                 Command::Monitor => {
                     self.enter(Mode::Monitor);
                     // By its name it is a question, and this is the answer.

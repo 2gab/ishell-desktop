@@ -23,7 +23,8 @@ The road to 1.0, in stages. Each one is a branch and a PR. The architecture is i
 | **D11** cava and monitor | PCM, FFT, levels, mode `7`, `:viz full` | test tones; with no subscribers, no FFT |
 | **D12** lyrics | LRC, tags, mode `6`, offset | the `LrcParserTest` cases; invented lyrics |
 | **D13** home | the whole board and the smaller sizes | compare with the approved board |
-| **D14** stats | mode `8`, heatmap | same numbers as the phone with the same database |
+| **D14** stats | mode `8` with bars, and a pane in the home | same numbers as the phone with the same database |
+| **D14b** stats: parity with Android | the 26-week map (heatmap), streak, new tracks, mean by day, trend, comparison with the period before, plays by hour, most skipped, `playlists · git` | same numbers as the phone with the same database |
 | **D15** config, export, import | mode `c`, zip, relinking of the phone's tracks | import a copy of a real export; check playlists, plays and streak |
 | **D16** MPRIS and i3 | MPRIS, `ctl status --follow` | media keys; `busctl --user` |
 | **D17** 1.0 rc | performance, docs, man page, proposed `PKGBUILD` | a week of real use |

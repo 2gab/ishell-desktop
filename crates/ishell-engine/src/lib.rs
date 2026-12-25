@@ -13,6 +13,7 @@ pub mod library;
 pub mod lyrics;
 pub mod player;
 pub mod queue;
+pub mod stats;
 pub mod viz;
 
 use ishell_core::history::PlayRecord;
@@ -21,6 +22,7 @@ use ishell_proto::event::{
     MonitorFrame, PlayerState, PlaylistState, QueueState, VizFrame,
 };
 use ishell_proto::method::VizOptions;
+use ishell_proto::stats::StatsState;
 
 /// What changed, for whoever is following. It is told from other threads, in the order
 /// things happen, and must not call back whoever tells it.
@@ -38,6 +40,7 @@ pub enum News {
     Jobs(JobsState),
     Library(LibraryState),
     History(HistoryState),
+    Stats(StatsState),
     Lyrics(LyricsState),
     /// A `.lrc` of the library may have changed. It is for the lyrics, and not for the clients.
     LyricsFiles,

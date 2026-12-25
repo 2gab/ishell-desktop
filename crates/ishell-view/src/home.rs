@@ -5,6 +5,7 @@
 //! is in `board`.
 
 use ishell_proto::library::Counts;
+use ishell_proto::stats::PeriodStats;
 
 use crate::cover::SIDE;
 use crate::logo;
@@ -13,7 +14,7 @@ use crate::pane::{NARROWEST, Pane, field};
 use crate::text::{Line, Look, Placed, span};
 use crate::theme::{SAMPLE, Token};
 use crate::viz::{self, Place, Style};
-use crate::words::long_time;
+use crate::words::{join, long_time};
 
 /// Where the panes may be.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -184,6 +185,38 @@ pub fn library(counts: &Counts, width: usize, height: usize, look: &Look) -> Pan
     };
     Pane {
         label: "library".to_owned(),
+        lines,
+        ..Pane::default()
+    }
+}
+
+/// The week: how much was heard, and the artist that played the most. With room for only one row,
+/// both are in it.
+pub fn stats(week: &PeriodStats, width: usize, height: usize, look: &Look) -> Pane {
+    let inside = width.saturating_sub(4);
+    let mut lines = if week.is_empty() {
+        let text = look.fit("nada ouvido em 7 dias", inside);
+        vec![vec![span(text, Token::Dim)]]
+    } else {
+        let artist = week.top_artists.first().map(|artist| artist.name.clone());
+        let time = Some(long_time(week.listening_ms));
+        let values = if height < 4 {
+            [Some(("week", join([time, artist]))), None]
+        } else {
+            [
+                time.map(|time| ("week", time)),
+                artist.map(|artist| ("artist", artist)),
+            ]
+        };
+        let line = |(key, value): (&str, String)| {
+            let room = inside.saturating_sub(look.width(&field(key, [])));
+            field(key, [span(look.fit(&value, room), Token::Fg)])
+        };
+        values.into_iter().flatten().map(line).collect()
+    };
+    lines.truncate(height.saturating_sub(2));
+    Pane {
+        label: "stats".to_owned(),
         lines,
         ..Pane::default()
     }

@@ -1,0 +1,40 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.rows(width, height).join(\"\\n\")"
+---
+ 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config                                vol 72% 
+------------------------------------------------------------------------------------------------------------------------
+                                                                                                                        
+  +- stats · all ------------------------------------------------------------------------ pico jul 2023 · 20h 40min -+  
+  | time     137h 32min                                                                    ####                      |  
+  | plays    1152                                                                          #### ::::                 |  
+  | tracks   5                                                                        :::: #### ####      ::::       |  
+  |                                           :::: ....                          #### #### #### #### #### ####       |  
+  |                            .... ::::      #### #### #### :::: ####           #### #### #### #### #### #### ####  |  
+  |                       :::: #### #### :::: #### #### #### #### #### ::::      #### #### #### #### #### #### ####  |  
+  |                       jun  jul  ago  set  out  nov  dez  2023 fev  mar  abr  mai  jun  jul  ago  set  out  nov   |  
+  +------------------------------------------------------------------------------------------------------------------+  
+  +- tracks ------------------------------- plays · time -+  +- artists ------------------------------ plays · time -+  
+  | > 1 Farol Aceso · Vela Norte          432 · 21h 36min |  |   1 Lia Prado                         528 · 26h 24min |  
+  |   2 Cais Antigo · Lia Prado           336 · 16h 48min |  |   2 Vela Norte                        528 · 26h 24min |  
+  |   3 Último Barco · Lia Prado          192 ·  9h 36min |  |   3 Bruma Lenta                        96 ·  4h 48min |  
+  |   4 Quando o Vento Vira no Fim da...   96 ·  4h 48min |  +-------------------------------------------------------+  
+  |   5 Neblina · Bruma Lenta              96 ·  4h 48min |  +- albums ------------------------------- plays · time -+  
+  +-------------------------------------------------------+  |   1 Costa Clara · Vela Norte          528 · 26h 24min |  
+                                                             |   2 Ilha · Lia Prado                  528 · 26h 24min |  
+                                                             |   3 Serra · Bruma Lenta                96 ·  4h 48min |  
+                                                             +-------------------------------------------------------+  
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+------------------------------------------------------------------------------------------------------------------------
+ ana > STATS > git: maré* > >                                                                       < * ishelld · local 
+ : stats all                                         w m y a período · tab painel · enter library · : comando · ? ajuda

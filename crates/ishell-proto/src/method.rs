@@ -25,6 +25,7 @@ use crate::library::{
     TrackParams, TracksParams,
 };
 use crate::playlist::{Commits, Diff, DiffParams, Playlists};
+use crate::stats::StatsState;
 
 /// The version of the protocol. It grows only when an older client would break; the
 /// rest is negotiated by capabilities.
@@ -320,6 +321,8 @@ pub struct StateGetResult {
     pub jobs: Option<Rev<JobsState>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub history: Option<Rev<HistoryState>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stats: Option<Rev<StatsState>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub lyrics: Option<Rev<LyricsState>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

@@ -12,6 +12,7 @@ use ishell_proto::event::{
 };
 use ishell_proto::history::RecentTrack;
 use ishell_proto::library::Counts;
+use ishell_proto::stats::StatsState;
 
 use crate::home::{self, Area};
 use crate::mode::Mode;
@@ -50,6 +51,7 @@ pub struct Board<'a> {
     pub queue: Queue<'a>,
     pub lyrics: &'a LyricsState,
     pub jobs: &'a JobsState,
+    pub stats: Option<&'a StatsState>,
     /// The pane whose mode Enter opens.
     pub focus: Option<Block>,
 }
@@ -62,6 +64,7 @@ pub enum Block {
     Queue,
     Lyrics,
     Library,
+    Stats,
     Monitor,
 }
 
@@ -73,6 +76,7 @@ impl Block {
             Self::Queue => Mode::Playlist,
             Self::Lyrics => Mode::Lyrics,
             Self::Library => Mode::Library,
+            Self::Stats => Mode::Stats,
             Self::Monitor => Mode::Monitor,
         }
     }
@@ -135,7 +139,8 @@ impl Part<'_> {
             Block::Lyrics => 2,
             Block::Monitor => 3,
             Block::Library => 4,
-            Block::Cava => 5,
+            Block::Stats => 5,
+            Block::Cava => 6,
         }
     }
 
@@ -159,6 +164,7 @@ impl<'a> Board<'a> {
                 self.queue(look),
                 self.lyrics(look),
                 self.library(look),
+                self.stats(look),
                 self.monitor(look),
             ];
             drawn.stack(parts.into_iter().flatten().collect(), area, self, look);
@@ -174,12 +180,12 @@ impl<'a> Board<'a> {
             Grid::Three => vec![
                 vec![self.queue(look)],
                 vec![self.lyrics(look)],
-                vec![library(), self.monitor(look)],
+                vec![library(), self.stats(look), self.monitor(look)],
             ],
             // Under the queue, which is what gives way, so that nothing else moves.
             _ => vec![
                 vec![self.queue(look), self.monitor(look)],
-                vec![self.lyrics(look), library()],
+                vec![self.lyrics(look), library(), self.stats(look)],
             ],
         };
         let columns = columns.into_iter();
@@ -285,6 +291,17 @@ impl<'a> Board<'a> {
             // Only how many tracks there are or, without folders, how to add one.
             least: if counts.folders == 0 { 4 } else { 3 },
             pane: Box::new(move |width, height| home::library(counts, width, height, look)),
+        })
+    }
+
+    /// Not there until something is heard.
+    fn stats(&self, look: &'a Look) -> Option<Part<'a>> {
+        let stats = self.stats.filter(|stats| !stats.all.is_empty())?;
+        Some(Part {
+            block: Block::Stats,
+            // Everything in one row.
+            least: 3,
+            pane: Box::new(move |width, height| home::stats(&stats.week, width, height, look)),
         })
     }
 

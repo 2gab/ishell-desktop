@@ -701,6 +701,20 @@ fn a_folder_has_only_what_is_in_it() {
     }
     let ids = |params: IdsParams| library.ids(&params).unwrap().recording_ids;
     assert_eq!(ids(IdsParams::default()).len(), 4);
+    // The history may have the names in another spelling.
+    let albums = |artist| library.albums(Some(second), artist, all).unwrap().items;
+    let [album] = &albums("MARE cheia")[..] else {
+        panic!("{:?}", albums("MARE cheia"));
+    };
+    let spelled = IdsParams {
+        folder: Some(second.to_owned()),
+        artist: Some("mare CHEIA".to_owned()),
+        album: Some(AlbumTitle {
+            title: album.title.as_ref().map(|title| title.to_uppercase()),
+        }),
+    };
+    assert_eq!(ids(spelled).len(), 1);
+    assert_eq!(albums("Maré"), []);
     let folder = Some(second.to_owned());
     let every = ids(IdsParams {
         folder: folder.clone(),

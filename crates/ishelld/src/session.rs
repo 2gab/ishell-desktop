@@ -13,6 +13,7 @@ use ishell_engine::library::{self, Asked, Library};
 use ishell_engine::lyrics::Lyrics;
 use ishell_engine::player::{self, Player};
 use ishell_engine::queue::{self, Queue};
+use ishell_engine::stats::Stats;
 use ishell_proto::command::call::{
     AddToArgs, BranchArgs, Call, CheckoutArgs, LyricsOffsetArgs, MoveArgs, NameArgs, NumberArgs,
     PathArgs, PlayArgs, PlayTracksArgs, QueueAddArgs, QueueItemArgs, RelinkArgs, SeekArgs, SetArgs,
@@ -64,6 +65,7 @@ pub struct Engine {
     pub player: Arc<Player>,
     pub queue: Queue,
     pub history: History,
+    pub stats: Stats,
     pub lyrics: Lyrics,
 }
 
@@ -197,7 +199,7 @@ impl Session {
                 )
             }
             StateGet::NAME => {
-                self.reload_files(request).await;
+                self.bring_up_to_date(request).await;
                 reply::<StateGet>(request, |params| self.state(&params, &granted))
             }
             Unsubscribe::NAME => reply::<Unsubscribe>(request, |params| {
@@ -359,12 +361,13 @@ impl Session {
     }
 
     /// Whoever asks for the config or for the lyrics gets what is in the files now, even if
-    /// they were edited by hand.
-    async fn reload_files(&self, request: &Request) {
+    /// they were edited by hand. The stats are only read while someone wants them.
+    async fn bring_up_to_date(&self, request: &Request) {
         let asked = request.params::<StateGet>();
         let topics = asked.map(|params| params.topics).unwrap_or_default();
-        let [config, lyrics] = [Topic::Config, Topic::Lyrics].map(|t| topics.contains(&t));
-        if config || lyrics {
+        let asked = [Topic::Config, Topic::Lyrics, Topic::Stats];
+        let [config, lyrics, stats] = asked.map(|topic| topics.contains(&topic));
+        if config || lyrics || stats {
             let engine = Arc::clone(&self.engine);
             // It only fails if it panics, and then they are the last ones.
             let _ = blocking(move || {
@@ -373,6 +376,9 @@ impl Session {
                 }
                 if lyrics {
                     engine.lyrics.reload(LYRICS_PATIENCE);
+                }
+                if stats {
+                    engine.stats.refresh();
                 }
                 Ok(())
             })

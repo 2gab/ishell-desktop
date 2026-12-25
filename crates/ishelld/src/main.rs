@@ -24,6 +24,7 @@ use ishell_engine::library::Library;
 use ishell_engine::lyrics::{self, Lyrics};
 use ishell_engine::player::{Alsa, Null, Player};
 use ishell_engine::queue::{self, Queue};
+use ishell_engine::stats::{self, Stats};
 use ishell_engine::viz::{self, Viz};
 use ishell_proto::daemon::EXIT_ALREADY_RUNNING;
 
@@ -89,19 +90,21 @@ fn run(options: &Options) -> Result<(), StartError> {
     let config = xdg::config()?;
     let database = xdg::database()?;
     let watched = viz::signals();
-    let hub = Arc::new(Hub::new(watched.clone()));
+    let counted = stats::signals();
+    let hub = Arc::new(Hub::new(watched.clone(), counted.clone()));
     // These follow the others, and need them to open.
     let (signals, inbox) = queue::signals();
     let (plays, played) = history::signals();
     let (sung, to_sing) = lyrics::signals();
     let news = || {
         let (hub, signals, plays) = (Arc::clone(&hub), signals.clone(), plays.clone());
-        let (watched, sung) = (watched.clone(), sung.clone());
+        let (watched, sung, counted) = (watched.clone(), sung.clone(), counted.clone());
         move |news: News| {
             signals.hear(&news);
             plays.hear(&news);
             sung.hear(&news);
             watched.hear(&news);
+            counted.hear(&news);
             hub.tell(news);
         }
     };
@@ -112,6 +115,8 @@ fn run(options: &Options) -> Result<(), StartError> {
     // What a daemon that died was playing is recorded before anything else plays.
     let history = History::open(played, &library, xdg::checkpoint()?, news())
         .map_err(|error| StartError::failed("histórico", error))?;
+    let stats = Stats::start(counted.clone(), Arc::clone(&library), news())
+        .map_err(|error| StartError::failed("stats", error))?;
     let lyrics = Lyrics::open(
         to_sing,
         Arc::clone(&library),
@@ -148,6 +153,7 @@ fn run(options: &Options) -> Result<(), StartError> {
         player,
         queue,
         history,
+        stats,
         lyrics,
     });
     let idle = (options.idle_timeout > 0).then(|| Duration::from_secs(options.idle_timeout));

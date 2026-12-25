@@ -35,6 +35,9 @@ use ishell_proto::method::{
 use ishell_proto::playlist::{
     Change, Commit, Commits, Diff, DiffLine, DiffParams, Playlist, Playlists,
 };
+use ishell_proto::stats::{
+    Day, PeriodStats, StatsState, TimeUnit, Timeline, TopAlbum, TopArtist, TopTrack,
+};
 use serde_json::json;
 
 fn through_a_line(message: Message) -> Message {
@@ -100,6 +103,33 @@ fn play(end: PlayEnd) -> Play {
         track_ms: 215_000,
         end,
         counted: true,
+    }
+}
+
+fn stats() -> StatsState {
+    let period = PeriodStats {
+        listening_ms: 395_000,
+        plays: 2,
+        tracks: 1,
+        timeline: Some(Timeline {
+            by: TimeUnit::Month,
+            from: Day::new(2026, 11, 1),
+            listening_ms: vec![180_000, 215_000],
+        }),
+        top_tracks: vec![TopTrack {
+            title: "Farol".into(),
+            artist: "Lia Prado".into(),
+            plays: 2,
+            listening_ms: 395_000,
+            ..TopTrack::default()
+        }],
+        top_artists: vec![TopArtist::default()],
+        top_albums: vec![TopAlbum::default()],
+    };
+    StatsState {
+        today: Day::new(2026, 12, 24),
+        all: period,
+        ..StatsState::default()
     }
 }
 
@@ -216,6 +246,14 @@ fn every_event() -> Vec<Event> {
                 plays: 128,
                 last: Some(play(PlayEnd::Skipped)),
             },
+        }),
+        Event::Stats(Rev {
+            rev: 0,
+            state: StatsState::default(),
+        }),
+        Event::Stats(Rev {
+            rev: 7,
+            state: stats(),
         }),
         Event::Lyrics(Rev {
             rev: 6,
@@ -344,6 +382,7 @@ fn every_method_survives_a_round_trip() {
             Event::Library(value) => state.library = Some(value),
             Event::Jobs(value) => state.jobs = Some(value),
             Event::History(value) => state.history = Some(value),
+            Event::Stats(value) => state.stats = Some(value),
             Event::Lyrics(value) => state.lyrics = Some(value),
             Event::Config(value) => state.config = Some(value),
             Event::Echo(value) => state.echo = Some(value),

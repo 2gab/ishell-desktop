@@ -50,6 +50,7 @@ impl Bench {
         let mut answers = 0;
         for request in bench.requests() {
             let result = match request["method"].as_str().unwrap() {
+                "state/get" if request["params"]["topics"] == json!(["stats"]) => json!({}),
                 "state/get" => json!({
                     "player": {
                         "rev": 1, "playing": true, "position_ms": 60_000, "at_ms": THEN,
@@ -80,7 +81,7 @@ impl Bench {
             bench.answer(&request, &result);
             answers += 1;
         }
-        assert_eq!(answers, 3);
+        assert_eq!(answers, 4);
         bench
     }
 
@@ -340,7 +341,7 @@ fn every_key_shows_its_command() {
         assert_eq!(bench.echo(), expected, "{keys}");
         checked += 1;
     }
-    assert_eq!(checked, 30);
+    assert_eq!(checked, 34);
 }
 
 #[test]
@@ -369,9 +370,10 @@ fn the_keys_change_the_mode() {
     shows("c", "config · chega no D15");
     shows("gt", "now playing");
     shows("gT", "config · chega no D15");
+    shows("8", " STATS ");
     // Not a sequence: the second key is what it is alone.
-    shows("g8", "stats · chega no D14");
-    shows(":q\n", "stats · chega no D14");
+    shows("gc", "config · chega no D15");
+    shows(":q\n", "config · chega no D15");
     bench.press(KeyCode::Enter);
     assert!(bench.screen().contains("now playing"));
     assert!(!bench.app.quit);
@@ -518,6 +520,8 @@ fn the_state_of_the_daemon_is_in_the_modeline() {
         "state/get",
         "library/counts",
         "library/folders",
+        // Of the stats.
+        "state/get",
     ];
     assert_eq!(methods, expected);
     // What was said about the outage goes with it.

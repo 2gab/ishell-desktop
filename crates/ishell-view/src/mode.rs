@@ -64,8 +64,8 @@ impl Mode {
             | Self::Playlist
             | Self::Library
             | Self::Lyrics
-            | Self::Monitor => None,
-            Self::Stats => Some("D14"),
+            | Self::Monitor
+            | Self::Stats => None,
             Self::Config => Some("D15"),
         }
     }

@@ -16,3 +16,4 @@ pub mod jsonrpc;
 pub mod library;
 pub mod method;
 pub mod playlist;
+pub mod stats;

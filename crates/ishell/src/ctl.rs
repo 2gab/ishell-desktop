@@ -33,6 +33,7 @@ use ishell_proto::method::{
     PlaylistList, StateGet, StateGetResult, Subscribe, SubscribeParams, TopicsParams,
 };
 use ishell_proto::playlist::{Change, Commit, Commits, Diff, Playlist};
+use ishell_proto::stats::StatsState;
 use ishell_view::words;
 use serde_json::{Value, json};
 
@@ -745,6 +746,27 @@ fn history_table(
     text
 }
 
+/// `week 3h 2min · month 11h 40min · 2026 98h 5min · all 98h 5min`, without what has nothing.
+fn stats_line(state: &StatsState) -> String {
+    let year = state.today.date().0.to_string();
+    let periods = [
+        ("week", &state.week),
+        ("month", &state.month),
+        (&*year, &state.year),
+        ("all", &state.all),
+    ];
+    let heard = periods.map(|(name, period)| {
+        let is_heard = !period.is_empty();
+        is_heard.then(|| format!("{name} {}", words::long_time(period.listening_ms)))
+    });
+    let line = words::join(heard);
+    if line.is_empty() {
+        "nada ouvido ainda".to_owned()
+    } else {
+        line
+    }
+}
+
 /// `128 plays · Farol — Lia Prado  0:12 / 3:35  pulada · não conta`
 fn history_line(state: &HistoryState) -> String {
     let word = if state.plays == 1 { "play" } else { "plays" };
@@ -844,6 +866,7 @@ fn event_line(event: &Event) -> String {
         Event::Player(player) => format!("player  {}", player_line(&player.state)),
         Event::Jobs(jobs) => format!("jobs  {}", jobs_line(&jobs.state)),
         Event::History(history) => format!("history  {}", history_line(&history.state)),
+        Event::Stats(stats) => format!("stats  {}", stats_line(&stats.state)),
         Event::Lyrics(lyrics) => format!("lyrics  {}", lyrics_line(&lyrics.state)),
         Event::Library(library) => format!("library  {}", tracks(library.state.tracks)),
         Event::Queue(Rev {
@@ -927,6 +950,11 @@ mod tests {
         lyrics.offset_ms = 120;
         assert_eq!(lyrics_line(&lyrics), "1 linha · lrc · offset +120");
         assert_eq!(lyrics_line(&LyricsState::default()), "sem letra");
+
+        let mut stats = StatsState::default();
+        assert_eq!(stats_line(&stats), "nada ouvido ainda");
+        stats.all.listening_ms = 3 * 60 * 60 * 1000;
+        assert_eq!(stats_line(&stats), "all 3h 0min");
 
         let job = |number, state, percent| Job {
             number,

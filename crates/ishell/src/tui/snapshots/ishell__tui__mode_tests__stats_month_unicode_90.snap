@@ -1,0 +1,87 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.snapshot(width, height)"
+---
+| 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config   🔊 72% |
+|                                                                                          |
+| ┌─ stats · month ────────────────────────────────────────── pico qua 08/11 · 1h 31min ─┐ |
+| │ time     19h 15min              ▇         ▅         ▄               █         ▆      │ |
+| │ plays    96                   ▂ █   █     █   ▆     █   ▄         ▂ █   █   ▁ █      │ |
+| │ tracks   5              ▅     █ █ ▃ █   █ █ ▁ █     █   █   ▅     █ █ ▃ █   █ █ ▁    │ |
+| │                         █   ▅ █ █ █ █   █ █ █ █ ▂   █ ▇ █ ▁ █   ▅ █ █ █ █   █ █ █    │ |
+| │                       16/10 19/10 22/10 25/10 28/10 31/10 03/11 06/11 09/11 12/11    │ |
+| └──────────────────────────────────────────────────────────────────────────────────────┘ |
+| ┌─ tracks ────────────────── plays · time ─┐ ┌─ artists ──────────────── plays · time ─┐ |
+| │ ▶ 1 Farol Aceso · Vela N…  36 · 1h 48min │ │   1 Lia Prado             44 · 2h 12min │ |
+| │   2 Cais Antigo · Lia Pr…  28 · 1h 24min │ │   2 Vela Norte            44 · 2h 12min │ |
+| │   3 Último Barco · Lia P…  16 ·    48min │ │   3 Bruma Lenta            8 ·    24min │ |
+| │   4 Quando o Vento Vira…    8 ·    24min │ └─────────────────────────────────────────┘ |
+| │   5 Neblina · Bruma Lenta   8 ·    24min │ ┌─ albums ───────────────── plays · time ─┐ |
+| └──────────────────────────────────────────┘ │   1 Costa Clara · Vela…   44 · 2h 12min │ |
+|                                              │   2 Ilha · Lia Prado      44 · 2h 12min │ |
+|                                              │   3 Serra · Bruma Lenta    8 ·    24min │ |
+|                                              └─────────────────────────────────────────┘ |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+| ana ▶ STATS ▶ ⎇ maré* ▶ ▶                                            ◀ ● ishelld · local |
+| : stats month             w m y a período · tab painel · ⏎ library · : comando · ? ajuda |
+
+abaccccaabaccccccaabaccccccccaabacccccccaabaccccccaabacccccccadedeeeeedabaccccccaaacfaccca
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ghhgiiiiigigiiiiighhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgjjjjgjjjgjjjjjgjgjjgjjjjjghhg
+ghkllllkkkkkmmmkmmmmmkkkkkkkkkkkkkknkkkkkkkkknkkkkkkkkknkkkkkkkkkkkkkkknkkkkkkkkknkkkkkkhg
+ghklllllkkkkmmkkkkkkkkkkkkkkkkkkkokokkkokkkkkokkkokkkkkokkkokkkkkkkkkokokkkokkkokokkkkkkhg
+ghkllllllkkkmkkkkkkkkkkkkkkpkkkkkpkpkpkpkkkpkpkpkpkkkkkpkkkpkkkpkkkkkpkpkpkpkkkpkpkpkkkkhg
+ghkkkkkkkkkkkkkkkkkkkkkkkkkqkkkqkqkqkqkqkkkqkqkqkqkqkkkqkqkqkqkqkkkqkqkqkqkqkkkqkqkqkkkkhg
+ghkkkkkkkkkkkkkkkkkkkkkkkrrrrrkrrrrrkrrrrrkrrrrrkrrrrrkrrrrrkrrrrrkrrrrrkrrrrrkrrrrrkkkkhg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
+gssgiiiiiigssssssssssssssssssgjjjjjgjgjjjjgssghhgiiiiiiighhhhhhhhhhhhhhhhgjjjjjgjgjjjjghhg
+gsktututttttutttttututtttuttuuttututtutttttksghkkkvkmmmkmmmmmkkkkkkkkkkkkkllklkllklllllkhg
+gskkkvkmmmmkmmmmmmkmkmmmkmmmkkllklkllklllllksghkkkvkmmmmkmmmmmkkkkkkkkkkkkllklkllklllllkhg
+gskkkvkrrrrrrkrrrrrkrkrrrkrrkkllklkkkklllllksghkkkvkmmmmmkmmmmmkkkkkkkkkkkklklkkkklllllkhg
+gskkkvkmmmmmmkmkmmmmmkmmmmmkkkklklkkkklllllksghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
+gskkkvkmmmmmmmkmkmmmmmkmmmmmkkklklkkkklllllksghhgiiiiiighhhhhhhhhhhhhhhhhgjjjjjgjgjjjjghhg
+gssssssssssssssssssssssssssssssssssssssssssssghkkkvkmmmmmkmmmmmkmkmmmmmkkkllklkllklllllkhg
+gggggggggggggggggggggggggggggggggggggggggggggghkkkvkmmmmkmkmmmkmmmmmkkkkkkllklkllklllllkhg
+gggggggggggggggggggggggggggggggggggggggggggggghkkkvkmmmmmkmkmmmmmkmmmmmkkkklklkkkklllllkhg
+gggggggggggggggggggggggggggggggggggggggggggggghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+wxxxwydeeeeedzABACCCCDAEacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaEAFAGGGGGGGAGAGGGGGA
+acacccccacccccaaaaaaaaaaaaacacacacacccccccacacccaccccccacacacccccccacacacccccccacacaccccca
+
+a — on #0f1419
+b #2dd4bf on #0f1419
+c #8a9ba6 on #0f1419
+d — on #2dd4bf
+e #0a0f14 on #2dd4bf bold
+f — on Reset
+g — on #0a0f14
+h #26323c on #0a0f14
+i #5c6b75 on #0a0f14
+j #8a9ba6 on #0a0f14
+k — on #0e1318
+l #8a9ba6 on #0e1318
+m #d6e4ea on #0e1318
+n #25d3e2 on #0e1318
+o #2ad4ca on #0e1318
+p #29c1b5 on #0e1318
+q #229ca3 on #0e1318
+r #5c6b75 on #0e1318
+s #2dd4bf on #0a0f14
+t #0f1419 on #f5c26b
+u — on #f5c26b
+v #22d3ee on #0e1318
+w — on #18505a
+x #d6e4ea on #18505a
+y #18505a on #2dd4bf
+z #2dd4bf on #1a2229
+A — on #1a2229
+B #5c6b75 on #1a2229
+C #86efac on #1a2229 italic
+D #fb923c on #1a2229
+E #1a2229 on #0f1419
+F #86efac on #1a2229
+G #d6e4ea on #1a2229
