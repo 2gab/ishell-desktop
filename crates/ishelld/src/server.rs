@@ -12,6 +12,7 @@ use tokio::time::{Instant, sleep, sleep_until, timeout};
 
 use crate::commands::Engine;
 use crate::hub::Hub;
+use crate::mpris;
 use crate::place::{Place, StartError};
 use crate::session;
 
@@ -50,6 +51,7 @@ pub async fn run(
         pid = std::process::id(),
         "started"
     );
+    let on_the_bus = tokio::spawn(mpris::run(Arc::clone(&hub), Arc::clone(&engine)));
     // What changed while there was no daemon.
     if let Err(error) = engine.library.scan(false) {
         tracing::error!(%error, "could not scan");
@@ -104,6 +106,8 @@ pub async fn run(
     if timeout(GOODBYE, everyone).await.is_err() {
         tracing::warn!("a client did not read its last messages");
     }
+    // It leaves as soon as the hub stops, but for a command that is still running.
+    let _ = timeout(GOODBYE, on_the_bus).await;
     let _ = quiet.await;
     tracing::info!("stopped");
     Ok(())

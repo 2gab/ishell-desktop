@@ -7,6 +7,7 @@ mod commands;
 mod hub;
 mod lines;
 mod log;
+mod mpris;
 mod place;
 mod server;
 mod session;

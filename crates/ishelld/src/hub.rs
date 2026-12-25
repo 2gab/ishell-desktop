@@ -41,6 +41,8 @@ pub type ClientId = u64;
 pub struct Hub {
     started: Instant,
     stopping: watch::Sender<bool>,
+    /// Something that the D-Bus shows may have changed.
+    changed: watch::Sender<()>,
     state: Mutex<State>,
     /// Who measures the sound, and has to know if anyone is watching.
     viz: viz::Signals,
@@ -81,6 +83,7 @@ impl Hub {
         Self {
             started: Instant::now(),
             stopping: watch::Sender::new(false),
+            changed: watch::Sender::new(()),
             state: Mutex::default(),
             viz,
             stats,
@@ -109,6 +112,17 @@ impl Hub {
     pub async fn stopped(&self) {
         // It only fails without a sender, and `self` has it.
         let _ = self.stopping.subscribe().wait_for(|stop| *stop).await;
+    }
+
+    /// For who follows the state from inside, and reads the last one: many changes may be one.
+    pub fn changes(&self) -> watch::Receiver<()> {
+        self.changed.subscribe()
+    }
+
+    /// Reads what plays and the queue as they are now. `read` must not call the hub.
+    pub fn playback<T>(&self, read: impl FnOnce(&PlayerState, &QueueState) -> T) -> T {
+        let state = self.state();
+        read(&state.player.state, &state.queue.state)
     }
 
     pub fn connect(self: &Arc<Self>, outbox: mpsc::Sender<String>) -> Connection {
@@ -171,6 +185,12 @@ impl Hub {
                 })
             }
         };
+        if matches!(
+            event,
+            Event::Player(_) | Event::Queue(_) | Event::Library(_) | Event::Config(_)
+        ) {
+            self.changed.send_replace(());
+        }
         let line = Message::Notification(event.to_notification()).to_line();
         for (id, client) in &state.clients {
             if client.topics.contains(&event.topic()) {
