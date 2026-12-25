@@ -5,14 +5,15 @@
 
 use ishell_proto::command::call::{Call, CheckoutArgs, PlayArgs, QueueItemArgs, SeekArgs};
 use ishell_proto::event::{QueueItem, Topic};
-use ishell_proto::history::TrackPlaysParams;
+use ishell_proto::history::{RecentParams, TrackPlaysParams};
 use ishell_proto::jsonrpc::Response;
 use ishell_proto::library::{
     AlbumsParams, ArtistsParams, Listing, Page, SearchParams, TrackParams, TracksParams,
 };
 use ishell_proto::method::{
-    Empty, HistoryTrack, LibraryAlbums, LibraryArtists, LibraryCover, LibraryFile, LibraryFolders,
-    LibrarySearch, LibraryTrack, LibraryTracks, PlaylistDiff, PlaylistList, PlaylistLog,
+    Empty, HistoryRecent, HistoryTrack, LibraryAlbums, LibraryArtists, LibraryCover, LibraryFile,
+    LibraryFolders, LibrarySearch, LibraryTrack, LibraryTracks, PlaylistDiff, PlaylistList,
+    PlaylistLog,
 };
 use ishell_proto::playlist::{Diff, DiffParams};
 use ishell_view::bars::Connection;
@@ -71,6 +72,8 @@ pub(super) struct Browse {
     tracks: Load<ishell_proto::library::Track>,
     /// The folders changed while they were being asked for.
     folders_again: bool,
+    /// The history changed while the last tracks were being asked for.
+    pub(super) recent_again: bool,
     /// For which track, playlist or commit each was asked.
     current: Option<String>,
     current_plays: Option<String>,
@@ -113,11 +116,26 @@ impl App {
             Mode::Lyrics if self.granted.contains(&Topic::Lyrics) => {
                 self.ask_state(vec![Topic::Lyrics]);
             }
+            Mode::Home => self.ask_recent(),
             _ => {}
         }
     }
 
+    /// The tracks that the queue of the home starts with.
+    pub(super) fn ask_recent(&mut self) {
+        if self.is_waiting(&Asked::Recent) {
+            self.browse.recent_again = true;
+        } else {
+            // The current one may be among them, and is not one of the two.
+            let params = RecentParams { limit: Some(3) };
+            self.ask::<HistoryRecent>(Asked::Recent, &params);
+        }
+    }
+
     pub(super) fn history_changed(&mut self) {
+        if self.shell.modeline.mode == Mode::Home {
+            self.ask_recent();
+        }
         self.browse.plays = None;
         self.browse.current_plays = None;
     }
@@ -371,6 +389,9 @@ impl App {
 
     pub(super) fn go(&mut self, to: Move) {
         let mode = self.shell.modeline.mode;
+        if mode == Mode::Home {
+            return self.go_to_pane(to);
+        }
         // The last screen may be older than what the daemon said since then.
         let position = self.position(self.shell.now_ms);
         let (library, playlists) = (&mut self.shell.library, &mut self.shell.playlists);
@@ -399,9 +420,32 @@ impl App {
         }
     }
 
+    /// To another pane of the home, of the ones that are on the screen.
+    fn go_to_pane(&mut self, to: Move) {
+        let focus = self.shell.focus;
+        let at = self.doors.iter().position(|door| Some(door.block) == focus);
+        let last = self.doors.len().checked_sub(1);
+        let next = match (to, at) {
+            (Move::NextPane, Some(at)) if Some(at) != last => Some(at + 1),
+            (Move::NextPane, _) => Some(0),
+            (Move::PreviousPane, Some(at)) if at > 0 => Some(at - 1),
+            (Move::PreviousPane, _) => last,
+            (Move::Back, _) => None,
+            _ => return,
+        };
+        self.shell.focus = next.and_then(|at| Some(self.doors.get(at)?.block));
+    }
+
     /// The main thing to do with what is selected.
     pub(super) fn open(&mut self) {
         match self.shell.modeline.mode {
+            Mode::Home => {
+                let focus = self.shell.focus;
+                // One that went away opens nothing.
+                if let Some(door) = self.doors.iter().find(|door| Some(door.block) == focus) {
+                    self.go_through(door.block);
+                }
+            }
             Mode::Library => {
                 if self.shell.library.track().is_some() {
                     self.run("library play");

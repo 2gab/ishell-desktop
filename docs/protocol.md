@@ -229,7 +229,7 @@ They need the topic `history`.
 {"jsonrpc":"2.0","id":25,"method":"history/track","params":{"recording_id":"01JA"}}
 {"jsonrpc":"2.0","id":25,"result":{"plays":9,"last_played_at_ms":1798000000000}}
 {"jsonrpc":"2.0","id":26,"method":"history/recent","params":{"limit":1}}
-{"jsonrpc":"2.0","id":26,"result":{"tracks":[{"recording_id":"01JA","title":"Farol","artist":"Lia Prado","album":"Costa Clara","played_at_ms":1798000000000}]}}
+{"jsonrpc":"2.0","id":26,"result":{"tracks":[{"recording_id":"01JA","title":"Farol","artist":"Lia Prado","album":"Costa Clara","duration_ms":162000,"played_at_ms":1798000000000}]}}
 ```
 
 - The history keeps everything that played, and only some of it **counts as a play**: a
@@ -260,7 +260,7 @@ its `rev`.
 | Topic | What it has |
 |---|---|
 | `player` | playing or stopped, position, current item, the next one, volume, repeat, shuffle |
-| `queue` | the items, in order |
+| `queue` | the items, in order, and in `order` the one they play in, when shuffled |
 | `playlist` | the playlist checked out, whether there are unsaved changes, and the commit that is in a loose queue |
 | `library` | the number of tracks; it says that the library changed |
 | `jobs` | what is running: number, kind, state, percent, whether `:kill` stops it; and `done`, the last one of each kind that ended |
@@ -295,7 +295,9 @@ its `rev`.
   position plus `offset_ms` and `source_offset_ms`, which is 0 when missing. To go to a line,
   `seek` to its `at_ms` minus both.
 - **Queue**: an item with no `recording_id` has left the library, and can't play. Its
-  `identity_id` is what `library/candidates` and `relink` take.
+  `identity_id` is what `library/candidates` and `relink` take. `order` has the `item_id` of all
+  of them as they play, and is only there with the shuffle on. With `repeat` in `all`, the first
+  comes after the last.
 - **Playlist**: `changes` is what `:w` would save: the `item_id` of the items that are
   new, and the ones that were taken out, each with the item of the queue that it came
   `after`, or none if it was the first. It is missing if there is nothing but a new order,

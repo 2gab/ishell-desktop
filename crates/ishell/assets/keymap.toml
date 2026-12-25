@@ -15,9 +15,10 @@
 #   quit            closes the interface; the music goes on
 #   down, up, page-down, page-up, first, last
 #                   go through the list
-#   open            the main thing to do with what is selected
+#   open            the main thing to do with what is selected; in the home, opens the mode of
+#                   the pane
 #   back            clears the filter, or goes back to the list before
-#   next-pane       the next list of the same screen
+#   next-pane       the next list of the same screen, or the next pane of the home
 #   previous-pane   the one before
 #   filter          types a filter for the list
 #   add-to          chooses a playlist for what is selected

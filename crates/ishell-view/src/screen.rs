@@ -4,16 +4,17 @@
 //! The whole screen: the tabs, the mode, the modeline and the echo, and what is over them.
 
 use ishell_proto::event::{Echo, PlayerState, QueueItem};
+use ishell_proto::history::RecentTrack;
 use ishell_proto::library::{Counts, Track};
 
 use crate::bars::{Modeline, Typing, echo, tabs};
-use crate::home::{self, Area, arrange};
+use crate::board::{Block, Board, Door, Grid, Queue};
+use crate::home::Area;
 use crate::library::Library;
 use crate::lyrics::Lyrics;
 use crate::mode::Mode;
 use crate::monitor::Monitor;
 use crate::now::{Details, Now};
-use crate::pane::{NARROWEST, Pane};
 use crate::picker::Picker;
 use crate::player;
 use crate::playlist::{Focus, Playlists};
@@ -37,6 +38,10 @@ pub struct Shell {
     pub counts: Option<Counts>,
     pub library: Library,
     pub playlists: Playlists,
+    /// The last tracks that played, the newest first.
+    pub recent: Vec<RecentTrack>,
+    /// The pane of the home whose mode Enter opens.
+    pub focus: Option<Block>,
     pub picker: Option<Picker>,
     pub looks: Looks,
     /// The last bars that came, from 0 to 1000. None when nothing plays.
@@ -67,6 +72,8 @@ pub struct Screen {
     pub bars: Option<usize>,
     /// How far the lyrics that are not synced may scroll.
     pub lyrics_bottom: usize,
+    /// The panes of the home.
+    pub doors: Vec<Door>,
 }
 
 /// What the modes draw with.
@@ -136,19 +143,6 @@ impl Shell {
         if height >= 3 {
             put(0, tabs(mode, volume, width, look));
         }
-        if height >= 2 {
-            put(height - 2, self.modeline.line(width, look));
-        }
-        if height >= 1 {
-            let hints = self.hints(look);
-            let hints: Vec<_> = hints.iter().map(String::as_str).collect();
-            let (typing, last) = (
-                self.typing.as_ref(),
-                self.echo.as_ref().filter(|echo| !said(echo)),
-            );
-            let line = echo(typing, last, &hints, width, look);
-            put(height - 1, line);
-        }
         if size == Size::Wide {
             let rule = look.glyphs.horizontal().repeat(width);
             for y in [1, height - 3] {
@@ -187,11 +181,19 @@ impl Shell {
         };
         let (mut under, mut bars) = self.under(behind, look);
         let mut lyrics_bottom = 0;
+        let mut doors = Vec::new();
         match mode {
             Mode::Home => {
-                let (panes, widths, count) = self.home(now, columns > 1, margin, area, look);
-                bars = count.or(bars);
-                lines.extend(arrange(panes, &widths, margin, area, look));
+                let grid = match size {
+                    Size::Wide => Grid::Three,
+                    Size::Medium => Grid::Two,
+                    Size::Narrow => Grid::One,
+                };
+                let drawn = self.board(now).draw(grid, margin, area, look);
+                // The wallpaper has as many as the pane, as on Android.
+                bars = drawn.bars.or(bars);
+                lines.extend(drawn.placed);
+                doors = drawn.doors;
             }
             Mode::Player => {
                 if let Some(now) = &now {
@@ -234,6 +236,23 @@ impl Shell {
             }
             _ => {}
         }
+        if height >= 2 {
+            let line = self.modeline(&doors).line(width, look);
+            let y = height - 2;
+            lines.push(Placed { x: 0, y, line });
+        }
+
+        if height >= 1 {
+            let hints = self.hints(&doors, look);
+            let hints: Vec<_> = hints.iter().map(String::as_str).collect();
+            let (typing, last) = (
+                self.typing.as_ref(),
+                self.echo.as_ref().filter(|echo| !said(echo)),
+            );
+            let line = echo(typing, last, &hints, width, look);
+            let y = height - 1;
+            lines.push(Placed { x: 0, y, line });
+        }
 
         Screen {
             under,
@@ -241,7 +260,21 @@ impl Shell {
             over,
             bars,
             lyrics_bottom,
+            doors,
         }
+    }
+
+    /// Without what the panes of the home already say.
+    fn modeline(&self, doors: &[Door]) -> Modeline {
+        let shows = |mode| doors.iter().any(|door| door.block.mode() == mode);
+        let mut modeline = self.modeline.clone();
+        if shows(Mode::Playlist) {
+            modeline.playlist = None;
+        }
+        if shows(Mode::Monitor) {
+            modeline.job = None;
+        }
+        modeline
     }
 
     /// The wallpaper of the mode, and how many bars it has. The ones of the player are apart, in
@@ -284,66 +317,23 @@ impl Shell {
         (placed, Some(viz::count(free.width)))
     }
 
-    /// The panes of the home, how wide each column is, and how many bars there are in `cava`:
-    /// the wallpaper has as many as it, as on Android. Without the visualizer there is no such
-    /// pane, and the library is beside the current track.
-    fn home(
-        &self,
-        now: Option<Now>,
-        side_by_side: bool,
-        gap: usize,
-        area: Area,
-        look: &Look,
-    ) -> (Vec<Pane>, Vec<usize>, Option<usize>) {
-        const FEWEST_ROWS: usize = 3;
-        const MOST_ROWS: usize = 8;
-        let library = self.counts.as_ref().map(home::library);
-        let below = library.as_ref().map_or(0, Pane::height);
-        let style = self.looks.viz;
-        let widths = if style == Style::Off
-            && side_by_side
-            && let Some(library) = &library
-        {
-            let widths = home::columns(library, gap, area, look);
-            widths[usize::from(now.is_none())..].to_vec()
-        } else if style == Style::Off {
-            vec![area.width]
-        } else if side_by_side {
-            let half = area.width.saturating_sub(gap) / 2;
-            vec![area.width.saturating_sub(gap + half), half]
-        } else {
-            vec![area.width]
-        };
-        let Some(now) = now else {
-            return (library.into_iter().collect(), widths, None);
-        };
-        // The cover leaves room for the library, if it is below.
-        let is_beside = style == Style::Off && side_by_side;
-        let below = if is_beside { 0 } else { below };
-        let room = area.height.saturating_sub(below).max(area.height.min(6));
-        let now = home::now_playing(&now, widths[0], room, look);
-        if style == Style::Off {
-            return (
-                [Some(now), library].into_iter().flatten().collect(),
-                widths,
-                None,
-            );
+    fn board<'a>(&'a self, now: Option<Now<'a>>) -> Board<'a> {
+        Board {
+            now,
+            bars: &self.bars,
+            viz: self.looks.viz,
+            counts: self.counts.as_ref(),
+            queue: Queue {
+                items: self.playlists.queue.items(),
+                order: &self.playlists.order,
+                playlist: self.playlists.state(),
+                player: self.player.as_ref(),
+                recent: &self.recent,
+            },
+            lyrics: self.lyrics.state(),
+            jobs: &self.monitor.jobs,
+            focus: self.focus,
         }
-        let width = widths[widths.len() - 1];
-        // As tall as the pane beside it or, one under the other, with what is left.
-        let rows = if side_by_side {
-            now.lines.len()
-        } else {
-            let left = area.height.saturating_sub(now.height() + below + 2);
-            left.min(MOST_ROWS)
-        };
-        let fits = side_by_side || rows >= FEWEST_ROWS;
-        let cava = fits.then(|| home::cava(&self.bars, style, width, rows, look));
-        let is_seen = cava.is_some() && width >= NARROWEST && now.height() <= area.height;
-        let bars = is_seen;
-        let panes = [Some(now), cava, library].into_iter().flatten();
-        let bars = bars.then(|| viz::count(width - 4));
-        (panes.collect(), widths, bars)
     }
 
     fn now(&self) -> Option<Now<'_>> {
@@ -364,10 +354,14 @@ impl Shell {
     }
 
     /// What the keys do now, the most useful last.
-    fn hints(&self, look: &Look) -> Vec<String> {
+    fn hints(&self, doors: &[Door], look: &Look) -> Vec<String> {
         let enter = |does: &str| format!("{} {does}", look.glyphs.enter());
         let text = |hint: &str| hint.to_owned();
         let mut hints = match self.modeline.mode {
+            Mode::Home if doors.iter().any(|door| Some(door.block) == self.focus) => {
+                vec![text("tab painel"), enter("abre")]
+            }
+            Mode::Home if !doors.is_empty() => vec![text("tab painel")],
             Mode::Library if self.library.track().is_some() => {
                 vec![text("t playlist"), text("a fila"), enter("toca")]
             }
@@ -406,7 +400,7 @@ impl Shell {
             Mode::Lyrics if !self.lyrics.state().lines.is_empty() => vec![text("j k rola")],
             _ => Vec::new(),
         };
-        let filters = !matches!(self.modeline.mode, Mode::Player | Mode::Lyrics);
+        let filters = !matches!(self.modeline.mode, Mode::Home | Mode::Player | Mode::Lyrics);
         if !hints.is_empty() && filters {
             hints.push(text("/ filtra"));
         }
@@ -417,7 +411,10 @@ impl Shell {
 
 #[cfg(test)]
 mod tests {
-    use ishell_proto::event::{ChannelLevel, Job, JobState, LevelsFrame, LyricsLine, LyricsState};
+    use ishell_proto::event::{
+        ChannelLevel, Job, JobState, LevelsFrame, LyricsLine, LyricsState, PlaylistState,
+        QueueState,
+    };
 
     use super::*;
     use crate::text::tests::LOOK;
@@ -491,6 +488,22 @@ mod tests {
             if let Some(player) = &mut shell.player {
                 player.item = Some(QueueItem::default());
             }
+            let item = |at: usize| QueueItem {
+                item_id: at.to_string(),
+                recording_id: Some(at.to_string()),
+                title: "Quando o Vento Vira no Fim da Tarde, 灯台の光".to_owned(),
+                duration_ms: Some(200_000),
+                ..QueueItem::default()
+            };
+            shell.playlists.set_queue(QueueState {
+                items: (0..120).map(item).collect(),
+                ..QueueState::default()
+            });
+            shell.playlists.set_state(PlaylistState {
+                commit: Some("a41c9".to_owned()),
+                dirty: true,
+                ..PlaylistState::default()
+            });
             shell.position_ms = 20_000;
             shell.modeline.mode = mode;
             shell.looks.wallpaper = Wallpaper::Mountains;
@@ -502,6 +515,19 @@ mod tests {
                     for placed in screen.lines.iter().chain(behind) {
                         let end = placed.x + LOOK.width(&placed.line);
                         assert!(end <= width && placed.y < height, "{width}×{height}");
+                    }
+                    // And no pane of the home is over another.
+                    for (at, door) in screen.doors.iter().enumerate() {
+                        let area = door.area;
+                        let corners = [
+                            (area.x, area.y),
+                            (area.x + area.width - 1, area.y + area.height - 1),
+                        ];
+                        let others = screen.doors.iter().enumerate().filter(|(i, _)| *i != at);
+                        for (_, other) in others {
+                            let is_over = corners.iter().any(|(x, y)| other.area.has(*x, *y));
+                            assert!(!is_over, "{width}×{height}: {door:?} {other:?}");
+                        }
                     }
                 }
             }

@@ -32,6 +32,11 @@ impl Order {
         self.shuffled.as_deref().unwrap_or(queue)
     }
 
+    /// The order, if it is not the one of the queue.
+    pub fn shuffled(&self) -> &[String] {
+        self.shuffled.as_deref().unwrap_or_default()
+    }
+
     pub fn straighten(&mut self) {
         self.shuffled = None;
     }

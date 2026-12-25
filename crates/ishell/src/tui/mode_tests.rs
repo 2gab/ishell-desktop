@@ -107,6 +107,14 @@ fn answer(method: &str, params: &Value) -> Option<Value> {
             json!({"plays": 9, "last_played_at_ms": days_ago(2)})
         }
         "history/track" => json!({"plays": 0}),
+        "history/recent" => json!({"tracks": [
+            {"recording_id": "r1", "title": "Farol Aceso", "artist": "Vela Norte",
+             "duration_ms": 162_000, "played_at_ms": days_ago(0)},
+            {"recording_id": "r6", "title": "Onda Mansa", "artist": "Lia Prado",
+             "duration_ms": 187_000, "played_at_ms": days_ago(0) - 12 * 60_000},
+            {"recording_id": "r7", "title": "Lia Prado - Cais Antigo", "artist": "Lia Prado",
+             "duration_ms": 254_000, "played_at_ms": days_ago(1)},
+        ]}),
         "playlist/list" => json!({"playlists": [
             {"id": "1", "name": "maré", "tracks": 4, "head": "a41c9", "updated_at_ms": 0,
              "checked_out": true},
@@ -1358,5 +1366,369 @@ fn going_to_a_mode_leaves_no_echo() {
             }
         }
         assert_eq!(bench.echo(), ":", "{way}");
+    }
+}
+
+/// More tracks than any screen has rows, with the third playing.
+fn long_queue() -> Value {
+    let titles = [
+        "Cais Antigo",
+        "Onda Mansa",
+        "Farol Aceso",
+        "Maré Baixa",
+        "Rua Sete",
+        "Vento de Agosto",
+        "Vela Norte - Quando o Vento Vira no Fim da Tarde, Outra Vez, Mais Devagar (ao vivo)",
+        "Linha do Mar",
+        "Pedra Lisa",
+        "Sal e Areia",
+        "Noite Clara",
+        "Porto Velho",
+        "Barco Azul",
+        "Fim de Tarde",
+    ];
+    let items = titles.iter().enumerate().map(|(at, title)| {
+        let id = (at + 1).to_string();
+        let recording = if at == 2 {
+            "r1".to_owned()
+        } else {
+            format!("q{id}")
+        };
+        let mut item = item(&id, Some(&recording), title);
+        item["duration_ms"] = (162_000 + 7_000 * at as u64).into();
+        item
+    });
+    json!({ "items": items.collect::<Vec<_>>() })
+}
+
+/// Invented, as all of the lyrics here: one line each five seconds.
+fn home_lyrics() -> Value {
+    let texts = [
+        "acende a luz do farol",
+        "que a noite vem devagar",
+        "o barco sabe o caminho",
+        "mesmo sem ver o mar",
+        "a corda presa no cais segura o que vai voltar quando a maré deixar",
+    ];
+    let lines = (0..24).map(|at| json!({"at_ms": at * 5_000, "text": texts[at % texts.len()]}));
+    json!({
+        "recording_id": "r1", "source": "lrc", "offset_ms": 0,
+        "lines": lines.collect::<Vec<_>>(),
+    })
+}
+
+fn home_jobs() -> Value {
+    json!({"jobs": [
+        {"number": 4, "kind": "scan", "state": "run", "killable": true},
+        {"number": 5, "kind": "audio hash", "state": "run", "percent": 64, "killable": true},
+        {"number": 6, "kind": "autosave", "state": "wait", "killable": false},
+    ]})
+}
+
+impl Bench {
+    /// The home with everything but jobs.
+    fn home() -> Self {
+        let mut bench = Self::at("1");
+        bench.event("queue", long_queue());
+        let mut player = json!({
+            "playing": true, "position_ms": 60_000, "at_ms": super::tests::THEN, "volume": 72,
+            "repeat": "off", "shuffle": false,
+        });
+        player["item"] = item("3", Some("r1"), "Farol Aceso");
+        bench.event("player", player);
+        bench.event("lyrics", home_lyrics());
+        bench.serve();
+        bench
+    }
+}
+
+#[test]
+fn the_home_in_every_width_and_font() {
+    type Scene = (&'static str, fn(&mut Bench));
+    let scenes: [Scene; 5] = [
+        ("full", |_| {}),
+        ("no_lyrics", |bench| {
+            bench.event(
+                "lyrics",
+                json!({"recording_id": "r1", "lines": [], "offset_ms": 0}),
+            );
+        }),
+        ("no_queue", |bench| {
+            bench.event("queue", json!({"items": []}))
+        }),
+        ("jobs", |bench| bench.event("jobs", home_jobs())),
+        ("focused", |bench| {
+            // It goes through the panes that the last screen had.
+            bench.press(KeyCode::Tab);
+            bench.press(KeyCode::Tab);
+        }),
+    ];
+    for (name, change) in scenes {
+        for glyphs in ["unicode", "nerd", "ascii"] {
+            for (width, height) in SIZES {
+                let mut bench = Bench::home();
+                bench.event("config", config(glyphs, &[]));
+                bench.spectrum(width, height);
+                change(&mut bench);
+                let name = format!("map_{name}_{glyphs}_{width}");
+                if glyphs == "unicode" {
+                    insta::assert_snapshot!(name, bench.snapshot(width, height));
+                } else {
+                    insta::assert_snapshot!(name, bench.rows(width, height).join("\n"));
+                }
+            }
+        }
+    }
+}
+
+/// What the daemon says shows at once, without anything being asked for again.
+#[test]
+fn the_home_follows_the_daemon() {
+    let mut bench = Bench::home();
+    let shows = |bench: &mut Bench, there: &[&str], gone: &[&str]| {
+        let screen = bench.screen();
+        for text in there {
+            assert!(screen.contains(text), "{text}: {screen}");
+        }
+        for text in gone {
+            assert!(!screen.contains(text), "{text}: {screen}");
+        }
+    };
+    // Two tracks from before, and not the current one, which also played today.
+    shows(
+        &mut bench,
+        &[
+            "-2 Cais Antigo",
+            "-1 Onda Mansa",
+            "3:07",
+            "▶  Farol Aceso",
+            "1  Maré Baixa",
+        ],
+        &["─ monitor ─", "-3"],
+    );
+    // The line of the lyrics changes with the clock of the track alone.
+    shows(&mut bench, &["▸ o barco sabe o caminho"], &[]);
+    let now = super::tests::NOW;
+    assert_eq!(bench.app.next_change_ms(now), Some(1_000));
+    bench.app.screen(120, 36, now + 4_000);
+    let wait = bench.app.next_change_ms(now + 3_500);
+    assert_eq!(wait, Some(500));
+
+    // The queue, edited in another terminal.
+    let queue = json!({"items": [
+        item("3", Some("r1"), "Farol Aceso"),
+        item("20", Some("r20"), "Ponte Baixa"),
+        item("21", None, "Último Barco"),
+        item("22", Some("r22"), "Neblina"),
+    ]});
+    bench.event("queue", queue.clone());
+    // What can't play is not next.
+    shows(
+        &mut bench,
+        &["1  Ponte Baixa", "2  Neblina"],
+        &["Maré Baixa", "Último Barco"],
+    );
+    let mut shuffled = queue;
+    shuffled["order"] = json!(["3", "22", "21", "20"]);
+    bench.event("queue", shuffled);
+    shows(&mut bench, &["1  Neblina", "2  Ponte Baixa"], &[]);
+    let head = json!({"id": "2", "name": "viagem", "head": "0be77"});
+    bench.event("playlist", json!({"checked_out": head, "dirty": false}));
+    shows(&mut bench, &["⎇ viagem "], &["viagem*", "+1", "−1"]);
+    bench.event("playlist", json!({"dirty": false}));
+    shows(&mut bench, &["│ fila solta "], &["fila solta*"]);
+
+    // The jobs come and go.
+    bench.event("jobs", home_jobs());
+    shows(
+        &mut bench,
+        &["─ monitor ─", "audio hash", "64%"],
+        &["autosave", "⟳"],
+    );
+    let ended = json!({"jobs": [{"number": 5, "kind": "audio hash", "state": "done",
+        "percent": 100, "killable": false}]});
+    bench.event("jobs", ended);
+    shows(&mut bench, &[], &["─ monitor ─"]);
+
+    // Another track: its lyrics are not the ones of before.
+    let player = json!({
+        "playing": true, "position_ms": 0, "at_ms": super::tests::THEN, "volume": 72,
+        "repeat": "off", "shuffle": true, "item": item("22", Some("r22"), "Neblina"),
+    });
+    bench.event("player", player);
+    shows(
+        &mut bench,
+        &["▶  Neblina", "1  Ponte Baixa"],
+        &["─ lyrics ─", "─ cava ─ 1"],
+    );
+    let mut lyrics = home_lyrics();
+    lyrics["recording_id"] = "r22".into();
+    bench.event("lyrics", lyrics);
+    shows(&mut bench, &["▸ acende a luz do farol"], &[]);
+
+    // What played is asked for when the history says that there is something new.
+    bench.serve();
+    bench.event("history", json!({"plays": 4}));
+    let asked = bench.requests();
+    assert!(
+        asked
+            .iter()
+            .any(|request| request["method"] == "history/recent")
+    );
+
+    // The queue is gone, and what it said is again in the modeline.
+    bench.event("playlist", json!({"dirty": true}));
+    bench.event("queue", json!({"items": []}));
+    shows(&mut bench, &["⎇ fila solta*"], &["─ queue ─"]);
+}
+
+/// Of the texts that this has, none is cut without an ellipsis.
+#[test]
+fn the_home_cuts_nothing_without_saying_so() {
+    let long = "a corda presa no cais segura o que vai voltar quando a maré deixar";
+    for (width, height) in SIZES {
+        let mut bench = Bench::home();
+        let lines = json!([{"at_ms": 0, "text": long}, {"at_ms": 200_000, "text": long}]);
+        bench.event(
+            "lyrics",
+            json!({"recording_id": "r1", "source": "lrc", "offset_ms": 0, "lines": lines}),
+        );
+        let head = json!({"id": "2", "name": "viagem de volta pela costa inteira, sem pressa",
+            "head": "0be77"});
+        let changes = json!({"added": ["2", "4"], "removed": []});
+        let playlist = json!({"checked_out": head, "dirty": true, "changes": changes});
+        bench.event("playlist", playlist);
+        let screen = bench.rows(width, height).join("\n");
+        for text in [long, "viagem de volta pela costa inteira, sem pressa"] {
+            // The longest start of it that is there.
+            let start = "a corda".len().min(text.len());
+            let mut ends = (start..=text.len()).filter(|end| text.is_char_boundary(*end));
+            let shown = ends.rfind(|end| screen.contains(&text[..*end]));
+            let shown = shown.unwrap();
+            let next = screen.split(&text[..shown]).nth(1).unwrap();
+            assert!(shown == text.len() || next.starts_with('…'), "{screen}");
+        }
+        assert!(screen.contains("* ") && screen.contains(" +2 "), "{screen}");
+    }
+}
+
+impl Bench {
+    /// The mode that is open, by its tab.
+    fn mode(&mut self) -> String {
+        let row = self.rows(120, 36).swap_remove(34);
+        let is_mode = |word: &&str| word.len() > 3 && word.chars().all(char::is_uppercase);
+        row.split_whitespace().find(is_mode).unwrap().to_owned()
+    }
+
+    /// The labels of the panes whose border is in the accent color.
+    fn focused(&mut self) -> Vec<String> {
+        let screen = self.app.screen(120, 36, super::tests::NOW);
+        let is_label = |line: &&ishell_view::text::Placed| {
+            line.line[0].text.starts_with('┌') && line.line[0].fg == Token::Accent
+        };
+        let lines = screen.lines.iter().filter(is_label);
+        let label = |line: &ishell_view::text::Placed| line.line[2].text.trim().to_owned();
+        lines.map(label).collect()
+    }
+}
+
+#[test]
+fn tab_goes_through_the_panes_and_enter_opens_them() {
+    let mut bench = Bench::home();
+    bench.event("jobs", home_jobs());
+    assert!(bench.focused().is_empty());
+    // Nothing is chosen yet.
+    bench.press(KeyCode::Enter);
+    assert_eq!(bench.mode(), "HOME");
+    let panes = [
+        ("now playing", "PLAYER"),
+        ("cava", "PLAYER"),
+        ("queue", "PLAYLIST"),
+        ("lyrics", "LYRICS"),
+        ("library", "LIBRARY"),
+        ("monitor", "MONITOR"),
+    ];
+    for (label, mode) in panes {
+        bench.press(KeyCode::Tab);
+        assert_eq!(bench.focused(), [label]);
+        assert!(bench.screen().contains("tab painel · ⏎ abre"));
+        bench.press(KeyCode::Enter);
+        assert_eq!(bench.mode(), mode);
+        assert_eq!(bench.echo(), ":");
+        // Who comes back is where they were.
+        bench.keys("1");
+        assert_eq!(bench.focused(), [label]);
+    }
+    bench.press(KeyCode::Tab);
+    assert_eq!(bench.focused(), ["now playing"]);
+    bench.press(KeyCode::BackTab);
+    assert_eq!(bench.focused(), ["monitor"]);
+    // It goes away, and there is nothing to open.
+    bench.event("jobs", json!({"jobs": []}));
+    assert!(bench.focused().is_empty());
+    bench.press(KeyCode::Enter);
+    assert_eq!(bench.mode(), "HOME");
+    bench.press(KeyCode::BackTab);
+    assert_eq!(bench.focused(), ["library"]);
+    bench.press(KeyCode::Esc);
+    assert!(bench.focused().is_empty());
+    // The lists of the playlist are where they were.
+    bench.keys("3");
+    assert_eq!(bench.focused(), ["queue · working tree"]);
+}
+
+#[test]
+fn the_key_in_the_corner_opens_the_pane() {
+    let mut bench = Bench::home();
+    bench.event("jobs", home_jobs());
+    let screen = bench.app.screen(120, 36, super::tests::NOW);
+    assert_eq!(screen.doors.len(), 6);
+    for door in screen.doors {
+        let rows = bench.rows(120, 36);
+        let top: Vec<_> = rows[door.area.y].chars().skip(door.area.x).collect();
+        let top: String = top[..door.area.width].iter().collect();
+        let key = door.block.mode().key();
+        assert!(top.ends_with(&format!(" {key} ─┐")), "{top}");
+        bench.keys(key);
+        assert_eq!(bench.mode(), door.block.mode().name().to_uppercase());
+        bench.keys("1");
+    }
+}
+
+#[test]
+fn a_click_opens_the_pane_it_is_on() {
+    for (width, height) in SIZES {
+        let mut bench = Bench::home();
+        bench.event("jobs", home_jobs());
+        let doors = bench.app.screen(width, height, super::tests::NOW).doors;
+        assert_eq!(doors.len(), 6);
+        for door in doors {
+            let area = door.area;
+            let (right, bottom) = (area.x + area.width - 1, area.y + area.height - 1);
+            for (x, y) in [(area.x, area.y), (right, bottom)] {
+                bench.app.screen(width, height, super::tests::NOW);
+                bench.app.click(x as u16, y as u16);
+                assert_eq!(bench.mode(), door.block.mode().name().to_uppercase());
+                // In another mode the mouse is of the terminal.
+                assert!(!bench.app.takes_clicks());
+                bench.app.click(x as u16, y as u16);
+                assert_eq!(bench.mode(), door.block.mode().name().to_uppercase());
+                bench.keys("1");
+            }
+        }
+        // The space below and the tabs open nothing, and neither does what is behind a picker or a
+        // command.
+        bench.app.screen(width, height, super::tests::NOW);
+        for (x, y) in [(width / 2, height - 1), (3, 0), (width, height)] {
+            bench.app.click(x, y);
+            assert_eq!(bench.mode(), "HOME");
+        }
+        for open in [":", "?"] {
+            bench.keys(open);
+            bench.app.screen(width, height, super::tests::NOW);
+            bench.app.click(5, 5);
+            bench.press(KeyCode::Esc);
+            assert_eq!(bench.mode(), "HOME");
+        }
     }
 }

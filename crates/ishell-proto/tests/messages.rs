@@ -164,6 +164,7 @@ fn every_event() -> Vec<Event> {
             rev: 1,
             state: QueueState {
                 items: vec![item(None)],
+                order: vec!["i1".into()],
             },
         }),
         Event::Playlist(Rev {
@@ -559,6 +560,7 @@ fn the_history_survives_a_round_trip() {
         title: "Farol".into(),
         artist: "Lia Prado".into(),
         album: Some("Costa Clara".into()),
+        duration_ms: Some(162_000),
         played_at_ms: 1_798_000_000_000,
     };
     let tracks = vec![track];

@@ -1,0 +1,28 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.rows(width, height).join(\"\\n\")"
+---
+ 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config  vol 72% 
+                                                                                          
+ +- * now playing ---------------------- 2 -+ +- cava ------------------------------ 2 -+ 
+ |                   Farol Aceso            | |                 # :                     | 
+ |                   artist   Vela Norte    | |         . # : # # # . : #               | 
+ |                   album    Costa Clara   | |         # # # # # # # # # :             | 
+ |                   time     1:01 / 2:42   | |       : # # # # # # # # # # : : .       | 
+ |                   codec    flac 912k     | |   : # # # # # # # # # # # # # # #       | 
+ |                                          | |   # # # # # # # # # # # # # # # # :     | 
+ |                                          | | . # # # # # # # # # # # # # # # # # : # | 
+ |                                          | | # # # # # # # # # # # # # # # # # # # # | 
+ +------------------------------------------+ +-----------------------------------------+ 
+ +- queue ------------------------------ 3 -+ +- library --------------------------- 4 -+ 
+ | git: maré*                         +1 -1 | | folders  1                              | 
+ | >  Farol Aceso                      2:42 | | artists  87                             | 
+ | 1  Maré Baixa                       3:03 | | albums   112                            | 
+ | 2  Rua Sete                         3:10 | | tracks   1204                           | 
+ | 3  Vento de Agosto                  3:17 | | time     78h 2min                       | 
+ | 4  Quando o Vento Vira no Fim da... 3:24 | +-----------------------------------------+ 
+ | 5  Linha do Mar                     3:31 |                                             
+ | +6 · 23:33                               |                                             
+ +------------------------------------------+                                             
+ ana > HOME >                                                         < * ishelld · local 
+ :                                                       tab painel · : comando · ? ajuda

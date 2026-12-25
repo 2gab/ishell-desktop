@@ -847,7 +847,7 @@ fn event_line(event: &Event) -> String {
         Event::Lyrics(lyrics) => format!("lyrics  {}", lyrics_line(&lyrics.state)),
         Event::Library(library) => format!("library  {}", tracks(library.state.tracks)),
         Event::Queue(Rev {
-            state: QueueState { items },
+            state: QueueState { items, .. },
             ..
         }) => format!("queue  {}", tracks(items.len() as u64)),
         Event::Playlist(playlist) => format!("playlist  {}", playlist_line(&playlist.state)),

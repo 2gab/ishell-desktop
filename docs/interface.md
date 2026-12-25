@@ -8,7 +8,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 `ishell` with no arguments opens the terminal interface. It connects to `ishelld`, or
 starts one. `q` closes it, and the music goes on.
 
-> In this stage (D12) there are the home, the player, the playlist, the library, the lyrics and
+> In this stage (D13) there are the home, the player, the playlist, the library, the lyrics and
 > the monitor. The other modes say in which stage of the [roadmap](roadmap.md) their content comes.
 
 The look and the texts are the ones of ishell-android (`docs/design.md` and
@@ -32,15 +32,46 @@ on is in the accent color.
 
 ## Home
 
-`1`. The panes that already have something true to show; the whole board comes in D13.
+`1`. A map of ishell: each pane says how a part of it is, and is the door to its mode, whose key
+is in the corner.
 
-- `now playing` has the cover, what is known of the track, and the palette of the theme, with
-  the colors of the samples in `:set theme`. With one column, the cover is only there if the
-  library still fits below it.
-- `cava` has the [visualizer](#visualizer), as tall as `now playing` and beside it. With one
-  column it is between the two others, with the rows that they leave.
-- `library` is below `now playing`. `albums` is not there when no track has one in the tags.
-- A wide pane has the cover twice as large, if the title is still whole beside it, and, if no text touches it, the logo.
+| Pane | | What it has |
+|---|---|---|
+| `now playing` | `2` | the cover, what is known of the track, and the palette of the theme, with the colors of the samples in `:set theme` |
+| `cava` | `2` | the [visualizer](#visualizer), as tall as `now playing`; it opens the player too |
+| `queue` | `3` | what the queue is of, the last two tracks that played, the current one and the next ones |
+| `lyrics` | `6` | the current line, between the one before and the one after |
+| `library` | `4` | how much there is |
+| `monitor` | `7` | the scan and the audio hash, while they run |
+
+- `tab` goes through the panes, and `enter` opens the mode of the one with the border in the accent
+  color. Back in the home, it is still that one. A click on a pane opens its mode too.
+- Only the home takes the clicks. To select text there with the mouse, hold `shift`, as the
+  terminals do; in the other modes, the mouse is of the terminal.
+- A pane with nothing to say isn't there: `queue` without tracks, `lyrics` without synced lyrics,
+  `monitor` without jobs. What there is none of has no line.
+- The panes are as tall as what they have, and the room left is at the bottom.
+- The modeline leaves out what a pane says: the playlist, with `queue` on the screen, and the
+  job, with `monitor`.
+- **Queue**: the column on the right is always how long the track is, also in the ones that
+  played. The first line is `⎇ maré*`, or `fila solta`, and `+2 −1` is what `:w` would save. The
+  next tracks are in the order they play, also shuffled, and the ones that can't play are not
+  there. `+6 · 23:33` is how many don't fit, and how long they last.
+- **Lyrics** always have three rows, so that nothing below moves with the song.
+- A wide `now playing` has the cover twice as large, if the title is still whole beside it, and,
+  if no text touches it, the logo.
+
+Where they go depends on the width:
+
+- **From 120×36**, the approved board: `now playing` and `cava` over three columns, `queue`,
+  `lyrics` and `library`, with `monitor` under the last. The first is a little wider.
+- **From 80 columns**, two below: `queue`, with `monitor` under it, and `lyrics` over `library`.
+  The queue is what gives way when a job starts, and nothing else moves.
+- **Below that**, one: `now playing`, `cava`, `queue`, `lyrics`, `library` and `monitor`.
+- When a pane isn't there, the others take its place, and two are always halves of the screen.
+- On a short screen, first `library` loses its lines, and the number of tracks is the last. Then
+  whole panes go away: `cava` when it is not beside another, `library`, `monitor`, `lyrics` and
+  `queue`.
 
 ## Player
 
@@ -61,9 +92,6 @@ repeat. The dot of `now playing` is green while it plays.
 - After the last track, the line of the next one says `fim da fila`.
 - On a short screen the parts go away whole, first the ones that say the least.
 - `3 / 14` is the place of the track among the ones of the queue that can play.
-
-With `viz=off` there is no `cava` in the home, and `library` is beside `now playing`, as wide
-as what it says.
 
 ## Lyrics
 
@@ -115,7 +143,7 @@ sound, and only for the bars that are on the screen: a mode without them asks fo
   | `blocks` | eight heights in all, and no space between the bars |
   | `mirror` | from the middle, up and down |
   | `wave` | a line over the tops, in braille |
-  | `off` | nothing is drawn, and nothing is measured |
+  | `off` | nothing is drawn, and nothing is measured: in the home, `library` takes the place of `cava`, as wide as what it says |
 
 - There are as many bars as fit, from 8 to 96. The color goes with the height, from `deep` to
   `accent` and to `accent2`.

@@ -6,6 +6,7 @@
 //! Must not depend on ratatui: the TUI and ae use different versions of it.
 
 pub mod bars;
+pub mod board;
 pub mod cover;
 pub mod dots;
 pub mod glyphs;

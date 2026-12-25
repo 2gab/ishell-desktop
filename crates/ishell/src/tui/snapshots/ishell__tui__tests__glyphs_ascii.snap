@@ -4,7 +4,7 @@ expression: "bench.rows(90, 24).join(\"\\n\")"
 ---
  1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config  vol 72% 
                                                                                           
- +- * now playing --------------------------+ +- cava ----------------------------------+ 
+ +- * now playing ---------------------- 2 -+ +- cava ------------------------------ 2 -+ 
  |                   Farol Aceso            | |                                         | 
  |                   artist   Vela Norte    | |                                         | 
  |                   album    Costa Clara   | |                                         | 
@@ -14,15 +14,15 @@ expression: "bench.rows(90, 24).join(\"\\n\")"
  |                                          | |                                         | 
  |                                          | | ....................................... | 
  +------------------------------------------+ +-----------------------------------------+ 
- +- library --------------------------------+                                             
- | folders  1                               |                                             
- | artists  87                              |                                             
- | albums   112                             |                                             
- | tracks   1204                            |                                             
- | time     78h 2min                        |                                             
- +------------------------------------------+                                             
+ +- monitor ---------------------------- 7 -+ +- library --------------------------- 4 -+ 
+ | scan        ########------------  42%    | | folders  1                              | 
+ +------------------------------------------+ | artists  87                             | 
+                                              | albums   112                            | 
+                                              | tracks   1204                           | 
+                                              | time     78h 2min                       | 
+                                              +-----------------------------------------+ 
                                                                                           
                                                                                           
                                                                                           
- 2gab > HOME > git: daft-mix* > ~ scan 42%                            < * ishelld · local 
- :                                                                    : comando · ? ajuda
+ 2gab > HOME > git: daft-mix* >                                       < * ishelld · local 
+ :                                                       tab painel · : comando · ? ajuda

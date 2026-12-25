@@ -20,6 +20,7 @@ use std::env;
 use std::fs;
 use std::io::{self, BufWriter, ErrorKind, IsTerminal, Stdout, Write};
 use std::os::unix::net::UnixStream;
+use std::panic;
 use std::path::PathBuf;
 use std::process::ExitCode;
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
@@ -29,7 +30,8 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use ratatui::Terminal;
 use ratatui::backend::CrosstermBackend;
 use ratatui::crossterm::event::{
-    self, DisableBracketedPaste, EnableBracketedPaste, Event, KeyEventKind,
+    self, DisableBracketedPaste, EnableBracketedPaste, Event, KeyEventKind, MouseButton,
+    MouseEventKind,
 };
 use ratatui::crossterm::execute;
 
@@ -80,11 +82,17 @@ pub fn run() -> ExitCode {
     // Only for the raw mode, the other screen and what undoes them if this one panics. Its
     // output goes in pieces of 1 KB, and a frame of the visualizer has dozens of them.
     drop(ratatui::init());
+    let restore = panic::take_hook();
+    panic::set_hook(Box::new(move |info| {
+        follow_mouse(false);
+        restore(info);
+    }));
     let _ = execute!(io::stdout(), EnableBracketedPaste);
     follow_terminal(sender);
     let whole_frames = BufWriter::with_capacity(FRAME_BYTES, io::stdout());
     let terminal = Terminal::new(CrosstermBackend::new(whole_frames));
     let outcome = terminal.and_then(|terminal| show(terminal, &mut app, &inputs, &mut writer));
+    follow_mouse(false);
     let _ = execute!(io::stdout(), DisableBracketedPaste);
     ratatui::restore();
     match outcome {
@@ -110,7 +118,12 @@ fn show(
         variable("COLORTERM").as_deref(),
         variable("TERM").as_deref(),
     );
+    let mut has_mouse = false;
     while !app.quit {
+        if app.takes_clicks() != has_mouse {
+            has_mouse = !has_mouse;
+            follow_mouse(has_mouse);
+        }
         terminal.draw(|frame| {
             let area = frame.area();
             let screen = app.screen(area.width, area.height, now_ms());
@@ -139,10 +152,25 @@ fn show(
     Ok(())
 }
 
+/// Asks the terminal for the clicks, or gives the mouse back to it. The command of crossterm also
+/// asks for every move, and each one would draw the screen again.
+fn follow_mouse(on: bool) {
+    let end = if on { 'h' } else { 'l' };
+    let mut out = io::stdout();
+    // The buttons, and where they are in numbers of any size.
+    let _ = write!(out, "\x1b[?1000{end}\x1b[?1006{end}");
+    let _ = out.flush();
+}
+
 fn take(app: &mut App, input: Input, writer: &mut Option<UnixStream>) {
     match input {
         Input::Terminal(Event::Key(key)) if key.kind != KeyEventKind::Release => app.key(key),
         Input::Terminal(Event::Paste(text)) => app.paste(&text),
+        Input::Terminal(Event::Mouse(mouse))
+            if mouse.kind == MouseEventKind::Down(MouseButton::Left) =>
+        {
+            app.click(mouse.column, mouse.row);
+        }
         // A new size only needs a new drawing.
         Input::Terminal(_) => {}
         Input::Closed => app.quit = true,

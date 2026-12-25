@@ -20,12 +20,13 @@ use ishell_proto::event::{
 use ishell_proto::jsonrpc::{Id, Message, Request, Response};
 use ishell_proto::library::{Candidate, Folders, MissingTrack};
 use ishell_proto::method::{
-    Capabilities, CommandList, CommandRun, CommandRunParams, Empty, HistoryTrack, LibraryCounts,
-    LibraryCover, LibraryFile, LibraryTrack, Method, PlaylistList, PlaylistLog, StateGet,
-    StateGetResult, Subscribe, SubscribeParams, TopicsParams, Unsubscribe, VizOptions,
+    Capabilities, CommandList, CommandRun, CommandRunParams, Empty, HistoryRecent, HistoryTrack,
+    LibraryCounts, LibraryCover, LibraryFile, LibraryTrack, Method, PlaylistList, PlaylistLog,
+    StateGet, StateGetResult, Subscribe, SubscribeParams, TopicsParams, Unsubscribe, VizOptions,
 };
 use ishell_proto::playlist::Diff;
 use ishell_view::bars::{Connection, Playlist, Typing};
+use ishell_view::board::{Block, Door};
 use ishell_view::cover::Picture;
 use ishell_view::glyphs::Glyphs;
 use ishell_view::library::{Chosen, Level as Shelves};
@@ -89,6 +90,8 @@ enum Asked {
     Folders,
     List(Shelves),
     Found(String),
+    /// The last tracks that played, for the home.
+    Recent,
     // What the home and the player say of the current track.
     Current(String),
     CurrentPlays(String),
@@ -153,6 +156,8 @@ pub struct App {
     purpose: Purpose,
     player: PlayerState,
     granted: Vec<Topic>,
+    /// The panes of the last screen that open a mode.
+    doors: Vec<Door>,
     /// How many bars the daemon was asked for, while the screen has them.
     bars: Option<u16>,
     /// The frames of the monitor were asked for.
@@ -191,6 +196,7 @@ impl App {
             purpose: Purpose::Read,
             player: PlayerState::default(),
             granted: Vec::new(),
+            doors: Vec::new(),
             bars: None,
             monitoring: false,
             revs: BTreeMap::new(),
@@ -228,6 +234,7 @@ impl App {
         let screen = self.shell.draw(width.into(), height.into(), &look);
         self.follow_bars(screen.bars);
         self.shell.lyrics.set_bottom(screen.lyrics_bottom);
+        self.doors.clone_from(&screen.doors);
         screen
     }
 
@@ -295,9 +302,11 @@ impl App {
         let (playing, position) = (self.player.playing, self.position(now_ms));
         let clock = playing.then(|| 1000 - position % 1000);
         let lyrics = &self.shell.lyrics;
-        let lyrics = (mode == Mode::Lyrics)
-            .then(|| lyrics.next_change_ms(playing, position, now_ms))
-            .flatten();
+        let lyrics = match mode {
+            Mode::Lyrics => lyrics.next_change_ms(playing, position, now_ms),
+            Mode::Home if playing => lyrics.state().until_next_ms(position),
+            _ => None,
+        };
         clock.into_iter().chain(lyrics).min()
     }
 
@@ -369,6 +378,7 @@ impl App {
         self.player = PlayerState::default();
         let shell = &mut self.shell;
         (shell.player, shell.counts) = (None, None);
+        shell.recent.clear();
         shell.modeline.job = None;
         shell.modeline.playing = None;
         shell.modeline.playlist = None;
@@ -520,6 +530,14 @@ impl App {
                 }
                 if std::mem::take(&mut self.counts_again) {
                     self.ask_counts();
+                }
+            }
+            Asked::Recent => {
+                if let Ok(recent) = response.result::<HistoryRecent>() {
+                    self.shell.recent = recent.tracks;
+                }
+                if std::mem::take(&mut self.browse.recent_again) {
+                    self.ask_recent();
                 }
             }
             Asked::Folders => self.answer_folders(response),
@@ -768,6 +786,31 @@ impl App {
             self.key_in_mode(key);
         }
         self.follow();
+    }
+
+    /// Whether a click does something, now. Where it doesn't, the mouse is of the terminal, which
+    /// selects text with it.
+    pub fn takes_clicks(&self) -> bool {
+        self.shell.modeline.mode == Mode::Home && self.shell.picker.is_none() && self.line.is_none()
+    }
+
+    /// A click on a pane of the home opens its mode.
+    pub fn click(&mut self, x: u16, y: u16) {
+        if !self.takes_clicks() {
+            return;
+        }
+        let mut doors = self.doors.iter();
+        if let Some(door) = doors.find(|door| door.area.has(x.into(), y.into())) {
+            self.go_through(door.block);
+            self.follow();
+        }
+    }
+
+    /// The pane stays the one of Enter, for who comes back.
+    fn go_through(&mut self, block: Block) {
+        self.pending.clear();
+        self.shell.focus = Some(block);
+        self.run(block.mode().key());
     }
 
     fn key_in_mode(&mut self, key: KeyEvent) {

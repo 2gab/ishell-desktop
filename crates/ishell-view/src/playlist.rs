@@ -61,6 +61,8 @@ pub enum Focus {
 pub struct Playlists {
     state: PlaylistState,
     pub queue: Shelf<QueueItem>,
+    /// The order the queue plays in, when it is shuffled.
+    pub order: Vec<String>,
     pub playlists: Shelf<Playlist>,
     pub commits: Shelf<Commit>,
     pub focus: Focus,
@@ -73,6 +75,11 @@ pub struct Playlists {
 impl Playlists {
     pub fn set_queue(&mut self, queue: QueueState) {
         self.queue.set(queue.items);
+        self.order = queue.order;
+    }
+
+    pub fn state(&self) -> &PlaylistState {
+        &self.state
     }
 
     pub fn set_state(&mut self, state: PlaylistState) {

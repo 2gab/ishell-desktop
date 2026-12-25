@@ -244,6 +244,7 @@ fn last_tracks(rows: Vec<PlayRow>, limit: usize) -> Vec<RecentTrack> {
                 title: row.title,
                 artist: row.artist,
                 album: row.album,
+                duration_ms: Some(unsigned(row.track_ms)).filter(|ms| *ms > 0),
                 played_at_ms: unsigned(row.started_at),
             })
         })

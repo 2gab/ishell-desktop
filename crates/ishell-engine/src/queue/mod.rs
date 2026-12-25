@@ -378,8 +378,7 @@ impl Queue {
         self.shared.player.set_modes(repeat, shuffle, next)?;
         state.saved.shuffle = shuffle;
         state.order = order;
-        state.place.follow(state.order.of(&ids));
-        self.shared.save(state);
+        self.shared.settle(state, &worktree);
         let name = if shuffle { "on" } else { "off" };
         Ok(info(format!(": shuffle {name}")))
     }
@@ -796,6 +795,7 @@ impl Shared {
 
         let queue = QueueState {
             items: worktree.items.iter().map(item).collect(),
+            order: state.order.shuffled().to_vec(),
         };
         if state.told_queue.as_ref() != Some(&queue) {
             state.rev += 1;

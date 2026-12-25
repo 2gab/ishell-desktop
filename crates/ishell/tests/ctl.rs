@@ -304,7 +304,7 @@ fn the_library_from_the_first_folder_to_the_last() {
     let mut lines = Vec::new();
     while !lines
         .last()
-        .is_some_and(|line| line == "echo  ok     : scan +1 ~0 -0\n")
+        .is_some_and(|line| line == "echo  ok     : scan +1\n")
     {
         lines.push(follow.line());
         assert_ne!(lines.last().unwrap(), "", "{lines:?}");
@@ -372,7 +372,7 @@ fn a_queue_becomes_a_playlist() {
     fs::copy(audio, music.join("a.opus")).unwrap();
     let mut follow = Follow::start(&home, &[]);
     shown(&["run", ":library add ~/music"]);
-    while follow.line() != "echo  ok     : scan +1 ~0 -0\n" {}
+    while follow.line() != "echo  ok     : scan +1\n" {}
     let id = home.json(&["library"])["recent"][0]["recording_id"].take();
     let id = id.as_str().unwrap();
 
@@ -449,7 +449,7 @@ fn the_history_is_shown_and_cleared() {
     fs::copy(audio, music.join("a.opus")).unwrap();
     let mut follow = Follow::start(&home, &[]);
     shown(&["run", ":library add ~/music"]);
-    while follow.line() != "echo  ok     : scan +1 ~0 -0\n" {}
+    while follow.line() != "echo  ok     : scan +1\n" {}
     let id = home.json(&["library"])["recent"][0]["recording_id"].take();
     let id = id.as_str().unwrap();
     shown(&["queue", "add", id]);
