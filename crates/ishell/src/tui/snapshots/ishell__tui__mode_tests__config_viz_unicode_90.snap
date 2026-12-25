@@ -1,0 +1,106 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.snapshot(width, height)"
+---
+| 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config   🔊 72% |
+|                                                                                          |
+| ┌──────────────────────────────────────────────────────────────────────────────────────┐ |
+| │ ~/.config/ishell/config.toml                                                   salvo │ |
+| └───────────────────▐ viz                                         ✕▌───────────────────┘ |
+| ┌───────────────────│  bars                                        │───────────────────┐ |
+| │ [look]            │  blocks                                      │                 █ │ |
+| │ theme             │  mirror                                      │               › █ │ |
+| │ viz               │  wave    ●                                   │               › █ │ |
+| │ wallpaper         │  off                                         │               › █ │ |
+| │ player_wallpaper  │                                              │o, usando cava › █ │ |
+| │ player_cava       │          ⢀⣀⢄⣀⣀⣀⠤⠒⠒⠒⠢⢄⣀⠤⠤⠔⠤⣀                  │               › █ │ |
+| │ lyrics_style      │       ⣀⡠⠊⠁                 ⠉⠒⠒⠒⠒⠒⠤⡀          │               › █ │ |
+| │ font              │  ⢀⠔⠉⠉⠉                            ⠈⠑⠒⠔⠒⠢⢄⡀   │   só no Android █ │ |
+|▁│ glyphs            │ ⠒⠁                                       ⠈⠒⠤ │o; use [desktop] █ │ |
+| │                   │                                              │                 █ │▃|
+|▁│ [playlist]        │ [⏎ escolher]  [esc fechar]                   │                 █ │ |
+| │ autosave          │ = :set viz=wave                              │               › █ │ |
+|▁│ autosave_interval └──────────────────────────────────────────────┘               › █ │▇|
+| │                                                                                    █ │ |
+| │ [history]                                                                          █ │ |
+| └──────────────────────────────────────────────────────────────────────────────────────┘ |
+| ana ▶ CONFIG ▶ ⎇ maré* ▶ ▶                                           ◀ ● ishelld · local |
+| : set viz                                        u desfaz · ⏎ muda · : comando · ? ajuda |
+
+abaccccaabaccccccaabaccccccccaabacccccccaabaccccccaabacccccccaabacccccadedeeeeeedaacfaccca
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
+ghijjjjjjjjjjjjjjjjjjjjjjjjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiikkkkkihg
+ghhhhhhhhhhhhhhhhhhhhlmnnnmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmnlhhhhhhhhhhhhhhhhhhhhg
+goooooooooooooooooooolppqqqqpppppppppppppppppppppppppppppppppppppppploooooooooooooooooooog
+goirrrrrriiiiiiiiiiiisppqqqqqqppppppppppppppppppppppppppppppppppppppsiiiiiiiiiiiiiiiiitiog
+goitttttiiiiiiiiiiiiisppqqqqqqppppppppppppppppppppppppppppppppppppppsiiiiiiauvwdxyziritiog
+goiAAAzzzzzzzzzzzzzzzBpCDDDDCCCCDCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCpBzzzzzzzzzzzzzzzAitiog
+goitttttttttiiiiiiiiisppqqqpppppppppppppppppppppppppppppppppppppppppsiiiiiiiiiiiiiiiritiog
+goittttttttttttttttiisppppppppppppppppppppppppppppppppppppppppppppppsEEiEEEEEEiEEEEiritiog
+goitttttttttttiiiiiiisppppppppppFFFFFFFFFFFFFFFFFFppppppppppppppppppsiiiiiiiiiiiiiiiritiog
+goittttttttttttiiiiiispppppppFFFFpppppppppppppppppFFFFFFFFppppppppppsiiiiiiiiiiiiiiiritiog
+goirrrriiiiiiiiiiiiiisppFFFFFppppppppppppppppppppppppppppFFFFFFFFpppsiiirrirrirrrrrrritiog
+GoirrrrrriiiiiiiiiiiispFFpppppppppppppppppppppppppppppppppppppppFFFpsEEiEEEiEEEEEEEEEiHioI
+IoiiiiiiiiiiiiiiiiiiisppppppppppppppppppppppppppppppppppppppppppppppsiiiiiiiiiiiiiiiiiHioJ
+JoirrrrrrrrrriiiiiiiispFFpFFFFFFFFFppKKKKpKKKKKKKpppppppppppppppppppsiiiiiiiiiiiiiiiiiHioL
+LoittttttttiiiiiiiiiispMpMMMMpMMMMMMMMppppppppppppppppppppppppppppppsiiiiiiiiiiiiiiiriHioL
+NoitttttttttttttttttissssssssssssssssssssssssssssssssssssssssssssssssiiiiiiiiiiiiiiiriHioN
+OoiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiHioO
+OoirrrrrrrrriiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiHioO
+OooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooO
+PQQQPRdeeeeeedSTUTVVVVWTXacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaXTYTZZZZZZZTZTZZZZZT
+acacccacccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacaccccccacacaccccacacacccccccacacaccccca
+
+a — on #0c1116
+b #154a47 on #0c1116
+c #303940 on #0c1116
+d — on #154a47
+e #0a0f14 on #154a47 bold
+f — on Reset
+g — on #0a0f14
+h #121a20 on #0a0f14
+i — on #0b1015
+j #303940 on #0b1015
+k #2f5242 on #0b1015
+l #2dd4bf on #0a0f14
+m — on #2dd4bf
+n #0f1419 on #2dd4bf bold
+o #154a47 on #0a0f14
+p — on #0f1419
+q #d6e4ea on #0f1419
+r #232b31 on #0b1015
+s #2dd4bf on #0b1015
+t #154a47 on #0b1015
+u — on #121a20
+v — on #303940
+w — on #474f54
+x — on #114a55
+y — on #10343c
+z — on #51452e
+A #0c1116 on #51452e
+B #2dd4bf on #51452e
+C — on #f5c26b
+D #0f1419 on #f5c26b
+E #523620 on #0b1015
+F #2dd4bf on #0f1419
+G #0b1318 on #0a0f14
+H #0f151a on #0b1015
+I — on #0b1318
+J #0c161c on #0b1318
+K #8a9ba6 on #0f1419
+L — on #0c161c
+M #5c6b75 on #0f1419
+N #0c1a20 on #0c161c
+O — on #0c1a20
+P — on #0e2329
+Q #474f54 on #0e2329
+R #0e2329 on #154a47
+S #154a47 on #0f151a
+T — on #0f151a
+U #232b31 on #0f151a
+V #2f5242 on #0f151a italic
+W #523620 on #0f151a
+X #0f151a on #0c1116
+Y #2f5242 on #0f151a
+Z #474f54 on #0f151a

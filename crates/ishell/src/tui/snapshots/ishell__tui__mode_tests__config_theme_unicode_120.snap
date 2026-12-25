@@ -1,0 +1,191 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.snapshot(width, height)"
+---
+| 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config                                 🔊 72% |
+|────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
+|                                                                                                                        |
+|  ┌──────────────────────────────────────────────────────────────────────────────────────────────────┐                  |
+|  │ ~/.config/ishell/config.toml                                                               salvo │                  |
+|  └──────────────────────────────────────────────────────────────────────────────────────────────────┘                  |
+|  ┌──────────────────────────────────────────────────────────────────────────────────────────────────┐                  |
+|  │ [look]                                                                                         █ │                  |
+|  │ theme             = ishell                                                                   › █ │                  |
+|  │ viz               = wave                                                                     › █ │                  |
+|  │ wallpaper         = mountains                                                                › █ │                  |
+|  │ player_wallpaper  = cava        ▐ theme                                       ✕▌ usando cava › █ │                  |
+|  │ player_cava       = off         │ ›                                            │             › █ │                  |
+|  │ lyrics_style      = cursor      │  ishell                        ●             │             › █ │     ·            |
+|  │ font              = 14          │  tokyonight                                  │ só no Android █ │                  |
+|  │ glyphs            = nerd        │  gruvbox                                     │ use [desktop] █ │                  |
+|  │                                 │  catppuccin                                  │               █ │                  |
+|  │ [playlist]                      │  nord                                        │               █ │                  |
+|  │ autosave          = on          │  dracula                                     │             › █ │                  |
+|  │ autosave_interval = 30          │  matrix                                      │             › █ │                  |
+|  │                                 │  discovery                                   │               █ │▅▅▅▅▅▅▅▅▅         |
+|  │ [history]                       │                                              │               █ │         ▇▇▇▇▇▇▇▇▇|
+|▃▃│ history           = on          │ [⏎ escolher]  [esc fechar]                   │             › █ │                  |
+|  │ ✕ apagar histórico              │ = :set theme=ishell                          │               █ │   ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃|
+|  │                                 └──────────────────────────────────────────────┘               █ │▅▅▅               |
+|▄▄│ [profile]                                                                                      █ │                  |
+|  │ nick              = ana                                                                      › █ │                  |
+|  │                                                                                                █ │▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅|
+|▄▄│ [desktop]                                                                                      █ │                  |
+|  │ glyphs            = unicode                                                                  › █ │                  |
+|  │ viz_fps           = 30                                                                       › █ │                  |
+|  │                                                                                                █ │                  |
+|  └──────────────────────────────────────────────────────────────────────────────────────────────────┘                  |
+|────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
+| ana ▶ CONFIG ▶ ⎇ maré* ▶ ▶                                                                         ◀ ● ishelld · local |
+| : set theme                                                                    u desfaz · ⏎ muda · : comando · ? ajuda |
+
+abaccccaabaccccccaabaccccccccaabacccccccaabaccccccaabacccccccaabacccccadedeeeeeedaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacfaccca
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghhhhhhhhhhhhhhhhhh
+hhgijjjjjjjjjjjjjjjjjjjjjjjjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiikkkkkighhhhhhhhhhhhhhhhhh
+hhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghhhhhhhhhhhhhhhhhh
+hhllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllhhhhhhhhhhhhhhhhhh
+hhlimmmmmmiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiinilhhhhhhhhhhhhhhhhhh
+hhliooooopppppppppppppopooooooppppppppppppppppppppppppppppppppppppppppppppppppppppppppppaqrsdtuppoinilhhhhhhhhhhhhhhhhhh
+hhlinnniiiiiiiiiiiiiiimivvvviiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiminilhhhhhhhhhhhhhhhhhh
+hhlinnnnnnnnniiiiiiiiimivvvvvvvvviiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiminilhhhhhhhhhhhhhhhhhh
+hhlinnnnnnnnnnnnnnnniimivvvviiiiiiiiwxyyyyyxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxywizzzzzzizzzziminilhhhhhhhhhhhhhhhhhh
+hhlinnnnnnnnnnniiiiiiimijjjiiiiiiiiiwABAxAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwiiiiiiiiiiiiiminilhhhhhhhhhhhhhhhhhh
+hhlinnnnnnnnnnnniiiiiimijjjjjjiiiiiiwACDDDDDDCCCCCCAAEEFFGGxxHHIICCCCDCCCCCCCCCCCCAwiiiiiiiiiiiiiminilhhhhhJhhhhhhhhhhhh
+hhlimmmmiiiiiiiiiiiiiimimmiiiiiiiiiiwAAKKKKKKKKKKAALLMMNNOOPPQQRRSSAAAAAAAAAAAAAAAAwimmimmimmmmmmminilhhhhhhhhhhhhhhhhhh
+hhlimmmmmmiiiiiiiiiiiimimmmmiiiiiiiiwAAKKKKKKKAAAAATTUUVVWWXXYYZZΑΑAAAAAAAAAAAAAAAAwizzzizzzzzzzzzinilhhhhhhhhhhhhhhhhhh
+hhliiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiwAAKKKKKKKKKKAAΒΒΓΓΔΔΕΕΖΖΗΗΘΘΙΙAAAAAAAAAAAAAAAAwiiiiiiiiiiiiiiinilhhhhhhhhhhhhhhhhhh
+hhlimmmmmmmmmmiiiiiiiiiiiiiiiiiiiiiiwAAKKKKAAAAAAAAΚΚΛΛΜΜΝΝΞΞΟΟΠΠΡΡAAAAAAAAAAAAAAAAwiiiiiiiiiiiiiiinilhhhhhhhhhhhhhhhhhh
+hhlinnnnnnnniiiiiiiiiimijjiiiiiiiiiiwAAKKKKKKKAAAAAΣΣΤΤΥΥΦΦΧΧΨΨΩΩααAAAAAAAAAAAAAAAAwiiiiiiiiiiiiiminilhhhhhhhhhhhhhhhhhh
+hhlinnnnnnnnnnnnnnnnnimivviiiiiiiiiiwAAKKKKKKAAAAAAββγγδδεεζζηηθθεεAAAAAAAAAAAAAAAAwiiiiiiiiiiiiiminilhhhhhhhhhhhhhhhhhh
+hhliiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiwAAKKKKKKKKKAAAιικκλλμμννξξοοππAAAAAAAAAAAAAAAAwiiiiiiiiiiiiiiinilρρρρρρρρρhhhhhhhhh
+hhlimmmmmmmmmiiiiiiiiiiiiiiiiiiiiiiiwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwiiiiiiiiiiiiiiinilςςςςςςςςςρρρρρρρρρ
+ρρlinnnnnnniiiiiiiiiiimijjiiiiiiiiiiwABBABBBBBBBBBAAσσσσAσσσσσσσAAAAAAAAAAAAAAAAAAAwiiiiiiiiiiiiiminilςςςςςςςςςςςςςςςςςς
+ςςliτiττττττiτττττττττiiiiiiiiiiiiiiwAυAυυυυAυυυυυυυυυυυυAAAAAAAAAAAAAAAAAAAAAAAAAAwiiiiiiiiiiiiiiinilςςςφφφφφφφφφφφφφφφ
+ςςliiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwiiiiiiiiiiiiiiinilφφφχχχχχχχχχχχχχχχ
+φφlimmmmmmmmmiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiinilχχχχχχχχχχχχχχχχχχ
+χχlinnnniiiiiiiiiiiiiimivvviiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiminilχχχχχχχχχχχχχχχχχχ
+χχliiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiinilψψψψψψψψψψψψψψψψψψ
+ψψlimmmmmmmmmiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiinilωωωωωωωωωωωωωωωωωω
+ωωlinnnnnniiiiiiiiiiiimivvvvvvviiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiimiаilωωωωωωωωωωωωωωωωωω
+ωωlinnnnnnniiiiiiiiiiimijjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiimiаilωωωωωωωωωωωωωωωωωω
+ωωliiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiаilωωωωωωωωωωωωωωωωωω
+ωωllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllωωωωωωωωωωωωωωωωωω
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+бвввбгdeeeeeedдежеззззиейacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaйекелллллллелеллллле
+acacccacccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacaccccccacacaccccacacacccccccacacaccccca
+
+a — on #0c1116
+b #154a47 on #0c1116
+c #303940 on #0c1116
+d — on #154a47
+e #0a0f14 on #154a47 bold
+f — on Reset
+g #121a20 on #0a0f14
+h — on #0a0f14
+i — on #0b1015
+j #303940 on #0b1015
+k #2f5242 on #0b1015
+l #154a47 on #0a0f14
+m #232b31 on #0b1015
+n #154a47 on #0b1015
+o #0c1116 on #51452e
+p — on #51452e
+q — on #121a20
+r — on #303940
+s — on #474f54
+t — on #114a55
+u — on #10343c
+v #474f54 on #0b1015
+w #2dd4bf on #0b1015
+x — on #2dd4bf
+y #0f1419 on #2dd4bf bold
+z #523620 on #0b1015
+A — on #0f1419
+B #2dd4bf on #0f1419
+C — on #f5c26b
+D #0f1419 on #f5c26b
+E — on #26323c
+F — on #8a9ba6
+G — on #d6e4ea
+H — on #22d3ee
+I — on #1e8a9a
+J #0d2228 on #0a0f14
+K #d6e4ea on #0f1419
+L — on #1a1b26
+M — on #414868
+N — on #a9b1d6
+O — on #c0caf5
+P — on #7aa2f7
+Q — on #bb9af7
+R — on #9ece6a
+S — on #e0af68
+T — on #282828
+U — on #504945
+V — on #a89984
+W — on #ebdbb2
+X — on #fe8019
+Y — on #fabd2f
+Z — on #b8bb26
+Α — on #8ec07c
+Β — on #1e1e2e
+Γ — on #45475a
+Δ — on #9399b2
+Ε — on #cdd6f4
+Ζ — on #cba6f7
+Η — on #89b4fa
+Θ — on #a6e3a1
+Ι — on #f9e2af
+Κ — on #3b4252
+Λ — on #4c566a
+Μ — on #d8dee9
+Ν — on #eceff4
+Ξ — on #88c0d0
+Ο — on #8fbcbb
+Π — on #5e81ac
+Ρ — on #ebcb8b
+Σ — on #21222c
+Τ — on #44475a
+Υ — on #a4aac6
+Φ — on #f8f8f2
+Χ — on #bd93f9
+Ψ — on #8be9fd
+Ω — on #6272a4
+α — on #f1fa8c
+β — on #061206
+γ — on #0f2a12
+δ — on #5fbf6f
+ε — on #b6f5c0
+ζ — on #00ff41
+η — on #22b14c
+θ — on #008f11
+ι — on #1c1620
+κ — on #2c2534
+λ — on #a3907c
+μ — on #d9cbbb
+ν — on #c99a2e
+ξ — on #8ca3c7
+ο — on #8a6b24
+π — on #3d3454
+ρ #0b1318 on #0a0f14
+ς — on #0b1318
+σ #8a9ba6 on #0f1419
+τ #522c36 on #0b1015
+υ #5c6b75 on #0f1419
+φ #0c161c on #0b1318
+χ — on #0c161c
+ψ #0c1a20 on #0c161c
+ω — on #0c1a20
+а #0f151a on #0b1015
+б — on #0e2329
+в #474f54 on #0e2329
+г #0e2329 on #154a47
+д #154a47 on #0f151a
+е — on #0f151a
+ж #232b31 on #0f151a
+з #2f5242 on #0f151a italic
+и #523620 on #0f151a
+й #0f151a on #0c1116
+к #2f5242 on #0f151a
+л #474f54 on #0f151a

@@ -24,8 +24,8 @@
 #   add-to          chooses a playlist for what is selected
 #   none            nothing
 #
-# [normal] has the keys of every mode. [player], [library], [playlist], [lyrics] and [stats]
-# have the ones of a single mode, which come first.
+# [normal] has the keys of every mode. [player], [library], [playlist], [lyrics], [stats] and
+# [config] have the ones of a single mode, which come first.
 #
 # While a command is typed, or a list is open, the keys are the ones of a text field.
 
@@ -100,3 +100,6 @@
 "m" = ":stats month"
 "y" = ":stats year"
 "a" = ":stats all"
+
+[config]
+"u" = ":undo"

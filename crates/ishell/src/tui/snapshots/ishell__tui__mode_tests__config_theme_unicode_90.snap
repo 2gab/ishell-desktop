@@ -1,0 +1,166 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.snapshot(width, height)"
+---
+| 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config   🔊 72% |
+|                                                                                          |
+| ┌──────────────────────────────────────────────────────────────────────────────────────┐ |
+| │ ~/.config/ishell/config.toml                                                   salvo │ |
+| └──────────────────────────────────────────────────────────────────────────────────────┘ |
+| ┌───────────────────▐ theme                                       ✕▌───────────────────┐ |
+| │ [look]            │ ›                                            │                 █ │ |
+| │ theme             │  ishell                        ●             │               › █ │ |
+| │ viz               │  tokyonight                                  │               › █ │ |
+| │ wallpaper         │  gruvbox                                     │               › █ │ |
+| │ player_wallpaper  │  catppuccin                                  │o, usando cava › █ │ |
+| │ player_cava       │  nord                                        │               › █ │ |
+| │ lyrics_style      │  dracula                                     │               › █ │ |
+| │ font              │  matrix                                      │   só no Android █ │ |
+|▁│ glyphs            │  discovery                                   │o; use [desktop] █ │ |
+| │                   │                                              │                 █ │▃|
+|▁│ [playlist]        │ [⏎ escolher]  [esc fechar]                   │                 █ │ |
+| │ autosave          │ = :set theme=ishell                          │               › █ │ |
+|▁│ autosave_interval └──────────────────────────────────────────────┘               › █ │▇|
+| │                                                                                    █ │ |
+| │ [history]                                                                          █ │ |
+| └──────────────────────────────────────────────────────────────────────────────────────┘ |
+| ana ▶ CONFIG ▶ ⎇ maré* ▶ ▶                                           ◀ ● ishelld · local |
+| : set theme                                      u desfaz · ⏎ muda · : comando · ? ajuda |
+
+abaccccaabaccccccaabaccccccccaabacccccccaabaccccccaabacccccccaabacccccadedeeeeeedaacfaccca
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
+ghijjjjjjjjjjjjjjjjjjjjjjjjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiikkkkkihg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
+gllllllllllllllllllllmnooooonnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnomllllllllllllllllllllg
+glippppppiiiiiiiiiiiiqrsrnrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrqiiiiiiiiiiiiiiiiitilg
+gliuuuuuvvvvvvvvvvvvvwrxyyyyyyxxxxxxrrzzAABBnnCCDDxxxxyxxxxxxxxxxxxrwvvvvvvaEFGdHIvvuitilg
+glitttiiiiiiiiiiiiiiiqrrJJJJJJJJJJrrKKLLMMNNOOPPQQRRrrrrrrrrrrrrrrrrqiiiiiiiiiiiiiiipitilg
+glitttttttttiiiiiiiiiqrrJJJJJJJrrrrrSSTTUUVVWWXXYYZZrrrrrrrrrrrrrrrrqiiiiiiiiiiiiiiipitilg
+glittttttttttttttttiiqrrJJJJJJJJJJrrΑΑΒΒΓΓΔΔΕΕΖΖΗΗΘΘrrrrrrrrrrrrrrrrqΙΙiΙΙΙΙΙΙiΙΙΙΙipitilg
+glitttttttttttiiiiiiiqrrJJJJrrrrrrrrΚΚΛΛΜΜΝΝΞΞΟΟΠΠΡΡrrrrrrrrrrrrrrrrqiiiiiiiiiiiiiiipitilg
+glittttttttttttiiiiiiqrrJJJJJJJrrrrrΣΣΤΤΥΥΦΦΧΧΨΨΩΩααrrrrrrrrrrrrrrrrqiiiiiiiiiiiiiiipitilg
+glippppiiiiiiiiiiiiiiqrrJJJJJJrrrrrrββγγδδεεζζηηθθεεrrrrrrrrrrrrrrrrqiiippippipppppppitilg
+ιlippppppiiiiiiiiiiiiqrrJJJJJJJJJrrrκκλλμμννξξοοππρρrrrrrrrrrrrrrrrrqΙΙiΙΙΙiΙΙΙΙΙΙΙΙΙiςilσ
+σliiiiiiiiiiiiiiiiiiiqrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrqiiiiiiiiiiiiiiiiiςilτ
+τlippppppppppiiiiiiiiqrssrsssssssssrrυυυυrυυυυυυυrrrrrrrrrrrrrrrrrrrqiiiiiiiiiiiiiiiiiςilφ
+φlittttttttiiiiiiiiiiqrχrχχχχrχχχχχχχχχχχχrrrrrrrrrrrrrrrrrrrrrrrrrrqiiiiiiiiiiiiiiipiςilφ
+ψlitttttttttttttttttiqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqiiiiiiiiiiiiiiipiςilψ
+ωliiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiςilω
+ωlipppppppppiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiςilω
+ωllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllω
+абббавdeeeeeedгдеджжжжздиacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaидйдкккккккдкдкккккд
+acacccacccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacaccccccacacaccccacacacccccccacacaccccca
+
+a — on #0c1116
+b #154a47 on #0c1116
+c #303940 on #0c1116
+d — on #154a47
+e #0a0f14 on #154a47 bold
+f — on Reset
+g — on #0a0f14
+h #121a20 on #0a0f14
+i — on #0b1015
+j #303940 on #0b1015
+k #2f5242 on #0b1015
+l #154a47 on #0a0f14
+m #2dd4bf on #0a0f14
+n — on #2dd4bf
+o #0f1419 on #2dd4bf bold
+p #232b31 on #0b1015
+q #2dd4bf on #0b1015
+r — on #0f1419
+s #2dd4bf on #0f1419
+t #154a47 on #0b1015
+u #0c1116 on #51452e
+v — on #51452e
+w #2dd4bf on #51452e
+x — on #f5c26b
+y #0f1419 on #f5c26b
+z — on #26323c
+A — on #8a9ba6
+B — on #d6e4ea
+C — on #22d3ee
+D — on #1e8a9a
+E — on #121a20
+F — on #303940
+G — on #474f54
+H — on #114a55
+I — on #10343c
+J #d6e4ea on #0f1419
+K — on #1a1b26
+L — on #414868
+M — on #a9b1d6
+N — on #c0caf5
+O — on #7aa2f7
+P — on #bb9af7
+Q — on #9ece6a
+R — on #e0af68
+S — on #282828
+T — on #504945
+U — on #a89984
+V — on #ebdbb2
+W — on #fe8019
+X — on #fabd2f
+Y — on #b8bb26
+Z — on #8ec07c
+Α — on #1e1e2e
+Β — on #45475a
+Γ — on #9399b2
+Δ — on #cdd6f4
+Ε — on #cba6f7
+Ζ — on #89b4fa
+Η — on #a6e3a1
+Θ — on #f9e2af
+Ι #523620 on #0b1015
+Κ — on #3b4252
+Λ — on #4c566a
+Μ — on #d8dee9
+Ν — on #eceff4
+Ξ — on #88c0d0
+Ο — on #8fbcbb
+Π — on #5e81ac
+Ρ — on #ebcb8b
+Σ — on #21222c
+Τ — on #44475a
+Υ — on #a4aac6
+Φ — on #f8f8f2
+Χ — on #bd93f9
+Ψ — on #8be9fd
+Ω — on #6272a4
+α — on #f1fa8c
+β — on #061206
+γ — on #0f2a12
+δ — on #5fbf6f
+ε — on #b6f5c0
+ζ — on #00ff41
+η — on #22b14c
+θ — on #008f11
+ι #0b1318 on #0a0f14
+κ — on #1c1620
+λ — on #2c2534
+μ — on #a3907c
+ν — on #d9cbbb
+ξ — on #c99a2e
+ο — on #8ca3c7
+π — on #8a6b24
+ρ — on #3d3454
+ς #0f151a on #0b1015
+σ — on #0b1318
+τ #0c161c on #0b1318
+υ #8a9ba6 on #0f1419
+φ — on #0c161c
+χ #5c6b75 on #0f1419
+ψ #0c1a20 on #0c161c
+ω — on #0c1a20
+а — on #0e2329
+б #474f54 on #0e2329
+в #0e2329 on #154a47
+г #154a47 on #0f151a
+д — on #0f151a
+е #232b31 on #0f151a
+ж #2f5242 on #0f151a italic
+з #523620 on #0f151a
+и #0f151a on #0c1116
+й #2f5242 on #0f151a
+к #474f54 on #0f151a

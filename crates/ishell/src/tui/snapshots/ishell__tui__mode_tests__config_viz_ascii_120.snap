@@ -1,0 +1,40 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.rows(width, height).join(\"\\n\")"
+---
+ 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config                                vol 72% 
+------------------------------------------------------------------------------------------------------------------------
+                                                                                                                        
+  +--------------------------------------------------------------------------------------------------+                  
+  | ~/.config/ishell/config.toml                                                               salvo |                  
+  +--------------------------------------------------------------------------------------------------+                  
+  +--------------------------------------------------------------------------------------------------+                  
+  | [look]                                                                                         # |                  
+  | theme             = ishell                                                                   > # |                  
+  | viz               = wave                                                                     > # |                  
+  | wallpaper         = mountains   | viz                                         x|             > # |                  
+  | player_wallpaper  = cava        |  bars                                        | usando cava > # |                  
+  | player_cava       = off         |  blocks                                      |             > # |                  
+  | lyrics_style      = cursor      |  mirror                                      |             > # |     .            
+  | font              = 14          |  wave    *                                   | só no Android # |                  
+  | glyphs            = nerd        |  off                                         | use [desktop] # |                  
+  |                                 |                                              |               # |                  
+  | [playlist]                      |          ..................                  |               # |                  
+  | autosave          = on          |       ....                 ........          |             > # |                  
+  | autosave_interval = 30          |  .....                            ........   |             > # |                  
+  |                                 | ..                                       ... |               # |                  
+  | [history]                       |                                              |               # |                  
+  | history           = on          | [enter escolher]  [esc fechar]               |             > # |                  
+  | x apagar histórico              | = :set viz=wave                              |               # |                  
+  |                                 +----------------------------------------------+               # |                  
+  | [profile]                                                                                      # |                  
+  | nick              = ana                                                                      > # |                  
+  |                                                                                                # |                  
+  | [desktop]                                                                                      # |                  
+  | glyphs            = ascii                                                                    > # |                  
+  | viz_fps           = 30                                                                       > # |                  
+  |                                                                                                # |                  
+  +--------------------------------------------------------------------------------------------------+                  
+------------------------------------------------------------------------------------------------------------------------
+ ana > CONFIG > git: maré* > >                                                                      < * ishelld · local 
+ : set viz                                                                  u desfaz · enter muda · : comando · ? ajuda

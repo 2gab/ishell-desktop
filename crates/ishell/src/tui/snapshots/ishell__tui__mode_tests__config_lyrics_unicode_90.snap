@@ -1,0 +1,108 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.snapshot(width, height)"
+---
+| 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config   🔊 72% |
+|                                                                                          |
+| ┌──────────────────────────────────────────────────────────────────────────────────────┐ |
+| │ ~/.config/ishell/config.toml                                                   salvo │ |
+| └──────────────────────────────────────────────────────────────────────────────────────┘ |
+| ┌──────────────────────────────────────────────────────────────────────────────────────┐ |
+| │ [look]                                                                             █ │ |
+| │ theme             ▐ lyrics_style                                ✕▌               › █ │ |
+| │ viz               │  cursor                                      │               › █ │ |
+| │ wallpaper         │  typewriter                                  │               › █ │ |
+| │ player_wallpaper  │                                              │o, usando cava › █ │ |
+| │ player_cava       │ > a maré sobe devagar                        │               › █ │ |
+| │ lyrics_style      │                                              │               › █ │ |
+| │ font              │ [⏎ escolher]  [esc fechar]                   │   só no Android █ │ |
+|▁│ glyphs            │ = :set lyrics_style=typewriter               │o; use [desktop] █ │ |
+| │                   └──────────────────────────────────────────────┘                 █ │▃|
+|▁│ [playlist]                                                                         █ │ |
+| │ autosave          = on                                                           › █ │ |
+|▁│ autosave_interval = 30                                                           › █ │▇|
+| │                                                                                    █ │ |
+| │ [history]                                                                          █ │ |
+| └──────────────────────────────────────────────────────────────────────────────────────┘ |
+| ana ▶ CONFIG ▶ ⎇ maré* ▶ ▶                                           ◀ ● ishelld · local |
+| : set lyrics_style                               u desfaz · ⏎ muda · : comando · ? ajuda |
+
+abaccccaabaccccccaabaccccccccaabacccccccaabaccccccaabacccccccaabacccccadedeeeeeedaacfaccca
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
+ghijjjjjjjjjjjjjjjjjjjjjjjjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiikkkkkihg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
+gllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllg
+glimmmmmmiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiinilg
+gliooooopppppppppppppqrssssssssssssrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrsqppppppatuvdwxppoinilg
+glinnniiiiiiiiiiiiiiiyzzAAAAAAzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzyiiiiiiiiiiiiiiiminilg
+glinnnnnnnnniiiiiiiiiyzBCCCCCCCCCCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBzyiiiiiiiiiiiiiiiminilg
+glinnnnnnnnnnnnnnnniiyzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzyDDiDDDDDDiDDDDiminilg
+glinnnnnnnnnnniiiiiiiyzEzEzEEEEzEEsFzFFFFFFFzzzzzzzzzzzzzzzzzzzzzzzzyiiiiiiiiiiiiiiiminilg
+glinnnnnnnnnnnniiiiiiyzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzyiiiiiiiiiiiiiiiminilg
+glimmmmiiiiiiiiiiiiiiyzGGzGGGGGGGGGzzHHHHzHHHHHHHzzzzzzzzzzzzzzzzzzzyiiimmimmimmmmmmminilg
+IlimmmmmmiiiiiiiiiiiiyzJzJJJJzJJJJJJJJJJJJJJJJJJJJJJJzzzzzzzzzzzzzzzyDDiDDDiDDDDDDDDDiKilL
+LliiiiiiiiiiiiiiiiiiiyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyiiiiiiiiiiiiiiiiiKilM
+MlimmmmmmmmmmiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiKilN
+NlinnnnnnnniiiiiiiiiimijjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiimiKilN
+OlinnnnnnnnnnnnnnnnnimiPPiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiimiKilO
+QliiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiKilQ
+QlimmmmmmmmmiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiKilQ
+QllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllQ
+RSSSRTdeeeeeedUVWVXXXXYVZacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaZVΑVΒΒΒΒΒΒΒVΒVΒΒΒΒΒV
+acacccaccccccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacaccccccacacaccccacacacccccccacacaccccca
+
+a — on #0c1116
+b #154a47 on #0c1116
+c #303940 on #0c1116
+d — on #154a47
+e #0a0f14 on #154a47 bold
+f — on Reset
+g — on #0a0f14
+h #121a20 on #0a0f14
+i — on #0b1015
+j #303940 on #0b1015
+k #2f5242 on #0b1015
+l #154a47 on #0a0f14
+m #232b31 on #0b1015
+n #154a47 on #0b1015
+o #0c1116 on #51452e
+p — on #51452e
+q #2dd4bf on #51452e
+r — on #2dd4bf
+s #0f1419 on #2dd4bf bold
+t — on #121a20
+u — on #303940
+v — on #474f54
+w — on #114a55
+x — on #10343c
+y #2dd4bf on #0b1015
+z — on #0f1419
+A #d6e4ea on #0f1419
+B — on #f5c26b
+C #0f1419 on #f5c26b
+D #523620 on #0b1015
+E #2dd4bf on #0f1419 bold
+F #5c6b75 on #0f1419 bold
+G #2dd4bf on #0f1419
+H #8a9ba6 on #0f1419
+I #0b1318 on #0a0f14
+J #5c6b75 on #0f1419
+K #0f151a on #0b1015
+L — on #0b1318
+M #0c161c on #0b1318
+N — on #0c161c
+O #0c1a20 on #0c161c
+P #474f54 on #0b1015
+Q — on #0c1a20
+R — on #0e2329
+S #474f54 on #0e2329
+T #0e2329 on #154a47
+U #154a47 on #0f151a
+V — on #0f151a
+W #232b31 on #0f151a
+X #2f5242 on #0f151a italic
+Y #523620 on #0f151a
+Z #0f151a on #0c1116
+Α #2f5242 on #0f151a
+Β #474f54 on #0f151a

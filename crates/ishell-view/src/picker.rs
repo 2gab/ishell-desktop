@@ -4,6 +4,8 @@
 //! The picker, in the style of rofi: a list over the screen that is filtered by typing.
 
 use crate::bars::Typing;
+use crate::config::Preview;
+use crate::home::Area;
 use crate::list::scroll_bar;
 use crate::text::{Line, Look, Placed, Span, span};
 use crate::theme::{SAMPLE, Theme, Token};
@@ -23,6 +25,8 @@ pub struct Entry {
     pub more: Vec<[String; 2]>,
     /// The label is a path: without room, it loses the start.
     pub path: bool,
+    /// What it looks like, drawn under the list while it is selected.
+    pub preview: Option<Preview>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -145,16 +149,33 @@ impl Picker {
             .min(MOST_ROWS)
             .min(room);
         let rows = rows - rows % self.tall();
-        let lines = self.lines(wide, rows, footer > 0, look);
-        let (x, y) = ((width - wide) / 2, (height - around - rows) / 2);
+        // With a blank line before it. It is the first to go.
+        let previews = self.entries.iter().filter_map(|entry| entry.preview);
+        let preview = previews.map(|preview| preview.rows() + 1).max();
+        let preview = preview.filter(|preview| rows + preview <= room);
+        let preview = preview.unwrap_or_default();
+        let lines = self.lines(wide, rows, preview, footer > 0, look);
+        let (x, y) = ((width - wide) / 2, (height - around - rows - preview) / 2);
+        let after = lines.len() - 1 - footer;
         let lines = lines.into_iter().enumerate();
-        lines
+        let mut placed: Vec<_> = lines
             .map(|(row, line)| Placed {
                 x,
                 y: y + row,
                 line,
             })
-            .collect()
+            .collect();
+        let selected = self.selected().and_then(|entry| entry.preview);
+        if let Some(shown) = selected.filter(|_| preview > 0) {
+            let area = Area {
+                x: x + 2,
+                y: y + after + 1 - preview,
+                width: wide - 4,
+                height: preview - 1,
+            };
+            placed.extend(shown.draw(area, look));
+        }
+        placed
     }
 
     /// How many rows an entry takes.
@@ -180,7 +201,15 @@ impl Picker {
         (widest + 10).clamp(NARROWEST, WIDEST)
     }
 
-    fn lines(&self, width: usize, rows: usize, footer: bool, look: &Look) -> Vec<Line> {
+    /// `preview` is how many lines to leave blank under the list.
+    fn lines(
+        &self,
+        width: usize,
+        rows: usize,
+        preview: usize,
+        footer: bool,
+        look: &Look,
+    ) -> Vec<Line> {
         let glyphs = look.glyphs;
         let border = |text: &str| span(text, Token::Accent);
         // A border, a space, the content, and the same on the other side.
@@ -260,6 +289,8 @@ impl Picker {
             let text = if empty { self.nothing } else { "" };
             lines.push(framed(vec![span(text, Token::Dim)]));
         }
+
+        lines.extend((0..preview).map(|_| framed(Line::new())));
 
         if footer {
             lines.push(framed(Line::new()));

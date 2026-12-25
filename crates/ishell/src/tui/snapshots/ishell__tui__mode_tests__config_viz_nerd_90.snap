@@ -1,0 +1,28 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.rows(width, height).join(\"\\n\")"
+---
+ 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config    󰕾 72% 
+                                                                                          
+ ┌──────────────────────────────────────────────────────────────────────────────────────┐ 
+ │ ~/.config/ishell/config.toml                                                   salvo │ 
+ └───────────────────▐ viz                                         ✕▌───────────────────┘ 
+ ┌───────────────────│  bars                                        │───────────────────┐ 
+ │ [look]            │  blocks                                      │                 █ │ 
+ │ theme             │  mirror                                      │               › █ │ 
+ │ viz               │  wave    ●                                   │               › █ │ 
+ │ wallpaper         │  off                                         │               › █ │ 
+ │ player_wallpaper  │                                              │o, usando cava › █ │ 
+ │ player_cava       │          ⢀⣀⢄⣀⣀⣀⠤⠒⠒⠒⠢⢄⣀⠤⠤⠔⠤⣀                  │               › █ │ 
+ │ lyrics_style      │       ⣀⡠⠊⠁                 ⠉⠒⠒⠒⠒⠒⠤⡀          │               › █ │ 
+ │ font              │  ⢀⠔⠉⠉⠉                            ⠈⠑⠒⠔⠒⠢⢄⡀   │   só no Android █ │ 
+▁│ glyphs            │ ⠒⠁                                       ⠈⠒⠤ │o; use [desktop] █ │ 
+ │                   │                                              │                 █ │▃
+▁│ [playlist]        │ [⏎ escolher]  [esc fechar]                   │                 █ │ 
+ │ autosave          │ = :set viz=wave                              │               › █ │ 
+▁│ autosave_interval └──────────────────────────────────────────────┘               › █ │▇
+ │                                                                                    █ │ 
+ │ [history]                                                                          █ │ 
+ └──────────────────────────────────────────────────────────────────────────────────────┘ 
+ ana  CONFIG  ⎇ maré*  ▶                                            ● ishelld · local 
+ : set viz                                        u desfaz · ⏎ muda · : comando · ? ajuda

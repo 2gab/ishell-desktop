@@ -1,0 +1,28 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.rows(width, height).join(\"\\n\")"
+---
+ 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config  vol 72% 
+                                                                                          
+ +--------------------------------------------------------------------------------------+ 
+ | ~/.config/ishell/config.toml                                                   salvo | 
+ +--------------------------------------------------------------------------------------+ 
+ +--------------------------------------------------------------------------------------+ 
+ | [look]                                                                             # | 
+ | theme             | lyrics_style                                x|               > # | 
+ | viz               |  cursor                                      |               > # | 
+ | wallpaper         |  typewriter                                  |               > # | 
+ | player_wallpaper  |                                              |o, usando cava > # | 
+ | player_cava       | > a maré sobe devagar                        |               > # | 
+ | lyrics_style      |                                              |               > # | 
+ | font              | [enter escolher]  [esc fechar]               |   só no Android # | 
+ | glyphs            | = :set lyrics_style=typewriter               |o; use [desktop] # | 
+ |                   +----------------------------------------------+                 # | 
+ | [playlist]                                                                         # | 
+ | autosave          = on                                                           > # | 
+ | autosave_interval = 30                                                           > # | 
+ |                                                                                    # | 
+ | [history]                                                                          # | 
+ +--------------------------------------------------------------------------------------+ 
+ ana > CONFIG > git: maré* > >                                        < * ishelld · local 
+ : set lyrics_style                           u desfaz · enter muda · : comando · ? ajuda

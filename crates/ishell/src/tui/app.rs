@@ -13,9 +13,9 @@ use ishell_proto::command::call::{Call, CheckoutArgs, NameArgs, PlayTracksArgs, 
 use ishell_proto::command::parser::{CONFIG_MODE, Command};
 use ishell_proto::command::route::{Route, route};
 use ishell_proto::command::spec::{CommandSpec, commands};
-use ishell_proto::config::{DRAWN_WALLPAPERS, MAX_VIZ_FPS, VIZ_STYLES};
+use ishell_proto::config::{MAX_VIZ_FPS, options};
 use ishell_proto::event::{
-    Echo, Event, JobState, JobsState, Level, PlayerState, PlaylistState, Topic,
+    ConfigState, Echo, Event, JobState, JobsState, Level, PlayerState, PlaylistState, Topic,
 };
 use ishell_proto::jsonrpc::{Id, Message, Request, Response};
 use ishell_proto::library::{Candidate, Folders, MissingTrack};
@@ -27,6 +27,7 @@ use ishell_proto::method::{
 use ishell_proto::playlist::Diff;
 use ishell_view::bars::{Connection, Playlist, Typing};
 use ishell_view::board::{Block, Door};
+use ishell_view::config::Preview;
 use ishell_view::cover::Picture;
 use ishell_view::glyphs::Glyphs;
 use ishell_view::library::{Chosen, Level as Shelves, Place};
@@ -77,8 +78,8 @@ enum Asked {
     State,
     Counts,
     Run,
-    /// The theme that is being shown before it is saved.
-    Theme,
+    /// An option that is being shown before it is saved.
+    Option,
     /// `:co` or `:library play`, which may be refused for what was not saved.
     Risky(Call),
     /// The save that comes before a risky call.
@@ -123,9 +124,10 @@ enum Asked {
 enum Purpose {
     /// Writes the command, to be completed and sent.
     Write,
-    Theme,
-    /// Runs the command.
-    Run,
+    /// Sets a key of the config, and shows how it is while it is selected.
+    Option,
+    /// Sends the call, which was not confirmed yet, if the entry has a command.
+    Confirm(Call),
     /// Only a list to read.
     Read,
     /// The call was refused for what was not saved: saves that first, or discards it.
@@ -139,9 +141,8 @@ enum Purpose {
 
 pub struct App {
     shell: Shell,
-    theme: &'static Theme,
-    /// The theme selected in the picker.
-    preview: Option<&'static Theme>,
+    /// The key and the value selected in the picker, which are not saved.
+    preview: Option<(String, String)>,
     glyphs: Glyphs,
     /// The config, as the daemon told it.
     values: BTreeMap<String, String>,
@@ -185,7 +186,6 @@ impl App {
         shell.library.home = home;
         Self {
             shell,
-            theme: &Theme::all()[0],
             preview: None,
             glyphs: Glyphs::default(),
             values: BTreeMap::new(),
@@ -220,7 +220,7 @@ impl App {
     }
 
     pub fn theme(&self) -> &'static Theme {
-        self.preview.unwrap_or(self.theme)
+        self.shell.looks.theme
     }
 
     /// The screen at this instant, in Unix milliseconds.
@@ -324,6 +324,11 @@ impl App {
         std::mem::take(&mut self.requests)
     }
 
+    #[cfg(test)]
+    pub fn has_picker(&self) -> bool {
+        self.shell.picker.is_some()
+    }
+
     pub fn warn(&mut self, text: impl Into<String>) {
         self.echo(text, Level::Warn);
     }
@@ -400,7 +405,7 @@ impl App {
         shell.modeline.playing = None;
         shell.modeline.playlist = None;
         if self.shell.picker.is_none() {
-            self.preview = None;
+            self.show(None);
         }
     }
 
@@ -506,7 +511,7 @@ impl App {
             Event::Stats(new) => self.shell.stats.set(new.state),
             Event::Lyrics(new) => self.shell.lyrics.set(new.state),
             Event::Jobs(new) => self.set_jobs(new.state),
-            Event::Config(new) => self.set_config(&new.state.values),
+            Event::Config(new) => self.set_config(new.state),
             Event::Echo(new) => self.shell.echo = Some(new.state),
             _ => {}
         }
@@ -608,7 +613,7 @@ impl App {
             }
             Asked::Candidates(missing) => self.show_candidates(missing, response),
             Asked::Run
-            | Asked::Theme
+            | Asked::Option
             | Asked::Risky(_)
             | Asked::SaveBefore(_)
             | Asked::Diff(_)
@@ -618,9 +623,9 @@ impl App {
     }
 
     fn answer_run(&mut self, asked: Asked, response: Response) {
-        if asked == Asked::Theme && self.shell.picker.is_none() {
+        if asked == Asked::Option && self.shell.picker.is_none() {
             // Saved, it is the current one. Refused, it is over.
-            self.preview = None;
+            self.show(None);
         }
         match response.result::<CommandRun>() {
             Ok(done) => {
@@ -704,8 +709,9 @@ impl App {
             self.set_jobs(new.state);
         }
         if let Some(new) = config {
-            self.set_config(&new.state.values);
-            if let Some(warning) = new.state.warning {
+            let warning = new.state.warning.clone();
+            self.set_config(new.state);
+            if let Some(warning) = warning {
                 self.warn_of_config(&warning);
             }
         }
@@ -761,14 +767,31 @@ impl App {
         self.shell.monitor.jobs = jobs;
     }
 
-    fn set_config(&mut self, values: &BTreeMap<String, String>) {
+    fn set_config(&mut self, config: ConfigState) {
+        self.values.clone_from(&config.values);
+        self.shell.config.set(config);
+        self.apply_config();
+    }
+
+    /// Shows a value before it is saved, or stops doing it.
+    fn show(&mut self, preview: Option<(String, String)>) {
+        if self.preview != preview {
+            self.preview = preview;
+            self.apply_config();
+        }
+    }
+
+    /// What the values change on the screen.
+    fn apply_config(&mut self) {
+        let mut values = self.values.clone();
+        values.extend(self.preview.clone());
         let value = |key: &str| values.get(key).map(String::as_str);
         // A theme of a newer daemon is the default here.
         let theme = value("theme").and_then(Theme::named);
-        self.theme = theme.unwrap_or(&Theme::all()[0]);
         self.glyphs = value("glyphs").map_or(Glyphs::default(), Glyphs::named);
         let wallpaper = |key| value(key).map_or(Wallpaper::None, Wallpaper::named);
         self.shell.looks = Looks {
+            theme: theme.unwrap_or(&Theme::all()[0]),
             viz: value("viz").map_or(Style::default(), Style::named),
             wallpaper: wallpaper("wallpaper"),
             player_wallpaper: wallpaper("player_wallpaper"),
@@ -777,7 +800,6 @@ impl App {
         self.shell.lyrics.style =
             value("lyrics_style").map_or(LyricsStyle::default(), LyricsStyle::named);
         self.shell.stats.is_off = value("history") == Some("off");
-        self.values.clone_from(values);
         let nick = value("nick").filter(|nick| !nick.is_empty());
         self.shell.modeline.nick = nick.map(str::to_owned);
     }
@@ -993,22 +1015,23 @@ impl App {
         self.filter(|picker| picker.step(step));
     }
 
-    /// Changes the picker. A theme is shown as soon as it is selected.
+    /// Changes the picker. An option is shown as soon as it is selected.
     fn filter(&mut self, change: impl FnOnce(&mut Picker)) {
         let Some(picker) = &mut self.shell.picker else {
             return;
         };
         change(picker);
-        if self.purpose == Purpose::Theme
+        if self.purpose == Purpose::Option
             && let Some(entry) = picker.selected()
         {
-            self.preview = entry.sample;
+            let preview = previewed(entry);
+            self.show(preview);
         }
     }
 
     fn close_picker(&mut self) {
         self.shell.picker = None;
-        self.preview = None;
+        self.show(None);
     }
 
     fn choose(&mut self) {
@@ -1029,14 +1052,19 @@ impl App {
         self.shell.picker = None;
         match std::mem::replace(&mut self.purpose, Purpose::Read) {
             Purpose::Write => self.line = Some(CommandLine::new(command)),
-            Purpose::Theme => {
-                self.preview = entry.sample;
+            Purpose::Option => {
+                self.show(previewed(&entry));
                 self.run(command);
-                if !self.is_waiting(&Asked::Theme) {
-                    self.preview = None;
+                if !self.is_waiting(&Asked::Option) {
+                    self.show(None);
                 }
             }
-            Purpose::Run => self.run(command),
+            Purpose::Confirm(call) => {
+                if !command.is_empty() {
+                    self.say(command);
+                    self.call(call, true);
+                }
+            }
             Purpose::Unsaved(call, ways) => self.settle_unsaved(call, ways[at], command),
             Purpose::AddTo(chosen, mut thens) => {
                 self.add_to(chosen, thens.swap_remove(at), command);
@@ -1079,7 +1107,6 @@ impl App {
         } else {
             self.say(line);
         }
-        let later = |what: &str, stage: &str| format!("{what}: chega no {stage}");
         match route {
             Err(error) => self.echo(error.to_string(), Level::Error),
             Ok(Route::NotOnDesktop) => self.warn("não se aplica no desktop"),
@@ -1087,14 +1114,12 @@ impl App {
             Ok(Route::Daemon { call, forced }) => match call {
                 // `:set theme` chooses, and `:set theme?` shows.
                 Call::Set(SetArgs { key, value: None })
-                    if key == "theme" && !line.ends_with('?') =>
-                {
-                    self.show_themes();
-                }
-                Call::Set(SetArgs { key, value: None })
-                    if options(&key).is_some() && !line.ends_with('?') =>
+                    if !options(&key).is_empty() && !line.ends_with('?') =>
                 {
                     self.show_options(&key);
+                }
+                Call::ClearHistory(_) | Call::ResetConfig(_) if !has_bang(line) => {
+                    self.confirm(line, call);
                 }
                 call => self.send(line, &call, forced),
             },
@@ -1114,7 +1139,6 @@ impl App {
                 Command::Quit if self.shell.modeline.mode == Mode::Home => self.quit = true,
                 Command::Quit => self.enter(Mode::Home),
                 Command::Help => self.show_help(),
-                Command::OpenOptionPicker(key) if key == "theme" => self.show_themes(),
                 Command::OpenOptionPicker(key) => self.show_options(&key),
                 Command::VizFullScreen => {
                     self.warn(format!("{line}: ainda não disponível nesta versão"));
@@ -1123,20 +1147,21 @@ impl App {
                 Command::AddRoot { .. } | Command::Export { .. } | Command::Import { .. } => {
                     self.line = Some(CommandLine::new(format!("{line} ")));
                 }
-                _ => self.warn(later(line, "D15")),
+                Command::About => {
+                    self.enter(Mode::Config);
+                    self.shell.config.step(isize::MAX);
+                }
+                // Every other command of the interface is above, and this is only for the compiler.
+                _ => {}
             },
         }
     }
 
     fn send(&mut self, line: &str, call: &Call, forced: bool) {
         // As in vim, any command may have a `!`. This is where it becomes a confirmation.
-        let bang = line
-            .split(' ')
-            .next()
-            .is_some_and(|word| word.ends_with('!'));
         let params = CommandRunParams {
             line: Some(line.to_owned()),
-            confirm: forced || bang,
+            confirm: forced || has_bang(line),
             ..CommandRunParams::default()
         };
         self.ask_or_say::<CommandRun>(purpose_of(call), &params);
@@ -1170,29 +1195,56 @@ impl App {
         self.open_picker(Picker::new("help", entries.collect()), Purpose::Write);
     }
 
-    fn show_themes(&mut self) {
-        let entries = Theme::all().iter().map(|theme| Entry {
-            label: theme.name.to_owned(),
-            command: format!(":set theme={}", theme.name),
-            sample: Some(theme),
-            current: theme == self.theme,
-            ..Entry::default()
-        });
-        self.open_picker(Picker::new("theme", entries.collect()), Purpose::Theme);
-    }
-
     /// The values of a key of the config, to choose one.
     fn show_options(&mut self, key: &str) {
-        let current = self.values.get(key);
-        let options = options(key).unwrap_or_default().iter();
-        let entries = options.map(|option| Entry {
-            label: (*option).to_owned(),
+        let current = self.values.get(key).map(String::as_str);
+        let mut options = options(key).to_vec();
+        // A number that isn't round.
+        let other = current.filter(|current| !options.contains(current) && key == "viz_fps");
+        options.extend(other);
+        let viz = self.shell.looks.viz;
+        let entries = options.into_iter().map(|option| Entry {
+            label: option.to_owned(),
             command: format!(":set {key}={option}"),
-            current: current.is_some_and(|current| current == option),
+            current: Some(option) == current,
+            sample: Theme::named(option).filter(|_| key == "theme"),
+            preview: Preview::of(key, option, viz),
             ..Entry::default()
         });
-        let picker = Picker::new(key, entries.collect()).short();
-        self.open_picker(picker, Purpose::Run);
+        let mut picker = Picker::new(key, entries.collect());
+        if key != "theme" {
+            picker = picker.short();
+        }
+        self.open_picker(picker, Purpose::Option);
+    }
+
+    /// Asks before what can't be taken back. The first entry does nothing.
+    fn confirm(&mut self, line: &str, call: Call) {
+        let (does, notes) = match call {
+            Call::ClearHistory(_) => (
+                "apagar",
+                ["playlists, biblioteca e config não são apagados"],
+            ),
+            _ => (
+                "restaurar",
+                ["playlists, histórico e biblioteca não são apagados"],
+            ),
+        };
+        let entries = vec![
+            Entry {
+                label: "cancelar".to_owned(),
+                ..Entry::default()
+            },
+            Entry {
+                label: does.to_owned(),
+                command: format!(":{line}"),
+                ..Entry::default()
+            },
+        ];
+        let mut picker = Picker::new(line, entries).short();
+        picker.notes = notes.map(|note| [note.to_owned(), String::new()]).to_vec();
+        picker.keys = ["escolher", "cancelar"];
+        self.open_picker(picker, Purpose::Confirm(call));
     }
 
     fn show_folders(&mut self, list: &Folders) {
@@ -1221,19 +1273,23 @@ impl App {
     }
 }
 
-/// The values of the keys that are chosen from a list. The themes have one of their own.
-fn options(key: &str) -> Option<&'static [&'static str]> {
-    match key {
-        "viz" => Some(&VIZ_STYLES),
-        "wallpaper" | "player_wallpaper" => Some(&DRAWN_WALLPAPERS),
-        _ => None,
-    }
+/// Whether the first word has a `!`.
+fn has_bang(line: &str) -> bool {
+    let word = line.split(' ').next();
+    word.is_some_and(|word| word.ends_with('!'))
+}
+
+/// The key and the value that an entry of a picker sets.
+fn previewed(entry: &Entry) -> Option<(String, String)> {
+    let set = entry.command.strip_prefix(":set ")?;
+    let (key, value) = set.split_once('=')?;
+    Some((key.to_owned(), value.to_owned()))
 }
 
 /// What to do with the answer of a command.
 fn purpose_of(call: &Call) -> Asked {
     match call {
-        Call::Set(SetArgs { key, .. }) if key == "theme" => Asked::Theme,
+        Call::Set(SetArgs { value: Some(_), .. }) => Asked::Option,
         Call::Checkout(CheckoutArgs { force: false, .. })
         | Call::PlayTracks(PlayTracksArgs { force: false, .. }) => Asked::Risky(call.clone()),
         Call::Diff(NameArgs { name }) => Asked::Diff(name.clone()),

@@ -100,6 +100,14 @@ While the filter is typed, the arrows go through the list, `enter` keeps the fil
 | `tab`, `backtab` | the next list, the previous one, of tracks, artists and albums |
 | `enter` | goes to the track, the artist or the album in the library |
 
+## In the config (`c`)
+
+| Key | What it does |
+|---|---|
+| `down` `j`, `up` `k`, and the others of a list | select a key |
+| `enter` | shows the values of the key, to choose one; for `nick`, types it |
+| `u` | `:undo`: takes back the last change |
+
 ## In a picker
 
 | Key | What it does |

@@ -9,6 +9,7 @@ use ishell_proto::library::{Counts, Track};
 
 use crate::bars::{Modeline, Typing, echo, tabs};
 use crate::board::{Block, Board, Door, Grid, Queue};
+use crate::config::{Config, Item};
 use crate::home::Area;
 use crate::library::Library;
 use crate::lyrics::Lyrics;
@@ -20,7 +21,7 @@ use crate::player;
 use crate::playlist::{Focus, Playlists};
 use crate::stats::Stats;
 use crate::text::{Look, Placed, span};
-use crate::theme::Token;
+use crate::theme::{Theme, Token};
 use crate::viz::{self, Style};
 use crate::wallpaper::{self, Wallpaper};
 
@@ -50,17 +51,32 @@ pub struct Shell {
     pub monitor: Monitor,
     pub lyrics: Lyrics,
     pub stats: Stats,
+    pub config: Config,
 }
 
 /// What the config says of the visualizer and of what is behind the panes.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Looks {
+    /// For its sample. The interface paints with it.
+    pub theme: &'static Theme,
     pub viz: Style,
     /// Of every mode but the player.
     pub wallpaper: Wallpaper,
     pub player_wallpaper: Wallpaper,
     /// The bars over the wallpaper of the player.
     pub player_cava: bool,
+}
+
+impl Default for Looks {
+    fn default() -> Self {
+        Self {
+            theme: &Theme::all()[0],
+            viz: Style::default(),
+            wallpaper: Wallpaper::default(),
+            player_wallpaper: Wallpaper::default(),
+            player_cava: false,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -228,16 +244,10 @@ impl Shell {
                 ));
             }
             Mode::Stats => lines.extend(self.stats.draw(area, &stage)),
-            _ if area.width > 0 && area.height > 0 => {
-                let stage = mode.stage().unwrap_or_default();
-                let text = format!("{} · chega no {stage}", mode.name());
-                lines.push(Placed {
-                    x: area.x,
-                    y: area.y,
-                    line: vec![span(look.fit(&text, area.width), Token::Faint)],
-                });
+            Mode::Config => {
+                let path = self.library.short(&self.config.state().path);
+                lines.extend(self.config.draw(&path, self.looks.theme, area, look));
             }
-            _ => {}
         }
         if height >= 2 {
             let line = self.modeline(&doors).line(width, look);
@@ -417,6 +427,17 @@ impl Shell {
                 }
                 hints
             }
+            Mode::Config => {
+                let does = match self.config.selected() {
+                    Some(Item::Key(entry)) if entry.used => Some("muda"),
+                    Some(Item::Key(_)) | None => None,
+                    Some(Item::ClearHistory) => Some("apaga"),
+                    Some(Item::Reset) => Some("restaura"),
+                };
+                let mut hints = vec![text("u desfaz")];
+                hints.extend(does.map(enter));
+                hints
+            }
             _ => Vec::new(),
         };
         let filters = matches!(self.modeline.mode, Mode::Library | Mode::Playlist);
@@ -524,6 +545,7 @@ mod tests {
                 ..PlaylistState::default()
             });
             shell.stats.set(crate::stats::tests::state());
+            shell.config.set(crate::config::tests::state());
             shell.position_ms = 20_000;
             shell.modeline.mode = mode;
             shell.looks.wallpaper = Wallpaper::Mountains;

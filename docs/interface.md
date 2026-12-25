@@ -8,9 +8,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 `ishell` with no arguments opens the terminal interface. It connects to `ishelld`, or
 starts one. `q` closes it, and the music goes on.
 
-> In this stage (D14) there are the home, the player, the playlist, the library, the lyrics, the
-> monitor and the stats. The config says in which stage of the [roadmap](roadmap.md) its content comes.
-
 The look and the texts are the ones of ishell-android (`docs/design.md` and
 `docs/style.md` there).
 
@@ -158,6 +155,26 @@ by itself when a track ends.
   common title beside its numbers. From 80, `artists` is over `albums`. Below that, one under the
   other. The bars have from three rows to eight, by the height of the screen.
 
+## Config
+
+Mode `c`, as the config of Android: the file `config.toml` on the screen, by section, with the path
+and `salvo` at the top. What is wrong with the whole file takes the place of `salvo`.
+
+- `enter` opens the values of the key, and each one is shown while it is selected: the theme, the
+  symbols and the wallpaper on the whole screen, and `viz`, the wallpapers, `lyrics_style` and
+  `glyphs` with a sample under the list too. `nick` has no list, and is typed.
+- Choosing writes the file at once, with no question. The echo says the line, and `u` takes it
+  back: `✓ theme gravado em config.toml:12 · u desfaz`.
+- A value in `dim` is the default, which the file doesn't have.
+- A key only of Android is `faint`, with `só no Android`. One that is unknown, invalid or in the
+  wrong section says so beside it.
+- Changing the file with an editor changes the screen.
+- `✕ apagar histórico` and `✕ restaurar padrões` ask first, as `:history clear` and `:set all&` do.
+  The first does not come back; the second does, with `u`.
+- `:about` goes to `[sobre]`, at the end.
+
+Not as on Android: `[sobre]` has only the version and the license, and `nick` is in the list.
+
 ## Visualizer
 
 The bars in the home, and behind the panes where a wallpaper has them. The daemon measures the
@@ -250,7 +267,8 @@ it: `:delete! foco`.
 `:help` lists every command. Choosing one writes it after the `:`, and nothing runs until
 the next Enter.
 
-`:set theme`, without a value, chooses the theme and shows each one while it is selected.
+`:set theme`, without a value, chooses the theme and shows each one while it is selected. The same
+goes for every key with a list of values.
 `:set theme=gruvbox` changes it directly, and `:set theme?` shows the current one.
 
 ## Keys
