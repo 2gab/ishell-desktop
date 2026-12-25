@@ -1732,3 +1732,284 @@ fn a_click_opens_the_pane_it_is_on() {
         }
     }
 }
+
+/// Someone who has listened for a year and a half until the day of [`Bench`], a Tuesday.
+fn stats() -> Value {
+    const MINUTE: u64 = 60_000;
+    let track = |id: Option<&str>, title: &str, artist: &str, album: &str, plays: u64| {
+        let mut track = json!({
+            "title": title, "artist": artist, "album": album, "plays": plays,
+            "listening_ms": plays * 3 * MINUTE + 20_000,
+        });
+        if let Some(id) = id {
+            track["recording_id"] = id.into();
+        }
+        track
+    };
+    let period = |times: u64, by: &str, from: &str, minutes: Vec<u64>| {
+        let tracks = vec![
+            track(
+                Some("r1"),
+                "Farol Aceso",
+                "Vela Norte",
+                "Costa Clara",
+                9 * times,
+            ),
+            track(
+                Some("r6"),
+                "Lia Prado - Cais Antigo",
+                "Lia Prado",
+                "Ilha",
+                7 * times,
+            ),
+            track(None, "Último Barco", "Lia Prado", "Ilha", 4 * times),
+            track(
+                Some("r3"),
+                "Quando o Vento Vira no Fim da Tarde, Outra Vez (ao vivo)",
+                "Vela Norte",
+                "Costa Clara",
+                2 * times,
+            ),
+            track(Some("r7"), "Neblina", "Bruma Lenta", "Serra", 2 * times),
+        ];
+        let artist = |name: &str, plays: u64| json!({"name": name, "plays": plays, "listening_ms": plays * 3 * MINUTE});
+        let album = |title: &str, artist: &str, plays: u64| {
+            json!({"title": title, "artist": artist, "plays": plays,
+                "listening_ms": plays * 3 * MINUTE})
+        };
+        let times_ms: Vec<_> = minutes.iter().map(|minutes| minutes * MINUTE).collect();
+        json!({
+            "listening_ms": minutes.iter().sum::<u64>() * MINUTE,
+            "plays": 24 * times, "tracks": 5,
+            "timeline": {"by": by, "from": from, "listening_ms": times_ms},
+            "top_tracks": tracks,
+            "top_artists": [artist("Lia Prado", 11 * times), artist("Vela Norte", 11 * times),
+                artist("Bruma Lenta", 2 * times)],
+            "top_albums": [album("Costa Clara", "Vela Norte", 11 * times),
+                album("Ilha", "Lia Prado", 11 * times), album("Serra", "Bruma Lenta", 2 * times)],
+        })
+    };
+    let month = (0..30).map(|at| if at % 6 == 2 { 0 } else { at * 37 % 95 });
+    let year = [310, 420, 95, 0, 610, 700, 1_240, 980, 615, 720, 402];
+    let all = [120, 260, 340, 80, 510, 460, 390].iter().chain(&year);
+    json!({
+        "today": "2023-11-14",
+        "week": period(1, "day", "2023-11-08", vec![34, 0, 21, 72, 58, 3, 12]),
+        "month": period(4, "day", "2023-10-16", month.collect()),
+        "year": period(31, "month", "2023-01-01", year.to_vec()),
+        "all": period(48, "month", "2022-06-01", all.copied().collect()),
+    })
+}
+
+fn no_stats() -> Value {
+    let nothing = json!({"listening_ms": 0, "plays": 0, "tracks": 0});
+    json!({"today": "2023-11-14", "week": nothing, "month": nothing, "year": nothing,
+        "all": nothing})
+}
+
+/// Long ago, and nothing since.
+fn old_stats() -> Value {
+    let mut old = no_stats();
+    old["all"] = stats()["all"].take();
+    old
+}
+
+#[test]
+fn the_stats_in_every_period_width_and_font() {
+    type Scene = (&'static str, fn() -> Value, &'static str);
+    let scenes: [Scene; 7] = [
+        ("stats_week", stats, "w"),
+        ("stats_month", stats, "m"),
+        ("stats_year", stats, "y"),
+        ("stats_all", stats, "a"),
+        ("stats_empty_week", old_stats, "w"),
+        ("stats_empty_year", old_stats, "y"),
+        ("stats_no_history", no_stats, ""),
+    ];
+    for (name, state, keys) in scenes {
+        for glyphs in ["unicode", "nerd", "ascii"] {
+            let mut bench = Bench::at("8");
+            bench.glyphs(glyphs);
+            bench.event("stats", state());
+            bench.keys(keys);
+            for (width, height) in SIZES {
+                let name = format!("{name}_{glyphs}_{width}");
+                if glyphs == "unicode" {
+                    insta::assert_snapshot!(name, bench.snapshot(width, height));
+                } else {
+                    insta::assert_snapshot!(name, bench.rows(width, height).join("\n"));
+                }
+                if glyphs == "ascii" {
+                    let symbols = bench.rows(width, height).concat();
+                    let symbols = symbols.replace(['·', '…'], "");
+                    let symbols = symbols.replace(char::is_alphabetic, "");
+                    assert!(symbols.is_ascii(), "{symbols}");
+                }
+            }
+        }
+    }
+}
+
+/// Where the library is and what is selected in it, after Enter on what the keys choose.
+fn opened(keys: &str) -> (Bench, String) {
+    let mut bench = Bench::at("8");
+    bench.event("stats", stats());
+    for key in keys.chars() {
+        match key {
+            '\t' => bench.press(KeyCode::Tab),
+            key => bench.keys(&key.to_string()),
+        }
+    }
+    bench.press(KeyCode::Enter);
+    assert!(bench.serve().is_empty());
+    let screen = bench.app.screen(120, 36, super::tests::NOW);
+    let spans = screen.lines.iter().flat_map(|placed| &placed.line);
+    let selected = spans.filter(|span| span.bg == Some(Token::Selection));
+    let texts: String = selected.map(|span| span.text.as_str()).collect();
+    (
+        bench,
+        texts.split_whitespace().collect::<Vec<_>>().join(" "),
+    )
+}
+
+#[test]
+fn enter_goes_to_it_in_the_library() {
+    let (mut bench, selected) = opened("jjj");
+    assert_eq!(selected, "Quando o Vento Vira 3:08");
+    let screen = bench.screen();
+    assert!(screen.contains("/Vela Norte/Costa Clara"), "{screen}");
+    assert_eq!(bench.echo(), ":");
+    // And from there the library is as always.
+    bench.keys("k");
+    assert!(bench.screen().contains("Maré de Vidro"));
+    bench.keys("hh");
+    assert!(bench.screen().contains("Bruma Lenta"));
+
+    let (_, selected) = opened("\tj");
+    assert_eq!(selected, "• Vela Norte 3 al · 31 faixas");
+    let (mut bench, selected) = opened("\t\tj");
+    assert_eq!(selected, "Ilha 11 · 2022");
+    assert!(bench.screen().contains("/Lia Prado"));
+    // Of an artist with nothing but loose tracks, without the list of albums.
+    let mut bench = Bench::at("8");
+    let mut state = stats();
+    let track = json!({"recording_id": "r2", "title": "Maré de Vidro", "artist": "MARE ALTA",
+        "plays": 1, "listening_ms": 1});
+    state["week"]["top_tracks"] = json!([track]);
+    bench.event("stats", state);
+    bench.press(KeyCode::Enter);
+    bench.serve();
+    let screen = bench.screen();
+    assert!(
+        screen.contains("/Maré Alta ") && !screen.contains("albums"),
+        "{screen}"
+    );
+}
+
+#[test]
+fn what_left_the_library_says_so() {
+    let gone = "arquivo não está mais na biblioteca";
+    // The daemon already said that this one is gone.
+    let (mut bench, _) = opened("jj");
+    assert_eq!(bench.echo(), gone);
+    assert!(bench.screen().contains("stats · week"));
+    // It is only known when asked.
+    let mut bench = Bench::at("8");
+    bench.event("stats", stats());
+    bench.keys("\t");
+    bench.press(KeyCode::Tab);
+    bench.press(KeyCode::Enter);
+    let folders = bench.requests().remove(0);
+    let two = json!({"folders": [
+        {"number": 1, "path": "/home/ana/music", "tracks": 4, "available": true},
+        {"number": 2, "path": "/mnt/discos", "tracks": 9, "available": true},
+    ]});
+    bench.answer(&folders, &two);
+    for folder in ["/home/ana/music", "/mnt/discos"] {
+        let ids = bench.requests().remove(0);
+        assert_eq!(ids["method"], "library/ids");
+        let expected = json!({"folder": folder, "artist": "Lia Prado"});
+        assert_eq!(ids["params"], expected);
+        bench.answer(&ids, &json!({"recording_ids": []}));
+    }
+    assert_eq!(bench.echo(), gone);
+    // In the second folder.
+    bench.press(KeyCode::Enter);
+    let folders = bench.requests().remove(0);
+    bench.answer(&folders, &two);
+    for found in [json!([]), json!(["r6"])] {
+        let ids = bench.requests().remove(0);
+        bench.answer(&ids, &json!({ "recording_ids": found }));
+    }
+    let folders = bench.requests().remove(0);
+    assert_eq!(folders["method"], "library/folders");
+    bench.answer(&folders, &two);
+    let artists = bench.requests().remove(0);
+    assert_eq!(artists["params"]["folder"], "/mnt/discos");
+    let found = answer("library/artists", &Value::Null).unwrap();
+    bench.answer(&artists, &found);
+    let screen = bench.screen();
+    assert!(
+        screen.contains("/mnt/discos") && screen.contains("9 faixas"),
+        "{screen}"
+    );
+    // Whoever went to another mode stays there.
+    let mut bench = Bench::at("8");
+    bench.event("stats", stats());
+    bench.press(KeyCode::Enter);
+    bench.keys("7");
+    bench.serve();
+    assert!(bench.screen().contains(" MONITOR "));
+}
+
+#[test]
+fn the_stats_follow_the_history() {
+    let mut bench = Bench::at("8");
+    bench.event("stats", stats());
+    bench.keys("j");
+    assert!(bench.screen().contains("time     3h 20min"));
+    let mut state = stats();
+    state["week"]["listening_ms"] = (4 * 60 * 60 * 1000).into();
+    state["week"]["top_tracks"]
+        .as_array_mut()
+        .unwrap()
+        .swap(0, 1);
+    bench.event("stats", state);
+    let screen = bench.screen();
+    assert!(screen.contains("time     4h 0min"));
+    // Nothing is asked for, and the selected one is the same in its new place.
+    assert!(
+        bench
+            .requests()
+            .iter()
+            .all(|r| r["method"] != "history/recent")
+    );
+    bench.press(KeyCode::Enter);
+    let request = bench.requests().remove(0);
+    assert_eq!(request["method"], "library/folders");
+    bench.answer(&request, &answer("library/folders", &Value::Null).unwrap());
+    assert_eq!(bench.requests()[0]["params"]["artist"], "Lia Prado");
+    // It is of the daemon that went away.
+    bench.app.lost();
+    assert!(!bench.screen().contains("4h 0min"));
+}
+
+#[test]
+fn the_period_and_the_list_have_commands() {
+    let mut bench = Bench::at("1");
+    bench.event("stats", stats());
+    bench.run("stats top albums");
+    assert_eq!(bench.echo(), ": stats top albums");
+    bench.run("stats year");
+    assert!(bench.screen().contains("stats · 2023"));
+    // The period stays for who comes back.
+    bench.keys("18");
+    assert!(bench.screen().contains("stats · 2023"));
+    bench.keys("a");
+    assert!(bench.screen().contains("stats · all"));
+    assert_eq!(bench.echo(), ": stats all");
+    bench.event("stats", no_stats());
+    bench.event("config", config("unicode", &[("history", "off")]));
+    let off = "histórico desligado · :set history=on";
+    assert!(bench.screen().contains(off));
+}

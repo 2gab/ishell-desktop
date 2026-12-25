@@ -18,6 +18,7 @@ use crate::now::{Details, Now};
 use crate::picker::Picker;
 use crate::player;
 use crate::playlist::{Focus, Playlists};
+use crate::stats::Stats;
 use crate::text::{Look, Placed, span};
 use crate::theme::Token;
 use crate::viz::{self, Style};
@@ -48,6 +49,7 @@ pub struct Shell {
     pub bars: Vec<u16>,
     pub monitor: Monitor,
     pub lyrics: Lyrics,
+    pub stats: Stats,
 }
 
 /// What the config says of the visualizer and of what is behind the panes.
@@ -225,6 +227,7 @@ impl Shell {
                     look,
                 ));
             }
+            Mode::Stats => lines.extend(self.stats.draw(area, &stage)),
             _ if area.width > 0 && area.height > 0 => {
                 let stage = mode.stage().unwrap_or_default();
                 let text = format!("{} · chega no {stage}", mode.name());
@@ -398,9 +401,23 @@ impl Shell {
                 vec![text("0 zera"), text("< > offset"), text("j k linha")]
             }
             Mode::Lyrics if !self.lyrics.state().lines.is_empty() => vec![text("j k rola")],
+            Mode::Stats => {
+                let mut hints = Vec::new();
+                if self
+                    .stats
+                    .state()
+                    .is_some_and(|state| !state.all.is_empty())
+                {
+                    hints.push(text("w m y a período"));
+                }
+                if self.stats.focused().is_some() {
+                    hints.extend([text("tab painel"), enter("library")]);
+                }
+                hints
+            }
             _ => Vec::new(),
         };
-        let filters = !matches!(self.modeline.mode, Mode::Home | Mode::Player | Mode::Lyrics);
+        let filters = matches!(self.modeline.mode, Mode::Library | Mode::Playlist);
         if !hints.is_empty() && filters {
             hints.push(text("/ filtra"));
         }
@@ -504,6 +521,7 @@ mod tests {
                 dirty: true,
                 ..PlaylistState::default()
             });
+            shell.stats.set(crate::stats::tests::state());
             shell.position_ms = 20_000;
             shell.modeline.mode = mode;
             shell.looks.wallpaper = Wallpaper::Mountains;

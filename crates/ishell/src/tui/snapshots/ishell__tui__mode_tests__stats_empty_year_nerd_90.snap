@@ -1,0 +1,28 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.rows(width, height).join(\"\\n\")"
+---
+ 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config    󰕾 72% 
+                                                                                          
+ ┌─ stats · 2023 ───────────────┐                                                         
+ │ nada ouvido em 2023          │                                                         
+ └──────────────────────────────┘                                                         
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+ ana  STATS  ⎇ maré*  ▶                                             ● ishelld · local 
+ : stats year                                       w m y a período · : comando · ? ajuda

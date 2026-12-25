@@ -45,7 +45,7 @@ The key in the corner of a pane opens it too, and so does a click on it.
 
 ## In a list
 
-They work in the library and in the playlist.
+They work in the library, in the playlist and in the stats, which have no filter.
 
 | Key | What it does |
 |---|---|
@@ -91,6 +91,14 @@ While the filter is typed, the arrows go through the list, `enter` keeps the fil
 | `down` `j`, `up` `k`, and the others of a list | select a line; without times, scroll |
 | `enter` | `:seek` to the selected line |
 | `esc` | follows the current line again, which also happens after five seconds |
+
+## In the stats (`8`)
+
+| Key | What it does |
+|---|---|
+| `w` `m` `y` `a` | the period: `:stats week`, `:stats month`, `:stats year`, `:stats all` |
+| `tab`, `backtab` | the next list, the previous one, of tracks, artists and albums |
+| `enter` | goes to the track, the artist or the album in the library |
 
 ## In a picker
 

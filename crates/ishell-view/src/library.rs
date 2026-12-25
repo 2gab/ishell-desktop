@@ -85,6 +85,16 @@ pub enum Chosen {
     All(IdsParams, String),
 }
 
+/// Where something of the library is, by the names that who asks for it has.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Place {
+    pub artist: String,
+    /// Without it, the place is the artist.
+    pub album: Option<AlbumTitle>,
+    /// Without it, the place is the album.
+    pub recording_id: Option<String>,
+}
+
 #[derive(Debug, Clone, Default)]
 pub struct Library {
     /// What `~` is in a path.
@@ -111,6 +121,8 @@ pub struct Library {
     in_found: bool,
     /// Of the track in the preview, by its id.
     pub plays: Option<(String, TrackPlays)>,
+    /// What to select in the lists as they come.
+    wanted: Option<Place>,
 }
 
 impl Library {
@@ -156,6 +168,7 @@ impl Library {
     /// Opens a list, empty until it comes. The ones after it are over.
     fn go(&mut self, level: Level) {
         self.set_filter("");
+        self.wanted = None;
         self.level = level;
         self.known = level == Level::Folders;
         if level <= Level::Folders {
@@ -233,6 +246,7 @@ impl Library {
     }
 
     pub fn step(&mut self, rows: isize) {
+        self.wanted = None;
         match self.level {
             _ if self.in_found => self.found.step(rows),
             Level::Folders => self.folders.step(rows),
@@ -280,6 +294,78 @@ impl Library {
             Level::Tracks => return false,
         }
         true
+    }
+
+    /// Opens the list that has it, where it is selected when the lists come. `folder` is only for
+    /// a library with more than one.
+    pub fn reveal(&mut self, folder: Option<String>, place: Place) {
+        // Nothing of the lists that were open.
+        self.go(Level::Folders);
+        self.level = match place {
+            Place { album: None, .. } => Level::Artists,
+            Place {
+                recording_id: None, ..
+            } => Level::Albums,
+            _ => Level::Tracks,
+        };
+        self.known = false;
+        self.folder = folder;
+        self.no_albums = false;
+        self.artist.clone_from(&place.artist);
+        let album = place.album.as_ref();
+        self.album = album.and_then(|album| album.title.clone());
+        self.wanted = Some(place);
+    }
+
+    /// Selects what is wanted in a list that came.
+    pub fn reach(&mut self, level: Level) {
+        let Some(place) = &self.wanted else {
+            return;
+        };
+        // An answer that came for another list left it as it was.
+        let is_empty = match level {
+            Level::Folders => true,
+            Level::Artists => self.artists.is_empty(),
+            Level::Albums => self.albums.is_empty(),
+            Level::Tracks => self.tracks.is_empty(),
+        };
+        if is_empty {
+            return;
+        }
+        match level {
+            Level::Folders => {}
+            Level::Artists => {
+                let is = |artist: &Artist| same(&artist.name, &place.artist);
+                if let Some(artist) = self.artists.items().iter().find(|artist| is(artist)) {
+                    // As the library spells it.
+                    self.artist.clone_from(&artist.name);
+                    self.no_albums = artist.albums == 0;
+                }
+                self.artists.select(is);
+            }
+            Level::Albums => {
+                let wanted = place
+                    .album
+                    .as_ref()
+                    .and_then(|album| album.title.as_deref());
+                self.albums.select(|album| match (&album.title, wanted) {
+                    (Some(one), Some(other)) => same(one, other),
+                    (one, other) => one.is_none() && other.is_none(),
+                });
+                if let Some(album) = self.albums.selected().filter(|_| wanted.is_some()) {
+                    self.album.clone_from(&album.title);
+                }
+            }
+            Level::Tracks => {
+                let wanted = place.recording_id.as_ref();
+                self.tracks
+                    .select(|track| Some(&track.recording_id) == wanted);
+            }
+        }
+        // The last one. From here on, the lists follow the user.
+        if level == self.level {
+            self.wanted = None;
+        }
     }
 
     /// The level that the open one came from.

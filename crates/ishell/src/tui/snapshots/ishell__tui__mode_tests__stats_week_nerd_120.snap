@@ -1,0 +1,40 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.rows(width, height).join(\"\\n\")"
+---
+ 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config                                  󰕾 72% 
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+                                                                                                                        
+  ┌─ stats · week ─────────────────────────────────────────────────────────────────────── pico sáb 11/11 · 1h 12min ─┐  
+  │ time     3h 20min                                         ███████████                                            │  
+  │ plays    24                                               ███████████ ▆▆▆▆▆▆▆▆▆▆▆                                │  
+  │ tracks   5                                                ███████████ ███████████                                │  
+  │                       ▆▆▆▆▆▆▆▆▆▆▆                         ███████████ ███████████                                │  
+  │                       ███████████             ▆▆▆▆▆▆▆▆▆▆▆ ███████████ ███████████                                │  
+  │                       ███████████             ███████████ ███████████ ███████████ ▂▂▂▂▂▂▂▂▂▂▂ ███████████        │  
+  │                       qua         qui         sex         sáb         dom         seg         ter                │  
+  └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘  
+  ┌─ tracks ─────────────────────────────── plays · time ─┐  ┌─ artists ────────────────────────────── plays · time ─┐  
+  │ ▶ 1 Farol Aceso · Vela Norte                9 · 27min │  │   1 Lia Prado                              11 · 33min │  
+  │   2 Cais Antigo · Lia Prado                 7 · 21min │  │   2 Vela Norte                             11 · 33min │  
+  │   3 Último Barco · Lia Prado                4 · 12min │  │   3 Bruma Lenta                             2 ·  6min │  
+  │   4 Quando o Vento Vira no Fim da Tarde,…   2 ·  6min │  └───────────────────────────────────────────────────────┘  
+  │   5 Neblina · Bruma Lenta                   2 ·  6min │  ┌─ albums ─────────────────────────────── plays · time ─┐  
+  └───────────────────────────────────────────────────────┘  │   1 Costa Clara · Vela Norte               11 · 33min │  
+                                                             │   2 Ilha · Lia Prado                       11 · 33min │  
+                                                             │   3 Serra · Bruma Lenta                     2 ·  6min │  
+                                                             └───────────────────────────────────────────────────────┘  
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ana  STATS  ⎇ maré*  ▶                                                                           ● ishelld · local 
+ : stats week                                            w m y a período · tab painel · ⏎ library · : comando · ? ajuda

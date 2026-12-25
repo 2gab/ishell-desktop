@@ -24,6 +24,7 @@ pub mod player;
 pub mod playlist;
 pub mod screen;
 pub mod shelf;
+pub mod stats;
 pub mod text;
 pub mod theme;
 pub mod viz;

@@ -8,8 +8,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 `ishell` with no arguments opens the terminal interface. It connects to `ishelld`, or
 starts one. `q` closes it, and the music goes on.
 
-> In this stage (D13) there are the home, the player, the playlist, the library, the lyrics and
-> the monitor. The other modes say in which stage of the [roadmap](roadmap.md) their content comes.
+> In this stage (D14) there are the home, the player, the playlist, the library, the lyrics, the
+> monitor and the stats. The config says in which stage of the [roadmap](roadmap.md) its content comes.
 
 The look and the texts are the ones of ishell-android (`docs/design.md` and
 `docs/style.md` there).
@@ -130,6 +130,29 @@ says which one instead: `linha selecionada: 5 de 12`.
 - In `track` and `output`, what isn't known has no line, and a pane without lines isn't there.
   Android has the line, with `—`.
 
+## Stats
+
+`8` or `:stats`. What was heard in a period, by the [history](daemon.md) of the daemon. It changes
+by itself when a track ends.
+
+- `w`, `m`, `y` and `a` choose the period, which is in the title: `week` is the last 7 days, `month`
+  the last 30, the year since January goes by its number, and `all` is everything. `:stats month`
+  is the same.
+- `time` is all that was heard. `plays` are the ones that count, of at least half of the track or
+  four minutes of it, and `tracks` how many different ones there are.
+- The bars are the time of each day or, in more than 31 days, of each month. The corner has the
+  best one, and how much it is: it is as tall as the pane. In `all`, January says the year. Months
+  that don't fit become years.
+- `tracks`, `artists` and `albums` have the 20 most played, with the plays and the time. With as
+  many plays, first the one that was heard for longer, and then by name.
+- `enter` goes to the selected one in the library. A track that has left it is faint, and says
+  `arquivo não está mais na biblioteca`.
+- What there is none of isn't there: a zero, a list, a bar. A period with nothing has only a
+  line.
+- `tracks`, `artists` and `albums` are side by side from 152 columns, where each has room for a
+  common title beside its numbers. From 80, `artists` is over `albums`. Below that, one under the
+  other. The bars have from three rows to eight, by the height of the screen.
+
 ## Visualizer
 
 The bars in the home, and behind the panes where a wallpaper has them. The daemon measures the
@@ -239,8 +262,8 @@ The list is in [keys.md](keys.md). To change some, write only those in
 "x" = ":rm"
 ```
 
-`[normal]` has the keys of every mode, and `[player]`, `[library]`, `[playlist]` and `[lyrics]` the ones
-of a single mode, which come first.
+`[normal]` has the keys of every mode, and `[player]`, `[library]`, `[playlist]`, `[lyrics]` and
+`[stats]` the ones of a single mode, which come first.
 
 ## Terminal
 

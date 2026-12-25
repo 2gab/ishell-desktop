@@ -8,16 +8,16 @@ use ishell_proto::event::{QueueItem, Topic};
 use ishell_proto::history::{RecentParams, TrackPlaysParams};
 use ishell_proto::jsonrpc::Response;
 use ishell_proto::library::{
-    AlbumsParams, ArtistsParams, Listing, Page, SearchParams, TrackParams, TracksParams,
+    AlbumsParams, ArtistsParams, IdsParams, Listing, Page, SearchParams, TrackParams, TracksParams,
 };
 use ishell_proto::method::{
     Empty, HistoryRecent, HistoryTrack, LibraryAlbums, LibraryArtists, LibraryCover, LibraryFile,
-    LibraryFolders, LibrarySearch, LibraryTrack, LibraryTracks, PlaylistDiff, PlaylistList,
-    PlaylistLog,
+    LibraryFolders, LibraryIds, LibrarySearch, LibraryTrack, LibraryTracks, PlaylistDiff,
+    PlaylistList, PlaylistLog,
 };
 use ishell_proto::playlist::{Diff, DiffParams};
 use ishell_view::bars::Connection;
-use ishell_view::library::{Chosen, Level};
+use ishell_view::library::{Chosen, Level, Place};
 use ishell_view::mode::Mode;
 use ishell_view::playlist::Focus;
 use ishell_view::shelf::{Item, Shelf};
@@ -26,6 +26,9 @@ use ishell_view::words::time;
 use super::{App, Asked, PAGE};
 use crate::tui::keymap::Move;
 use crate::tui::line::CommandLine;
+
+/// As on Android.
+const GONE: &str = "arquivo não está mais na biblioteca";
 
 /// A list that comes in pages.
 #[derive(Debug)]
@@ -312,6 +315,9 @@ impl App {
                 .result::<LibraryTracks>()
                 .map(|page| browse.tracks.take(id, page, &mut library.tracks)),
         };
+        if matches!(next, Ok(None | Some(0))) {
+            library.reach(level);
+        }
         library.settle();
         match next {
             Ok(Some(offset)) => self.ask_page(level, offset),
@@ -404,9 +410,13 @@ impl App {
             Move::Last => isize::MAX,
             Move::Back if mode == Mode::Library => return library.back(),
             Move::Back if mode == Mode::Lyrics => return self.shell.lyrics.follow(),
+            Move::Back if mode == Mode::Stats => return,
             Move::Back => return playlists.set_filter(""),
             Move::NextPane | Move::PreviousPane if mode == Mode::Library => {
                 return library.next_pane();
+            }
+            Move::NextPane | Move::PreviousPane if mode == Mode::Stats => {
+                return self.shell.stats.next_pane(to == Move::PreviousPane);
             }
             Move::NextPane | Move::PreviousPane => {
                 return playlists.next_pane(to == Move::PreviousPane);
@@ -416,6 +426,7 @@ impl App {
             Mode::Library => library.step(rows),
             Mode::Playlist => playlists.step(rows),
             Mode::Lyrics => self.shell.lyrics.step(rows, position),
+            Mode::Stats => self.shell.stats.step(rows),
             _ => {}
         }
     }
@@ -474,8 +485,73 @@ impl App {
                 }
             }
             Mode::Lyrics => self.seek_to_line(),
+            Mode::Stats => match self.shell.stats.place() {
+                Some(place) => {
+                    self.ask_or_say::<LibraryFolders>(Asked::FoldersOf(place), &Empty {})
+                }
+                None if self.shell.stats.focused().is_some() => self.warn(GONE),
+                None => {}
+            },
             _ => {}
         }
+    }
+
+    /// The library opens at the place, in the first folder that has it. It may have left the library
+    /// and still be in the history.
+    pub(super) fn answer_folders_of(&mut self, place: Place, response: Response) {
+        match response.result::<LibraryFolders>() {
+            Ok(list) if list.folders.len() > 1 => {
+                let folders = list.folders.into_iter().map(|folder| Some(folder.path));
+                self.look_in(place, folders.collect());
+            }
+            Ok(_) => self.look_in(place, vec![None]),
+            Err(error) => self.echo(error.message, ishell_proto::event::Level::Error),
+        }
+    }
+
+    fn look_in(&mut self, place: Place, folders: Vec<Option<String>>) {
+        let Some(folder) = folders.first() else {
+            return self.warn(GONE);
+        };
+        let params = IdsParams {
+            folder: folder.clone(),
+            artist: Some(place.artist.clone()),
+            album: place.album.clone(),
+        };
+        self.ask::<LibraryIds>(Asked::IsIn(place, folders), &params);
+    }
+
+    pub(super) fn answer_is_in(
+        &mut self,
+        place: Place,
+        mut folders: Vec<Option<String>>,
+        response: Response,
+    ) {
+        // Whoever left meanwhile stays where they are.
+        if self.shell.modeline.mode != Mode::Stats {
+            return;
+        }
+        let ids = match response.result::<LibraryIds>() {
+            Ok(ids) => ids.recording_ids,
+            Err(error) => {
+                return self.echo(error.message, ishell_proto::event::Level::Error);
+            }
+        };
+        let folder = folders.remove(0);
+        let has_it = match &place.recording_id {
+            Some(id) => ids.contains(id),
+            None => !ids.is_empty(),
+        };
+        if !has_it {
+            return self.look_in(place, folders);
+        }
+        // What was coming was of another.
+        for level in [Level::Artists, Level::Albums, Level::Tracks] {
+            self.drop_load(level);
+        }
+        self.shell.library.reveal(folder, place);
+        self.shell.echo = None;
+        self.enter(Mode::Library);
     }
 
     /// Goes to the selected line, and follows the track from there.
