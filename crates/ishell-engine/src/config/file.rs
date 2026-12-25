@@ -7,13 +7,14 @@
 //! Pure on purpose: after 1.0 it moves to `ishell-core`.
 
 use ishell_proto::config::{
-    GLYPHS, MAX_VIZ_FPS, MIN_VIZ_FPS, PLAYER_WALLPAPER, THEMES, VIZ_FPS, VIZ_STYLES, WALLPAPER,
-    WALLPAPERS,
+    GLYPHS, LYRICS_STYLES, MAX_NICK_CHARS, MAX_VIZ_FPS, MIN_VIZ_FPS, PLAYER_WALLPAPER, THEMES,
+    VIZ_FPS, VIZ_STYLES, WALLPAPER, WALLPAPERS,
 };
-use toml::de::DeTable;
+use ishell_proto::event::ConfigEntry;
+use toml::de::{DeTable, DeValue};
 use toml::{Table, Value};
 
-/// What this version reads. The other keys come in D15.
+/// What this version reads, with its defaults.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Values {
     pub theme: String,
@@ -28,13 +29,33 @@ pub struct Values {
     pub player_wallpaper: String,
     /// Whether the visualizer goes over the wallpaper of the player.
     pub player_cava: bool,
+    /// How the current line of the lyrics is drawn.
+    pub lyrics_style: String,
     /// Whether the changes to a playlist become a commit by themselves.
     pub autosave: bool,
     /// After how many seconds with no other change.
     pub autosave_interval: u8,
     /// Whether what plays is recorded.
     pub history: bool,
+    /// The name in the modeline. Empty, there is none.
+    pub nick: String,
 }
+
+/// The keys that change something here, in the order that they are shown.
+pub const USED: [(&str, &str); 12] = [
+    ("look", "theme"),
+    ("look", "viz"),
+    ("look", "wallpaper"),
+    ("look", "player_wallpaper"),
+    ("look", "player_cava"),
+    ("look", "lyrics_style"),
+    ("playlist", "autosave"),
+    ("playlist", "autosave_interval"),
+    ("history", "history"),
+    ("profile", "nick"),
+    ("desktop", "glyphs"),
+    ("desktop", "viz_fps"),
+];
 
 impl Default for Values {
     fn default() -> Self {
@@ -46,10 +67,101 @@ impl Default for Values {
             wallpaper: WALLPAPER.to_owned(),
             player_wallpaper: PLAYER_WALLPAPER.to_owned(),
             player_cava: false,
+            lyrics_style: LYRICS_STYLES[0].to_owned(),
             autosave: true,
             autosave_interval: 30,
             history: true,
+            nick: String::new(),
         }
+    }
+}
+
+impl Values {
+    /// The value of a key in [`USED`], as `:set` writes it.
+    pub fn get(&self, key: &str) -> Option<String> {
+        Some(match key {
+            "theme" => self.theme.clone(),
+            "glyphs" => self.glyphs.clone(),
+            "viz" => self.viz.clone(),
+            "viz_fps" => self.viz_fps.to_string(),
+            "wallpaper" => self.wallpaper.clone(),
+            "player_wallpaper" => self.player_wallpaper.clone(),
+            "player_cava" => on_or_off(self.player_cava),
+            "lyrics_style" => self.lyrics_style.clone(),
+            "autosave" => on_or_off(self.autosave),
+            "autosave_interval" => self.autosave_interval.to_string(),
+            "history" => on_or_off(self.history),
+            "nick" => self.nick.clone(),
+            _ => return None,
+        })
+    }
+}
+
+fn on_or_off(on: bool) -> String {
+    if on { "on" } else { "off" }.to_owned()
+}
+
+/// What goes in the file for a value that was typed, if the key takes it.
+pub fn typed(key: &str, value: &str) -> Option<Value> {
+    let one_of = |options: &[&str]| {
+        let known = options.contains(&value);
+        known.then(|| Value::String(value.to_owned()))
+    };
+    let toggle = || match value {
+        "on" | "true" => Some(Value::Boolean(true)),
+        "off" | "false" => Some(Value::Boolean(false)),
+        _ => None,
+    };
+    match key {
+        "theme" => one_of(&THEMES),
+        "glyphs" => one_of(&GLYPHS),
+        "viz" => one_of(&VIZ_STYLES),
+        "wallpaper" | "player_wallpaper" => one_of(&WALLPAPERS),
+        "lyrics_style" => one_of(&LYRICS_STYLES),
+        "player_cava" | "autosave" | "history" => toggle(),
+        "autosave_interval" => {
+            let seconds = value.strip_suffix('s').unwrap_or(value).parse();
+            let seconds = seconds.ok().and_then(interval)?;
+            Some(Value::Integer(seconds.into()))
+        }
+        "viz_fps" => {
+            let frames = value.parse().ok().and_then(fps)?;
+            Some(Value::Integer(frames.into()))
+        }
+        "nick" => nick(value).map(Value::String),
+        _ => None,
+    }
+}
+
+/// A single word, as on Android, or nothing.
+fn nick(text: &str) -> Option<String> {
+    let nick = text.trim();
+    let is_one = !nick.contains(|c: char| c.is_whitespace() || c.is_control());
+    (is_one && nick.chars().count() <= MAX_NICK_CHARS).then(|| nick.to_owned())
+}
+
+/// Something wrong in the file.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Problem {
+    /// Empty for what is in none.
+    pub section: String,
+    /// Empty when it is of the whole section.
+    pub key: String,
+    pub text: String,
+}
+
+impl Problem {
+    fn new(section: &str, key: &str, text: String) -> Self {
+        Self {
+            section: section.to_owned(),
+            key: key.to_owned(),
+            text,
+        }
+    }
+
+    fn invalid(section: &str, key: &str, used: impl std::fmt::Display) -> Self {
+        let text = format!("{section}.{key} inválido, usando {used}");
+        Self::new(section, key, text)
     }
 }
 
@@ -68,7 +180,7 @@ pub fn fps(frames: i64) -> Option<u8> {
 
 /// The values, and what to tell about the ones that are not valid and got their default, and
 /// about what is not read at all.
-pub fn read(text: &str) -> Result<(Values, Vec<String>), String> {
+pub fn read(text: &str) -> Result<(Values, Vec<Problem>), String> {
     let document = parse(text)?;
     let mut warnings = Vec::new();
     let mut choice = |section: &str, key: &str, options: &[&str], default: &str| {
@@ -79,7 +191,7 @@ pub fn read(text: &str) -> Result<(Values, Vec<String>), String> {
                 return value.clone();
             }
             Some(_) => {
-                warnings.push(format!("{section}.{key} inválido, usando {default}"));
+                warnings.push(Problem::invalid(section, key, default));
             }
         }
         default.to_owned()
@@ -90,6 +202,7 @@ pub fn read(text: &str) -> Result<(Values, Vec<String>), String> {
         viz: choice("look", "viz", &VIZ_STYLES, VIZ_STYLES[0]),
         wallpaper: choice("look", "wallpaper", &WALLPAPERS, WALLPAPER),
         player_wallpaper: choice("look", "player_wallpaper", &WALLPAPERS, PLAYER_WALLPAPER),
+        lyrics_style: choice("look", "lyrics_style", &LYRICS_STYLES, LYRICS_STYLES[0]),
         ..Values::default()
     };
     let find = |section, key| document.get(section).and_then(|table| table.get(key));
@@ -101,7 +214,7 @@ pub fn read(text: &str) -> Result<(Values, Vec<String>), String> {
         if let Some(found) = find(section, key) {
             match found.as_bool() {
                 Some(on) => *value = on,
-                None => warnings.push(format!("{section}.{key} inválido, usando {value}")),
+                None => warnings.push(Problem::invalid(section, key, value)),
             }
         }
     }
@@ -110,13 +223,19 @@ pub fn read(text: &str) -> Result<(Values, Vec<String>), String> {
     if let Some((name, found)) = names.find_map(|name| Some((name, find("playlist", name)?))) {
         match found.as_integer().and_then(interval) {
             Some(seconds) => values.autosave_interval = seconds,
-            None => warnings.push(format!("playlist.{name} inválido, usando 30")),
+            None => warnings.push(Problem::invalid("playlist", name, 30)),
         }
     }
     if let Some(found) = find("desktop", "viz_fps") {
         match found.as_integer().and_then(fps) {
             Some(frames) => values.viz_fps = frames,
-            None => warnings.push(format!("desktop.viz_fps inválido, usando {VIZ_FPS}")),
+            None => warnings.push(Problem::invalid("desktop", "viz_fps", VIZ_FPS)),
+        }
+    }
+    if let Some(found) = find("profile", "nick") {
+        match found.as_str().and_then(nick) {
+            Some(nick) => values.nick = nick,
+            None => warnings.push(Problem::invalid("profile", "nick", "nenhum")),
         }
     }
     warnings.extend(ignored(&document));
@@ -155,7 +274,7 @@ const KNOWN: [(&str, &[&str]); 6] = [
 
 /// What the file has and nobody reads: a key of another section, or one that doesn't exist. And
 /// the old name of a key, which is read.
-fn ignored(document: &Table) -> Vec<String> {
+fn ignored(document: &Table) -> Vec<Problem> {
     let section_of = |key: &str| {
         let mut sections = KNOWN.iter();
         sections.find_map(|(section, keys)| keys.contains(&key).then_some(*section))
@@ -170,28 +289,106 @@ fn ignored(document: &Table) -> Vec<String> {
                 for key in table.keys().filter(|key| !keys.contains(&key.as_str())) {
                     if name == "playlist" && key == OLD_INTERVAL {
                         let text = format!("{key} é o nome antigo; use autosave_interval");
-                        ignored.push(text);
+                        ignored.push(Problem::new(name, key, text));
                         continue;
                     }
                     let place = format!("{} em [{name}] é ignorado", key.escape_debug());
-                    ignored.push(match section_of(key) {
+                    let text = match section_of(key) {
                         Some(section) => format!("{place}; use [{section}]"),
                         None => format!("{place}; chave desconhecida"),
-                    });
+                    };
+                    ignored.push(Problem::new(name, key, text));
                 }
             }
-            (Some(_), None) => ignored.push(format!("{shown} é ignorado; use [{name}]")),
+            (Some(_), None) => {
+                let text = format!("{shown} é ignorado; use [{name}]");
+                ignored.push(Problem::new("", name, text));
+            }
             (None, Some(_)) => {
-                ignored.push(format!("[{shown}] é ignorada; seção desconhecida"));
+                let text = format!("[{shown}] é ignorada; seção desconhecida");
+                ignored.push(Problem::new(name, "", text));
             }
             (None, None) if name == "schema_version" => {}
-            (None, None) => ignored.push(match section_of(name) {
-                Some(section) => format!("{shown} fora de seção é ignorado; use [{section}]"),
-                None => format!("{shown} fora de seção é ignorado; chave desconhecida"),
-            }),
+            (None, None) => {
+                let text = match section_of(name) {
+                    Some(section) => format!("{shown} fora de seção é ignorado; use [{section}]"),
+                    None => format!("{shown} fora de seção é ignorado; chave desconhecida"),
+                };
+                ignored.push(Problem::new("", name, text));
+            }
         }
     }
     ignored
+}
+
+/// Every key to show: the ones of this version, in the file or not, and then what else the file
+/// has. `values` and `problems` are what [`read`] says of the same text.
+pub fn entries(text: &str, values: &Values, problems: &[Problem]) -> Vec<ConfigEntry> {
+    let Ok(document) = DeTable::parse(text) else {
+        return Vec::new();
+    };
+    let mut found = Vec::new();
+    for (name, value) in document.get_ref() {
+        let name = name.get_ref().as_ref();
+        if let Some(table) = value.get_ref().as_table() {
+            let keys = table.iter().map(|(key, value)| (name, key, value));
+            found.extend(keys);
+        } else if name != "schema_version" {
+            found.extend(
+                document
+                    .get_ref()
+                    .get_key_value(name)
+                    .map(|(key, value)| ("", key, value)),
+            );
+        }
+    }
+    let entry = |section: &str, key: &str, value: String, line| {
+        let is_it = |problem: &&Problem| {
+            problem.section == section && (problem.key == key || problem.key.is_empty())
+        };
+        ConfigEntry {
+            section: section.to_owned(),
+            key: key.to_owned(),
+            value,
+            line,
+            used: USED.contains(&(section, key)),
+            warning: problems.iter().find(is_it).map(|p| p.text.clone()),
+        }
+    };
+    let mut entries = Vec::new();
+    for (section, key) in USED {
+        let mut found = found.iter();
+        let place = found.find(|(of, name, _)| *of == section && name.get_ref() == key);
+        let line = place.map(|(_, key, _)| line_of(text, key.span().start));
+        entries.push(entry(
+            section,
+            key,
+            values.get(key).unwrap_or_default(),
+            line,
+        ));
+    }
+    for (section, key, value) in found {
+        let name = key.get_ref().as_ref();
+        if USED.contains(&(section, name)) {
+            continue;
+        }
+        let shown = match value.get_ref() {
+            DeValue::String(text) => text.to_string(),
+            DeValue::Boolean(on) => on_or_off(*on),
+            _ => text[value.span()].split_whitespace().collect(),
+        };
+        let line = Some(line_of(text, key.span().start));
+        entries.push(entry(section, name, shown, line));
+    }
+    // By section, and within each first what is of this version, in the order above.
+    let rank = |entry: &ConfigEntry| {
+        let known = KNOWN.iter().position(|(name, _)| *name == entry.section);
+        let after = known.is_none().then_some(entry.line);
+        let extra = (!entry.used).then_some(entry.line);
+        (known.unwrap_or(KNOWN.len()), after, extra)
+    };
+    entries.sort_by_key(rank);
+    entries
 }
 
 /// A text with a key changed, and the line that the key is in, from 1.
@@ -208,9 +405,11 @@ pub fn with(text: &str, section: &str, key: &str, value: Value) -> Result<Change
     let document = DeTable::parse(text).map_err(|error| reason(text, &error))?;
     let table = document.get_ref().get(section);
     let table = table.and_then(|table| table.get_ref().as_table());
-    // The words of this version have nothing to escape.
     let written = match &value {
-        Value::String(word) => format!("\"{word}\""),
+        // No value has a character of control.
+        Value::String(word) => {
+            format!("\"{}\"", word.replace('\\', "\\\\").replace('"', "\\\""))
+        }
         Value::Boolean(on) => on.to_string(),
         Value::Integer(number) => number.to_string(),
         _ => return Err("tipo sem suporte".to_owned()),
@@ -313,6 +512,12 @@ fn reason(text: &str, error: &toml::de::Error) -> String {
 mod tests {
     use super::*;
 
+    /// The warnings as they are shown.
+    fn read(text: &str) -> Result<(Values, Vec<String>), String> {
+        let (values, problems) = super::read(text)?;
+        Ok((values, problems.into_iter().map(|p| p.text).collect()))
+    }
+
     fn with_theme(text: &str, theme: &str) -> Result<String, String> {
         let changed = with(text, "look", "theme", Value::String(theme.to_owned()));
         changed.map(|changed| changed.text)
@@ -408,7 +613,7 @@ mod tests {
             "schema_version = 1\n",
             "[look]\ntheme = \"nord\"\nviz = \"bars\"\ndensity = \"compact\"\n",
             "cover = \"pixel\"\nwallpaper = \"image\"\nplayer_wallpaper = \"system\"\n",
-            "player_cava = true\nwallpaper_dim = 40\nlyrics_style = \"x\"\nfont = 14\n",
+            "player_cava = true\nwallpaper_dim = 40\nlyrics_style = \"cursor\"\nfont = 14\n",
             "panes = 80\nfullscreen = true\n",
             "[playlist]\nautosave = true\nautosave_interval = 60\n",
             "[history]\nhistory = true\n[lock]\nlock_on_screen_off = true\n",
@@ -576,6 +781,80 @@ mod tests {
             "x = \"\"\"\n[look]\n\"\"\"\n",
         ] {
             assert!(with_theme(text, "nord").is_err(), "{text}");
+        }
+    }
+
+    #[test]
+    fn every_key_is_shown_with_its_line_and_what_is_wrong_with_it() {
+        let text = concat!(
+            "schema_version = 1\nsolta = 1\n",
+            "[look]\nfont = 14\nviz = \"x\"\ntheme = \"nord\"\nglyphs = \"nerd\"\n",
+            "[lock]\nlock_on_screen_off = true\n[visual]\na = [1,\n 2]\n",
+        );
+        let (values, problems) = super::read(text).unwrap();
+        let entries = entries(text, &values, &problems);
+        let shown: Vec<_> = entries
+            .iter()
+            .map(|entry| {
+                let place = entry.line.map_or(String::new(), |line| format!(" :{line}"));
+                let warning = entry.warning.as_deref().unwrap_or("");
+                let used = if entry.used { "" } else { " -" };
+                let (section, key, value) = (&entry.section, &entry.key, &entry.value);
+                format!("{section}.{key}={value}{place}{used} {warning}")
+            })
+            .map(|line| line.trim_end().to_owned())
+            .collect();
+        let expected = [
+            "look.theme=nord :6",
+            "look.viz=bars :5 look.viz inválido, usando bars",
+            "look.wallpaper=none",
+            "look.player_wallpaper=cava",
+            "look.player_cava=off",
+            "look.lyrics_style=cursor",
+            "look.font=14 :4 -",
+            "look.glyphs=nerd :7 - glyphs em [look] é ignorado; use [desktop]",
+            "playlist.autosave=on",
+            "playlist.autosave_interval=30",
+            "history.history=on",
+            "lock.lock_on_screen_off=on :9 -",
+            "profile.nick=",
+            "desktop.glyphs=unicode",
+            "desktop.viz_fps=30",
+            ".solta=1 :2 - solta fora de seção é ignorado; chave desconhecida",
+            "visual.a=[1,2] :11 - [visual] é ignorada; seção desconhecida",
+        ];
+        assert_eq!(shown, expected);
+    }
+
+    #[test]
+    fn the_nick_is_one_word_as_on_android() {
+        for (typed, saved) in [
+            ("ana", "ana"),
+            (" ana ", "ana"),
+            ("", ""),
+            ("a\"\\b", "a\"\\b"),
+        ] {
+            let value = super::typed("nick", typed).unwrap();
+            let changed = with("", "profile", "nick", value).unwrap();
+            assert_eq!(read(&changed.text).unwrap().0.nick, saved, "{typed}");
+        }
+        for wrong in ["ana lia", "a\tb", "dezessete-letras!"] {
+            assert_eq!(super::typed("nick", wrong), None, "{wrong}");
+        }
+        let (values, warnings) = read("[profile]\nnick = \"ana lia\"\n").unwrap();
+        assert_eq!(values.nick, "");
+        assert_eq!(warnings, ["profile.nick inválido, usando nenhum"]);
+    }
+
+    /// What is offered is what is taken.
+    #[test]
+    fn every_option_is_a_value() {
+        for (_, key) in USED {
+            for option in ishell_proto::config::options(key) {
+                assert!(super::typed(key, option).is_some(), "{key}={option}");
+            }
+            let default = Values::default().get(key).unwrap();
+            assert!(super::typed(key, &default).is_some(), "{key}={default}");
         }
     }
 }

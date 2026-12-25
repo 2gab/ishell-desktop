@@ -459,7 +459,7 @@ mod tests {
             let values = values.into();
             self.signals.hear(&News::Config(ConfigState {
                 values,
-                warning: None,
+                ..ConfigState::default()
             }));
         }
 

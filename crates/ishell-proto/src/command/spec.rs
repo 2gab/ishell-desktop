@@ -214,6 +214,7 @@ fn table() -> Vec<CommandSpec> {
         // Config.
         Spec::new::<SetArgs>(Daemon, "set", &[], WriteFile, "set chave=valor", "muda uma configuração; :set chave? mostra"),
         Spec::new::<NoArgs>(Daemon, "set all&", &[], WriteFile, "set all&", "restaura todos os padrões").confirm(Confirm::Always),
+        Spec::new::<NoArgs>(Daemon, "undo", &["u"], WriteFile, "undo", "desfaz a última mudança da configuração"),
         Spec::new::<PickerArgs>(Interface, "theme", &[], WriteFile, "theme gruvbox", "escolhe o tema; com nome, o mesmo que :set theme=nome"),
         Spec::new::<PickerArgs>(Interface, "viz", &[], WriteFile, "viz bars", "escolhe o visualizador; com nome, o mesmo que :set viz=nome"),
         Spec::new::<NoArgs>(Interface, "viz full", &[], Pure, "viz full", "visualizador em tela cheia, em qualquer modo"),

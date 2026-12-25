@@ -269,7 +269,7 @@ its `rev`.
 | `history` | how many plays count, and the last thing that played |
 | `stats` | what was heard in the week, in the month, in the year and in all: the time, how much, the most played, and how it goes along the period |
 | `lyrics` | the lines of the current track, where they are from and the offset |
-| `config` | every key, with its value as `:set` writes it, and in `warning` what is wrong with the file |
+| `config` | in `values`, every key, with its value as `:set` writes it; in `warning`, what is wrong with the file; in `path`, where it is; and in `entries`, each key with its section, its `line` in the file, whether it is `used` on the desktop, and the `warning` that is about it |
 | `echo` | the last text for the echo line, from any client |
 | `viz` | the bars of the visualizer, 0 to 1000 |
 | `levels` | RMS and peak of each channel, 0 to 1000 |
@@ -454,6 +454,7 @@ a `value` is `pure`, and `add-to` with `queue` as the target is `write-queue`.
 | `:history clear` |  | `write-library` | `daemon` | confirm |
 | `:set` |  | `write-file` | `daemon` |  |
 | `:set all&` |  | `write-file` | `daemon` | confirm |
+| `:undo` | `:u` | `write-file` | `daemon` |  |
 | `:theme` |  | `write-file` | `interface` |  |
 | `:viz` |  | `write-file` | `interface` |  |
 | `:viz full` |  | `pure` | `interface` |  |

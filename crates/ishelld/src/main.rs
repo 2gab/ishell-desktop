@@ -109,6 +109,10 @@ fn run(options: &Options) -> Result<(), StartError> {
         }
     };
     let config = Arc::new(Config::open(config, news()));
+    if let Err(error) = config.watch() {
+        // It is still read when an interface opens.
+        tracing::warn!(%error, "config.toml can't be watched");
+    }
     let library = Library::open(&database, xdg::home(), news())
         .map_err(|error| StartError::failed(database.display(), error))?;
     let library = Arc::new(library);

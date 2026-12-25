@@ -449,6 +449,33 @@ pub struct ConfigState {
     /// the echo of when it was read may be long gone.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub warning: Option<String>,
+    /// Where the file is.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub path: String,
+    /// The keys of this version, there or not, and then what else the file has, section by
+    /// section. While the file is not valid, they are the ones of before.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub entries: Vec<ConfigEntry>,
+}
+
+/// One key of `config.toml`.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ConfigEntry {
+    /// Empty for a key that is in none.
+    pub section: String,
+    pub key: String,
+    /// The one in use, as `:set` writes it. For a key that changes nothing here, the one of the
+    /// file.
+    pub value: String,
+    /// Where it is, from 1. Missing when the file doesn't have it, and the value is the default.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub line: Option<u32>,
+    /// Whether it changes something on the desktop, and `:set` takes it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub used: bool,
+    /// What is wrong with it, ready to show.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub warning: Option<String>,
 }
 
 /// What goes on the echo line: the result of a command, or news of something that

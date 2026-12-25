@@ -109,6 +109,7 @@ pub fn route(line: &str) -> Result<Route, IshellError> {
         }),
         Command::QueryOption(key) => Call::Set(SetArgs { key, value: None }),
         Command::ResetConfig => Call::ResetConfig(NoArgs {}),
+        Command::Undo => Call::Undo(NoArgs {}),
         Command::LyricsOffset { ms, relative } => {
             Call::LyricsOffset(LyricsOffsetArgs { ms, relative })
         }

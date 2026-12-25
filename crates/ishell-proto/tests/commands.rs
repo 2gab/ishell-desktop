@@ -129,6 +129,7 @@ fn every_call() -> Vec<Call> {
             value: None,
         }),
         Call::ResetConfig(NoArgs {}),
+        Call::Undo(NoArgs {}),
         Call::Export(path()),
         Call::Import(path()),
         Call::Kill(NumberArgs { number: 3 }),
@@ -185,6 +186,8 @@ fn every_command_that_discards_data_needs_confirmation() {
         "relink",
         "lyrics offset",
         "set",
+        // It refuses if the file changed since.
+        "undo",
         "theme",
         "viz",
         "wallpaper pick",

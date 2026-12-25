@@ -9,10 +9,10 @@ use std::fmt::Debug;
 use ishell_proto::command::call::{Call, NameArgs, NoArgs, SeekArgs};
 use ishell_proto::command::spec::{Effect, commands};
 use ishell_proto::event::{
-    Changes, ChannelLevel, ConfigState, Echo, Event, HistoryState, Job, JobState, JobsState, Level,
-    LevelsFrame, LibraryState, LyricsLine, LyricsSource, LyricsState, LyricsWord, MonitorFrame,
-    OutputState, PlayerState, PlaylistHead, PlaylistState, QueueItem, QueueState, RemovedItem,
-    Repeat, Rev, Topic, VizFrame,
+    Changes, ChannelLevel, ConfigEntry, ConfigState, Echo, Event, HistoryState, Job, JobState,
+    JobsState, Level, LevelsFrame, LibraryState, LyricsLine, LyricsSource, LyricsState, LyricsWord,
+    MonitorFrame, OutputState, PlayerState, PlaylistHead, PlaylistState, QueueItem, QueueState,
+    RemovedItem, Repeat, Rev, Topic, VizFrame,
 };
 use ishell_proto::history::{
     Play, PlayEnd, RecentParams, RecentTrack, RecentTracks, TrackPlays, TrackPlaysParams,
@@ -264,6 +264,15 @@ fn every_event() -> Vec<Event> {
             state: ConfigState {
                 values,
                 warning: Some("config.toml: a em [look] é ignorado".into()),
+                path: "/home/ana/.config/ishell/config.toml".into(),
+                entries: vec![ConfigEntry {
+                    section: "look".into(),
+                    key: "theme".into(),
+                    value: "nord".into(),
+                    line: Some(3),
+                    used: true,
+                    warning: None,
+                }],
             },
         }),
         Event::Echo(Rev {

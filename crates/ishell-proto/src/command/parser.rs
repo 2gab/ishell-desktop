@@ -7,7 +7,7 @@
 //!
 //! What the desktop adds: the paths of `:library add`, `:export` and `:import`,
 //! which Android asks for with its own picker, the `+5s` of `:seek` and the `+5` of
-//! `:vol`, `:stop`, `:queue clear`, `:library play` and `:shutdown`.
+//! `:vol`, `:stop`, `:queue clear`, `:library play`, `:undo` and `:shutdown`.
 //!
 //! Pure on purpose: after 1.0 it moves to `ishell-core`.
 
@@ -93,6 +93,8 @@ pub enum Command {
     /// `:theme` and `:viz` alone.
     OpenOptionPicker(String),
     ResetConfig,
+    /// The last change of the config.
+    Undo,
     LyricsOffset {
         ms: i64,
         relative: bool,
@@ -196,6 +198,7 @@ pub fn parse(input: &str) -> Result<Command, IshellError> {
         "seek" => parse_seek(rest),
         "vol" => parse_volume(rest),
         "set" => parse_set(rest),
+        "undo" | "u" => return alone(Command::Undo),
         "scan" | "rescan" => Some(Command::Scan),
         "library" | "lib" => return parse_library(rest, force),
         "add-folder" => Some(Command::AddRoot { path: name() }),

@@ -910,10 +910,22 @@ fn a_theme_is_saved_and_everyone_hears_it() {
         other.call("subscribe", topics).unwrap();
         let run = |line: &str| json!({ "line": line });
         let answer = one.call("command/run", run(":theme gruvbox")).unwrap();
-        assert_eq!(answer["echo"]["text"], ": set theme=gruvbox");
+        let saved = "✓ theme gravado em config.toml:4 · u desfaz";
+        assert_eq!(answer["echo"]["text"], saved);
         let event = other.receive();
         assert_eq!(event["method"], "event/config");
         assert_eq!(event["params"]["values"]["theme"], "gruvbox");
+        let entry = &event["params"]["entries"][0];
+        assert_eq!(
+            (&entry["key"], &entry["line"]),
+            (&json!("theme"), &json!(4))
+        );
+        assert_eq!(event["params"]["path"], path.to_str().unwrap());
+        let echo =
+            |client: &mut Client, line: &str| client.run(line).unwrap()["echo"]["text"].clone();
+        assert_eq!(echo(&mut one, ":theme gruvbox"), ": set theme=gruvbox");
+        echo(&mut one, ":viz wave");
+        assert_eq!(echo(&mut one, ":u"), "✓ viz desfeito em config.toml");
         let answer = one.call("command/run", run(":set theme?")).unwrap();
         assert_eq!(answer["echo"]["text"], ": theme=gruvbox");
 
@@ -922,7 +934,9 @@ fn a_theme_is_saved_and_everyone_hears_it() {
         assert_eq!(one.refused(":set density=compact"), -32008);
         assert_eq!(one.refused(":set viz=full"), 474);
         let answer = one.run(":set autosave_interval=60s").unwrap();
-        assert_eq!(answer["echo"]["text"], ": set autosave_interval=60");
+        let saved = "✓ autosave_interval gravado em config.toml:7 · u desfaz";
+        assert_eq!(answer["echo"]["text"], saved);
+        assert_eq!(one.refused(":set font=14"), -32007);
     }
     let text = fs::read_to_string(&path).unwrap();
     let look = "[look]\ntheme = \"gruvbox\"\n";
@@ -934,6 +948,19 @@ fn a_theme_is_saved_and_everyone_hears_it() {
     assert_eq!(theme(&mut client), "gruvbox");
     fs::write(&path, "[look]\ntheme = \"nord\"\n").unwrap();
     assert_eq!(theme(&mut client), "nord");
+    // Without anyone asking.
+    let topics = json!({"topics": ["config"]});
+    client.call("subscribe", topics).unwrap();
+    fs::write(&path, "[look]\ntheme = \"matrix\"\n").unwrap();
+    let is_new = |event: &Value| event["params"]["values"]["theme"] == "matrix";
+    client.events_until(is_new);
+    // Everything goes back to the default, and then to what it was.
+    let reset = json!({"line": ":set all&", "confirm": true});
+    let mut client = home.client();
+    client.call("command/run", reset).unwrap();
+    assert_eq!(theme(&mut client), "ishell");
+    client.run(":undo").unwrap();
+    assert_eq!(theme(&mut client), "matrix");
 }
 
 /// Puts silent tracks in `music`, one of a second more than the other. Without tags, the
@@ -1517,7 +1544,8 @@ fn the_stats_have_the_day_of_the_place_and_follow_the_history() {
 fn with_the_history_off_nothing_is_recorded() {
     let home = Home::new();
     let (_daemon, mut client) = with_queue(&home, &["farol"]);
-    assert_eq!(echo(&client.run(":set history=off")), ": set history=off");
+    let saved = "✓ history gravado em config.toml:4 · u desfaz";
+    assert_eq!(echo(&client.run(":set history=off")), saved);
     client.run(":play").unwrap();
     client.run(":stop").unwrap();
     client.run(":set history=on").unwrap();

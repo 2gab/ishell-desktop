@@ -81,7 +81,7 @@ ishell ctl run ':library rm 1'
 
 ## Config
 
-`config.toml` has the format of ishell-android. In this version ten keys are read:
+`config.toml` has the format of ishell-android. These are the keys that do something here:
 
 ```toml
 [look]
@@ -90,6 +90,7 @@ viz = "bars"            # bars, blocks, mirror, wave, off
 wallpaper = "none"      # cava, mountains, none: behind every mode but the player
 player_wallpaper = "cava"  # the same, behind the player
 player_cava = false     # the visualizer over the wallpaper of the player
+lyrics_style = "cursor" # cursor, typewriter: how the current line of the lyrics is drawn
 
 [playlist]
 autosave = true         # saves the changes to a playlist by itself
@@ -98,19 +99,29 @@ autosave_interval = 30  # after this many seconds: 10 to 120, in steps of 10
 [history]
 history = true          # records what plays
 
+[profile]
+nick = "ana"            # in the modeline: one word of up to 16 characters, or nothing
+
 [desktop]
 glyphs = "nerd"         # unicode (the default), nerd, ascii
 viz_fps = 30            # frames of the visualizer a second, at most: 5 to 60
 ```
 
-- `:set theme=gruvbox` writes the theme and tells every interface, and so do
-  `:set autosave=off`, `:set autosave_interval=60s` and `:set history=off`. Only that value changes in the
-  file: comments and other keys stay. The other keys of Android come in D15, and so
-  does changing `glyphs` with `:set`.
-- `viz`, `wallpaper`, `player_wallpaper`, `player_cava` and `viz_fps` change with `:set` too.
-  On Android the default of `wallpaper` is `mountains`; here it is `none`. `system` and
+- **`:set theme=gruvbox`** writes the key at once and tells every interface. Only that value changes
+  in the file: comments, order and spaces stay, byte by byte. A key that isn't there goes to the
+  end of its section, and a section that isn't there to the end of the file. The echo says where:
+  `✓ theme gravado em config.toml:12 · u desfaz`.
+- **`:undo`**, or `:u`, takes back the last change that was made here, and again the one before it.
+  The file goes back to exactly what it was. If something else wrote the file since, nothing is
+  undone, and the echo says so. The daemon forgets the changes when it stops.
+- **`:set all&`** gives the default back to every key above, and `:undo` takes that back too. What
+  is only for Android stays.
+- **Only for Android**: `density`, `cover`, `wallpaper_dim`, `font`, `panes`, `fullscreen` and
+  `lock_on_screen_off` stay in the file as they are. `:set` refuses them.
+- On Android the default of `wallpaper` is `mountains`; here it is `none`. `system` and
   `image`, which only Android has, stay in the file and are the same as `none`.
-- **Edited by hand**: it is read again when an interface opens.
+- **Edited by hand**: the daemon follows the file, and every interface shows what changed at once. A
+  config that is a link is followed where it points to.
 - **What is not read is told**: a key that doesn't exist, or that is in the wrong section, as in
   `config.toml: glyphs em [look] é ignorado; use [desktop]`. The rest of the file counts, and
   nothing is moved. The daemon says it when it reads the file, and the interface each time it

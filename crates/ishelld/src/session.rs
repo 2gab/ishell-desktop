@@ -7,7 +7,7 @@ use std::io;
 use std::sync::Arc;
 use std::time::Duration;
 
-use ishell_engine::config::{self, Config};
+use ishell_engine::config::{self, Config, Undone};
 use ishell_engine::history::History;
 use ishell_engine::library::{self, Asked, Library};
 use ishell_engine::lyrics::Lyrics;
@@ -510,9 +510,9 @@ impl Session {
                 let (engine, call) = (Arc::clone(&self.engine), call.clone());
                 blocking(move || Ok(run_in_player(&engine.player, &call)?)).await
             }
-            Call::Set(set) => {
-                let (engine, set) = (Arc::clone(&self.engine), set.clone());
-                blocking(move || Ok(run_in_config(&engine.config, &set)?)).await
+            Call::Set(_) | Call::ResetConfig(_) | Call::Undo(_) => {
+                let (engine, call) = (Arc::clone(&self.engine), call.clone());
+                blocking(move || Ok(run_in_config(&engine.config, &call)?)).await
             }
             Call::Play(_)
             | Call::PlayTracks(_)
@@ -674,17 +674,32 @@ fn run_in_library(library: &Library, call: &Call) -> Result<Done, library::Error
     Ok(done)
 }
 
-/// With the echoes of ishell-android.
-fn run_in_config(config: &Config, SetArgs { key, value }: &SetArgs) -> Result<Done, config::Error> {
-    let text = match value {
-        Some(value) => {
-            config.set(key, value)?;
-            // `60s` and `true` are written in another way.
-            format!(": set {key}={}", config.get(key)?)
+/// What changed the file says where. The others have the echoes of ishell-android.
+fn run_in_config(config: &Config, call: &Call) -> Result<Done, config::Error> {
+    let (text, level) = match call {
+        Call::Set(SetArgs { key, value }) => match value {
+            Some(value) => match config.set(key, value)? {
+                Some(line) => {
+                    let text = format!("✓ {key} gravado em config.toml:{line} · u desfaz");
+                    (text, Level::Ok)
+                }
+                // `60s` and `true` are written in another way.
+                None => (format!(": set {key}={}", config.get(key)?), Level::Info),
+            },
+            None => (format!(": {key}={}", config.get(key)?), Level::Info),
+        },
+        Call::ResetConfig(_) if config.reset()? => {
+            let text = "✓ padrões gravados em config.toml · u desfaz";
+            (text.to_owned(), Level::Ok)
         }
-        None => format!(": {key}={}", config.get(key)?),
+        Call::ResetConfig(_) => (": set all& · nada mudou".to_owned(), Level::Info),
+        Call::Undo(_) => {
+            let Undone { what, line } = config.undo()?;
+            let line = line.map_or(String::new(), |line| format!(":{line}"));
+            (format!("✓ {what} desfeito em config.toml{line}"), Level::Ok)
+        }
+        _ => unreachable!("only the calls of the config come here"),
     };
-    let level = Level::Info;
     Ok(Done {
         echo: Some(Echo { text, level }),
         output: None,

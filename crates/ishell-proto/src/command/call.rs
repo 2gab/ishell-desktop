@@ -88,6 +88,8 @@ pub enum Call {
     Set(SetArgs),
     #[serde(rename = "set all&")]
     ResetConfig(NoArgs),
+    #[serde(rename = "undo")]
+    Undo(NoArgs),
     #[serde(rename = "export")]
     Export(PathArgs),
     #[serde(rename = "import")]
