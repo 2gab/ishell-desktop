@@ -354,6 +354,35 @@ fn at_the_end_of_the_queue_there_is_no_next() {
 }
 
 #[test]
+fn a_track_added_while_the_only_one_plays_is_a_next() {
+    let Some(bus) = Bus::start() else { return };
+    let home = bus.home();
+    put_songs(&home, &["farol", "mare"]);
+    let _daemon = home.start();
+    let mut client = home.client();
+    client.run(":library add ~/music").unwrap();
+    let ids = ids(&mut client, &["farol", "mare"]);
+    let add = |client: &mut Client, id: &Value| {
+        let args = json!({ "recording_ids": [id] });
+        client.command("queue add", &args).unwrap();
+    };
+    add(&mut client, &json!(ids[0]));
+    let mut desktop = bus.desktop();
+    desktop.wait_for_players(&[NAME]);
+    client.run(":play").unwrap();
+    // With nothing loaded there was a next, the only track. Now it plays, and there is none.
+    assert_eq!(text(&desktop.until_changed("PlaybackStatus")), "Playing");
+    assert_eq!(*desktop.get("CanGoNext"), false.into());
+
+    add(&mut client, &json!(ids[1]));
+    assert_eq!(*desktop.until_changed("CanGoNext"), true.into());
+    assert_eq!(*desktop.get("CanGoNext"), true.into());
+    // The same track goes on.
+    assert_eq!(desktop.title(), "farol");
+    assert_eq!(text(&desktop.get("PlaybackStatus")), "Playing");
+}
+
+#[test]
 fn a_position_is_only_of_the_track_that_was_seen() {
     let Some(bus) = Bus::start() else { return };
     let home = bus.home();
