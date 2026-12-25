@@ -41,7 +41,8 @@ ones of the file afterwards.
 1. The file is read and checked whole, in `import.part`, next to the database. With anything wrong
    in it, nothing changes.
 2. The interface shows what is there now, what the file has, and which keys of the config change, and
-   asks. From `ishell ctl`, `:import` is refused, and `:import!` confirms.
+   asks. From `ishell ctl` it is refused without `--confirm`:
+   `ishell ctl run ':import ~/ishell-2026-12-25.zip' --confirm`.
 3. The music stops, and the database is copied to `antes-do-import-<date>-<time>.sqlite3`, next to
    it. The echo says where. If the copy fails, nothing changes.
 4. Everything is replaced in one transaction: a crash leaves the old database or the new one, whole.
