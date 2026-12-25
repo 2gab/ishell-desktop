@@ -3,6 +3,9 @@
 
 //! The real daemon, spoken to by its socket. Each test has its own directories.
 
+#[path = "daemon/mpris.rs"]
+mod mpris;
+
 use std::fs;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::os::unix::fs::{FileTypeExt, PermissionsExt};
@@ -19,13 +22,18 @@ const PATIENCE: Duration = Duration::from_secs(10);
 
 struct Home {
     directory: TempDir,
+    /// The address of the D-Bus. Without it there is none, never the one of who runs the tests.
+    bus: Option<String>,
 }
 
 impl Home {
     fn new() -> Self {
         let directory = tempfile::tempdir().unwrap();
         fs::create_dir(directory.path().join("run")).unwrap();
-        Self { directory }
+        Self {
+            directory,
+            bus: None,
+        }
     }
 
     fn runtime(&self) -> PathBuf {
@@ -47,6 +55,9 @@ impl Home {
             .env("HOME", self.directory.path())
             // No test makes a sound, or needs a sound card.
             .env("ISHELLD_AUDIO", "null");
+        if let Some(bus) = &self.bus {
+            command.env("DBUS_SESSION_BUS_ADDRESS", bus);
+        }
         command
     }
 

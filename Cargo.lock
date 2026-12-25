@@ -811,6 +811,7 @@ dependencies = [
  "clap",
  "ishell-engine",
  "ishell-proto",
+ "serde",
  "serde_json",
  "tempfile",
  "tokio",
