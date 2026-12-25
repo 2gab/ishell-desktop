@@ -11,7 +11,7 @@ expression: "bench.snapshot(width, height)"
 |  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  album    Costa Clara                │  │                                                       │  |
 |  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  time     1:01 / 2:42                │  │                                                       │  |
 |  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  codec    flac 912k 44.1k            │  │                                                       │  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  queue    1 / 3                      │  │                                                       │  |
+|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                      │  │                                                       │  |
 |  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                      │  │                                                       │  |
 |  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                      │  │ ⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀ │  |
 |  └───────────────────────────────────────────────────────┘  └───────────────────────────────────────────────────────┘  |
@@ -48,7 +48,7 @@ ggfkllllllllnlllllllkkooooookkkppppkpppppkkkkkkkkkkkkkkkkkfggfkkkkkkkkkkkkkkkkkk
 ggfkllllllqqqqqlllllkkoooookkkkpppppkpppppkkkkkkkkkkkkkkkkfggfkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfgg
 ggfklllllrqqqqqrllllkkooookkkkkppppkpkppppkkkkkkkkkkkkkkkkfggfkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfgg
 ggfkstssssuvvvvtsssskkoooookkkkppppkppppkpppppkkkkkkkkkkkkfggfkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfgg
-ggfkwxxxywxxxywxxxywkkoooookkkkpkpkpkkkkkkkkkkkkkkkkkkkkkkfggfkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfgg
+ggfkwxxxywxxxywxxxywkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfggfkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfgg
 ggfkxxywxxxywxxxywxxkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfggfkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfgg
 ggfkywxxxywxxxywxxxykkcccczzzzAAAABBBBaaaaCCCCDDDDEEEEkkkkfggfkFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFkfgg
 ggfffffffffffffffffffffffffffffffffffffffffffffffffffffffffggfffffffffffffffffffffffffffffffffffffffffffffffffffffffffgg

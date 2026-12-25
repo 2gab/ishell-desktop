@@ -11,7 +11,7 @@ expression: "bench.rows(width, height).join(\"\\n\")"
   │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  album    Costa Clara             ..   .  'll 'll.    │  │ albums   112         │  
   │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  time     1:01 / 2:42           .llll. 'll 'll. cl.   │  │ tracks   1204        │  
   │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  codec    flac 912k 44.1k       lllllll 'll. ll. ll   │  │ time     78h 2min    │  
-  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  queue    1 / 3          ......  'llllll  ll  ll 'll  │  └──────────────────────┘  
+  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                          ......  'llllll  ll  ll 'll  │  └──────────────────────┘  
   │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                        .lllllcll. 'lllll; 'll :l; cl  │                            
   │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                       lll'..:;.:ll clllll  ll  ll :l; │                            
   │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                      :lll l:..::ll clllll  cl' ll :l; │                            

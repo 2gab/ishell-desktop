@@ -10,7 +10,7 @@ expression: "bench.snapshot(width, height)"
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  album    Costa Clara   │ │                                         │ |
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  time     0:01 / 2:42   │ │                                         │ |
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  codec    flac 912k     │ │                                         │ |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  queue    3 / 3         │ │                                         │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                         │ │                                         │ |
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                         │ │                                         │ |
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                         │ │ ⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀ │ |
 | └──────────────────────────────────────────┘ └─────────────────────────────────────────┘ |
@@ -35,7 +35,7 @@ ghlrrsrttmuvvwvrrrpllxxxxxxlllyyyylyyyyyllllhghlllllllllllllllllllllllllllllllll
 ghloomnppmpmmmnpponllxxxxxllllyyyyylyyyyylllhghlllllllllllllllllllllllllllllllllllllllllhg
 ghlrrwzoorprrsuAABsllxxxxlllllyyyylylyyyylllhghlllllllllllllllllllllllllllllllllllllllllhg
 ghloonommnpppopooopllxxxxxllllyyyylyyyylllllhghlllllllllllllllllllllllllllllllllllllllllhg
-ghlvvoBnnrmsssCssuzllxxxxxllllylylylllllllllhghlllllllllllllllllllllllllllllllllllllllllhg
+ghlvvoBnnrmsssCssuzlllllllllllllllllllllllllhghlllllllllllllllllllllllllllllllllllllllllhg
 ghloopmpppoooDpppoolllllllllllllllllllllllllhghlllllllllllllllllllllllllllllllllllllllllhg
 ghlEEppEECCCCmtnnFollccGGHHIIaaJJKKLLlllllllhghlMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMlhg
 ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg

@@ -100,7 +100,7 @@ pub fn now_playing(now: &Now, width: usize, height: usize, look: &Look) -> Pane 
     pane(rows.collect())
 }
 
-/// The most important first.
+/// The most important first. Its place in the queue is for the pane of the queue to show.
 fn track(now: &Now, width: usize, look: &Look) -> Vec<Line> {
     let Some(item) = now.item() else {
         return Vec::new();
@@ -125,7 +125,6 @@ fn track(now: &Now, width: usize, look: &Look) -> Vec<Line> {
         "codec",
         Some(codec.join(" ")).filter(|codec| !codec.is_empty()),
     );
-    add("queue", now.place());
     lines
 }
 
@@ -320,8 +319,10 @@ mod tests {
         }
         // The cover gives way to the text, and the palette goes before it.
         assert_eq!(rows("Sal", 92, 17).len(), 8);
-        assert_eq!(rows("Sal", 41, 30).len(), 5);
-        assert_eq!(rows("Sal", 92, 6)[3], "queue    3 / 14");
+        let text = rows("Sal", 41, 30);
+        assert_eq!(text.len(), 4);
+        // The place in the queue is what the pane of the queue shows.
+        assert!(!text.iter().any(|row| row.contains("queue")), "{text:?}");
     }
 
     #[test]

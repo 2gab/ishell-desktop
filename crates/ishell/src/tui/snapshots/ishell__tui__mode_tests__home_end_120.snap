@@ -11,7 +11,7 @@ expression: "bench.snapshot(width, height)"
 |  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  album    Costa Clara                │  │                                                       │  |
 |  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  time     0:01 / 2:42                │  │                                                       │  |
 |  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  codec    flac 912k 44.1k            │  │                                                       │  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  queue    3 / 3                      │  │                                                       │  |
+|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                      │  │                                                       │  |
 |  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                      │  │                                                       │  |
 |  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                      │  │ ⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀ │  |
 |  └───────────────────────────────────────────────────────┘  └───────────────────────────────────────────────────────┘  |
@@ -48,7 +48,7 @@ hhglrrsrttmuvvwvrrrpllxxxxxxlllyyyylyyyyylllllllllllllllllghhgllllllllllllllllll
 hhgloomnppmpmmmnpponllxxxxxllllyyyyylyyyyyllllllllllllllllghhglllllllllllllllllllllllllllllllllllllllllllllllllllllllghh
 hhglrrwzoorprrsuAABsllxxxxlllllyyyylylyyyyllllllllllllllllghhglllllllllllllllllllllllllllllllllllllllllllllllllllllllghh
 hhgloonommnpppopooopllxxxxxllllyyyylyyyylyyyyyllllllllllllghhglllllllllllllllllllllllllllllllllllllllllllllllllllllllghh
-hhglvvoBnnrmsssCssuzllxxxxxllllylylyllllllllllllllllllllllghhglllllllllllllllllllllllllllllllllllllllllllllllllllllllghh
+hhglvvoBnnrmsssCssuzllllllllllllllllllllllllllllllllllllllghhglllllllllllllllllllllllllllllllllllllllllllllllllllllllghh
 hhgloopmpppoooDpppoollllllllllllllllllllllllllllllllllllllghhglllllllllllllllllllllllllllllllllllllllllllllllllllllllghh
 hhglEEppEECCCCmtnnFollccccGGGGHHHHIIIIaaaaJJJJKKKKLLLLllllghhglMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMlghh
 hhggggggggggggggggggggggggggggggggggggggggggggggggggggggggghhggggggggggggggggggggggggggggggggggggggggggggggggggggggggghh

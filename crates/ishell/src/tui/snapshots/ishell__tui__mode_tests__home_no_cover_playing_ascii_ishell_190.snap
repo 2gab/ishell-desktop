@@ -11,7 +11,7 @@ expression: "bench.snapshot(width, height)"
 |  |                                   album    Costa Clara               ..   .  'll 'll.    |  |                                                                                          |  |
 |  |                                   time     1:01 / 2:42             .llll. 'll 'll. cl.   |  |                                                                                          |  |
 |  |                                   codec    flac 912k 44.1k         lllllll 'll. ll. ll   |  |                                                                                          |  |
-|  |                                   queue    2 / 3            ......  'llllll  ll  ll 'll  |  |                                                                                          |  |
+|  |                                                             ......  'llllll  ll  ll 'll  |  |                                                                                          |  |
 |  |                                                           .lllllcll. 'lllll; 'll :l; cl  |  |                                                                                          |  |
 |  |                                                          lll'..:;.:ll clllll  ll  ll :l; |  |                                                                                          |  |
 |  |                                                         :lll l:..::ll clllll  cl' ll :l; |  |                                                                                          |  |
@@ -62,7 +62,7 @@ ggfklllmmmmmmmmlllaammmmmmaammmnnnaakkqqqqqqkkkrrrrkrrrrrkkkkkkkkkkkkkkkkkkkkkkk
 ggfkaaaaaannmmmmmmaannnaaanntttaaallkkqqqqqkkkkrrrrrkrrrrrkkkkkkkkkkkkkkkuukkkvkkssskppppkkkkfggfkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfgg
 ggfklllaaammmmmlllllaaalllaaaaaaaallkkqqqqkkkkkrrrrkrkrrrrkkkkkkkkkkkkkuuuuuukvvvksssskpppkkkfggfkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfgg
 ggfknnnnnnaaaaammmaammmnnnllaaannnmmkkqqqqqkkkkrrrrkrrrrkrrrrrkkkkkkkkkuuuuuuukvvvvkssskppkkkfggfkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfgg
-ggfknnnnnnaaaaammmaammmnnnllaaannnmmkkqqqqqkkkkrkrkrkkkkkkkkkkkkuuuuuukkuuuuuuukkvvkksskpppkkfggfkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfgg
+ggfknnnnnnaaaaammmaammmnnnllaaannnmmkkkkkkkkkkkkkkkkkkkkkkkkkkkkuuuuuukkuuuuuuukkvvkksskpppkkfggfkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfgg
 ggfknnntttaammmlllllmmmlllmmllllllmmkkkkkkkkkkkkkkkkkkkkkkkkkkuuuuuuuuuukuuuuuuukvvvkssskppkkfggfkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfgg
 ggfkaaannnmmaaammmnnlllmmmllaaalllmmkkkkkkkkkkkkkkkkkkkkkkkkkuuuuuuuuuuuukuuuuuukkvvkksskpppkfggfkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfgg
 ggfknnnlllaammmlllmmmmmaaammnnnaaammkkkkkkkkkkkkkkkkkkkkkkkkuuuukuuuuuuuukuuuuuukkvvvksskpppkfggfkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfgg
