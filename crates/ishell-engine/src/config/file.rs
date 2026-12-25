@@ -194,14 +194,20 @@ fn ignored(document: &Table) -> Vec<String> {
     ignored
 }
 
-/// The same text with another value in a key of this version.
-pub fn with(text: &str, section: &str, key: &str, value: Value) -> Result<String, String> {
+/// A text with a key changed, and the line that the key is in, from 1.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Changed {
+    pub text: String,
+    pub line: u32,
+}
+
+/// The same text with another value in a key of this version. A key that isn't there goes to the
+/// end of its section, and a section that isn't there to the end of the file.
+pub fn with(text: &str, section: &str, key: &str, value: Value) -> Result<Changed, String> {
     let mut expected = parse(text)?;
     let document = DeTable::parse(text).map_err(|error| reason(text, &error))?;
     let table = document.get_ref().get(section);
-    let current = table
-        .and_then(|table| table.get_ref().as_table())
-        .and_then(|table| table.get(key));
+    let table = table.and_then(|table| table.get_ref().as_table());
     // The words of this version have nothing to escape.
     let written = match &value {
         Value::String(word) => format!("\"{word}\""),
@@ -209,21 +215,32 @@ pub fn with(text: &str, section: &str, key: &str, value: Value) -> Result<String
         Value::Integer(number) => number.to_string(),
         _ => return Err("tipo sem suporte".to_owned()),
     };
-    let changed = if let Some(current) = current {
+    let line_break = if text.contains("\r\n") { "\r\n" } else { "\n" };
+    let missing_break = |before: &str| match before {
+        "" => "",
+        text if text.ends_with('\n') => "",
+        _ => line_break,
+    };
+    let (changed, at) = if let Some(current) = table.and_then(|table| table.get(key)) {
         let span = current.span();
-        format!("{}{written}{}", &text[..span.start], &text[span.end..])
-    } else if let Some(end) = end_of_header(text, section) {
+        let changed = format!("{}{written}{}", &text[..span.start], &text[span.end..]);
+        (changed, span.start)
+    } else if let Some(header) = end_of_header(text, section) {
+        let values = table.into_iter().flat_map(DeTable::values);
+        let values = values.filter(|value| value.get_ref().as_table().is_none());
+        let last = values.map(|value| value.span().end).max();
+        let end = end_of_block(text, last.map_or(header, |last| line_end(text, last)));
         let (before, after) = text.split_at(end);
-        let line_break = if before.ends_with('\n') { "" } else { "\n" };
-        format!("{before}{line_break}{key} = {written}\n{after}")
+        let start = format!("{before}{}", missing_break(before));
+        let changed = format!("{start}{key} = {written}{line_break}{after}");
+        (changed, start.len())
     } else {
-        let line_break = if text.is_empty() || text.ends_with('\n') {
-            ""
-        } else {
-            "\n"
-        };
-        let blank = if text.is_empty() { "" } else { "\n" };
-        format!("{text}{line_break}{blank}[{section}]\n{key} = {written}\n")
+        let blank = if text.is_empty() { "" } else { line_break };
+        let start = format!(
+            "{text}{}{blank}[{section}]{line_break}",
+            missing_break(text)
+        );
+        (format!("{start}{key} = {written}{line_break}"), start.len())
     };
 
     // The section may be written in ways that the above doesn't foresee, such as
@@ -236,9 +253,37 @@ pub fn with(text: &str, section: &str, key: &str, value: Value) -> Result<String
         .ok_or_else(unexpected)?
         .insert(key.to_owned(), value);
     match parse(&changed) {
-        Ok(document) if document == expected => Ok(changed),
+        Ok(document) if document == expected => Ok(Changed {
+            line: line_of(&changed, at),
+            text: changed,
+        }),
         _ => Err(unexpected()),
     }
+}
+
+/// The line that this byte is in, from 1.
+fn line_of(text: &str, at: usize) -> u32 {
+    let before = text.as_bytes()[..at].iter();
+    before.filter(|byte| **byte == b'\n').count() as u32 + 1
+}
+
+/// Where the line after the one of this byte starts.
+fn line_end(text: &str, at: usize) -> usize {
+    text[at..].find('\n').map_or(text.len(), |end| at + end + 1)
+}
+
+/// The comments right below the last key are of the section too, unless what they are right above
+/// is the header of the next one.
+fn end_of_block(text: &str, end: usize) -> usize {
+    let mut after = end;
+    for line in text[end..].split_inclusive('\n') {
+        match line.trim_start().chars().next() {
+            Some('#') => after += line.len(),
+            Some('[') => return end,
+            _ => break,
+        }
+    }
+    after
 }
 
 /// Where the line after `[name]` starts.
@@ -269,7 +314,8 @@ mod tests {
     use super::*;
 
     fn with_theme(text: &str, theme: &str) -> Result<String, String> {
-        with(text, "look", "theme", Value::String(theme.to_owned()))
+        let changed = with(text, "look", "theme", Value::String(theme.to_owned()));
+        changed.map(|changed| changed.text)
     }
 
     fn theme(text: &str) -> String {
@@ -348,8 +394,11 @@ mod tests {
         }
         // Changing it writes the current name, which is the one that counts from then on.
         let text = "[playlist]\nintervalo = 60\n";
-        let text = with(text, "playlist", "autosave_interval", Value::Integer(90)).unwrap();
-        assert_eq!(read(&text).unwrap().0.autosave_interval, 90);
+        let changed = with(text, "playlist", "autosave_interval", Value::Integer(90));
+        assert_eq!(
+            read(&changed.unwrap().text).unwrap().0.autosave_interval,
+            90
+        );
     }
 
     /// The same file is of both, and the desktop doesn't complain of what is only for Android.
@@ -446,11 +495,49 @@ mod tests {
     fn another_section_has_its_own_values() {
         let before = "[playlist]\nautosave = true # sempre\n[look]\n";
         let after = with(before, "playlist", "autosave", Value::Boolean(false)).unwrap();
-        assert_eq!(after, "[playlist]\nautosave = false # sempre\n[look]\n");
+        let expected = "[playlist]\nautosave = false # sempre\n[look]\n";
+        assert_eq!((&*after.text, after.line), (expected, 2));
         let value = Value::Integer(60);
-        let after = with(&after, "playlist", "autosave_interval", value).unwrap();
-        let expected = "[playlist]\nautosave_interval = 60\nautosave = false # sempre\n[look]\n";
-        assert_eq!(after, expected);
+        let after = with(&after.text, "playlist", "autosave_interval", value).unwrap();
+        let expected = "[playlist]\nautosave = false # sempre\nautosave_interval = 60\n[look]\n";
+        assert_eq!((&*after.text, after.line), (expected, 3));
+    }
+
+    #[test]
+    fn a_new_key_goes_to_the_end_of_its_section() {
+        for (before, after, line) in [
+            (
+                "[look]\nviz = \"off\" # nada\n\n# a playlist\n[playlist]\nautosave = true\n",
+                "[look]\nviz = \"off\" # nada\ntheme = \"nord\"\n\n# a playlist\n[playlist]\nautosave = true\n",
+                3,
+            ),
+            // A key that is commented out is still of the section.
+            (
+                "[look]\nviz = \"off\"\n# cover = \"full\"\n\n[playlist]\n",
+                "[look]\nviz = \"off\"\n# cover = \"full\"\ntheme = \"nord\"\n\n[playlist]\n",
+                4,
+            ),
+            // What is right above a header is about what comes after it.
+            (
+                "[look]\nviz = \"off\"\n# salva sozinho\n[playlist]\n",
+                "[look]\nviz = \"off\"\ntheme = \"nord\"\n# salva sozinho\n[playlist]\n",
+                3,
+            ),
+            (
+                "[look]\nx = [\n  1,\n]\nviz = \"off\"",
+                "[look]\nx = [\n  1,\n]\nviz = \"off\"\ntheme = \"nord\"\n",
+                6,
+            ),
+            (
+                "[look]\r\nviz = \"off\"\r\n",
+                "[look]\r\nviz = \"off\"\r\ntheme = \"nord\"\r\n",
+                3,
+            ),
+        ] {
+            let changed = with(before, "look", "theme", Value::String("nord".to_owned()));
+            let changed = changed.unwrap();
+            assert_eq!((&*changed.text, changed.line), (after, line));
+        }
     }
 
     #[test]
@@ -464,7 +551,7 @@ mod tests {
             ("a = 1", "a = 1\n\n[look]\ntheme = \"nord\"\n"),
             (
                 "# meu\n[look] # aparência\nviz = \"wave\"\n",
-                "# meu\n[look] # aparência\ntheme = \"nord\"\nviz = \"wave\"\n",
+                "# meu\n[look] # aparência\nviz = \"wave\"\ntheme = \"nord\"\n",
             ),
             ("[look]", "[look]\ntheme = \"nord\"\n"),
             (

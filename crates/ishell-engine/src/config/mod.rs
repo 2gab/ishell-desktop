@@ -164,7 +164,9 @@ impl Config {
             .ok_or_else(|| Error::Ishell(IshellError::InvalidArgument(format!("{key}={value}"))))?;
         let mut known = self.known();
         let text = self.text().map_err(Error::File)?;
-        let changed = file::with(&text, section, key, new).map_err(Error::File)?;
+        let changed = file::with(&text, section, key, new)
+            .map_err(Error::File)?
+            .text;
         if changed != text {
             replace(&self.path, &changed).map_err(|error| Error::File(error.to_string()))?;
         }
@@ -357,7 +359,7 @@ mod tests {
         config.set("autosave", "false").unwrap();
         assert_eq!(config.get("autosave").unwrap(), "off");
         assert_eq!(config.autosave(), None);
-        let expected = "[playlist]\nautosave = false\nautosave_interval = 60\n";
+        let expected = "[playlist]\nautosave_interval = 60\nautosave = false\n";
         assert_eq!(bench.text(), expected);
         for (key, value) in [("autosave", "maybe"), ("autosave_interval", "15")] {
             let error = config.set(key, value).unwrap_err().to_string();
@@ -393,8 +395,8 @@ mod tests {
             assert_eq!(config.get(key).unwrap(), new);
         }
         let expected = concat!(
-            "[look]\nplayer_cava = true\nplayer_wallpaper = \"none\"\n",
-            "wallpaper = \"mountains\"\nviz = \"off\"\n\n[desktop]\nviz_fps = 15\n",
+            "[look]\nviz = \"off\"\nwallpaper = \"mountains\"\n",
+            "player_wallpaper = \"none\"\nplayer_cava = true\n\n[desktop]\nviz_fps = 15\n",
         );
         assert_eq!(bench.text(), expected);
     }
