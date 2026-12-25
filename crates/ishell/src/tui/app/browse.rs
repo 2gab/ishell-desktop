@@ -4,6 +4,7 @@
 //! The library and the playlist: asks the daemon for what they show, and moves in them.
 
 use ishell_proto::command::call::{Call, CheckoutArgs, PlayArgs, QueueItemArgs, SeekArgs};
+use ishell_proto::config::options;
 use ishell_proto::event::{QueueItem, Topic};
 use ishell_proto::history::{RecentParams, TrackPlaysParams};
 use ishell_proto::jsonrpc::Response;
@@ -17,6 +18,7 @@ use ishell_proto::method::{
 };
 use ishell_proto::playlist::{Diff, DiffParams};
 use ishell_view::bars::Connection;
+use ishell_view::config;
 use ishell_view::library::{Chosen, Level, Place};
 use ishell_view::mode::Mode;
 use ishell_view::playlist::Focus;
@@ -410,7 +412,7 @@ impl App {
             Move::Last => isize::MAX,
             Move::Back if mode == Mode::Library => return library.back(),
             Move::Back if mode == Mode::Lyrics => return self.shell.lyrics.follow(),
-            Move::Back if mode == Mode::Stats => return,
+            Move::Back if matches!(mode, Mode::Stats | Mode::Config) => return,
             Move::Back => return playlists.set_filter(""),
             Move::NextPane | Move::PreviousPane if mode == Mode::Library => {
                 return library.next_pane();
@@ -418,6 +420,7 @@ impl App {
             Move::NextPane | Move::PreviousPane if mode == Mode::Stats => {
                 return self.shell.stats.next_pane(to == Move::PreviousPane);
             }
+            Move::NextPane | Move::PreviousPane if mode == Mode::Config => return,
             Move::NextPane | Move::PreviousPane => {
                 return playlists.next_pane(to == Move::PreviousPane);
             }
@@ -427,6 +430,7 @@ impl App {
             Mode::Playlist => playlists.step(rows),
             Mode::Lyrics => self.shell.lyrics.step(rows, position),
             Mode::Stats => self.shell.stats.step(rows),
+            Mode::Config => self.shell.config.step(rows),
             _ => {}
         }
     }
@@ -492,8 +496,30 @@ impl App {
                 None if self.shell.stats.focused().is_some() => self.warn(GONE),
                 None => {}
             },
+            Mode::Config => self.change_selected(),
             _ => {}
         }
+    }
+
+    /// What is selected in the config: a list of its values or, for a text, a line to type it.
+    fn change_selected(&mut self) {
+        let line = match self.shell.config.selected() {
+            Some(config::Item::Key(entry)) if !entry.used => {
+                let text = entry.warning.clone();
+                let text = text.unwrap_or_else(|| format!("{}: só no Android", entry.key));
+                return self.warn(text);
+            }
+            Some(config::Item::Key(entry)) if options(&entry.key).is_empty() => {
+                let line = format!("set {}={}", entry.key, entry.value);
+                self.line = Some(CommandLine::new(line));
+                return;
+            }
+            Some(config::Item::Key(entry)) => format!("set {}", entry.key),
+            Some(config::Item::ClearHistory) => "history clear".to_owned(),
+            Some(config::Item::Reset) => "set all&".to_owned(),
+            None => return,
+        };
+        self.run(&line);
     }
 
     /// The library opens at the place, in the first folder that has it. It may have left the library

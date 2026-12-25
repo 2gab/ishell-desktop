@@ -7,6 +7,7 @@
 
 pub mod bars;
 pub mod board;
+pub mod config;
 pub mod cover;
 pub mod dots;
 pub mod glyphs;

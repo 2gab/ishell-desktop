@@ -12,7 +12,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use ishell_core::library::{
-    Library as Index, LibraryError, ScannedTrack, SourceDescriptor, SourceKind, SourceRow, TrackRow,
+    Library as Index, LibraryError, LocationRow, ScannedTrack, SourceDescriptor, SourceKind,
+    SourceRow, TrackRow,
 };
 use walkdir::WalkDir;
 
@@ -20,7 +21,7 @@ use super::rules::{Stamp, file_path, file_uri, is_audio, is_hidden, is_inside};
 use super::tags::{Tags, Unreadable};
 
 /// How many files go to the index at a time. Its lock is free between two batches.
-const BATCH: usize = 100;
+pub const BATCH: usize = 100;
 
 pub type Reader = dyn Fn(&Path) -> Result<Tags, Unreadable> + Send + Sync;
 
@@ -279,6 +280,32 @@ pub fn every_track(index: &Index) -> Result<Vec<Shelved>, LibraryError> {
     Ok(tracks)
 }
 
+/// What the index has of a file, as a scan would find it.
+pub fn known_track(track: &TrackRow, location: &LocationRow) -> ScannedTrack {
+    let track = track.clone();
+    ScannedTrack {
+        uri: location.uri.clone(),
+        title: track.title,
+        artist: track.artist,
+        album: track.album,
+        album_artist: track.album_artist,
+        track_no: track.track_no,
+        disc_no: track.disc_no,
+        year: track.year,
+        duration_ms: track.duration_ms,
+        codec: track.codec,
+        bitrate: track.bitrate,
+        sample_rate: track.sample_rate,
+        size: location.size,
+        mtime: location.mtime,
+        mbid: track.mbid,
+        path: file_path(&location.uri).map(|path| path.to_string_lossy().into_owned()),
+        // The index keeps both while the file is the same.
+        audio_hash: None,
+        genres: None,
+    }
+}
+
 /// What the index has of each folder, by the id of its source.
 fn known(index: &Index) -> Result<HashMap<String, Known>, LibraryError> {
     let mut folders: HashMap<String, Known> = HashMap::new();
@@ -287,28 +314,7 @@ fn known(index: &Index) -> Result<HashMap<String, Known>, LibraryError> {
             if location.source_kind != SourceKind::File {
                 continue;
             }
-            let track = track.clone();
-            let scanned = ScannedTrack {
-                uri: location.uri.clone(),
-                title: track.title,
-                artist: track.artist,
-                album: track.album,
-                album_artist: track.album_artist,
-                track_no: track.track_no,
-                disc_no: track.disc_no,
-                year: track.year,
-                duration_ms: track.duration_ms,
-                codec: track.codec,
-                bitrate: track.bitrate,
-                sample_rate: track.sample_rate,
-                size: location.size,
-                mtime: location.mtime,
-                mbid: track.mbid,
-                path: file_path(&location.uri).map(|path| path.to_string_lossy().into_owned()),
-                // The index keeps both while the file is the same.
-                audio_hash: None,
-                genres: None,
-            };
+            let scanned = known_track(&track, &location);
             folders
                 .entry(location.source_id)
                 .or_default()

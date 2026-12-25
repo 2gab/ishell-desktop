@@ -7,17 +7,19 @@ use std::io;
 use std::sync::Arc;
 use std::time::Duration;
 
-use ishell_engine::config::{self, Config};
+use ishell_engine::backup::{self, Backup};
+use ishell_engine::config::{self, Config, Undone};
 use ishell_engine::history::History;
 use ishell_engine::library::{self, Asked, Library};
 use ishell_engine::lyrics::Lyrics;
 use ishell_engine::player::{self, Player};
 use ishell_engine::queue::{self, Queue};
 use ishell_engine::stats::Stats;
+use ishell_proto::backup::{Exported, Imported, PreviewParams};
 use ishell_proto::command::call::{
-    AddToArgs, BranchArgs, Call, CheckoutArgs, LyricsOffsetArgs, MoveArgs, NameArgs, NumberArgs,
-    PathArgs, PlayArgs, PlayTracksArgs, QueueAddArgs, QueueItemArgs, RelinkArgs, SeekArgs, SetArgs,
-    VolumeArgs, WriteArgs,
+    AddToArgs, BranchArgs, Call, CheckoutArgs, ExportArgs, LyricsOffsetArgs, MoveArgs, NameArgs,
+    NumberArgs, PathArgs, PlayArgs, PlayTracksArgs, QueueAddArgs, QueueItemArgs, RelinkArgs,
+    SeekArgs, SetArgs, VolumeArgs, WriteArgs,
 };
 use ishell_proto::command::spec::{Effect, commands};
 use ishell_proto::daemon::MAX_LINE_BYTES;
@@ -30,11 +32,11 @@ use ishell_proto::library::{
 };
 use ishell_proto::method::{
     Actor, Capabilities, CommandList, CommandListResult, CommandRun, CommandRunParams,
-    CommandRunResult, Empty, HistoryRecent, HistoryTrack, Initialize, InitializeParams,
-    InitializeResult, LibraryAlbums, LibraryArtists, LibraryCandidates, LibraryCounts,
-    LibraryCover, LibraryFile, LibraryFolders, LibraryIds, LibraryMissing, LibraryRecent,
-    LibrarySearch, LibraryTrack, LibraryTracks, Method, PROTOCOL_VERSION, Peer, PlaylistDiff,
-    PlaylistList, PlaylistLog, StateGet, StateGetResult, Subscribe, SubscribeParams,
+    CommandRunResult, Empty, HistoryRecent, HistoryTrack, ImportPreview, Initialize,
+    InitializeParams, InitializeResult, LibraryAlbums, LibraryArtists, LibraryCandidates,
+    LibraryCounts, LibraryCover, LibraryFile, LibraryFolders, LibraryIds, LibraryMissing,
+    LibraryRecent, LibrarySearch, LibraryTrack, LibraryTracks, Method, PROTOCOL_VERSION, Peer,
+    PlaylistDiff, PlaylistList, PlaylistLog, StateGet, StateGetResult, Subscribe, SubscribeParams,
     SubscribeResult, TopicsParams, Unsubscribe,
 };
 use ishell_proto::playlist::DiffParams;
@@ -60,6 +62,7 @@ const LYRICS_PATIENCE: Duration = Duration::from_secs(1);
 
 /// What the commands act on.
 pub struct Engine {
+    pub backup: Backup,
     pub config: Arc<Config>,
     pub library: Arc<Library>,
     pub player: Arc<Player>,
@@ -275,6 +278,24 @@ impl Session {
                     library.candidates(&params.identity_id)
                 };
                 self.query::<LibraryCandidates>(request, &granted, candidates)
+                    .await
+            }
+            // Whoever may import may look at the file first.
+            ImportPreview::NAME if !granted.effects.contains(&Effect::WriteFile) => Response {
+                id: Some(request.id.clone()),
+                outcome: Err(not_granted(ImportPreview::NAME)),
+            },
+            ImportPreview::NAME => {
+                let preview = |engine: &Engine, params: PreviewParams| {
+                    let Engine {
+                        backup,
+                        library,
+                        config,
+                        ..
+                    } = engine;
+                    Ok(backup.preview(library, config, &params.path)?)
+                };
+                self.query_of::<ImportPreview>(Topic::Library, request, &granted, preview)
                     .await
             }
             PlaylistList::NAME => {
@@ -510,9 +531,9 @@ impl Session {
                 let (engine, call) = (Arc::clone(&self.engine), call.clone());
                 blocking(move || Ok(run_in_player(&engine.player, &call)?)).await
             }
-            Call::Set(set) => {
-                let (engine, set) = (Arc::clone(&self.engine), set.clone());
-                blocking(move || Ok(run_in_config(&engine.config, &set)?)).await
+            Call::Set(_) | Call::ResetConfig(_) | Call::Undo(_) => {
+                let (engine, call) = (Arc::clone(&self.engine), call.clone());
+                blocking(move || Ok(run_in_config(&engine.config, &call)?)).await
             }
             Call::Play(_)
             | Call::PlayTracks(_)
@@ -555,6 +576,14 @@ impl Session {
                     })
                 })
                 .await
+            }
+            Call::Export(ExportArgs { path }) => {
+                let (engine, path) = (Arc::clone(&self.engine), path.clone());
+                blocking(move || run_export(&engine, path.as_deref())).await
+            }
+            Call::Import(PathArgs { path }) => {
+                let (engine, path) = (Arc::clone(&self.engine), path.clone());
+                blocking(move || run_import(&engine, &path)).await
             }
             // The others come in later stages.
             _ => Err(ErrorObject::new(
@@ -649,6 +678,52 @@ fn clear_history(history: &History) -> Result<Done, ErrorObject> {
     })
 }
 
+fn run_export(engine: &Engine, path: Option<&str>) -> Result<Done, ErrorObject> {
+    let Engine {
+        backup,
+        library,
+        config,
+        ..
+    } = engine;
+    let path = backup.export(library, config, path)?;
+    let text = format!("✓ exportado em {}", backup.shown(&path));
+    let (path, level) = (path.display().to_string(), Level::Ok);
+    Ok(Done {
+        echo: Some(Echo { text, level }),
+        output: Some(json!(Exported { path })),
+    })
+}
+
+fn run_import(engine: &Engine, path: &str) -> Result<Done, ErrorObject> {
+    let parts = backup::Parts {
+        config: &engine.config,
+        library: &engine.library,
+        queue: &engine.queue,
+        history: &engine.history,
+        lyrics: &engine.lyrics,
+    };
+    let backup::Imported { backup, config } = engine.backup.import(&parts, path)?;
+    let shown = engine.backup.shown(&backup);
+    let (text, level) = match config {
+        Ok(about) => {
+            let about = about.map_or(String::new(), |about| format!("{about} · "));
+            // The path is the last thing: it is what stays on a narrow screen.
+            let text = format!("✓ importado · {about}banco de antes: {shown}");
+            (text, Level::Ok)
+        }
+        Err(error) => (
+            format!("importado sem o config ({error}) · banco de antes: {shown}"),
+            Level::Warn,
+        ),
+    };
+    Ok(Done {
+        echo: Some(Echo { text, level }),
+        output: Some(json!(Imported {
+            backup: backup.display().to_string()
+        })),
+    })
+}
+
 fn run_in_library(library: &Library, call: &Call) -> Result<Done, library::Error> {
     let mut done = Done::default();
     let echo = |text, level| Some(Echo { text, level });
@@ -674,17 +749,32 @@ fn run_in_library(library: &Library, call: &Call) -> Result<Done, library::Error
     Ok(done)
 }
 
-/// With the echoes of ishell-android.
-fn run_in_config(config: &Config, SetArgs { key, value }: &SetArgs) -> Result<Done, config::Error> {
-    let text = match value {
-        Some(value) => {
-            config.set(key, value)?;
-            // `60s` and `true` are written in another way.
-            format!(": set {key}={}", config.get(key)?)
+/// What changed the file says where. The others have the echoes of ishell-android.
+fn run_in_config(config: &Config, call: &Call) -> Result<Done, config::Error> {
+    let (text, level) = match call {
+        Call::Set(SetArgs { key, value }) => match value {
+            Some(value) => match config.set(key, value)? {
+                Some(line) => {
+                    let text = format!("✓ {key} gravado em config.toml:{line} · u desfaz");
+                    (text, Level::Ok)
+                }
+                // `60s` and `true` are written in another way.
+                None => (format!(": set {key}={}", config.get(key)?), Level::Info),
+            },
+            None => (format!(": {key}={}", config.get(key)?), Level::Info),
+        },
+        Call::ResetConfig(_) if config.reset()? => {
+            let text = "✓ padrões gravados em config.toml · u desfaz";
+            (text.to_owned(), Level::Ok)
         }
-        None => format!(": {key}={}", config.get(key)?),
+        Call::ResetConfig(_) => (": set all& · nada mudou".to_owned(), Level::Info),
+        Call::Undo(_) => {
+            let Undone { what, line } = config.undo()?;
+            let line = line.map_or(String::new(), |line| format!(":{line}"));
+            (format!("✓ {what} desfeito em config.toml{line}"), Level::Ok)
+        }
+        _ => unreachable!("only the calls of the config come here"),
     };
-    let level = Level::Info;
     Ok(Done {
         echo: Some(Echo { text, level }),
         output: None,

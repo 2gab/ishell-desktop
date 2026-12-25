@@ -50,6 +50,7 @@ A request has an `id` and gets one response with the same `id`. A notification h
 | `library/recent` | page | list of tracks, the last added first |
 | `library/missing` | page | list of the tracks that are gone |
 | `library/candidates` | `identity_id` | `candidates`: what a missing track may be now |
+| `import/preview` | `path` | what `:import` would do with a file: see [Export and import](#export-and-import) |
 | `playlist/list` | none | `playlists` |
 | `playlist/log` | none | `commits` of the current playlist, the last one first |
 | `playlist/diff` | `target` | `lines` and `unchanged`, as `:diff` |
@@ -245,6 +246,29 @@ They need the topic `history`.
 - For the plays of the current track, as in `plays 9`, ask `history/track` when the track
   changes and at each event of `history`.
 
+### Export and import
+
+`:export` writes a file, and answers its `path`. `:import` replaces the database and the config with
+the ones of a file, and merges nothing: it is refused without `confirm: true`. `import/preview` reads
+and checks the same file with nothing changed, to show what is lost before asking. The file and the
+rules are in [export.md](export.md).
+
+```json
+{"jsonrpc":"2.0","id":41,"method":"command/run","params":{"line":":export"}}
+{"jsonrpc":"2.0","id":41,"result":{"echo":{"text":"✓ exportado em ~/ishell-2026-12-25.zip","level":"ok"},"output":{"path":"/home/ana/ishell-2026-12-25.zip"}}}
+{"jsonrpc":"2.0","id":42,"method":"import/preview","params":{"path":"~/ishell-2026-12-25.zip"}}
+{"jsonrpc":"2.0","id":42,"result":{"path":"/home/ana/ishell-2026-12-25.zip","app":"1.0.0","current":{"playlists":2,"commits":9,"queue":12,"plays":140},"file":{"playlists":7,"commits":41,"queue":30,"plays":2210},"config":[{"key":"theme","from":"ishell","to":"nord"}],"folders":["/home/ana/music"]}}
+{"jsonrpc":"2.0","id":43,"method":"command/run","params":{"line":":import! ~/ishell-2026-12-25.zip","confirm":true}}
+{"jsonrpc":"2.0","id":43,"result":{"echo":{"text":"✓ importado · banco de antes: ~/.local/share/ishell/antes-do-import-2026-12-25-101500.sqlite3","level":"ok"},"output":{"backup":"/home/ana/.local/share/ishell/antes-do-import-2026-12-25-101500.sqlite3"}}}
+```
+
+- `current` is what leaves and `file` what comes in. `plays` are the ones that count.
+- `config` has only the keys that this version uses and that would have another value.
+- `folders` are the ones of this machine, which stay.
+- `import/preview` needs the effect `write-file`, as `:import` does.
+- Only one export, import or preview runs at a time. The first two are a job, `export` or `import`.
+- The answer comes when it is over. A client that wants something meanwhile uses another connection.
+
 ## Events
 
 The method is `event/` and the topic; the params are the whole state of the topic and
@@ -269,7 +293,7 @@ its `rev`.
 | `history` | how many plays count, and the last thing that played |
 | `stats` | what was heard in the week, in the month, in the year and in all: the time, how much, the most played, and how it goes along the period |
 | `lyrics` | the lines of the current track, where they are from and the offset |
-| `config` | every key, with its value as `:set` writes it, and in `warning` what is wrong with the file |
+| `config` | in `values`, every key, with its value as `:set` writes it; in `warning`, what is wrong with the file; in `path`, where it is; and in `entries`, each key with its section, its `line` in the file, whether it is `used` on the desktop, and the `warning` that is about it |
 | `echo` | the last text for the echo line, from any client |
 | `viz` | the bars of the visualizer, 0 to 1000 |
 | `levels` | RMS and peak of each channel, 0 to 1000 |
@@ -454,6 +478,7 @@ a `value` is `pure`, and `add-to` with `queue` as the target is `write-queue`.
 | `:history clear` |  | `write-library` | `daemon` | confirm |
 | `:set` |  | `write-file` | `daemon` |  |
 | `:set all&` |  | `write-file` | `daemon` | confirm |
+| `:undo` | `:u` | `write-file` | `daemon` |  |
 | `:theme` |  | `write-file` | `interface` |  |
 | `:viz` |  | `write-file` | `interface` |  |
 | `:viz full` |  | `pure` | `interface` |  |
@@ -469,8 +494,8 @@ a `value` is `pure`, and `add-to` with `queue` as the target is `write-queue`.
 
 What is typed follows the grammar of ishell-android, with these additions:
 
-- `:library add`, `:export` and `:import` take a path. Without one, the interface asks for
-  it.
+- `:library add` and `:import` take a path. Without one, the interface asks for it.
+- `:export` takes a file that doesn't exist yet or a folder. Without either, it goes to the home.
 - `:seek +5s` and `:seek -5s` move from where the track is, and `:vol +5` and `:vol -5`
   change the volume by that much. By name, they are `relative: true`. The echo has the
   result: `: seek 1:25`, `: vol 75`.

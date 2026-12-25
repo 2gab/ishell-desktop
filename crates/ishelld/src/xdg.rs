@@ -8,10 +8,11 @@ use std::io::{ErrorKind, Write};
 use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
 use std::path::PathBuf;
 
+use ishell_engine::library::DATABASE;
+
 use crate::place::{StartError, private_directory};
 
 /// The names of the files are the same as on Android.
-const DATABASE: &str = "library.sqlite3";
 const CONFIG: &str = "config.toml";
 const LYRICS_OFFSETS: &str = "lyrics_offsets.tsv";
 

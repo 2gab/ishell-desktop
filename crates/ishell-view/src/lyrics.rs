@@ -33,8 +33,82 @@ const FRAME: usize = 4;
 /// The fewest lines that are worth more than the parts around them.
 const FEWEST_ROWS: usize = 5;
 
+/// How the current line is drawn: `[look] lyrics_style`.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum LyricsStyle {
+    /// With a cursor that blinks at its end.
+    #[default]
+    Cursor,
+    /// It is filled as it is sung. A line without the times of its words is as the other.
+    Typewriter,
+}
+
+impl LyricsStyle {
+    /// From the value in the config. An unknown one is the default.
+    pub fn named(name: &str) -> Self {
+        if name == "typewriter" {
+            Self::Typewriter
+        } else {
+            Self::Cursor
+        }
+    }
+
+    /// How many characters of the line to fill, if it is to be filled.
+    pub fn sung(self, state: &LyricsState, line: usize, position_ms: u64) -> Option<usize> {
+        let sung = state.sung(line, position_ms);
+        sung.filter(|_| self == Self::Typewriter)
+    }
+
+    /// How long until one more is, in the current line.
+    pub fn until_next_ms(self, state: &LyricsState, position_ms: u64) -> Option<u64> {
+        let line = state.current(position_ms)?;
+        let next = state.until_sung_ms(line, position_ms);
+        next.filter(|_| self == Self::Typewriter)
+    }
+}
+
+/// The rows of a line that is being sung: what was, a cursor over the next character, and what
+/// comes. `rows` are `text` with other spaces, and `sung` counts the characters of `text`.
+pub fn typed(rows: Vec<String>, text: &str, sung: usize) -> Vec<Line> {
+    let before = || text.chars().take(sung);
+    // The spaces are not the same in both.
+    let mut left = before().filter(|c| !c.is_whitespace()).count();
+    let after_space = before().last().is_some_and(char::is_whitespace);
+    let mut has_cursor = false;
+    let last = rows.len().saturating_sub(1);
+    let rows = rows.into_iter().enumerate().map(|(at, row)| {
+        let mut parts = [const { String::new() }; 3];
+        for c in row.chars() {
+            let is_space = c.is_whitespace();
+            let part = if has_cursor {
+                2
+            } else if left > 0 || (after_space && is_space) {
+                left -= usize::from(!is_space);
+                0
+            } else {
+                has_cursor = true;
+                1
+            };
+            parts[part].push(c);
+        }
+        let [done, under, rest] = parts;
+        let mut line = vec![span(done, Token::Accent).bold()];
+        if !under.is_empty() {
+            line.push(span(under, Token::PanelOpaque).on(Token::Accent).bold());
+            line.push(span(rest, Token::Faint).bold());
+        } else if has_cursor {
+            line = vec![span(row, Token::Faint).bold()];
+        } else if at == last {
+            line.push(span(" ", Token::Bg).on(Token::Accent));
+        }
+        line
+    });
+    rows.collect()
+}
+
 #[derive(Debug, Clone, Default)]
 pub struct Lyrics {
+    pub style: LyricsStyle,
     state: LyricsState,
     /// A line chosen with the keys, in synced lyrics.
     selected: Option<usize>,
@@ -113,8 +187,14 @@ impl Lyrics {
         let selection = selection.map(|until| until.saturating_sub(now_ms).max(1));
         let is_synced = playing && self.state.is_synced();
         let line = self.state.until_next_ms(position_ms).filter(|_| playing);
-        let blink = is_synced.then(|| BLINK_MS - now_ms % BLINK_MS);
-        [selection, line, blink].into_iter().flatten().min()
+        let current = self.state.current(position_ms);
+        let sung = current.and_then(|line| self.style.sung(&self.state, line, position_ms));
+        // A line that is filled has a cursor that doesn't blink.
+        let blinks = is_synced && sung.is_none();
+        let blink = blinks.then(|| BLINK_MS - now_ms % BLINK_MS);
+        let next = self.style.until_next_ms(&self.state, position_ms);
+        let next = next.filter(|_| playing);
+        [selection, line, blink, next].into_iter().flatten().min()
     }
 
     /// `lrc`: where they are from, and `palavra` if each word has its time. With a line
@@ -233,7 +313,8 @@ impl Lyrics {
         let written = |at: usize, width: usize| -> Vec<Line> {
             let line = &self.state.lines[at];
             if is_synced {
-                return self.synced(line, at, current, is_lit, width, look);
+                let sung = self.style.sung(&self.state, at, now.position_ms);
+                return self.synced(line, at, current, is_lit, sung, width, look);
             }
             let rows = look.wrap(&line.text, width).into_iter();
             rows.map(|row| vec![span(row, Token::Fg)]).collect()
@@ -284,12 +365,14 @@ impl Lyrics {
     }
 
     /// `1:12  > maré cheia`. Only the current line takes more than one row, if it needs them.
+    #[allow(clippy::too_many_arguments)]
     fn synced(
         &self,
         line: &LyricsLine,
         at: usize,
         current: Option<usize>,
         is_lit: bool,
+        sung: Option<usize>,
         width: usize,
         look: &Look,
     ) -> Vec<Line> {
@@ -324,6 +407,8 @@ impl Lyrics {
             vec![look.fit(&line.text.replace('\t', " "), room)]
         };
         let count = rows.len();
+        let sung = sung.filter(|_| is_current && !is_selected);
+        let mut filled = sung.map(|sung| typed(rows.clone(), &line.text, sung).into_iter());
         let rows = rows.into_iter().enumerate().map(|(row, text)| {
             let mark = if is_current && row == 0 { "> " } else { "  " };
             let clock = if row == 0 {
@@ -332,6 +417,11 @@ impl Lyrics {
                 " ".repeat(columns)
             };
             let mut spans = vec![span(clock, time_color)];
+            if let Some(line) = filled.as_mut().and_then(Iterator::next) {
+                spans.push(span(mark, color).bold());
+                spans.extend(line);
+                return look.fill(spans, width, Token::Panel);
+            }
             let text = span(format!("{mark}{text}"), color);
             spans.push(if is_current { text.bold() } else { text });
             if is_current && row + 1 == count && is_lit && !is_selected {
@@ -630,6 +720,66 @@ mod tests {
         state.lines.pop();
         lyrics.set(state);
         assert_eq!(lyrics.selected(), None);
+    }
+
+    #[test]
+    fn a_line_is_filled_as_it_is_sung() {
+        // The filled part, what is under the cursor and the rest, row by row.
+        let shown = |rows: &[&str], text: &str, sung: usize| -> Vec<String> {
+            let rows = rows.iter().map(|row| (*row).to_owned()).collect();
+            let lines = typed(rows, text, sung);
+            let bar = |line: &Line| {
+                let texts = line.iter().map(|span| span.text.as_str());
+                texts.collect::<Vec<_>>().join("|")
+            };
+            lines.iter().map(bar).collect()
+        };
+        let text = "a maré sobe";
+        assert_eq!(shown(&[text], text, 0), ["|a| maré sobe"]);
+        assert_eq!(shown(&[text], text, 1), ["a| |maré sobe"]);
+        assert_eq!(shown(&[text], text, 2), ["a |m|aré sobe"]);
+        assert_eq!(shown(&[text], text, 4), ["a ma|r|é sobe"]);
+        assert_eq!(shown(&[text], text, 11), ["a maré sobe| "]);
+        // In more than one row, the spaces between them are gone.
+        let rows = ["a maré", "sobe"];
+        assert_eq!(shown(&rows, text, 4), ["a ma|r|é", "sobe"]);
+        for sung in [6, 7] {
+            assert_eq!(shown(&rows, text, sung), ["a maré", "|s|obe"]);
+        }
+        assert_eq!(shown(&rows, text, 11), ["a maré", "sobe| "]);
+        // Where only what fits is shown, the cursor stays at the end.
+        assert_eq!(shown(&["a ma…"], text, 11), ["a ma…| "]);
+    }
+
+    #[test]
+    fn only_a_line_with_its_words_is_filled() {
+        let mut lyrics = seconds(2);
+        let word = |at_ms, text: &str| ishell_proto::event::LyricsWord {
+            at_ms,
+            text: text.to_owned(),
+            end_ms: None,
+        };
+        lyrics.state.lines[0].words = vec![word(1_000, "linha "), word(1_600, "01")];
+        let cursor = lines(&lyrics, 1_300, 60, 20);
+        lyrics.style = LyricsStyle::Typewriter;
+        let filled = lines(&lyrics, 1_300, 60, 20);
+        assert_ne!(filled, cursor);
+        let of = |token| {
+            let row = filled.iter().find(|row| plain(row).contains("> linha"));
+            let spans = row.unwrap().iter();
+            let spans = spans.filter(move |span| span.fg == token && span.bold);
+            spans.map(|span| span.text.clone()).collect::<String>()
+        };
+        assert_eq!(of(Token::Accent), "> lin");
+        assert_eq!(of(Token::PanelOpaque), "h");
+        assert_eq!(of(Token::Faint), "a 01");
+        // It wakes up for the next character, and without the blink.
+        assert_eq!(lyrics.next_change_ms(true, 1_300, 0), Some(100));
+        assert_eq!(lyrics.next_change_ms(false, 1_300, 0), None);
+        // The next line has none, and is as with the other style.
+        let typewriter = lines(&lyrics, 2_100, 60, 20);
+        lyrics.style = LyricsStyle::Cursor;
+        assert_eq!(typewriter, lines(&lyrics, 2_100, 60, 20));
     }
 
     #[test]

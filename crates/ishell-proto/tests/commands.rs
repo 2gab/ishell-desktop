@@ -4,9 +4,9 @@
 use std::collections::HashSet;
 
 use ishell_proto::command::call::{
-    AddToArgs, BranchArgs, Call, CheckoutArgs, LyricsOffsetArgs, MoveArgs, NameArgs, NoArgs,
-    NumberArgs, PathArgs, PlayArgs, PlayTracksArgs, QueueAddArgs, QueueItemArgs, RelinkArgs,
-    SeekArgs, SetArgs, VolumeArgs, WriteArgs,
+    AddToArgs, BranchArgs, Call, CheckoutArgs, ExportArgs, LyricsOffsetArgs, MoveArgs, NameArgs,
+    NoArgs, NumberArgs, PathArgs, PlayArgs, PlayTracksArgs, QueueAddArgs, QueueItemArgs,
+    RelinkArgs, SeekArgs, SetArgs, VolumeArgs, WriteArgs,
 };
 use ishell_proto::command::parser::{Command, Direction};
 use ishell_proto::command::route::{Route, call_from_line, route};
@@ -129,7 +129,11 @@ fn every_call() -> Vec<Call> {
             value: None,
         }),
         Call::ResetConfig(NoArgs {}),
-        Call::Export(path()),
+        Call::Undo(NoArgs {}),
+        Call::Export(ExportArgs { path: None }),
+        Call::Export(ExportArgs {
+            path: Some("~/x".to_owned()),
+        }),
         Call::Import(path()),
         Call::Kill(NumberArgs { number: 3 }),
         Call::Shutdown(NoArgs {}),
@@ -185,6 +189,8 @@ fn every_command_that_discards_data_needs_confirmation() {
         "relink",
         "lyrics offset",
         "set",
+        // It refuses if the file changed since.
+        "undo",
         "theme",
         "viz",
         "wallpaper pick",
@@ -456,7 +462,6 @@ fn the_daemon_refuses_the_lines_that_need_a_screen() {
             "não se aplica no desktop",
         ),
         (":library add", 471, "E471: Argument required: library add"),
-        (":export", 471, "E471: Argument required: export"),
         (
             ":seek later",
             492,

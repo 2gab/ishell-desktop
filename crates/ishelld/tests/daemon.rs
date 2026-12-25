@@ -253,10 +253,10 @@ fn two_clients_get_the_same_echo() {
         assert_eq!(subscribed.unwrap(), json!({"revs": {"echo": 0, "jobs": 0}}));
     }
 
-    assert_eq!(third.refused(":export ~/x"), -32008);
+    assert_eq!(third.refused(":messages"), -32008);
     let echo = json!({
         "rev": 1,
-        "text": "export: ainda não disponível nesta versão",
+        "text": "messages: ainda não disponível nesta versão",
         "level": "error",
     });
     let event = json!({"jsonrpc": "2.0", "method": "event/echo", "params": echo});
@@ -910,10 +910,22 @@ fn a_theme_is_saved_and_everyone_hears_it() {
         other.call("subscribe", topics).unwrap();
         let run = |line: &str| json!({ "line": line });
         let answer = one.call("command/run", run(":theme gruvbox")).unwrap();
-        assert_eq!(answer["echo"]["text"], ": set theme=gruvbox");
+        let saved = "✓ theme gravado em config.toml:4 · u desfaz";
+        assert_eq!(answer["echo"]["text"], saved);
         let event = other.receive();
         assert_eq!(event["method"], "event/config");
         assert_eq!(event["params"]["values"]["theme"], "gruvbox");
+        let entry = &event["params"]["entries"][0];
+        assert_eq!(
+            (&entry["key"], &entry["line"]),
+            (&json!("theme"), &json!(4))
+        );
+        assert_eq!(event["params"]["path"], path.to_str().unwrap());
+        let echo =
+            |client: &mut Client, line: &str| client.run(line).unwrap()["echo"]["text"].clone();
+        assert_eq!(echo(&mut one, ":theme gruvbox"), ": set theme=gruvbox");
+        echo(&mut one, ":viz wave");
+        assert_eq!(echo(&mut one, ":u"), "✓ viz desfeito em config.toml");
         let answer = one.call("command/run", run(":set theme?")).unwrap();
         assert_eq!(answer["echo"]["text"], ": theme=gruvbox");
 
@@ -922,7 +934,9 @@ fn a_theme_is_saved_and_everyone_hears_it() {
         assert_eq!(one.refused(":set density=compact"), -32008);
         assert_eq!(one.refused(":set viz=full"), 474);
         let answer = one.run(":set autosave_interval=60s").unwrap();
-        assert_eq!(answer["echo"]["text"], ": set autosave_interval=60");
+        let saved = "✓ autosave_interval gravado em config.toml:7 · u desfaz";
+        assert_eq!(answer["echo"]["text"], saved);
+        assert_eq!(one.refused(":set font=14"), -32007);
     }
     let text = fs::read_to_string(&path).unwrap();
     let look = "[look]\ntheme = \"gruvbox\"\n";
@@ -934,6 +948,19 @@ fn a_theme_is_saved_and_everyone_hears_it() {
     assert_eq!(theme(&mut client), "gruvbox");
     fs::write(&path, "[look]\ntheme = \"nord\"\n").unwrap();
     assert_eq!(theme(&mut client), "nord");
+    // Without anyone asking.
+    let topics = json!({"topics": ["config"]});
+    client.call("subscribe", topics).unwrap();
+    fs::write(&path, "[look]\ntheme = \"matrix\"\n").unwrap();
+    let is_new = |event: &Value| event["params"]["values"]["theme"] == "matrix";
+    client.events_until(is_new);
+    // Everything goes back to the default, and then to what it was.
+    let reset = json!({"line": ":set all&", "confirm": true});
+    let mut client = home.client();
+    client.call("command/run", reset).unwrap();
+    assert_eq!(theme(&mut client), "ishell");
+    client.run(":undo").unwrap();
+    assert_eq!(theme(&mut client), "matrix");
 }
 
 /// Puts silent tracks in `music`, one of a second more than the other. Without tags, the
@@ -1517,7 +1544,8 @@ fn the_stats_have_the_day_of_the_place_and_follow_the_history() {
 fn with_the_history_off_nothing_is_recorded() {
     let home = Home::new();
     let (_daemon, mut client) = with_queue(&home, &["farol"]);
-    assert_eq!(echo(&client.run(":set history=off")), ": set history=off");
+    let saved = "✓ history gravado em config.toml:4 · u desfaz";
+    assert_eq!(echo(&client.run(":set history=off")), saved);
     client.run(":play").unwrap();
     client.run(":stop").unwrap();
     client.run(":set history=on").unwrap();
@@ -1623,4 +1651,91 @@ fn the_lyrics_come_with_the_track_and_follow_the_file() {
     fs::write(&lrc, "sem tempo nenhum").unwrap();
     let state = client.topic("lyrics");
     assert_eq!(state["lines"], json!([{"text": "sem tempo nenhum"}]));
+}
+
+#[test]
+fn an_import_is_shown_and_confirmed_before_it_replaces_everything() {
+    let home = Home::new();
+    home.put("farol.mp3");
+    let _daemon = home.start();
+    let mut client = home.client();
+    client.run(":library add ~/music").unwrap();
+    client.run(":set theme=nord").unwrap();
+    client
+        .command("branch", &json!({"name": "estrada", "empty": true}))
+        .unwrap();
+    let exported = client.run(":export").unwrap();
+    let path = exported["output"]["path"].as_str().unwrap().to_owned();
+    let name = path.rsplit('/').next().unwrap();
+    assert_eq!(exported["echo"]["text"], format!("✓ exportado em ~/{name}"));
+    assert_eq!(fs::read(&path).unwrap()[..2], *b"PK");
+
+    client
+        .command("branch", &json!({"name": "outra", "empty": true}))
+        .unwrap();
+    client.run(":set theme=gruvbox").unwrap();
+    let preview = client
+        .call("import/preview", json!({ "path": path }))
+        .unwrap();
+    assert_eq!(preview["current"]["playlists"], 2);
+    assert_eq!(preview["file"]["playlists"], 1);
+    let theme = json!([{"key": "theme", "from": "gruvbox", "to": "nord"}]);
+    assert_eq!(preview["config"], theme);
+
+    // Refused until it is confirmed, and only then something changes.
+    assert_eq!(client.refused(&format!(":import {path}")), -32002);
+    let count = |client: &mut Client| {
+        let playlists = client.call("playlist/list", json!({})).unwrap();
+        playlists["playlists"].as_array().unwrap().len()
+    };
+    assert_eq!(count(&mut client), 2);
+    let line = format!(":import! {path}");
+    let imported = client.call("command/run", json!({"line": line, "confirm": true}));
+    let imported = imported.unwrap();
+    let copy = imported["output"]["backup"].as_str().unwrap();
+    assert!(PathBuf::from(copy).is_file());
+    let text = imported["echo"]["text"].as_str().unwrap();
+    assert!(text.ends_with(copy.rsplit('/').next().unwrap()), "{text}");
+    let shown = text.rsplit(' ').next().unwrap();
+    let undone = client.call("command/run", json!({"line": ":undo"}));
+    assert_eq!(
+        undone.unwrap_err()["message"],
+        format!("o import não se desfaz com u · a cópia está em {shown}")
+    );
+    assert_eq!(count(&mut client), 1);
+    assert_eq!(
+        client.run(":set theme?").unwrap()["echo"]["text"],
+        ": theme=nord"
+    );
+    // What is not an export says so.
+    let config = home.directory.path().join("config/ishell/config.toml");
+    let params = json!({ "path": config });
+    let refused = client.call("import/preview", params).unwrap_err();
+    assert_eq!(refused["message"], "não é um arquivo do :export");
+}
+
+/// The file is of ishell-android, with invented data.
+#[test]
+fn an_import_from_the_phone_says_that_its_picture_is_not_here() {
+    let home = Home::new();
+    let _daemon = home.start();
+    let mut client = home.client();
+    let file = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../ishell-engine/tests/assets/android-schema-4.zip"
+    );
+    let line = format!(":import! {file}");
+    let imported = client.call("command/run", json!({"line": line, "confirm": true}));
+    let echo = imported.unwrap()["echo"].take();
+    let text = echo["text"].as_str().unwrap();
+    let about = "image ainda não existe no desktop; usando mountains";
+    let start = format!("✓ importado · {about} · banco de antes: ");
+    assert!(text.starts_with(&start), "{text}");
+    assert!(text.ends_with(".sqlite3"), "{text}");
+    let config = client.topic("config");
+    let entries = config["entries"].as_array().unwrap();
+    let entry = entries.iter().find(|entry| entry["key"] == "wallpaper");
+    let entry = entry.unwrap();
+    assert_eq!(entry["value"], "image");
+    assert_eq!(entry["warning"], format!("look.wallpaper {about}"));
 }

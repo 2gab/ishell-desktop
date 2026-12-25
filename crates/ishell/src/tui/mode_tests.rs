@@ -357,6 +357,261 @@ impl Bench {
     }
 }
 
+/// The same with every key, as the daemon tells it of a file that has some of them.
+fn whole_config(glyphs: &str) -> Value {
+    let mut state = config(glyphs, &[("viz", "wave"), ("wallpaper", "mountains")]);
+    let key = |section: &str, key: &str, value: &str, line: u32| {
+        let mut entry = json!({"section": section, "key": key, "value": value, "used": true});
+        if line > 0 {
+            entry["line"] = line.into();
+        }
+        entry
+    };
+    let mut entries = vec![
+        key("look", "theme", "ishell", 4),
+        key("look", "viz", "wave", 5),
+        key("look", "wallpaper", "mountains", 7),
+        key("look", "player_wallpaper", "cava", 8),
+        key("look", "player_cava", "off", 0),
+        key("look", "lyrics_style", "cursor", 0),
+        key("look", "font", "14", 9),
+        key("look", "glyphs", "nerd", 10),
+        key("playlist", "autosave", "on", 0),
+        key("playlist", "autosave_interval", "30", 13),
+        key("history", "history", "on", 0),
+        key("profile", "nick", "ana", 16),
+        key("desktop", "glyphs", glyphs, 19),
+        key("desktop", "viz_fps", "30", 0),
+    ];
+    for at in [6, 7] {
+        entries[at]["used"] = false.into();
+    }
+    let ignored = "glyphs em [look] é ignorado; use [desktop]";
+    entries[3]["warning"] = "look.player_wallpaper inválido, usando cava".into();
+    entries[7]["warning"] = ignored.into();
+    state["warning"] = format!("config.toml: {ignored}").into();
+    state["entries"] = entries.into();
+    state["path"] = "/home/ana/.config/ishell/config.toml".into();
+    state
+}
+
+#[test]
+fn the_config_in_every_width_and_font() {
+    // The keys that open each, and the line of the last picker.
+    let scenes = [
+        ("config", ""),
+        ("config_theme", "\n"),
+        ("config_viz", "j\n"),
+        ("config_lyrics", ":set lyrics_style\nj"),
+        ("config_reset", "G\n"),
+    ];
+    for (name, keys) in scenes {
+        for glyphs in ["unicode", "nerd", "ascii"] {
+            let mut bench = Bench::at("c");
+            bench.event("config", whole_config(glyphs));
+            for key in keys.chars() {
+                match key {
+                    '\n' => bench.press(KeyCode::Enter),
+                    'j' if bench.app.has_picker() => bench.press(KeyCode::Down),
+                    key => bench.press(KeyCode::Char(key)),
+                }
+            }
+            for (width, height) in SIZES {
+                let name = format!("{name}_{glyphs}_{width}");
+                if glyphs == "unicode" {
+                    insta::assert_snapshot!(name, bench.snapshot(width, height));
+                } else {
+                    insta::assert_snapshot!(name, bench.rows(width, height).join("\n"));
+                }
+            }
+        }
+    }
+}
+
+/// As a config of Android comes in: the picture is not drawn here, and something else is.
+#[test]
+fn an_image_that_is_not_drawn_says_so_on_its_key() {
+    for glyphs in ["unicode", "nerd", "ascii"] {
+        let mut bench = Bench::at("c");
+        let mut state = whole_config(glyphs);
+        let mut all = Vec::new();
+        for (at, key, drawn) in [
+            (2, "wallpaper", "mountains"),
+            (3, "player_wallpaper", "cava"),
+        ] {
+            let warning = format!("look.{key} image ainda não existe no desktop; usando {drawn}");
+            state["values"][key] = "image".into();
+            state["entries"][at]["value"] = "image".into();
+            state["entries"][at]["warning"] = warning.clone().into();
+            all.push(warning);
+        }
+        state["warning"] = format!("config.toml: {}", all.join(" · ")).into();
+        bench.event("config", state);
+        for (width, height) in SIZES {
+            let name = format!("config_image_{glyphs}_{width}");
+            if glyphs == "unicode" {
+                insta::assert_snapshot!(name, bench.snapshot(width, height));
+            } else {
+                insta::assert_snapshot!(name, bench.rows(width, height).join("\n"));
+            }
+        }
+    }
+}
+
+#[test]
+fn a_key_is_changed_from_a_list_of_its_values() {
+    let mut bench = Bench::at("c");
+    bench.event("config", whole_config("unicode"));
+    // The glyphs, the last key but one.
+    bench.keys("GGkk");
+    bench.press(KeyCode::Enter);
+    assert!(bench.screen().contains(":set glyphs=unicode"));
+    // Shown at once, on the whole screen, and gone with the picker.
+    bench.press(KeyCode::Down);
+    bench.press(KeyCode::Down);
+    assert!(bench.rows(120, 36)[34].contains("git:"));
+    bench.press(KeyCode::Esc);
+    assert!(bench.rows(120, 36)[34].contains("⎇"));
+    assert!(bench.serve().is_empty());
+
+    bench.press(KeyCode::Enter);
+    bench.press(KeyCode::Down);
+    bench.press(KeyCode::Enter);
+    assert_eq!(bench.command()["line"], "set glyphs=nerd");
+    // What the daemon says is what stays.
+    let saved = "✓ glyphs gravado em config.toml:19 · u desfaz";
+    bench.event("echo", json!({"text": saved, "level": "ok"}));
+    assert_eq!(bench.echo(), saved);
+    bench.keys("u");
+    assert_eq!(bench.command()["line"], "undo");
+
+    // A text is typed.
+    bench.keys("k");
+    bench.press(KeyCode::Enter);
+    assert_eq!(bench.echo(), ":set nick=ana");
+    bench.press(KeyCode::Esc);
+    // A key of Android says so.
+    bench.keys("ggjjjjjj");
+    bench.press(KeyCode::Enter);
+    assert_eq!(bench.echo(), "font: só no Android");
+    assert!(bench.serve().is_empty());
+}
+
+#[test]
+fn what_can_not_be_taken_back_is_asked_first() {
+    for (line, does) in [("history clear", "apagar"), ("set all&", "restaurar")] {
+        let mut bench = Bench::at("1");
+        bench.run(line);
+        // The first does nothing.
+        bench.press(KeyCode::Enter);
+        assert!(bench.serve().is_empty());
+        bench.run(line);
+        assert!(bench.screen().contains("não são apagados"));
+        bench.press(KeyCode::Down);
+        assert!(bench.screen().contains(does));
+        bench.press(KeyCode::Enter);
+        let command = bench.command();
+        assert_eq!(
+            (&command["name"], &command["confirm"]),
+            (&line.into(), &true.into())
+        );
+    }
+    // And the last rows of the config are the same.
+    let mut bench = Bench::at("1");
+    bench.run("about");
+    assert!(bench.screen().contains("GPL-3.0-or-later"));
+    bench.press(KeyCode::Enter);
+    assert!(
+        bench
+            .screen()
+            .contains("playlists, histórico e biblioteca não são apagados")
+    );
+}
+
+fn preview() -> Value {
+    let key = |key: &str, from: &str, to: &str| json!({"key": key, "from": from, "to": to});
+    json!({
+        "path": "/home/ana/ishell-2026-12-25.zip", "app": "1.0.0",
+        "current": {"playlists": 2, "commits": 9, "queue": 12, "plays": 140},
+        "file": {"playlists": 7, "commits": 41, "queue": 30, "plays": 2210},
+        "config": [
+            key("theme", "ishell", "gruvbox"), key("viz", "wave", "off"),
+            key("wallpaper", "none", "image"), key("autosave", "on", "off"),
+            key("nick", "ana", "teste"),
+        ],
+        "folders": ["/home/ana/music", "/mnt/disco/music"],
+    })
+}
+
+/// The picker of the import, with what the daemon says of the file.
+fn asked_to_import(glyphs: &str) -> Bench {
+    let mut bench = Bench::at("c");
+    bench.event("config", whole_config(glyphs));
+    bench.requests();
+    bench.run("import ~/ishell-2026-12-25.zip");
+    let request = bench.requests().remove(0);
+    assert_eq!(request["method"], "import/preview");
+    assert_eq!(request["params"]["path"], "~/ishell-2026-12-25.zip");
+    bench.answer(&request, &preview());
+    bench
+}
+
+#[test]
+fn the_confirmation_of_the_import_in_every_width_and_font() {
+    for glyphs in ["unicode", "nerd", "ascii"] {
+        let mut bench = asked_to_import(glyphs);
+        bench.press(KeyCode::Down);
+        for (width, height) in SIZES {
+            let name = format!("import_{glyphs}_{width}");
+            if glyphs == "unicode" {
+                insta::assert_snapshot!(name, bench.snapshot(width, height));
+            } else {
+                insta::assert_snapshot!(name, bench.rows(width, height).join("\n"));
+            }
+        }
+    }
+}
+
+#[test]
+fn an_import_says_what_is_lost_and_waits() {
+    let mut bench = asked_to_import("unicode");
+    let screen = bench.screen();
+    assert!(screen.contains("substitui a library, o histórico e as playlists atuais"));
+    // Enter alone does nothing: the first is to cancel.
+    bench.press(KeyCode::Enter);
+    assert!(!bench.app.has_picker());
+    assert!(bench.serve().is_empty());
+
+    let mut bench = asked_to_import("unicode");
+    bench.press(KeyCode::Down);
+    bench.press(KeyCode::Enter);
+    let command = bench.command();
+    let args = json!({"path": "~/ishell-2026-12-25.zip"});
+    assert_eq!(
+        command,
+        json!({"name": "import", "args": args, "confirm": true})
+    );
+
+    // With the `!`, it was confirmed already.
+    let mut bench = Bench::at("c");
+    bench.run("import! ~/x.zip");
+    let command = bench.command();
+    assert_eq!(command, json!({"line": "import! ~/x.zip", "confirm": true}));
+
+    // What the daemon refuses is said, with no picker.
+    bench.run("import ~/x.zip");
+    let request = bench.requests().remove(0);
+    bench.refuse(&request, "não é um arquivo do :export");
+    assert_eq!(bench.echo(), "não é um arquivo do :export");
+    assert!(!bench.app.has_picker());
+
+    // The export needs nothing, and the import asks for the path.
+    bench.run("export");
+    assert_eq!(bench.command()["line"], "export");
+    bench.run("import");
+    assert_eq!(bench.echo(), ":import");
+}
+
 const SIZES: [(u16, u16); 3] = [(90, 24), (120, 36), (190, 50)];
 
 #[test]
@@ -441,7 +696,7 @@ fn a_wallpaper_is_only_seen_where_nothing_is() {
                     assert!(!is_behind || one == ' ' && behind.contains(other), "{with}");
                 }
             }
-            let drawn = ["cava", "mountains"].contains(&wallpaper);
+            let drawn = ["cava", "mountains", "image"].contains(&wallpaper);
             assert_eq!(seen, drawn, "{mode} {wallpaper}");
         }
     }
@@ -1180,6 +1435,46 @@ fn the_lyrics_in_every_width_and_font() {
             }
         }
     }
+}
+
+/// The same with the time of each word, in the line that is being sung and in the next one.
+fn word_lyrics() -> Value {
+    let mut lyrics = lyrics();
+    for line in lyrics["lines"].as_array_mut().unwrap() {
+        let at = line["at_ms"].as_u64().unwrap();
+        let text = line["text"].as_str().unwrap().to_owned();
+        let words = text.split_inclusive(' ').zip(0..);
+        let words = words.map(|(word, n)| json!({"at_ms": at + n * 300, "text": word}));
+        let words: Vec<_> = words.collect();
+        if !words.is_empty() {
+            line["words"] = words.into();
+        }
+    }
+    lyrics
+}
+
+#[test]
+fn the_typewriter_in_every_width_and_font() {
+    for glyphs in ["unicode", "nerd", "ascii"] {
+        let mut bench = Bench::at("6");
+        let look = [("lyrics_style", "typewriter")];
+        bench.event("config", config(glyphs, &look));
+        bench.event("lyrics", word_lyrics());
+        bench.serve();
+        for (width, height) in SIZES {
+            let name = format!("lyrics_typewriter_{glyphs}_{width}");
+            if glyphs == "unicode" {
+                insta::assert_snapshot!(name, bench.snapshot(width, height));
+            } else {
+                insta::assert_snapshot!(name, bench.rows(width, height).join("\n"));
+            }
+        }
+    }
+    let mut bench = Bench::home();
+    let look = [("lyrics_style", "typewriter")];
+    bench.event("config", config("unicode", &look));
+    bench.event("lyrics", word_lyrics());
+    insta::assert_snapshot!("home_typewriter_120", bench.snapshot(120, 36));
 }
 
 /// The row of the current line, or nothing.

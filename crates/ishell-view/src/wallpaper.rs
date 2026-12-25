@@ -3,6 +3,8 @@
 
 //! What is behind the panes: nothing, the bars of the visualizer or the mountains.
 
+use ishell_proto::config::in_place_of_image;
+
 use crate::glyphs::Glyphs;
 use crate::home::Area;
 use crate::text::{Line, Look, Placed, span};
@@ -18,9 +20,14 @@ pub enum Wallpaper {
 }
 
 impl Wallpaper {
-    /// From the value in the config. What this version doesn't draw is the same as nothing.
-    pub fn named(name: &str) -> Self {
-        match name {
+    /// From the value of `wallpaper` or `player_wallpaper`. What this version doesn't draw is the
+    /// same as nothing, except `image`.
+    pub fn of(key: &str, value: &str) -> Self {
+        let drawn = match value {
+            "image" => in_place_of_image(key),
+            value => value,
+        };
+        match drawn {
             "cava" => Self::Cava,
             "mountains" => Self::Mountains,
             _ => Self::None,
@@ -209,12 +216,22 @@ mod tests {
     }
 
     #[test]
+    fn an_image_is_not_an_empty_screen() {
+        for (key, drawn) in [
+            ("wallpaper", Wallpaper::Mountains),
+            ("player_wallpaper", Wallpaper::Cava),
+        ] {
+            assert_eq!(Wallpaper::of(key, "image"), drawn);
+        }
+    }
+
+    #[test]
     fn without_the_visualizer_the_bars_give_way() {
         let style = Style::Off;
         assert_eq!(Wallpaper::Cava.with(style), Wallpaper::Mountains);
         assert_eq!(Wallpaper::None.with(style), Wallpaper::None);
         assert_eq!(Wallpaper::Cava.with(Style::Wave), Wallpaper::Cava);
-        assert_eq!(Wallpaper::named("image"), Wallpaper::None);
+        assert_eq!(Wallpaper::of("wallpaper", "system"), Wallpaper::None);
         for size in [area(0, 0), area(0, 5), area(1, 1)] {
             let _ = mountains(size, &LOOK);
         }

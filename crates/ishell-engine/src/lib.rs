@@ -6,6 +6,7 @@
 //!
 //! Only `ishelld` uses this crate: it is the only process that opens the database.
 
+pub mod backup;
 pub mod config;
 pub mod history;
 pub mod jobs;

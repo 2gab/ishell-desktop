@@ -18,6 +18,7 @@ use std::time::Duration;
 
 use clap::Parser;
 use ishell_engine::News;
+use ishell_engine::backup::Backup;
 use ishell_engine::config::Config;
 use ishell_engine::history::{self, History};
 use ishell_engine::library::Library;
@@ -109,6 +110,10 @@ fn run(options: &Options) -> Result<(), StartError> {
         }
     };
     let config = Arc::new(Config::open(config, news()));
+    if let Err(error) = config.watch() {
+        // It is still read when an interface opens.
+        tracing::warn!(%error, "config.toml can't be watched");
+    }
     let library = Library::open(&database, xdg::home(), news())
         .map_err(|error| StartError::failed(database.display(), error))?;
     let library = Arc::new(library);
@@ -147,7 +152,9 @@ fn run(options: &Options) -> Result<(), StartError> {
         news(),
     )
     .map_err(|error| StartError::failed("fila", error))?;
+    let data = database.parent().unwrap_or(&database).to_owned();
     let engine = Arc::new(Engine {
+        backup: Backup::new(data, xdg::home()),
         config,
         library,
         player,

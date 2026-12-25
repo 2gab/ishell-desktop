@@ -341,7 +341,7 @@ fn every_key_shows_its_command() {
         assert_eq!(bench.echo(), expected, "{keys}");
         checked += 1;
     }
-    assert_eq!(checked, 34);
+    assert_eq!(checked, 35);
 }
 
 #[test]
@@ -367,13 +367,13 @@ fn the_keys_change_the_mode() {
     shows("4", " LIBRARY ");
     shows("gt", "sem letra");
     shows("gT", " LIBRARY ");
-    shows("c", "config · chega no D15");
+    shows("c", "[sobre]");
     shows("gt", "now playing");
-    shows("gT", "config · chega no D15");
+    shows("gT", "[sobre]");
     shows("8", " STATS ");
     // Not a sequence: the second key is what it is alone.
-    shows("gc", "config · chega no D15");
-    shows(":q\n", "config · chega no D15");
+    shows("gc", "[sobre]");
+    shows(":q\n", "[sobre]");
     bench.press(KeyCode::Enter);
     assert!(bench.screen().contains("now playing"));
     assert!(!bench.app.quit);
@@ -425,7 +425,6 @@ fn what_is_not_there_yet_says_so() {
         ("lock", "não se aplica no desktop"),
         ("rm", "rm: nada selecionado"),
         ("viz full", "viz full: ainda não disponível nesta versão"),
-        ("about", "about: chega no D15"),
     ] {
         bench.run(line);
         assert_eq!(bench.echo(), echo);

@@ -4,7 +4,7 @@
 //! What `:lyrics offset` set for each track, in a file of ishell: the `.lrc` is never
 //! touched. The format is the one of ishell-android: the id, a tab and the milliseconds.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write as _;
 use std::fs;
 use std::io::{self, ErrorKind};
@@ -56,6 +56,22 @@ impl Offsets {
         } else {
             self.by_track.insert(recording_id.to_owned(), ms);
         }
+        self.write()
+    }
+
+    /// The same tracks, with other ids. One that has no new id keeps its old one: it may come back.
+    pub fn rename(&mut self, ids: &HashMap<String, String>) -> io::Result<()> {
+        let new = |id: &String| ids.get(id).unwrap_or(id).clone();
+        let renamed = self.by_track.iter().map(|(id, ms)| (new(id), *ms));
+        let renamed: BTreeMap<_, _> = renamed.collect();
+        if renamed == self.by_track {
+            return Ok(());
+        }
+        self.by_track = renamed;
+        self.write()
+    }
+
+    fn write(&self) -> io::Result<()> {
         if self.is_unreadable {
             return Err(io::Error::other("the file could not be read"));
         }
@@ -85,6 +101,19 @@ mod tests {
         // Zero is what a track without one has.
         offsets.set("r1", 0).unwrap();
         assert_eq!(fs::read_to_string(&file).unwrap(), "r2\t-80\n");
+    }
+
+    #[test]
+    fn they_follow_the_tracks_to_their_new_ids() {
+        let directory = tempfile::tempdir().unwrap();
+        let file = directory.path().join("lyrics_offsets.tsv");
+        fs::write(&file, "r1\t120\nr2\t-80\nr3\t5\n").unwrap();
+        let mut offsets = Offsets::read(file.clone());
+        let ids = [("r1", "r2"), ("r2", "r9")];
+        let ids = ids.map(|(old, new)| (old.to_owned(), new.to_owned()));
+        offsets.rename(&ids.into()).unwrap();
+        let text = fs::read_to_string(&file).unwrap();
+        assert_eq!(text, "r2\t120\nr3\t5\nr9\t-80\n");
     }
 
     #[test]

@@ -9,7 +9,7 @@ use ishell_proto::command::spec::{Confirm, commands};
 use ishell_proto::event::Event;
 use ishell_proto::jsonrpc::{Id, Message, Request, Response};
 use ishell_proto::method::{
-    CommandList, CommandRun, HistoryRecent, HistoryTrack, Initialize, LibraryAlbums,
+    CommandList, CommandRun, HistoryRecent, HistoryTrack, ImportPreview, Initialize, LibraryAlbums,
     LibraryArtists, LibraryCandidates, LibraryCounts, LibraryCover, LibraryFile, LibraryFolders,
     LibraryIds, LibraryMissing, LibraryRecent, LibrarySearch, LibraryTrack, LibraryTracks, METHODS,
     Method, PlaylistDiff, PlaylistList, PlaylistLog, StateGet, Subscribe, Unsubscribe,
@@ -72,6 +72,7 @@ fn the_examples_are_valid_messages() {
                     LibraryRecent::NAME => check::<LibraryRecent>(request, response),
                     LibraryMissing::NAME => check::<LibraryMissing>(request, response),
                     LibraryCandidates::NAME => check::<LibraryCandidates>(request, response),
+                    ImportPreview::NAME => check::<ImportPreview>(request, response),
                     PlaylistLog::NAME => check::<PlaylistLog>(request, response),
                     PlaylistDiff::NAME => check::<PlaylistDiff>(request, response),
                     PlaylistList::NAME => check::<PlaylistList>(request, response),

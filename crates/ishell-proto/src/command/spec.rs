@@ -11,9 +11,9 @@ use schemars::{JsonSchema, Schema};
 use serde::{Deserialize, Serialize};
 
 use super::call::{
-    AddToArgs, BranchArgs, CheckoutArgs, LyricsOffsetArgs, MoveArgs, NameArgs, NoArgs, NumberArgs,
-    PathArgs, PlayArgs, PlayTracksArgs, QueueAddArgs, QueueItemArgs, RelinkArgs, SeekArgs, SetArgs,
-    VolumeArgs, WriteArgs,
+    AddToArgs, BranchArgs, CheckoutArgs, ExportArgs, LyricsOffsetArgs, MoveArgs, NameArgs, NoArgs,
+    NumberArgs, PathArgs, PlayArgs, PlayTracksArgs, QueueAddArgs, QueueItemArgs, RelinkArgs,
+    SeekArgs, SetArgs, VolumeArgs, WriteArgs,
 };
 use super::parser::{StatsPeriod, StatsTop};
 
@@ -214,11 +214,12 @@ fn table() -> Vec<CommandSpec> {
         // Config.
         Spec::new::<SetArgs>(Daemon, "set", &[], WriteFile, "set chave=valor", "muda uma configuração; :set chave? mostra"),
         Spec::new::<NoArgs>(Daemon, "set all&", &[], WriteFile, "set all&", "restaura todos os padrões").confirm(Confirm::Always),
+        Spec::new::<NoArgs>(Daemon, "undo", &["u"], WriteFile, "undo", "desfaz a última mudança da configuração"),
         Spec::new::<PickerArgs>(Interface, "theme", &[], WriteFile, "theme gruvbox", "escolhe o tema; com nome, o mesmo que :set theme=nome"),
         Spec::new::<PickerArgs>(Interface, "viz", &[], WriteFile, "viz bars", "escolhe o visualizador; com nome, o mesmo que :set viz=nome"),
         Spec::new::<NoArgs>(Interface, "viz full", &[], Pure, "viz full", "visualizador em tela cheia, em qualquer modo"),
         Spec::new::<NoArgs>(Interface, "wallpaper pick", &[], WriteFile, "wallpaper pick", "escolhe a imagem do fundo; ainda não existe no desktop").not_on_desktop(),
-        Spec::new::<PathArgs>(Daemon, "export", &[], WriteFile, "export ~/ishell.zip", "salva playlists, histórico e config num arquivo, sem senha"),
+        Spec::new::<ExportArgs>(Daemon, "export", &[], WriteFile, "export", "salva playlists, histórico e config num arquivo com a data, na home ou onde for dito, sem senha"),
         Spec::new::<PathArgs>(Daemon, "import", &[], WriteFile, "import! ~/ishell.zip", "troca playlists, histórico e config pelos do arquivo").confirm(Confirm::Always),
 
         // The rest.

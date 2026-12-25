@@ -13,6 +13,7 @@ mod error;
 mod file;
 pub mod rules;
 mod scan;
+mod swap;
 pub mod tags;
 #[cfg(test)]
 pub(crate) mod testing;
@@ -45,7 +46,11 @@ use cover::Covers;
 pub use error::Error;
 use rules::Overlap;
 use scan::{Reader, Shelved, Summary};
+pub(crate) use swap::Staged;
 use watch::Watch;
+
+/// The name of the database, the same as on Android.
+pub const DATABASE: &str = "library.sqlite3";
 
 /// How many files are read before what was found is written: what stopping can waste.
 const DETAILS_BATCH: usize = 16;
@@ -827,6 +832,7 @@ impl Shared {
             let mut jobs = self.jobs();
             jobs.details = None;
             self.list.show(Owner::Details, Vec::new());
+            self.jobs_changed.notify_all();
         }
     }
 

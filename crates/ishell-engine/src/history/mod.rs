@@ -94,6 +94,8 @@ enum Signal {
     /// Plays went to another track.
     Relinked,
     Clear(Sender<Result<u32, Error>>),
+    /// Answers when everything before it is done.
+    Settle(Sender<()>),
     Stop,
 }
 
@@ -190,6 +192,14 @@ impl History {
     /// Tells everyone to read it again, after a relink.
     pub fn relinked(&self) {
         self.signals.send(Signal::Relinked);
+    }
+
+    /// Waits for what was already heard to be recorded.
+    pub(crate) fn settle(&self) {
+        let (answer, answered) = mpsc::channel();
+        self.signals.send(Signal::Settle(answer));
+        // It fails when the history has stopped.
+        let _ = answered.recv();
     }
 
     /// The plays of a track that count.
@@ -300,6 +310,9 @@ impl Recorder {
                     self.tell_or_log(true);
                 }
                 let _ = answer.send(deleted);
+            }
+            Signal::Settle(answer) => {
+                let _ = answer.send(());
             }
             // It ended the loop.
             Signal::Stop => {}

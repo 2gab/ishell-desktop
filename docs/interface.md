@@ -8,9 +8,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 `ishell` with no arguments opens the terminal interface. It connects to `ishelld`, or
 starts one. `q` closes it, and the music goes on.
 
-> In this stage (D14) there are the home, the player, the playlist, the library, the lyrics, the
-> monitor and the stats. The config says in which stage of the [roadmap](roadmap.md) its content comes.
-
 The look and the texts are the ones of ishell-android (`docs/design.md` and
 `docs/style.md` there).
 
@@ -108,6 +105,9 @@ says which one instead: `linha selecionada: 5 de 12`.
 - `j` and `k` select a line, starting at the current one, and Enter goes to its time. After five seconds without a key, the
   current one is followed again.
 - The pane is as tall as the lyrics. When they don't fit, it takes the whole height and scrolls.
+- **`:set lyrics_style=typewriter`** fills the line as it is sung, here and in the home, with the
+  cursor over the next character. It needs the time of each word: a line without them has the
+  `cursor` of always, the default, and nothing is made up.
 - **Not synced**: the same keys scroll. Nothing moves by itself.
 - **None**: it says the name that the `.lrc` must have. One that is written while the mode is open
   shows at once.
@@ -155,6 +155,28 @@ by itself when a track ends.
   common title beside its numbers. From 80, `artists` is over `albums`. Below that, one under the
   other. The bars have from three rows to eight, by the height of the screen.
 
+## Config
+
+Mode `c`, as the config of Android: the file `config.toml` on the screen, by section, with the path
+and `salvo` at the top. What is wrong with the whole file takes the place of `salvo`.
+
+- `enter` opens the values of the key, and each one is shown while it is selected: the theme, the
+  symbols and the wallpaper on the whole screen, and `viz`, the wallpapers, `lyrics_style` and
+  `glyphs` with a sample under the list too. `nick` has no list, and is typed.
+- Choosing writes the file at once, with no question. The echo says the line, and `u` takes it
+  back: `✓ theme gravado em config.toml:12 · u desfaz`.
+- A value in `dim` is the default, which the file doesn't have.
+- A key only of Android is `faint`, with `só no Android`. One that is unknown, invalid or in the
+  wrong section says so beside it.
+- Changing the file with an editor changes the screen.
+- `✕ apagar histórico` and `✕ restaurar padrões` ask first, as `:history clear` and `:set all&` do.
+  The first does not come back; the second does, with `u`.
+- `:about` goes to `[sobre]`, at the end.
+- `:import <arquivo>` shows what is here now and what the file has, and which keys change, before it
+  replaces everything: see [export.md](export.md). `:import!` doesn't ask.
+
+Not as on Android: `[sobre]` has only the version and the license, and `nick` is in the list.
+
 ## Visualizer
 
 The bars in the home, and behind the panes where a wallpaper has them. The daemon measures the
@@ -187,6 +209,8 @@ What is behind the panes: `wallpaper` in every mode but the player, which has
   `player_wallpaper` is `cava`, as on Android.
 - `cava` is the visualizer, fainter. With `viz=off`, the mountains take its place.
 - `mountains` are the ones of Android: three layers and a few stars, in dark colors.
+- `image`, of Android, isn't drawn yet: in its place there are the mountains, or `cava` in the
+  player. The config says so on the key, and so does the echo of an `:import` that brings it.
 - `player_cava=on` puts the bars over the mountains of the player.
 - The bars of the player are only in what is free beside the cover, below the other parts. On
   Android they take the whole screen.
@@ -247,7 +271,8 @@ it: `:delete! foco`.
 `:help` lists every command. Choosing one writes it after the `:`, and nothing runs until
 the next Enter.
 
-`:set theme`, without a value, chooses the theme and shows each one while it is selected.
+`:set theme`, without a value, chooses the theme and shows each one while it is selected. The same
+goes for every key with a list of values.
 `:set theme=gruvbox` changes it directly, and `:set theme?` shows the current one.
 
 ## Keys

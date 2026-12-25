@@ -9,6 +9,7 @@ use serde::de::DeserializeOwned;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{Value, json};
 
+use crate::backup::{Preview, PreviewParams};
 use crate::command::call::Call;
 use crate::command::route::call_from_line;
 use crate::command::spec::{CommandSpec, Effect};
@@ -88,6 +89,8 @@ methods! {
     /// The tracks that are gone, those of the queue and of the playlists first.
     LibraryMissing = "library/missing" (Page) -> Listing<MissingTrack>;
     LibraryCandidates = "library/candidates" (CandidatesParams) -> Candidates;
+    /// What `:import` would do with a file, with nothing changed.
+    ImportPreview = "import/preview" (PreviewParams) -> Preview;
     PlaylistList = "playlist/list" (Empty) -> Playlists;
     /// The commits of the current playlist. A loose queue has none.
     PlaylistLog = "playlist/log" (Empty) -> Commits;

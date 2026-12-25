@@ -116,7 +116,7 @@ fn set(on: &str) -> News {
     let values = [("history".to_owned(), on.to_owned())].into();
     News::Config(ConfigState {
         values,
-        warning: None,
+        ..ConfigState::default()
     })
 }
 

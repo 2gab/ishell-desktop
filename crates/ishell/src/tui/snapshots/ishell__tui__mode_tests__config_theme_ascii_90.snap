@@ -1,0 +1,28 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.rows(width, height).join(\"\\n\")"
+---
+ 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config  vol 72% 
+                                                                                          
+ +--------------------------------------------------------------------------------------+ 
+ | ~/.config/ishell/config.toml                                                   salvo | 
+ +--------------------------------------------------------------------------------------+ 
+ +-------------------| theme                                       x|-------------------+ 
+ | [look]            | >                                            |                 # | 
+ | theme             |  ishell                        *             |               > # | 
+ | viz               |  tokyonight                                  |               > # | 
+ | wallpaper         |  gruvbox                                     |               > # | 
+ | player_wallpaper  |  catppuccin                                  |o, usando cava > # | 
+ | player_cava       |  nord                                        |               > # | 
+ | lyrics_style      |  dracula                                     |               > # | 
+ | font              |  matrix                                      |   só no Android # | 
+ | glyphs            |  discovery                                   |o; use [desktop] # | 
+ |                   |                                              |                 # | 
+ | [playlist]        | [enter escolher]  [esc fechar]               |                 # | 
+ | autosave          | = :set theme=ishell                          |               > # | 
+ | autosave_interval +----------------------------------------------+               > # | 
+ |                                                                                    # | 
+ | [history]                                                                          # | 
+ +--------------------------------------------------------------------------------------+ 
+ ana > CONFIG > git: maré* > >                                        < * ishelld · local 
+ : set theme                                  u desfaz · enter muda · : comando · ? ajuda
