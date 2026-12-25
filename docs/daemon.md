@@ -114,7 +114,8 @@ viz_fps = 30            # frames of the visualizer a second, at most: 5 to 60
   `✓ theme gravado em config.toml:12 · u desfaz`.
 - **`:undo`**, or `:u`, takes back the last change that was made here, and again the one before it.
   The file goes back to exactly what it was. If something else wrote the file since, nothing is
-  undone, and the echo says so. The daemon forgets the changes when it stops.
+  undone, and the echo says so. The daemon forgets the changes when it stops. An `:import` is not
+  undone, nor anything from before it: see [export.md](export.md).
 - **`:set all&`** gives the default back to every key above, and `:undo` takes that back too. What
   is only for Android stays.
 - **Only for Android**: `density`, `cover`, `wallpaper_dim`, `font`, `panes`, `fullscreen` and

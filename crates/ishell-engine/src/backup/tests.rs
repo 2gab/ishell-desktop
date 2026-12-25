@@ -261,6 +261,11 @@ fn an_export_that_comes_back_is_the_same_database() {
     assert_eq!(bench.dump(), before);
     assert_eq!(imported.config, Ok(()));
     assert_eq!(bench.config.get("theme").unwrap(), "nord");
+    // The config of before is not the one of this database.
+    let shown = bench.backup.shown(&imported.backup);
+    let refused = config::Error::Imported(shown);
+    assert_eq!(bench.config.undo(), Err(refused));
+    assert_eq!(bench.config.get("theme").unwrap(), "nord");
     // The copy has what was there, next to the database, and nothing is left behind.
     assert_eq!(imported.backup.parent(), Some(bench.path("data").as_path()));
     assert_eq!(dump(&imported.backup), changed);

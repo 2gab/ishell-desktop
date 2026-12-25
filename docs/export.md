@@ -44,7 +44,7 @@ ones of the file afterwards.
    asks. From `ishell ctl` it is refused without `--confirm`:
    `ishell ctl run ':import ~/ishell-2026-12-25.zip' --confirm`.
 3. The music stops, and the database is copied to `antes-do-import-<date>-<time>.sqlite3`, next to
-   it. The echo says where. If the copy fails, nothing changes.
+   it. The echo ends with where it is. If the copy fails, nothing changes.
 4. Everything is replaced in one transaction: a crash leaves the old database or the new one, whole.
 5. The keys of `config.toml` change in their lines.
 6. A scan follows.
@@ -57,13 +57,17 @@ What is of this machine stays:
   could be it, `:relink` asks. The folders of the phone go away, and the ones of another computer stay
   only if they exist here.
 - **`[desktop]`** of the config, the comments and the order. A key that the file doesn't have gets its
-  default. `u` takes back the config, and only it.
+  default.
 - **The offsets of the lyrics**, which follow their tracks.
 - The volume, `repeat` and `shuffle`.
 
 ### Taking it back
 
-There is no `u` for the database. With the daemon stopped:
+`u` doesn't take back an import, and neither the config that came with it: the config of before
+would be with the database of the file. It says `o import não se desfaz com u · a cópia está em
+<caminho>`. What is changed after the import is undone as always, back to it.
+
+To have the database of before, with the daemon stopped:
 
 ```sh
 ishell ctl shutdown

@@ -241,7 +241,7 @@ pub fn echo(
                 Level::Warn => Token::Warn,
                 Level::Error => Token::Err,
             };
-            span(format!(" {}", echo.text), color)
+            span(echo_text(&format!(" {}", echo.text), width, look), color)
         }
     };
     let line = (0..hints.len()).find_map(|from| {
@@ -250,6 +250,28 @@ pub fn echo(
         look.ends(std::slice::from_ref(&left), &hints, width, 2)
     });
     look.fill(line.unwrap_or_else(|| vec![left]), width, Token::Bar)
+}
+
+/// An echo that ends in a path keeps the name of the file: first its folders give way, and then
+/// what comes before it.
+fn echo_text(text: &str, width: usize, look: &Look) -> String {
+    let (before, path) = text.split_at(text.rfind(' ').map_or(0, |at| at + 1));
+    let Some(slash) = path.rfind('/') else {
+        return text.to_owned();
+    };
+    let taken = (look.measure)(before);
+    let room = width.saturating_sub(taken);
+    let name = &path[slash..];
+    let least = (look.measure)(name);
+    if room >= least + (look.measure)(look.glyphs.ellipsis()) {
+        format!("{before}{}", look.tail(path, room))
+    } else if width > least {
+        // Always cut, to have the ellipsis where the folders were.
+        let room = (width - least).min(taken.saturating_sub(1));
+        format!("{}{name}", look.fit(before, room))
+    } else {
+        text.to_owned()
+    }
 }
 
 #[cfg(test)]
@@ -348,6 +370,22 @@ mod tests {
         assert_eq!(line(None, Some(&last), 20), " : vol 70   ? ajuda ");
         assert_eq!(line(None, Some(&last), 18), " : vol 70         ");
         assert_eq!(line(None, Some(&last), 6), " : vo…");
+
+        let copy = Echo {
+            text: "✓ importado · banco de antes: ~/dados/ishell/antes.sqlite3".to_owned(),
+            level: Level::Ok,
+        };
+        for (width, text) in [
+            (
+                59,
+                " ✓ importado · banco de antes: ~/dados/ishell/antes.sqlite3",
+            ),
+            (50, " ✓ importado · banco de antes: …hell/antes.sqlite3"),
+            (45, " ✓ importado · banco de antes…/antes.sqlite3"),
+            (30, " ✓ importado ·…/antes.sqlite3"),
+        ] {
+            assert_eq!(line(None, Some(&copy), width).trim_end(), text);
+        }
 
         let typing = Typing {
             before: "library add ~/mu".to_owned(),

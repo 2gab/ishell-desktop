@@ -1695,7 +1695,13 @@ fn an_import_is_shown_and_confirmed_before_it_replaces_everything() {
     let copy = imported["output"]["backup"].as_str().unwrap();
     assert!(PathBuf::from(copy).is_file());
     let text = imported["echo"]["text"].as_str().unwrap();
-    assert!(text.contains(copy.rsplit('/').next().unwrap()), "{text}");
+    assert!(text.ends_with(copy.rsplit('/').next().unwrap()), "{text}");
+    let shown = text.rsplit(' ').next().unwrap();
+    let undone = client.call("command/run", json!({"line": ":undo"}));
+    assert_eq!(
+        undone.unwrap_err()["message"],
+        format!("o import não se desfaz com u · a cópia está em {shown}")
+    );
     assert_eq!(count(&mut client), 1);
     assert_eq!(
         client.run(":set theme?").unwrap()["echo"]["text"],

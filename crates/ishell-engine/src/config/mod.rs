@@ -43,6 +43,8 @@ pub enum Error {
     /// The file can't be read, or written.
     File(String),
     NothingToUndo,
+    /// The last thing that changed it was an import. Where the copy of the database is.
+    Imported(String),
     /// The file is not the one that the last change left.
     ChangedSince,
 }
@@ -55,6 +57,9 @@ impl fmt::Display for Error {
             Self::NotHere(key) => write!(f, "set {key}: não se aplica no desktop"),
             Self::File(reason) => write!(f, "config.toml: {reason}"),
             Self::NothingToUndo => f.write_str("nada para desfazer em config.toml"),
+            Self::Imported(copy) => {
+                write!(f, "o import não se desfaz com u · a cópia está em {copy}")
+            }
             Self::ChangedSince => {
                 f.write_str("config.toml mudou por fora depois disso · nada foi desfeito")
             }
@@ -70,7 +75,9 @@ impl From<Error> for ErrorObject {
             Error::Ishell(error) => return error.into(),
             Error::Later(_) => ErrorCode::NOT_AVAILABLE,
             Error::NotHere(_) => ErrorCode::NOT_ON_DESKTOP,
-            Error::File(_) | Error::NothingToUndo | Error::ChangedSince => ErrorCode::FAILED,
+            Error::File(_) | Error::NothingToUndo | Error::Imported(_) | Error::ChangedSince => {
+                ErrorCode::FAILED
+            }
         };
         Self::new(code, error.to_string())
     }
@@ -90,6 +97,8 @@ struct Known {
     warning: Option<String>,
     /// The last changes made here, the newest last.
     changes: Vec<Change>,
+    /// Where the copy of the database is, if the changes come after an import.
+    imported: Option<String>,
 }
 
 struct Change {
@@ -237,21 +246,30 @@ impl Config {
         Ok(changes.collect())
     }
 
-    /// Takes the values of another config. What is only of this machine stays, as do the comments.
-    pub(crate) fn import(&self, imported: &str) -> Result<(), Error> {
+    /// Takes the values of another config, after its database. What is only of this machine stays,
+    /// as do the comments. Nothing from here back is undone, even if this fails: the config of
+    /// before is not the one of this database. `copy` is where the database of before is.
+    pub(crate) fn import(&self, imported: &str, copy: String) -> Result<(), Error> {
         let mut known = self.known();
+        known.changes.clear();
+        known.imported = Some(copy);
         let before = self.text().map_err(Error::File)?;
         let after = file::merged(&before, imported).map_err(Error::File)?;
-        if after == before {
-            return Ok(());
+        if after != before {
+            replace(&self.path, &after).map_err(|error| Error::File(error.to_string()))?;
         }
-        self.write(&mut known, "import", before, after)
+        self.refresh_and_tell(&mut known);
+        Ok(())
     }
 
-    /// Takes back the last change made here, byte by byte. Another one before it may follow.
+    /// Takes back the last change made here, byte by byte. Another one before it may follow, up
+    /// to the last import.
     pub fn undo(&self) -> Result<Undone, Error> {
         let mut known = self.known();
-        let change = known.changes.last().ok_or(Error::NothingToUndo)?;
+        let Some(change) = known.changes.last() else {
+            let imported = known.imported.clone();
+            return Err(imported.map_or(Error::NothingToUndo, Error::Imported));
+        };
         if self.text().map_err(Error::File)? != change.after {
             return Err(Error::ChangedSince);
         }
@@ -597,6 +615,33 @@ mod tests {
         fs::write(bench.path(), &edited).unwrap();
         assert_eq!(config.undo(), Err(Error::ChangedSince));
         assert_eq!(bench.text(), edited);
+    }
+
+    #[test]
+    fn nothing_is_undone_past_an_import() {
+        let bench = Bench::new("[look]\ntheme = \"nord\"\n");
+        let config = bench.open();
+        config.set("viz", "wave").unwrap();
+        let copy = "~/antes.sqlite3";
+        let refused = Err(Error::Imported(copy.to_owned()));
+        for theme in ["gruvbox", "matrix", "matrix"] {
+            let other = format!("[look]\ntheme = \"{theme}\"\n");
+            config.import(&other, copy.to_owned()).unwrap();
+            let after = bench.text();
+            assert!(after.contains(theme));
+            assert_eq!(config.undo(), refused);
+            assert_eq!(bench.text(), after);
+        }
+        // What is changed after it is undone, and only that.
+        let after = bench.text();
+        config.set("theme", "dracula").unwrap();
+        assert_eq!(config.undo().unwrap().what, "theme");
+        assert_eq!(bench.text(), after);
+        assert_eq!(config.undo(), refused);
+        // The database is another one even if the config doesn't take the values.
+        config.set("theme", "dracula").unwrap();
+        assert!(config.import("[look", copy.to_owned()).is_err());
+        assert_eq!(config.undo(), refused);
     }
 
     #[test]

@@ -290,7 +290,7 @@ impl Backup {
         })?;
         lyrics.rename(renamed);
         history.relinked();
-        let config = config.import(&unpacked.config);
+        let config = config.import(&unpacked.config, self.shown(&backup));
         work.done();
         Ok(Imported { backup, config })
     }

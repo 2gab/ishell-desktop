@@ -707,7 +707,7 @@ fn run_import(engine: &Engine, path: &str) -> Result<Done, ErrorObject> {
     let (text, level) = match config {
         Ok(()) => (format!("✓ importado · banco de antes: {shown}"), Level::Ok),
         Err(error) => (
-            format!("importado sem o config · banco de antes: {shown} · {error}"),
+            format!("importado sem o config ({error}) · banco de antes: {shown}"),
             Level::Warn,
         ),
     };
