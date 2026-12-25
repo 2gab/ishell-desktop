@@ -30,7 +30,7 @@ use ishell_view::board::{Block, Door};
 use ishell_view::cover::Picture;
 use ishell_view::glyphs::Glyphs;
 use ishell_view::library::{Chosen, Level as Shelves, Place};
-use ishell_view::lyrics::Lyrics;
+use ishell_view::lyrics::{Lyrics, LyricsStyle};
 use ishell_view::mode::Mode;
 use ishell_view::monitor::Monitor;
 use ishell_view::picker::{Entry, Picker};
@@ -309,7 +309,11 @@ impl App {
         let lyrics = &self.shell.lyrics;
         let lyrics = match mode {
             Mode::Lyrics => lyrics.next_change_ms(playing, position, now_ms),
-            Mode::Home if playing => lyrics.state().until_next_ms(position),
+            Mode::Home if playing => {
+                let state = lyrics.state();
+                let next = lyrics.style.until_next_ms(state, position);
+                state.until_next_ms(position).into_iter().chain(next).min()
+            }
             _ => None,
         };
         clock.into_iter().chain(lyrics).min()
@@ -382,7 +386,9 @@ impl App {
         self.monitoring = false;
         self.shell.bars.clear();
         self.shell.monitor = Monitor::default();
+        let style = self.shell.lyrics.style;
         self.shell.lyrics = Lyrics::default();
+        self.shell.lyrics.style = style;
         self.shell.stats.forget();
         self.counts_again = false;
         self.forget_browse();
@@ -768,6 +774,8 @@ impl App {
             player_wallpaper: wallpaper("player_wallpaper"),
             player_cava: value("player_cava") == Some("on"),
         };
+        self.shell.lyrics.style =
+            value("lyrics_style").map_or(LyricsStyle::default(), LyricsStyle::named);
         self.shell.stats.is_off = value("history") == Some("off");
         self.values.clone_from(values);
         let nick = value("nick").filter(|nick| !nick.is_empty());

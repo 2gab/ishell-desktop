@@ -1182,6 +1182,46 @@ fn the_lyrics_in_every_width_and_font() {
     }
 }
 
+/// The same with the time of each word, in the line that is being sung and in the next one.
+fn word_lyrics() -> Value {
+    let mut lyrics = lyrics();
+    for line in lyrics["lines"].as_array_mut().unwrap() {
+        let at = line["at_ms"].as_u64().unwrap();
+        let text = line["text"].as_str().unwrap().to_owned();
+        let words = text.split_inclusive(' ').zip(0..);
+        let words = words.map(|(word, n)| json!({"at_ms": at + n * 300, "text": word}));
+        let words: Vec<_> = words.collect();
+        if !words.is_empty() {
+            line["words"] = words.into();
+        }
+    }
+    lyrics
+}
+
+#[test]
+fn the_typewriter_in_every_width_and_font() {
+    for glyphs in ["unicode", "nerd", "ascii"] {
+        let mut bench = Bench::at("6");
+        let look = [("lyrics_style", "typewriter")];
+        bench.event("config", config(glyphs, &look));
+        bench.event("lyrics", word_lyrics());
+        bench.serve();
+        for (width, height) in SIZES {
+            let name = format!("lyrics_typewriter_{glyphs}_{width}");
+            if glyphs == "unicode" {
+                insta::assert_snapshot!(name, bench.snapshot(width, height));
+            } else {
+                insta::assert_snapshot!(name, bench.rows(width, height).join("\n"));
+            }
+        }
+    }
+    let mut bench = Bench::home();
+    let look = [("lyrics_style", "typewriter")];
+    bench.event("config", config("unicode", &look));
+    bench.event("lyrics", word_lyrics());
+    insta::assert_snapshot!("home_typewriter_120", bench.snapshot(120, 36));
+}
+
 /// The row of the current line, or nothing.
 fn current(bench: &mut Bench, now_ms: u64) -> String {
     let screen = bench.app.screen(120, 36, now_ms);

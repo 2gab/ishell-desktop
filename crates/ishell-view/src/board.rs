@@ -15,6 +15,7 @@ use ishell_proto::library::Counts;
 use ishell_proto::stats::StatsState;
 
 use crate::home::{self, Area};
+use crate::lyrics::{LyricsStyle, typed};
 use crate::mode::Mode;
 use crate::now::Now;
 use crate::pane::{NARROWEST, Pane};
@@ -50,6 +51,7 @@ pub struct Board<'a> {
     pub counts: Option<&'a Counts>,
     pub queue: Queue<'a>,
     pub lyrics: &'a LyricsState,
+    pub lyrics_style: LyricsStyle,
     pub jobs: &'a JobsState,
     pub stats: Option<&'a StatsState>,
     /// The pane whose mode Enter opens.
@@ -322,7 +324,7 @@ impl<'a> Board<'a> {
     /// Only the synced ones have a current line, and what comes for the track before is not of
     /// this one.
     fn lyrics(&self, look: &'a Look) -> Option<Part<'a>> {
-        let (now, lyrics) = (self.now?, self.lyrics);
+        let (now, lyrics, style) = (self.now?, self.lyrics, self.lyrics_style);
         let recording = now.item()?.recording_id.as_ref();
         if !lyrics.is_synced() || recording != lyrics.recording_id.as_ref() {
             return None;
@@ -330,7 +332,9 @@ impl<'a> Board<'a> {
         Some(Part {
             block: Block::Lyrics,
             least: LYRICS_ROWS + 2,
-            pane: Box::new(move |width, _| lyrics_pane(lyrics, now.position_ms, width, look)),
+            pane: Box::new(move |width, _| {
+                lyrics_pane(lyrics, style, now.position_ms, width, look)
+            }),
         })
     }
 
@@ -579,7 +583,13 @@ fn queue_row(
 
 /// The current line between the one before and the one after, always in the middle row. Each has
 /// one row: what is below must not move with the song.
-fn lyrics_pane(lyrics: &LyricsState, position_ms: u64, width: usize, look: &Look) -> Pane {
+fn lyrics_pane(
+    lyrics: &LyricsState,
+    style: LyricsStyle,
+    position_ms: u64,
+    width: usize,
+    look: &Look,
+) -> Pane {
     let inside = width.saturating_sub(FRAME);
     let current = lyrics.current(position_ms);
     let text = |at: usize, room: usize| {
@@ -599,6 +609,13 @@ fn lyrics_pane(lyrics: &LyricsState, position_ms: u64, width: usize, look: &Look
             Some(at) if Some(at) == current => {
                 let mark = format!("{} ", look.glyphs.pointer());
                 let room = inside.saturating_sub((look.measure)(&mark));
+                if let Some(sung) = style.sung(lyrics, at, position_ms) {
+                    // The last column is for the cursor.
+                    let shown = text(at, room.saturating_sub(1));
+                    let mut line = vec![span(mark, Token::Accent).bold()];
+                    line.extend(typed(vec![shown], &lyrics.lines[at].text, sung).concat());
+                    return line;
+                }
                 vec![span(format!("{mark}{}", text(at, room)), Token::Accent).bold()]
             }
             Some(at) if Some(at) < current => vec![span(text(at, inside), Token::Faint)],

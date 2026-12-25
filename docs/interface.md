@@ -108,6 +108,9 @@ says which one instead: `linha selecionada: 5 de 12`.
 - `j` and `k` select a line, starting at the current one, and Enter goes to its time. After five seconds without a key, the
   current one is followed again.
 - The pane is as tall as the lyrics. When they don't fit, it takes the whole height and scrolls.
+- **`:set lyrics_style=typewriter`** fills the line as it is sung, here and in the home, with the
+  cursor over the next character. It needs the time of each word: a line without them has the
+  `cursor` of always, the default, and nothing is made up.
 - **Not synced**: the same keys scroll. Nothing moves by itself.
 - **None**: it says the name that the `.lrc` must have. One that is written while the mode is open
   shows at once.

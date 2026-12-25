@@ -334,6 +334,7 @@ impl Shell {
                 recent: &self.recent,
             },
             lyrics: self.lyrics.state(),
+            lyrics_style: self.lyrics.style,
             jobs: &self.monitor.jobs,
             stats: self.stats.state(),
             focus: self.focus,

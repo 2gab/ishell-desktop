@@ -888,3 +888,52 @@ fn lyrics_without_times_have_no_current_line() {
     assert_eq!((state.current(5_000), state.until_next_ms(0)), (None, None));
     assert_eq!(state.position_of(0), None);
 }
+
+/// With the numbers of the tests of `LyricsTimeline` in ishell-android: a word fills until the
+/// next one, until its own end or, being the last, for 800 ms at most.
+#[test]
+fn a_line_is_sung_by_the_times_of_its_words() {
+    let word = |at_ms, text: &str, end_ms| LyricsWord {
+        at_ms,
+        text: text.into(),
+        end_ms,
+    };
+    let mut state = lyrics(&[1_000, 9_000], 0, 0);
+    state.lines[0].text = "sobe maré".into();
+    state.lines[0].words = vec![word(1_000, "sobe ", None), word(2_000, "maré", None)];
+    let sung = |state: &LyricsState, at| state.sung(0, at).unwrap();
+    for (at, expected) in [
+        (0, 0),
+        (1_000, 0),
+        (1_199, 0),
+        (1_200, 1),
+        (1_999, 4),
+        (2_000, 5),
+        (2_400, 7),
+        (2_799, 8),
+        (2_800, 9),
+        (8_000, 9),
+    ] {
+        assert_eq!(sung(&state, at), expected, "{at}");
+        // The next one comes when it says, and not before.
+        if let Some(next) = state.until_sung_ms(0, at).filter(|_| at >= 1_000) {
+            assert!(next > 0);
+            assert_eq!(sung(&state, at + next - 1), expected, "{at}");
+        }
+    }
+    assert_eq!(state.until_sung_ms(0, 1_000), Some(200));
+    assert_eq!(state.until_sung_ms(0, 2_800), None);
+    // The end of its own, and a pause until the next word.
+    state.lines[0].words[0].end_ms = Some(1_500);
+    assert_eq!(sung(&state, 1_500), 5);
+    assert_eq!(state.until_sung_ms(0, 1_500), Some(500));
+    // The next line comes before the 800 ms.
+    state.lines[1].at_ms = Some(2_400);
+    assert_eq!(sung(&state, 2_200), 7);
+    // The offset moves the words with the line.
+    state.offset_ms = 1_000;
+    assert_eq!(sung(&state, 500), 5);
+    // Without words there is nothing to say.
+    assert_eq!(state.sung(1, 5_000), None);
+    assert_eq!(state.until_sung_ms(1, 5_000), None);
+}

@@ -421,6 +421,54 @@ impl LyricsState {
         u64::try_from(left).ok()
     }
 
+    /// How many characters of a line were sung at this position, by the times of its words, with
+    /// the rules of ishell-android. `None` for a line without them: nothing is made up.
+    pub fn sung(&self, line: usize, position_ms: u64) -> Option<usize> {
+        self.singing(line, position_ms).map(|(sung, _)| sung)
+    }
+
+    /// How long the track plays from this position until one more character of the line is sung.
+    pub fn until_sung_ms(&self, line: usize, position_ms: u64) -> Option<u64> {
+        let (_, next) = self.singing(line, position_ms)?;
+        let left = next?.saturating_sub(self.time_at(position_ms));
+        u64::try_from(left).ok()
+    }
+
+    /// The characters that were sung, and when the next one is.
+    fn singing(&self, line: usize, position_ms: u64) -> Option<(usize, Option<i64>)> {
+        /// Without an end, the last word takes at most this long.
+        const LAST_WORD_MS: i64 = 800;
+        let next_line = self.lines.get(line + 1).and_then(|line| line.at_ms);
+        let line = self.lines.get(line)?;
+        if line.words.is_empty() {
+            return None;
+        }
+        let now = self.time_at(position_ms);
+        let mut sung = 0;
+        for (at, word) in line.words.iter().enumerate() {
+            let start = signed(word.at_ms);
+            if now < start {
+                return Some((sung, Some(start)));
+            }
+            let next_word = line.words.get(at + 1).map(|word| signed(word.at_ms));
+            let longest = start.saturating_add(LAST_WORD_MS);
+            let end = word.end_ms.map(signed).or(next_word);
+            let end = end.unwrap_or_else(|| next_line.map_or(longest, signed).min(longest));
+            let count = word.text.chars().count();
+            if now >= end || count == 0 {
+                sung += count;
+                continue;
+            }
+            // It has not ended, so it lasts at least one millisecond.
+            let (took, lasts, all) = (now - start, end - start, count as i64);
+            let done = took.saturating_mul(all) / lasts;
+            // Rounded up: when it is there.
+            let next = ((done + 1).saturating_mul(lasts) + all - 1) / all;
+            return Some((sung + done as usize, Some(start + next)));
+        }
+        Some((sung.min(line.text.chars().count()), None))
+    }
+
     /// The position of the track where a line starts.
     pub fn position_of(&self, line: usize) -> Option<u64> {
         let at = signed(self.lines.get(line)?.at_ms?);
