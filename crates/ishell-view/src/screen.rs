@@ -8,7 +8,7 @@ use ishell_proto::history::RecentTrack;
 use ishell_proto::library::{Counts, Track};
 
 use crate::bars::{Modeline, Typing, echo, tabs};
-use crate::board::{Board, Door, Grid, Queue};
+use crate::board::{Block, Board, Door, Grid, Queue};
 use crate::home::Area;
 use crate::library::Library;
 use crate::lyrics::Lyrics;
@@ -40,8 +40,8 @@ pub struct Shell {
     pub playlists: Playlists,
     /// The last tracks that played, the newest first.
     pub recent: Vec<RecentTrack>,
-    /// The mode of the pane of the home that Enter opens.
-    pub focus: Option<Mode>,
+    /// The pane of the home whose mode Enter opens.
+    pub focus: Option<Block>,
     pub picker: Option<Picker>,
     pub looks: Looks,
     /// The last bars that came, from 0 to 1000. None when nothing plays.
@@ -72,7 +72,7 @@ pub struct Screen {
     pub bars: Option<usize>,
     /// How far the lyrics that are not synced may scroll.
     pub lyrics_bottom: usize,
-    /// The panes that open a mode, in the home.
+    /// The panes of the home.
     pub doors: Vec<Door>,
 }
 
@@ -266,7 +266,7 @@ impl Shell {
 
     /// Without what the panes of the home already say.
     fn modeline(&self, doors: &[Door]) -> Modeline {
-        let shows = |mode| doors.iter().any(|door| door.mode == mode);
+        let shows = |mode| doors.iter().any(|door| door.block.mode() == mode);
         let mut modeline = self.modeline.clone();
         if shows(Mode::Playlist) {
             modeline.playlist = None;
@@ -358,7 +358,7 @@ impl Shell {
         let enter = |does: &str| format!("{} {does}", look.glyphs.enter());
         let text = |hint: &str| hint.to_owned();
         let mut hints = match self.modeline.mode {
-            Mode::Home if doors.iter().any(|door| Some(door.mode) == self.focus) => {
+            Mode::Home if doors.iter().any(|door| Some(door.block) == self.focus) => {
                 vec![text("tab painel"), enter("abre")]
             }
             Mode::Home if !doors.is_empty() => vec![text("tab painel")],

@@ -423,7 +423,7 @@ impl App {
     /// To another pane of the home, of the ones that are on the screen.
     fn go_to_pane(&mut self, to: Move) {
         let focus = self.shell.focus;
-        let at = self.doors.iter().position(|door| Some(door.mode) == focus);
+        let at = self.doors.iter().position(|door| Some(door.block) == focus);
         let last = self.doors.len().checked_sub(1);
         let next = match (to, at) {
             (Move::NextPane, Some(at)) if Some(at) != last => Some(at + 1),
@@ -433,7 +433,7 @@ impl App {
             (Move::Back, _) => None,
             _ => return,
         };
-        self.shell.focus = next.and_then(|at| Some(self.doors.get(at)?.mode));
+        self.shell.focus = next.and_then(|at| Some(self.doors.get(at)?.block));
     }
 
     /// The main thing to do with what is selected.
@@ -442,8 +442,8 @@ impl App {
             Mode::Home => {
                 let focus = self.shell.focus;
                 // One that went away opens nothing.
-                if let Some(door) = self.doors.iter().find(|door| Some(door.mode) == focus) {
-                    self.go_through(door.mode);
+                if let Some(door) = self.doors.iter().find(|door| Some(door.block) == focus) {
+                    self.go_through(door.block);
                 }
             }
             Mode::Library => {

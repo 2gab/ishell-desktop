@@ -4,7 +4,7 @@ expression: "bench.snapshot(90, 24)"
 ---
 | 1 h▐ help                                                                          ✕▌72% |
 |    │ ›                                                                              │    |
-| ┌─ │  :home           abre a home                                                 █ │──┐ |
+| ┌─ │  :home           abre a home                                                 █ │ ─┐ |
 | │ ▀│  :player         abre o player                                               █ │  │ |
 | │ ▀│  :playlist       abre a playlist                                             █ │  │ |
 | │ ▀│  :library        abre a biblioteca                                           █ │  │ |
@@ -29,7 +29,7 @@ expression: "bench.snapshot(90, 24)"
 
 ababcdeeeeddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddefgggh
 iiiijklkdkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjiiii
-immijknooooonnnnnnnnnnnoooononoooonnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnklkjmmmi
+immijknooooonnnnnnnnnnnoooononoooonnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnklkjimmi
 impqrkkssssssskkkkkkkkkttttktkttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkklkuppmi
 impvckkssssssssskkkkkkkttttktkttttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkklkuppmi
 impwxkksssssssskkkkkkkkttttktkttttttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkklkuppmi

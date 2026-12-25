@@ -1642,6 +1642,7 @@ fn tab_goes_through_the_panes_and_enter_opens_them() {
     assert_eq!(bench.mode(), "HOME");
     let panes = [
         ("now playing", "PLAYER"),
+        ("cava", "PLAYER"),
         ("queue", "PLAYLIST"),
         ("lyrics", "LYRICS"),
         ("library", "LIBRARY"),
@@ -1681,15 +1682,15 @@ fn the_key_in_the_corner_opens_the_pane() {
     let mut bench = Bench::home();
     bench.event("jobs", home_jobs());
     let screen = bench.app.screen(120, 36, super::tests::NOW);
-    assert_eq!(screen.doors.len(), 5);
+    assert_eq!(screen.doors.len(), 6);
     for door in screen.doors {
         let rows = bench.rows(120, 36);
         let top: Vec<_> = rows[door.area.y].chars().skip(door.area.x).collect();
         let top: String = top[..door.area.width].iter().collect();
-        let key = door.mode.key();
+        let key = door.block.mode().key();
         assert!(top.ends_with(&format!(" {key} ─┐")), "{top}");
         bench.keys(key);
-        assert_eq!(bench.mode(), door.mode.name().to_uppercase());
+        assert_eq!(bench.mode(), door.block.mode().name().to_uppercase());
         bench.keys("1");
     }
 }
@@ -1700,26 +1701,25 @@ fn a_click_opens_the_pane_it_is_on() {
         let mut bench = Bench::home();
         bench.event("jobs", home_jobs());
         let doors = bench.app.screen(width, height, super::tests::NOW).doors;
-        assert_eq!(doors.len(), 5);
+        assert_eq!(doors.len(), 6);
         for door in doors {
             let area = door.area;
             let (right, bottom) = (area.x + area.width - 1, area.y + area.height - 1);
             for (x, y) in [(area.x, area.y), (right, bottom)] {
                 bench.app.screen(width, height, super::tests::NOW);
                 bench.app.click(x as u16, y as u16);
-                assert_eq!(bench.mode(), door.mode.name().to_uppercase());
+                assert_eq!(bench.mode(), door.block.mode().name().to_uppercase());
                 // In another mode the mouse is of the terminal.
                 assert!(!bench.app.takes_clicks());
                 bench.app.click(x as u16, y as u16);
-                assert_eq!(bench.mode(), door.mode.name().to_uppercase());
+                assert_eq!(bench.mode(), door.block.mode().name().to_uppercase());
                 bench.keys("1");
             }
         }
-        // The bars, the space below and the tabs open nothing, and neither does what is behind a
-        // picker or a command.
+        // The space below and the tabs open nothing, and neither does what is behind a picker or a
+        // command.
         bench.app.screen(width, height, super::tests::NOW);
-        let bars = (width - 6, 6);
-        for (x, y) in [bars, (width / 2, height - 1), (3, 0), (width, height)] {
+        for (x, y) in [(width / 2, height - 1), (3, 0), (width, height)] {
             bench.app.click(x, y);
             assert_eq!(bench.mode(), "HOME");
         }

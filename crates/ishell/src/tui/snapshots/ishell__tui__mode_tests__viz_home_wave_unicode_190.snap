@@ -5,7 +5,7 @@ expression: "bench.snapshot(width, height)"
 | 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config                                                                                                       🔊 72% |
 |──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
 |                                                                                                                                                                                              |
-|  ┌─ ● now playing ────────────────────────────────────────────────────────────────────── 2 ─┐  ┌─ cava ───────────────────────────────────────────────────────────────────────────────────┐  |
+|  ┌─ ● now playing ────────────────────────────────────────────────────────────────────── 2 ─┐  ┌─ cava ─────────────────────────────────────────────────────────────────────────────── 2 ─┐  |
 |  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  Farol Aceso                                  .l.       │  │                                 ⢀⡀    ⢀⣀⡀                                                │  |
 |  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  artist   Vela Norte                        .. 'll      │  │                         ⢀⢄    ⢀⠎⠁⠘⡄  ⢀⠎ ⠈⢢   ⢀⠔⠢⡀                                        │  |
 |  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  album    Costa Clara               ..   .  'll 'll.    │  │                        ⢠⠊ ⠑⢄ ⢠⠃   ⠘⠢⠤⠊    ⢣⢀⠤⠊  ⠑⡄   ⣀⠤⡀                                 │  |
@@ -56,7 +56,7 @@ expression: "bench.snapshot(width, height)"
 ababbbbacdceeeeeeccdceeeeeeeeccdceeeeeeeccdceeeeeeccdceeeeeeeccdceeeeeccdceeeeeecccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccefceeec
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhgghihjjjhjjjjjjjhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghkhgghhgghjjjjhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghh
+hhgghihjjjhjjjjjjjhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghkhgghhgghjjjjhggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghkhgghh
 hhglmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmllnnnnnlnnnnnllllllllllllllllllllllllllllllllllooolllllllghhglllllllllllllllllllllllllllllllllppllllpppllllllllllllllllllllllllllllllllllllllllllllllllghh
 hhglmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmllqqqqqqlllrrrrlrrrrrllllllllllllllllllllllllsslooollllllghhglllllllllllllllllllllllllppllllpppppllpplpplllppppllllllllllllllllllllllllllllllllllllllllghh
 hhglmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmllqqqqqllllrrrrrlrrrrrlllllllllllllllppllltllsssloooollllghhgllllllllllllllllllllllllpplpplpplllppppllllppppllpplllppplllllllllllllllllllllllllllllllllghh

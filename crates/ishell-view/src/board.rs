@@ -50,8 +50,32 @@ pub struct Board<'a> {
     pub queue: Queue<'a>,
     pub lyrics: &'a LyricsState,
     pub jobs: &'a JobsState,
-    /// The mode of the pane that Enter opens.
-    pub focus: Option<Mode>,
+    /// The pane whose mode Enter opens.
+    pub focus: Option<Block>,
+}
+
+/// Each pane of the home, by what it shows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Block {
+    Now,
+    Cava,
+    Queue,
+    Lyrics,
+    Library,
+    Monitor,
+}
+
+impl Block {
+    /// The mode it opens. The bars are of what plays, so they open the player too.
+    pub fn mode(self) -> Mode {
+        match self {
+            Self::Now | Self::Cava => Mode::Player,
+            Self::Queue => Mode::Playlist,
+            Self::Lyrics => Mode::Lyrics,
+            Self::Library => Mode::Library,
+            Self::Monitor => Mode::Monitor,
+        }
+    }
 }
 
 /// What the queue has, with what is known of it.
@@ -66,10 +90,10 @@ pub struct Queue<'a> {
     pub recent: &'a [RecentTrack],
 }
 
-/// A pane that opens a mode, and where it is.
+/// Where a pane is, which opens its mode.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Door {
-    pub mode: Mode,
+    pub block: Block,
     pub area: Area,
 }
 
@@ -95,8 +119,7 @@ pub enum Grid {
 
 /// A pane that is not drawn yet.
 struct Part<'a> {
-    /// `cava` opens none.
-    mode: Option<Mode>,
+    block: Block,
     /// The fewest rows it needs, with the borders.
     least: usize,
     /// In so many columns, and in at most so many rows.
@@ -106,22 +129,22 @@ struct Part<'a> {
 impl Part<'_> {
     /// Without room for all, the last ones go away.
     fn rank(&self) -> usize {
-        match self.mode {
-            Some(Mode::Player) => 0,
-            Some(Mode::Playlist) => 1,
-            Some(Mode::Lyrics) => 2,
-            Some(Mode::Monitor) => 3,
-            Some(_) => 4,
-            None => 5,
+        match self.block {
+            Block::Now => 0,
+            Block::Queue => 1,
+            Block::Lyrics => 2,
+            Block::Monitor => 3,
+            Block::Library => 4,
+            Block::Cava => 5,
         }
     }
 
     /// Who gets first the rows that are left. The queue takes any there are.
     fn growth(&self) -> usize {
-        match self.mode {
-            Some(Mode::Playlist) => 2,
-            Some(_) => 1,
-            None => 3,
+        match self.block {
+            Block::Queue => 2,
+            Block::Cava => 3,
+            _ => 1,
         }
     }
 }
@@ -232,7 +255,7 @@ impl<'a> Board<'a> {
     fn now(&self, look: &'a Look) -> Option<Part<'a>> {
         let now = self.now?;
         Some(Part {
-            mode: Some(Mode::Player),
+            block: Block::Now,
             least: match now.item() {
                 Some(_) => SHORTEST_NOW,
                 None => 3,
@@ -246,7 +269,7 @@ impl<'a> Board<'a> {
         let (bars, style) = (self.bars, self.viz);
         self.now.filter(|_| style != Style::Off)?;
         Some(Part {
-            mode: None,
+            block: Block::Cava,
             least: FEWEST_BARS + 2,
             pane: Box::new(move |width, height| {
                 let rows = height.saturating_sub(2).min(most);
@@ -258,7 +281,7 @@ impl<'a> Board<'a> {
     fn library(&self, look: &'a Look) -> Option<Part<'a>> {
         let counts = self.counts?;
         Some(Part {
-            mode: Some(Mode::Library),
+            block: Block::Library,
             // Only how many tracks there are or, without folders, how to add one.
             least: if counts.folders == 0 { 4 } else { 3 },
             pane: Box::new(move |width, height| home::library(counts, width, height, look)),
@@ -273,7 +296,7 @@ impl<'a> Board<'a> {
         }
         let (current, next) = (queue.current().is_some(), queue.upcoming());
         Some(Part {
-            mode: Some(Mode::Playlist),
+            block: Block::Queue,
             least: 3 + (usize::from(current) + next.len()).clamp(1, 3),
             pane: Box::new(move |width, height| queue.pane(&next, width, height, look)),
         })
@@ -288,7 +311,7 @@ impl<'a> Board<'a> {
             return None;
         }
         Some(Part {
-            mode: Some(Mode::Lyrics),
+            block: Block::Lyrics,
             least: LYRICS_ROWS + 2,
             pane: Box::new(move |width, _| lyrics_pane(lyrics, now.position_ms, width, look)),
         })
@@ -305,7 +328,7 @@ impl<'a> Board<'a> {
             return None;
         }
         Some(Part {
-            mode: Some(Mode::Monitor),
+            block: Block::Monitor,
             least: running.len() + 2,
             pane: Box::new(move |width, _| Pane {
                 label: "monitor".to_owned(),
@@ -341,10 +364,8 @@ impl Drawn {
             let part = &parts[at];
             let most = part.least + left;
             let mut pane = (part.pane)(area.width, most);
-            if let Some(mode) = part.mode {
-                pane.corner = mode.key().to_owned();
-                pane.focused = board.focus == Some(mode);
-            }
+            pane.corner = part.block.mode().key().to_owned();
+            pane.focused = board.focus == Some(part.block);
             left = most.saturating_sub(pane.height());
             panes[at] = Some(pane);
         }
@@ -359,12 +380,12 @@ impl Drawn {
             if height == 0 {
                 continue;
             }
-            match part.mode {
-                Some(mode) => self.doors.push(Door {
-                    mode,
-                    area: Area { y, height, ..area },
-                }),
-                None => self.bars = Some(viz::count(area.width - FRAME)),
+            self.doors.push(Door {
+                block: part.block,
+                area: Area { y, height, ..area },
+            });
+            if part.block == Block::Cava {
+                self.bars = Some(viz::count(area.width - FRAME));
             }
             let lines = lines.into_iter().zip(y..);
             self.placed

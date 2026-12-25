@@ -38,7 +38,7 @@ is in the corner.
 | Pane | | What it has |
 |---|---|---|
 | `now playing` | `2` | the cover, what is known of the track, and the palette of the theme, with the colors of the samples in `:set theme` |
-| `cava` | | the [visualizer](#visualizer), as tall as `now playing`; it opens nothing |
+| `cava` | `2` | the [visualizer](#visualizer), as tall as `now playing`; it opens the player too |
 | `queue` | `3` | what the queue is of, the last two tracks that played, the current one and the next ones |
 | `lyrics` | `6` | the current line, between the one before and the one after |
 | `library` | `4` | how much there is |

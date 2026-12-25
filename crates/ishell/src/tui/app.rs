@@ -26,7 +26,7 @@ use ishell_proto::method::{
 };
 use ishell_proto::playlist::Diff;
 use ishell_view::bars::{Connection, Playlist, Typing};
-use ishell_view::board::Door;
+use ishell_view::board::{Block, Door};
 use ishell_view::cover::Picture;
 use ishell_view::glyphs::Glyphs;
 use ishell_view::library::{Chosen, Level as Shelves};
@@ -801,16 +801,16 @@ impl App {
         }
         let mut doors = self.doors.iter();
         if let Some(door) = doors.find(|door| door.area.has(x.into(), y.into())) {
-            self.go_through(door.mode);
+            self.go_through(door.block);
             self.follow();
         }
     }
 
     /// The pane stays the one of Enter, for who comes back.
-    fn go_through(&mut self, mode: Mode) {
+    fn go_through(&mut self, block: Block) {
         self.pending.clear();
-        self.shell.focus = Some(mode);
-        self.run(mode.key());
+        self.shell.focus = Some(block);
+        self.run(block.mode().key());
     }
 
     fn key_in_mode(&mut self, key: KeyEvent) {
