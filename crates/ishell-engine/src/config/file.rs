@@ -13,6 +13,7 @@ use ishell_proto::config::{
 use ishell_proto::event::ConfigEntry;
 use toml::de::{DeTable, DeValue};
 use toml::{Table, Value};
+use toml_edit::{self as edit, Decor, DocumentMut, InlineTable, Item, Key, RawString};
 
 /// What this version reads, with its defaults.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -400,64 +401,206 @@ pub struct Changed {
 
 /// The same text with another value in a key of this version. A key that isn't there goes to the
 /// end of its section, and a section that isn't there to the end of the file.
+///
+/// The change is made by `toml_edit`, which keeps the comments and the spaces around everything.
+/// A file that it would write in another way is refused, and so is a change that isn't this one.
 pub fn with(text: &str, section: &str, key: &str, value: Value) -> Result<Changed, String> {
     let mut expected = parse(text)?;
-    let document = DeTable::parse(text).map_err(|error| reason(text, &error))?;
-    let table = document.get_ref().get(section);
-    let table = table.and_then(|table| table.get_ref().as_table());
+    let found = expected.get(section).and_then(|table| table.get(key));
+    if found == Some(&value) {
+        return Ok(Changed {
+            line: line_of_key(text, section, key).unwrap_or(1),
+            text: text.to_owned(),
+        });
+    }
+    let unexpected = || format!("a seção {section} tem uma forma que não sei mudar");
     let written = match &value {
-        // No value has a character of control.
-        Value::String(word) => {
-            format!("\"{}\"", word.replace('\\', "\\\\").replace('"', "\\\""))
-        }
-        Value::Boolean(on) => on.to_string(),
-        Value::Integer(number) => number.to_string(),
+        Value::String(word) => edit::Value::from(word.as_str()),
+        Value::Boolean(on) => edit::Value::from(*on),
+        Value::Integer(number) => edit::Value::from(*number),
         _ => return Err("tipo sem suporte".to_owned()),
     };
-    let line_break = if text.contains("\r\n") { "\r\n" } else { "\n" };
-    let missing_break = |before: &str| match before {
-        "" => "",
-        text if text.ends_with('\n') => "",
-        _ => line_break,
-    };
-    let (changed, at) = if let Some(current) = table.and_then(|table| table.get(key)) {
-        let span = current.span();
-        let changed = format!("{}{written}{}", &text[..span.start], &text[span.end..]);
-        (changed, span.start)
-    } else if let Some(header) = end_of_header(text, section) {
-        let values = table.into_iter().flat_map(DeTable::values);
-        let values = values.filter(|value| value.get_ref().as_table().is_none());
-        let last = values.map(|value| value.span().end).max();
-        let end = end_of_block(text, last.map_or(header, |last| line_end(text, last)));
-        let (before, after) = text.split_at(end);
-        let start = format!("{before}{}", missing_break(before));
-        let changed = format!("{start}{key} = {written}{line_break}{after}");
-        (changed, start.len())
-    } else {
-        let blank = if text.is_empty() { "" } else { line_break };
-        let start = format!(
-            "{text}{}{blank}[{section}]{line_break}",
-            missing_break(text)
-        );
-        (format!("{start}{key} = {written}{line_break}"), start.len())
-    };
+    // It has no mark at the start, and only one kind of line break.
+    let plain = text
+        .strip_prefix(MARK)
+        .unwrap_or(text)
+        .replace("\r\n", "\n");
+    let mut document: DocumentMut = plain.parse().map_err(|_| unexpected())?;
+    let as_it_was = document.to_string();
+    if as_it_was.trim_end_matches('\n') != plain.trim_end_matches('\n') {
+        return Err(unexpected());
+    }
+    put(&mut document, section, key, written).ok_or_else(unexpected)?;
+    let changed = with_breaks_of(text, &plain, document.to_string());
 
-    // The section may be written in ways that the above doesn't foresee, such as
-    // `look = {}`. Better to refuse than to spoil the file.
-    let unexpected = || format!("a seção {section} tem uma forma que não sei mudar");
     expected
         .entry(section)
         .or_insert_with(|| Value::Table(Table::new()))
         .as_table_mut()
         .ok_or_else(unexpected)?
         .insert(key.to_owned(), value);
-    match parse(&changed) {
-        Ok(document) if document == expected => Ok(Changed {
-            line: line_of(&changed, at),
+    match (parse(&changed), line_of_key(&changed, section, key)) {
+        (Ok(document), Some(line)) if document == expected => Ok(Changed {
             text: changed,
+            line,
         }),
         _ => Err(unexpected()),
     }
+}
+
+/// What some editors put at the start of a file.
+const MARK: char = '\u{feff}';
+
+/// Changes the document. `None` if the section is something else.
+fn put(document: &mut DocumentMut, section: &str, key: &str, value: edit::Value) -> Option<()> {
+    if !document.contains_key(section) {
+        put_section(document, section, key, value);
+        return Some(());
+    }
+    let table = document.get_mut(section)?.as_table_like_mut()?;
+    if let Some(current) = table.get_mut(key) {
+        let current = current.as_value_mut()?;
+        let around = current.decor().clone();
+        *current = value;
+        *current.decor_mut() = around;
+        return Some(());
+    }
+    if let Some(table) = document.get_mut(section)?.as_inline_table_mut() {
+        put_inline(table, key, value);
+        return Some(());
+    }
+    let above = document[section].as_table()?.position();
+    let comments = above.map_or(String::new(), |above| take_comments(document, above));
+    let key = Key::new(key).with_leaf_decor(Decor::new(comments, " "));
+    let table = document.get_mut(section)?.as_table_mut()?;
+    table.insert_formatted(&key, Item::Value(value));
+    Some(())
+}
+
+/// A new section, after everything in the file.
+fn put_section(document: &mut DocumentMut, section: &str, key: &str, value: edit::Value) {
+    let mut before = document.trailing().as_str().unwrap_or_default().to_owned();
+    if !before.is_empty() && !before.ends_with('\n') {
+        before.push('\n');
+    }
+    if !before.is_empty() || !document.is_empty() {
+        before.push('\n');
+    }
+    document.set_trailing("");
+    let mut last = 0;
+    each_table(document.as_table_mut(), &mut |table| {
+        last = last.max(table.position().unwrap_or(0));
+    });
+    let mut table = edit::Table::new();
+    table.set_position(Some(last + 1));
+    table.decor_mut().set_prefix(before);
+    table.insert(key, Item::Value(value));
+    document.insert(section, Item::Table(table));
+}
+
+/// The space before the `}` stays there.
+fn put_inline(table: &mut InlineTable, key: &str, mut value: edit::Value) {
+    if let Some((_, last)) = table.iter_mut().last() {
+        let after = last.decor().suffix().and_then(RawString::as_str);
+        let after = after.unwrap_or_default().to_owned();
+        if after.chars().all(|c| c == ' ' || c == '\t') {
+            last.decor_mut().set_suffix("");
+            value = value.decorated(" ", after);
+        }
+    }
+    table.insert(key, value);
+}
+
+/// Takes the comments right below the last key of the section at `above`, which are of it too, from
+/// what comes after them. If that is a header with nothing in between, they are about it, and stay.
+fn take_comments(document: &mut DocumentMut, above: isize) -> String {
+    let mut next: Option<isize> = None;
+    each_table(document.as_table_mut(), &mut |table| {
+        let after = table.position().filter(|position| *position > above);
+        next = next.into_iter().chain(after).min();
+    });
+    let split = |text: &str| {
+        let lines = text.split_inclusive('\n');
+        let comments = lines.take_while(|line| line.trim_start().starts_with('#'));
+        let (comments, rest) = text.split_at(comments.map(str::len).sum());
+        (comments.to_owned(), rest.to_owned())
+    };
+    let mut taken = String::new();
+    let Some(next) = next else {
+        let (comments, rest) = split(document.trailing().as_str().unwrap_or_default());
+        document.set_trailing(rest);
+        taken = comments;
+        if !taken.is_empty() && !taken.ends_with('\n') {
+            taken.push('\n');
+        }
+        return taken;
+    };
+    each_table(document.as_table_mut(), &mut |table| {
+        if table.position() != Some(next) {
+            return;
+        }
+        let before = table.decor().prefix().and_then(RawString::as_str);
+        let (comments, rest) = split(before.unwrap_or_default());
+        if !rest.is_empty() {
+            table.decor_mut().set_prefix(rest);
+            taken = comments;
+        }
+    });
+    taken
+}
+
+/// Every table that has a header, at any depth.
+fn each_table(table: &mut edit::Table, visit: &mut dyn FnMut(&mut edit::Table)) {
+    for (_, item) in table.iter_mut() {
+        match item {
+            Item::Table(table) => {
+                visit(table);
+                each_table(table, visit);
+            }
+            Item::ArrayOfTables(tables) => {
+                for table in tables.iter_mut() {
+                    visit(table);
+                    each_table(table, visit);
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+/// `changed`, with the line breaks that `text` had: the lines before and after the change are the
+/// ones of `text`, byte by byte. `plain` is `text` as it was given to the library.
+fn with_breaks_of(text: &str, plain: &str, mut changed: String) -> String {
+    let last = plain.rsplit('\n').next().unwrap_or_default();
+    let ended = changed
+        .strip_suffix('\n')
+        .map(|text| text.rsplit('\n').next());
+    if !last.is_empty() && ended == Some(Some(last)) {
+        // The library always ends the last line.
+        changed.pop();
+    }
+    let mark = if text.starts_with(MARK) {
+        "\u{feff}"
+    } else {
+        ""
+    };
+    let original: Vec<_> = text[mark.len()..].split_inclusive('\n').collect();
+    let plain: Vec<_> = plain.split_inclusive('\n').collect();
+    let lines: Vec<_> = changed.split_inclusive('\n').collect();
+    let same = |(a, b): &(&&str, &&str)| a == b;
+    let before = plain.iter().zip(&lines).take_while(same).count();
+    let after = plain[before..]
+        .iter()
+        .rev()
+        .zip(lines[before..].iter().rev());
+    let after = after.take_while(same).count();
+    let new = lines[before..lines.len() - after].concat();
+    let new = match text.contains("\r\n") {
+        true => new.replace('\n', "\r\n"),
+        false => new,
+    };
+    let (start, end) = (&original[..before], &original[original.len() - after..]);
+    [mark, &start.concat(), &new, &end.concat()].concat()
 }
 
 /// `text` with the values of another config, one of ishell-android or of another machine. The
@@ -502,34 +645,12 @@ fn line_of(text: &str, at: usize) -> u32 {
     before.filter(|byte| **byte == b'\n').count() as u32 + 1
 }
 
-/// Where the line after the one of this byte starts.
-fn line_end(text: &str, at: usize) -> usize {
-    text[at..].find('\n').map_or(text.len(), |end| at + end + 1)
-}
-
-/// The comments right below the last key are of the section too, unless what they are right above
-/// is the header of the next one.
-fn end_of_block(text: &str, end: usize) -> usize {
-    let mut after = end;
-    for line in text[end..].split_inclusive('\n') {
-        match line.trim_start().chars().next() {
-            Some('#') => after += line.len(),
-            Some('[') => return end,
-            _ => break,
-        }
-    }
-    after
-}
-
-/// Where the line after `[name]` starts.
-fn end_of_header(text: &str, name: &str) -> Option<usize> {
-    let mut end = 0;
-    text.split_inclusive('\n').find_map(|line| {
-        end += line.len();
-        let header = line.trim_start().strip_prefix('[')?;
-        let (header, _) = header.split_once(']')?;
-        (header.trim() == name).then_some(end)
-    })
+/// The line of a key, from 1.
+fn line_of_key(text: &str, section: &str, key: &str) -> Option<u32> {
+    let document = DeTable::parse(text).ok()?;
+    let table = document.get_ref().get(section)?.get_ref().as_table()?;
+    let (key, _) = table.get_key_value(key)?;
+    Some(line_of(text, key.span().start))
 }
 
 fn parse(text: &str) -> Result<Table, String> {
@@ -819,6 +940,17 @@ mod tests {
             ),
             ("look.theme = 3\n", "look.theme = \"nord\"\n"),
             ("look = {theme = \"x\"}\n", "look = {theme = \"nord\"}\n"),
+            // The same value stays as it is written.
+            ("[look]\ntheme = 'nord'", "[look]\ntheme = 'nord'"),
+            // The last line has no end, and stays so.
+            (
+                "[look]\ntheme = \"x\"\n[a]\nb = 1",
+                "[look]\ntheme = \"nord\"\n[a]\nb = 1",
+            ),
+            (
+                "\u{feff}[look]\ntheme = 1\n",
+                "\u{feff}[look]\ntheme = \"nord\"\n",
+            ),
         ];
         for (before, after) in cases {
             assert_eq!(with_theme(before, "nord").as_deref(), Ok(after), "{before}");
@@ -826,13 +958,99 @@ mod tests {
         }
     }
 
+    /// Each one with a new value, and with a new key.
+    #[test]
+    fn a_change_keeps_how_the_rest_is_written() {
+        let nord = || Value::String("nord".to_owned());
+        for (before, theme, viz) in [
+            // A comment at the end of the line.
+            (
+                "[look] # a\ntheme   =  \"x\"  # b \"c\" = [\n\n[z]\n",
+                "[look] # a\ntheme   =  \"nord\"  # b \"c\" = [\n\n[z]\n",
+                "[look] # a\ntheme   =  \"x\"  # b \"c\" = [\nviz = \"nord\"\n\n[z]\n",
+            ),
+            // An inline table.
+            (
+                "a = 1\nlook = { font = 14, theme = \"x\" } # b\n\n[z]\nc = { d = 1 }\n",
+                "a = 1\nlook = { font = 14, theme = \"nord\" } # b\n\n[z]\nc = { d = 1 }\n",
+                "a = 1\nlook = { font = 14, theme = \"x\", viz = \"nord\" } # b\n\n[z]\nc = { d = 1 }\n",
+            ),
+            // An array in many lines, which has what looks like a header and a key.
+            (
+                "[look]\nx = [\n  \"[look]\", # um\n\n  \"theme = 1\",\n]\ntheme = \"x\"\ny = [\n  2,\n]\n",
+                "[look]\nx = [\n  \"[look]\", # um\n\n  \"theme = 1\",\n]\ntheme = \"nord\"\ny = [\n  2,\n]\n",
+                "[look]\nx = [\n  \"[look]\", # um\n\n  \"theme = 1\",\n]\ntheme = \"x\"\ny = [\n  2,\n]\nviz = \"nord\"\n",
+            ),
+            // Names in quotes.
+            (
+                "[\"look\"]\n\"theme\" = 'x'\n'a b' = 1\n[\"y.z\"]\nc = 1\n",
+                "[\"look\"]\n\"theme\" = \"nord\"\n'a b' = 1\n[\"y.z\"]\nc = 1\n",
+                "[\"look\"]\n\"theme\" = 'x'\n'a b' = 1\nviz = \"nord\"\n[\"y.z\"]\nc = 1\n",
+            ),
+            // The line breaks of Windows, one in a text of many lines and one of the others.
+            (
+                "# a\r\n[look]\r\ntheme = \"x\" # b\r\n# c\r\n\r\n[z]\nd = \"\"\"\r\ne\r\n\"\"\"\r\n",
+                "# a\r\n[look]\r\ntheme = \"nord\" # b\r\n# c\r\n\r\n[z]\nd = \"\"\"\r\ne\r\n\"\"\"\r\n",
+                "# a\r\n[look]\r\ntheme = \"x\" # b\r\n# c\r\nviz = \"nord\"\r\n\r\n[z]\nd = \"\"\"\r\ne\r\n\"\"\"\r\n",
+            ),
+            // The section is the last thing in the file, whose last line has no end.
+            (
+                "[z]\na = 1\n\n# b\n[look]\ntheme = \"x\"\n# c",
+                "[z]\na = 1\n\n# b\n[look]\ntheme = \"nord\"\n# c",
+                "[z]\na = 1\n\n# b\n[look]\ntheme = \"x\"\n# c\nviz = \"nord\"\n",
+            ),
+            // One section inside another, and out of order.
+            (
+                "[look.a]\nb = 1\n[z]\n[look]\ntheme = \"x\"\n\n[[z.c]]\n# d\n",
+                "[look.a]\nb = 1\n[z]\n[look]\ntheme = \"nord\"\n\n[[z.c]]\n# d\n",
+                "[look.a]\nb = 1\n[z]\n[look]\ntheme = \"x\"\nviz = \"nord\"\n\n[[z.c]]\n# d\n",
+            ),
+        ] {
+            for (key, after) in [("theme", theme), ("viz", viz)] {
+                let changed = with(before, "look", key, nord()).unwrap();
+                assert_eq!(changed.text, after);
+                let line = changed.text.lines().nth(changed.line as usize - 1);
+                assert!(line.unwrap().contains(key), "{line:?}");
+            }
+        }
+    }
+
+    /// A section that isn't there comes after everything, comments included.
+    #[test]
+    fn a_new_section_is_the_last_thing_in_the_file() {
+        for (before, after) in [
+            ("# só isto", "# só isto\n\n[look]\ntheme = \"nord\"\n"),
+            // What looks like the section is the text of a key.
+            (
+                "x = \"\"\"\n[look]\n\"\"\"\n",
+                "x = \"\"\"\n[look]\n\"\"\"\n\n[look]\ntheme = \"nord\"\n",
+            ),
+            (
+                "[a]\r\nb = 1\r\n\r\n# fim\r\n",
+                "[a]\r\nb = 1\r\n\r\n# fim\r\n\r\n[look]\r\ntheme = \"nord\"\r\n",
+            ),
+            (
+                "[b]\n[a]\n[b.c]\nd = 1\n",
+                "[b]\n[a]\n[b.c]\nd = 1\n\n[look]\ntheme = \"nord\"\n",
+            ),
+        ] {
+            assert_eq!(with_theme(before, "nord").as_deref(), Ok(after));
+        }
+        assert_eq!(
+            with_theme("look = {}\n", "nord").as_deref(),
+            Ok("look = { theme = \"nord\" }\n")
+        );
+    }
+
     #[test]
     fn what_it_does_not_understand_is_refused() {
         for text in [
-            "look = {}\n",
             "look = 1\n",
+            "[[look]]\nviz = \"off\"\n",
+            "look.theme.a = 1\n",
+            // It would be written in another order.
+            "a.b = 1\nc = 2\na.d = 3\n",
             "a = \n",
-            "x = \"\"\"\n[look]\n\"\"\"\n",
         ] {
             assert!(with_theme(text, "nord").is_err(), "{text}");
         }

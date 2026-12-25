@@ -751,6 +751,7 @@ dependencies = [
  "symphonia-adapter-libopus",
  "tempfile",
  "toml",
+ "toml_edit",
  "tracing",
  "walkdir",
  "zip",
@@ -2259,6 +2260,7 @@ dependencies = [
  "indexmap",
  "toml_datetime",
  "toml_parser",
+ "toml_writer",
  "winnow",
 ]
 
