@@ -33,7 +33,7 @@ expression: "bench.snapshot(width, height)"
 |▄▄│ [desktop]                                                                                      █ │                  |
 |  │ glyphs            = unicode                                                                  › █ │                  |
 |  │ viz_fps           = 30                                                                       › █ │                  |
-|  │                                                                                                █ │                  |
+|  │ mpris             = on                       sem D-Bus da sessão: teclas de mídia desligadas › █ │                  |
 |  └──────────────────────────────────────────────────────────────────────────────────────────────────┘                  |
 |────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
 | ana ▶ CONFIG ▶ ⎇ maré* ▶ ▶                                                                         ◀ ● ishelld · local |
@@ -67,11 +67,11 @@ hhlimmmmmmmmmiiiiiiiiiiiiiiiiiiiiiiiwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 φφlimmmmmmmmmiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiinilχχχχχχχχχχχχχχχχχχ
 χχlinnnniiiiiiiiiiiiiimivvviiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiminilχχχχχχχχχχχχχχχχχχ
 χχliiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiinilψψψψψψψψψψψψψψψψψψ
-ψψlimmmmmmmmmiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiinilωωωωωωωωωωωωωωωωωω
-ωωlinnnnnniiiiiiiiiiiimivvvvvvviiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiimiаilωωωωωωωωωωωωωωωωωω
-ωωlinnnnnnniiiiiiiiiiimijjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiimiаilωωωωωωωωωωωωωωωωωω
-ωωliiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiаilωωωωωωωωωωωωωωωωωω
-ωωllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllωωωωωωωωωωωωωωωωωω
+ψψlimmmmmmmmmiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiωilаааааааааааааааааа
+ааlinnnnnniiiiiiiiiiiimivvvvvvviiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiimiωilаааааааааааааааааа
+ааlinnnnnnniiiiiiiiiiimijjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiimiωilаааааааааааааааааа
+ааlinnnnniiiiiiiiiiiiimijjiiiiiiiiiiiiiiiiiiiiiiizzzizzzzzizzizzzzzzzizzzzzzizzizzzzzizzzzzzzzzzimiωilаааааааааааааааааа
+ааllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllаааааааааааааааааа
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 бвввбгdeeeeeedдежеззззиейacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaйекелллллллелеллллле
 acacccacccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacaccccccacacaccccacacacccccccacacaccccca
@@ -176,8 +176,8 @@ Z — on #b8bb26
 φ #0c161c on #0b1318
 χ — on #0c161c
 ψ #0c1a20 on #0c161c
-ω — on #0c1a20
-а #0f151a on #0b1015
+ω #0f151a on #0b1015
+а — on #0c1a20
 б — on #0e2329
 в #474f54 on #0e2329
 г #0e2329 on #154a47

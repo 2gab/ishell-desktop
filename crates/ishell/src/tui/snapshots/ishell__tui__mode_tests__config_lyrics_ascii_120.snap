@@ -33,7 +33,7 @@ expression: "bench.rows(width, height).join(\"\\n\")"
   | [desktop]                                                                                      # |                  
   | glyphs            = ascii                                                                    > # |                  
   | viz_fps           = 30                                                                       > # |                  
-  |                                                                                                # |                  
+  | mpris             = on                       sem D-Bus da sessão: teclas de mídia desligadas > # |                  
   +--------------------------------------------------------------------------------------------------+                  
 ------------------------------------------------------------------------------------------------------------------------
  ana > CONFIG > git: maré* > >                                                                      < * ishelld · local 

@@ -66,7 +66,7 @@ pub fn options(key: &str) -> &'static [&'static str] {
         "viz" => &VIZ_STYLES,
         "wallpaper" | "player_wallpaper" => &DRAWN_WALLPAPERS,
         "lyrics_style" => &LYRICS_STYLES,
-        "player_cava" | "autosave" | "history" => &["on", "off"],
+        "player_cava" | "autosave" | "history" | "mpris" => &["on", "off"],
         "autosave_interval" => &[
             "10", "20", "30", "40", "50", "60", "70", "80", "90", "100", "110", "120",
         ],

@@ -9,27 +9,27 @@ expression: "bench.snapshot(width, height)"
 |  │ ~/.config/ishell/config.toml                                                               salvo │                  |
 |  └──────────────────────────────────────────────────────────────────────────────────────────────────┘                  |
 |  ┌──────────────────────────────────────────────────────────────────────────────────────────────────┐                  |
-|  │ wallpaper         = mountains                                                                › █ │                  |
 |  │ player_wallpaper  = cava                                               inválido, usando cava › █ │                  |
 |  │ player_cava       = off                                                                      › █ │                  |
 |  │ lyrics_style      = cursor                                                                   › █ │                  |
 |  │ font              = 14                                                           só no Android █ │                  |
 |  │ glyphs            = nerd                            glyphs em [look] é ignorado; use [desktop] █ │                  |
-|  │                           ▐ set all&                                                ✕▌         █ │     ·            |
-|  │ [playlist]                │ playlists, histórico e biblioteca não são apagados       │         █ │                  |
-|  │ autosave          = on    │                                                          │       › █ │                  |
-|  │ autosave_interval = 30    │  cancelar                                                │       › █ │                  |
-|  │                           │  restaurar                                               │         █ │                  |
-|  │ [history]                 │                                                          │         █ │                  |
-|  │ history           = on    │ [⏎ escolher]  [esc cancelar]                             │       › █ │                  |
-|  │ ✕ apagar histórico        │                                                          │         █ │▅▅▅▅▅▅▅▅▅         |
-|  │                           └──────────────────────────────────────────────────────────┘         █ │         ▇▇▇▇▇▇▇▇▇|
-|▃▃│ [profile]                                                                                      █ │                  |
-|  │ nick              = ana                                                                      › █ │   ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃|
-|  │                                                                                                █ │▅▅▅               |
-|▄▄│ [desktop]                                                                                      █ │                  |
-|  │ glyphs            = unicode                                                                  › █ │                  |
-|  │ viz_fps           = 30                                                                       › █ │▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅|
+|  │                                                                                                █ │                  |
+|  │ [playlist]                ▐ set all&                                                ✕▌         █ │     ·            |
+|  │ autosave          = on    │ playlists, histórico e biblioteca não são apagados       │       › █ │                  |
+|  │ autosave_interval = 30    │                                                          │       › █ │                  |
+|  │                           │  cancelar                                                │         █ │                  |
+|  │ [history]                 │  restaurar                                               │         █ │                  |
+|  │ history           = on    │                                                          │       › █ │                  |
+|  │ ✕ apagar histórico        │ [⏎ escolher]  [esc cancelar]                             │         █ │                  |
+|  │                           │                                                          │         █ │▅▅▅▅▅▅▅▅▅         |
+|  │ [profile]                 └──────────────────────────────────────────────────────────┘         █ │         ▇▇▇▇▇▇▇▇▇|
+|▃▃│ nick              = ana                                                                      › █ │                  |
+|  │                                                                                                █ │   ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃|
+|  │ [desktop]                                                                                      █ │▅▅▅               |
+|▄▄│ glyphs            = unicode                                                                  › █ │                  |
+|  │ viz_fps           = 30                                                                       › █ │                  |
+|  │ mpris             = on                       sem D-Bus da sessão: teclas de mídia desligadas › █ │▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅▅|
 |▄▄│                                                                                                █ │                  |
 |  │ [sobre]                                                                                        █ │                  |
 |  │ ishell 0.1.0 · GPL-3.0-or-later                                                                █ │                  |
@@ -46,27 +46,27 @@ hhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 hhgijjjjjjjjjjjjjjjjjjjjjjjjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiikkkkkighhhhhhhhhhhhhhhhhh
 hhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghhhhhhhhhhhhhhhhhh
 hhllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllhhhhhhhhhhhhhhhhhh
-hhlimmmmmmmmmiiiiiiiiinioooooooooiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiinipilhhhhhhhhhhhhhhhhhh
-hhlimmmmmmmmmmmmmmmmiiniooooiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiqqqqqqqqqiqqqqqqiqqqqinipilhhhhhhhhhhhhhhhhhh
-hhlimmmmmmmmmmmiiiiiiinijjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiinipilhhhhhhhhhhhhhhhhhh
-hhlimmmmmmmmmmmmiiiiiinijjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiinimilhhhhhhhhhhhhhhhhhh
-hhlinnnniiiiiiiiiiiiiininniiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiinninninnnnnnnimilhhhhhhhhhhhhhhhhhh
-hhlinnnnnniiiiiiiiiiiininnnniiiiiiiiiiiiiiiiiiiiiiiiiiiiqqqqqqiqqiqqqqqqiqiqqqqqqqqqiqqqiqqqqqqqqqimilhhhhhhhhhhhhhhhhhh
-hhliiiiiiiiiiiiiiiiiiiiiiiiiiirstttsttttsssssssssssssssssssssssssssssssssssssssssssssssstriiiiiiiiimilhhhhhuhhhhhhhhhhhh
-hhlinnnnnnnnnniiiiiiiiiiiiiiiirvwwwwwwwwwwvwwwwwwwwwvwvwwwwwwwwwwvwwwvwwwvwwwwwwwwvvvvvvvriiiiiiiiimilhhhhhhhhhhhhhhhhhh
-hhlimmmmmmmmiiiiiiiiiinijjiiiirvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvriiiiiiinimilhhhhhhhhhhhhhhhhhh
-hhlimmmmmmmmmmmmmmmmminiooiiiirvxyyyyyyyyxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxvriiiiiiinimilhhhhhhhhhhhhhhhhhh
-hhliiiiiiiiiiiiiiiiiiiiiiiiiiirvvzzzzzzzzzvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvriiiiiiiiimilhhhhhhhhhhhhhhhhhh
-hhlinnnnnnnnniiiiiiiiiiiiiiiiirvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvriiiiiiiiimilhhhhhhhhhhhhhhhhhh
-hhlimmmmmmmiiiiiiiiiiinijjiiiirvAAvAAAAAAAAAvvwwwwvwwwwwwwwwvvvvvvvvvvvvvvvvvvvvvvvvvvvvvriiiiiiinimilhhhhhhhhhhhhhhhhhh
-hhliBiBBBBBBiBBBBBBBBBiiiiiiiirvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvriiiiiiiiimilCCCCCCCCChhhhhhhhh
-hhliiiiiiiiiiiiiiiiiiiiiiiiiiirrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrriiiiiiiiimilDDDDDDDDDCCCCCCCCC
-CClinnnnnnnnniiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiimilDDDDDDDDDDDDDDDDDD
-DDlimmmmiiiiiiiiiiiiiinioooiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiinimilDDDEEEEEEEEEEEEEEE
-DDliiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiimilEEEFFFFFFFFFFFFFFF
-EElinnnnnnnnniiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiimilFFFFFFFFFFFFFFFFFF
-FFlimmmmmmiiiiiiiiiiiinioooooooiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiinimilFFFFFFFFFFFFFFFFFF
-FFlimmmmmmmiiiiiiiiiiinijjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiinimilGGGGGGGGGGGGGGGGGG
+hhlimmmmmmmmmmmmmmmmiiniooooiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiipppppppppippppppippppiniqilhhhhhhhhhhhhhhhhhh
+hhlimmmmmmmmmmmiiiiiiinijjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiniqilhhhhhhhhhhhhhhhhhh
+hhlimmmmmmmmmmmmiiiiiinijjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiniqilhhhhhhhhhhhhhhhhhh
+hhlinnnniiiiiiiiiiiiiininniiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiinninninnnnnnniqilhhhhhhhhhhhhhhhhhh
+hhlinnnnnniiiiiiiiiiiininnnniiiiiiiiiiiiiiiiiiiiiiiiiiiippppppippippppppipipppppppppipppipppppppppimilhhhhhhhhhhhhhhhhhh
+hhliiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiimilhhhhhhhhhhhhhhhhhh
+hhlinnnnnnnnnniiiiiiiiiiiiiiiirstttsttttsssssssssssssssssssssssssssssssssssssssssssssssstriiiiiiiiimilhhhhhuhhhhhhhhhhhh
+hhlimmmmmmmmiiiiiiiiiinijjiiiirvwwwwwwwwwwvwwwwwwwwwvwvwwwwwwwwwwvwwwvwwwvwwwwwwwwvvvvvvvriiiiiiinimilhhhhhhhhhhhhhhhhhh
+hhlimmmmmmmmmmmmmmmmminiooiiiirvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvriiiiiiinimilhhhhhhhhhhhhhhhhhh
+hhliiiiiiiiiiiiiiiiiiiiiiiiiiirvxyyyyyyyyxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxvriiiiiiiiimilhhhhhhhhhhhhhhhhhh
+hhlinnnnnnnnniiiiiiiiiiiiiiiiirvvzzzzzzzzzvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvriiiiiiiiimilhhhhhhhhhhhhhhhhhh
+hhlimmmmmmmiiiiiiiiiiinijjiiiirvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvriiiiiiinimilhhhhhhhhhhhhhhhhhh
+hhliAiAAAAAAiAAAAAAAAAiiiiiiiirvBBvBBBBBBBBBvvwwwwvwwwwwwwwwvvvvvvvvvvvvvvvvvvvvvvvvvvvvvriiiiiiiiimilhhhhhhhhhhhhhhhhhh
+hhliiiiiiiiiiiiiiiiiiiiiiiiiiirvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvriiiiiiiiimilCCCCCCCCChhhhhhhhh
+hhlinnnnnnnnniiiiiiiiiiiiiiiiirrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrriiiiiiiiimilDDDDDDDDDCCCCCCCCC
+CClimmmmiiiiiiiiiiiiiinioooiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiinimilDDDDDDDDDDDDDDDDDD
+DDliiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiimilDDDEEEEEEEEEEEEEEE
+DDlinnnnnnnnniiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiimilEEEFFFFFFFFFFFFFFF
+EElimmmmmmiiiiiiiiiiiinioooooooiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiinimilFFFFFFFFFFFFFFFFFF
+FFlimmmmmmmiiiiiiiiiiinijjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiinimilFFFFFFFFFFFFFFFFFF
+FFlimmmmmiiiiiiiiiiiiinijjiiiiiiiiiiiiiiiiiiiiiiipppipppppippipppppppippppppippipppppippppppppppinimilGGGGGGGGGGGGGGGGGG
 GGliiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiimilHHHHHHHHHHHHHHHHHH
 HHlinnnnnnniiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiimilHHHHHHHHHHHHHHHHHH
 HHlijjjjjjijjjjjijijjjjjjjjjjjjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiimilHHHHHHHHHHHHHHHHHH
@@ -91,8 +91,8 @@ l #154a47 on #0a0f14
 m #154a47 on #0b1015
 n #232b31 on #0b1015
 o #474f54 on #0b1015
-p #0f151a on #0b1015
-q #523620 on #0b1015
+p #523620 on #0b1015
+q #0f151a on #0b1015
 r #2dd4bf on #0b1015
 s — on #2dd4bf
 t #0f1419 on #2dd4bf bold
@@ -102,8 +102,8 @@ w #8a9ba6 on #0f1419
 x — on #f5c26b
 y #0f1419 on #f5c26b
 z #d6e4ea on #0f1419
-A #2dd4bf on #0f1419
-B #522c36 on #0b1015
+A #522c36 on #0b1015
+B #2dd4bf on #0f1419
 C #0b1318 on #0a0f14
 D — on #0b1318
 E #0c161c on #0b1318

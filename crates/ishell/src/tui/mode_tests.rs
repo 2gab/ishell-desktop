@@ -382,6 +382,7 @@ fn whole_config(glyphs: &str) -> Value {
         key("profile", "nick", "ana", 16),
         key("desktop", "glyphs", glyphs, 19),
         key("desktop", "viz_fps", "30", 0),
+        key("desktop", "mpris", "on", 0),
     ];
     for at in [6, 7] {
         entries[at]["used"] = false.into();
@@ -389,6 +390,7 @@ fn whole_config(glyphs: &str) -> Value {
     let ignored = "glyphs em [look] é ignorado; use [desktop]";
     entries[3]["warning"] = "look.player_wallpaper inválido, usando cava".into();
     entries[7]["warning"] = ignored.into();
+    entries[14]["warning"] = "sem D-Bus da sessão: teclas de mídia desligadas".into();
     state["warning"] = format!("config.toml: {ignored}").into();
     state["entries"] = entries.into();
     state["path"] = "/home/ana/.config/ishell/config.toml".into();
@@ -462,8 +464,8 @@ fn an_image_that_is_not_drawn_says_so_on_its_key() {
 fn a_key_is_changed_from_a_list_of_its_values() {
     let mut bench = Bench::at("c");
     bench.event("config", whole_config("unicode"));
-    // The glyphs, the last key but one.
-    bench.keys("GGkk");
+    // The glyphs, the first of the last three keys.
+    bench.keys("GGkkk");
     bench.press(KeyCode::Enter);
     assert!(bench.screen().contains(":set glyphs=unicode"));
     // Shown at once, on the whole screen, and gone with the picker.

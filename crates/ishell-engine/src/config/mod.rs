@@ -7,6 +7,7 @@
 pub mod file;
 mod watch;
 
+use std::collections::BTreeMap;
 use std::fmt;
 use std::fs::{self, OpenOptions, Permissions};
 use std::io::{self, ErrorKind, Write};
@@ -93,6 +94,8 @@ pub struct Config {
 struct Known {
     values: Values,
     entries: Vec<ConfigEntry>,
+    /// What to say beside a key that the file has right, and that can't do what it says.
+    notices: BTreeMap<&'static str, String>,
     /// What was last said about the file, to say it only once.
     warning: Option<String>,
     /// The last changes made here, the newest last.
@@ -166,6 +169,25 @@ impl Config {
         let known = self.known();
         let seconds = known.values.autosave_interval.into();
         known.values.autosave.then(|| Duration::from_secs(seconds))
+    }
+
+    /// Whether the player goes on the D-Bus of the session.
+    pub fn mpris(&self) -> bool {
+        self.known().values.mpris
+    }
+
+    /// What to show beside a key, for as long as it is so: the file is right, and something
+    /// outside of it keeps the key from working.
+    pub fn set_notice(&self, key: &'static str, notice: Option<String>) {
+        let mut known = self.known();
+        if known.notices.get(key) == notice.as_ref() {
+            return;
+        }
+        match notice {
+            Some(notice) => known.notices.insert(key, notice),
+            None => known.notices.remove(key),
+        };
+        self.tell(&known);
     }
 
     /// Changes a key, in the file first, and says in which line it is. `None` if it already had
@@ -357,12 +379,19 @@ impl Config {
     }
 
     fn state(&self, known: &Known) -> ConfigState {
+        let mut entries = known.entries.clone();
+        for entry in entries.iter_mut().filter(|entry| entry.used) {
+            // What is wrong in the file comes first.
+            if entry.warning.is_none() {
+                entry.warning = known.notices.get(entry.key.as_str()).cloned();
+            }
+        }
         let value = |(_, key): (&str, &str)| Some((key.to_owned(), known.values.get(key)?));
         ConfigState {
             values: USED.into_iter().filter_map(value).collect(),
             warning: known.warning.clone(),
             path: self.path.to_string_lossy().into_owned(),
-            entries: known.entries.clone(),
+            entries,
         }
     }
 
@@ -503,6 +532,41 @@ mod tests {
         assert_eq!(bench.text(), "[history]\nhistory = false\n");
         let error = config.set("history", "clear").unwrap_err().to_string();
         assert_eq!(error, "E474: Invalid argument: history=clear");
+    }
+
+    #[test]
+    fn the_mpris_is_on_and_a_notice_stays_beside_it() {
+        let bench = Bench::new("");
+        let config = bench.open();
+        assert!(config.mpris());
+        let warning = |config: &Config| {
+            let entries = config.state(&config.known()).entries;
+            let entry = entries.into_iter().find(|entry| entry.key == "mpris");
+            entry.unwrap().warning
+        };
+        assert_eq!(warning(&config), None);
+        bench.told();
+        for _ in 0..2 {
+            config.set_notice("mpris", Some("sem D-Bus".to_owned()));
+        }
+        // Told once, and still there after the file is read again.
+        assert_eq!(bench.told(), ["ishell"]);
+        config.set("mpris", "off").unwrap();
+        assert_eq!(bench.text(), "[desktop]\nmpris = false\n");
+        assert!(!config.mpris());
+        assert_eq!(warning(&config).as_deref(), Some("sem D-Bus"));
+        // It is not of the file.
+        assert_eq!(config.known().warning, None);
+
+        fs::write(bench.path(), "[desktop]\nmpris = 1\n").unwrap();
+        config.reload();
+        assert!(config.mpris());
+        let invalid = "desktop.mpris inválido, usando true";
+        assert_eq!(warning(&config).as_deref(), Some(invalid));
+        fs::write(bench.path(), "").unwrap();
+        config.reload();
+        config.set_notice("mpris", None);
+        assert_eq!(warning(&config), None);
     }
 
     #[test]

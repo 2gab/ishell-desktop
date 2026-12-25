@@ -106,6 +106,7 @@ nick = "ana"            # in the modeline: one word of up to 16 characters, or n
 [desktop]
 glyphs = "nerd"         # unicode (the default), nerd, ascii
 viz_fps = 30            # frames of the visualizer a second, at most: 5 to 60
+mpris = true            # the media keys and playerctl, through the D-Bus of the session
 ```
 
 - **`:set theme=gruvbox`** writes the key at once and tells every interface. Only that value changes

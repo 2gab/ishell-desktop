@@ -8,17 +8,17 @@ expression: "bench.rows(width, height).join(\"\\n\")"
  │ ~/.config/ishell/config.toml                                                   salvo │ 
  └──────────────────────────────────────────────────────────────────────────────────────┘ 
  ┌──────────────────────────────────────────────────────────────────────────────────────┐ 
- │                                                                                    █ │ 
- │ [history]   ▐ set all&                                                ✕▌           █ │ 
- │ history     │ playlists, histórico e biblioteca não são apagados       │         › █ │ 
- │ ✕ apagar his│                                                          │           █ │ 
- │             │  cancelar                                                │           █ │ 
- │ [profile]   │  restaurar                                               │           █ │ 
- │ nick        │                                                          │         › █ │ 
- │             │ [⏎ escolher]  [esc cancelar]                             │           █ │ 
-▁│ [desktop]   │                                                          │           █ │ 
- │ glyphs      └──────────────────────────────────────────────────────────┘         › █ │▃
-▁│ viz_fps           = 30                                                           › █ │ 
+ │ [history]                                                                          █ │ 
+ │ history     ▐ set all&                                                ✕▌         › █ │ 
+ │ ✕ apagar his│ playlists, histórico e biblioteca não são apagados       │           █ │ 
+ │             │                                                          │           █ │ 
+ │ [profile]   │  cancelar                                                │           █ │ 
+ │ nick        │  restaurar                                               │         › █ │ 
+ │             │                                                          │           █ │ 
+ │ [desktop]   │ [⏎ escolher]  [esc cancelar]                             │           █ │ 
+▁│ glyphs      │                                                          │         › █ │ 
+ │ viz_fps     └──────────────────────────────────────────────────────────┘         › █ │▃
+▁│ mpris             = on           sem D-Bus da sessão: teclas de mídia desligadas › █ │ 
  │                                                                                    █ │ 
 ▁│ [sobre]                                                                            █ │▇
  │ ishell 0.1.0 · GPL-3.0-or-later                                                    █ │ 

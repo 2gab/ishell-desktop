@@ -8,17 +8,17 @@ expression: "bench.snapshot(width, height)"
 | │ ~/.config/ishell/config.toml                                                   salvo │ |
 | └──────────────────────────────────────────────────────────────────────────────────────┘ |
 | ┌──────────────────────────────────────────────────────────────────────────────────────┐ |
-| │                                                                                    █ │ |
-| │ [history]   ▐ set all&                                                ✕▌           █ │ |
-| │ history     │ playlists, histórico e biblioteca não são apagados       │         › █ │ |
-| │ ✕ apagar his│                                                          │           █ │ |
-| │             │  cancelar                                                │           █ │ |
-| │ [profile]   │  restaurar                                               │           █ │ |
-| │ nick        │                                                          │         › █ │ |
-| │             │ [⏎ escolher]  [esc cancelar]                             │           █ │ |
-|▁│ [desktop]   │                                                          │           █ │ |
-| │ glyphs      └──────────────────────────────────────────────────────────┘         › █ │▃|
-|▁│ viz_fps           = 30                                                           › █ │ |
+| │ [history]                                                                          █ │ |
+| │ history     ▐ set all&                                                ✕▌         › █ │ |
+| │ ✕ apagar his│ playlists, histórico e biblioteca não são apagados       │           █ │ |
+| │             │                                                          │           █ │ |
+| │ [profile]   │  cancelar                                                │           █ │ |
+| │ nick        │  restaurar                                               │         › █ │ |
+| │             │                                                          │           █ │ |
+| │ [desktop]   │ [⏎ escolher]  [esc cancelar]                             │           █ │ |
+|▁│ glyphs      │                                                          │         › █ │ |
+| │ viz_fps     └──────────────────────────────────────────────────────────┘         › █ │▃|
+|▁│ mpris             = on           sem D-Bus da sessão: teclas de mídia desligadas › █ │ |
 | │                                                                                    █ │ |
 |▁│ [sobre]                                                                            █ │▇|
 | │ ishell 0.1.0 · GPL-3.0-or-later                                                    █ │ |
@@ -33,23 +33,23 @@ ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 ghijjjjjjjjjjjjjjjjjjjjjjjjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiikkkkkihg
 ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
 gllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllg
-gliiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiimilg
-glinnnnnnnnniiiopqqqpqqqqppppppppppppppppppppppppppppppppppppppppppppppppqoiiiiiiiiiiimilg
-glirrrrrrriiiiiosttttttttttstttttttttststtttttttttstttstttsttttttttsssssssoiiiiiiiiinimilg
-gliuiuuuuuuiuuuossssssssssssssssssssssssssssssssssssssssssssssssssssssssssoiiiiiiiiiiimilg
-gliiiiiiiiiiiiiosvwwwwwwwwvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvsoiiiiiiiiiiimilg
-glinnnnnnnnniiiossxxxxxxxxxsssssssssssssssssssssssssssssssssssssssssssssssoiiiiiiiiiiimilg
-glirrrriiiiiiiiossssssssssssssssssssssssssssssssssssssssssssssssssssssssssoiiiiiiiiinimilg
-gliiiiiiiiiiiiiosyysyyyyyyyyyssttttstttttttttsssssssssssssssssssssssssssssoiiiiiiiiiiirilg
-zlinnnnnnnnniiiossssssssssssssssssssssssssssssssssssssssssssssssssssssssssoiiiiiiiiiiirilA
-AlirrrrrriiiiiiooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooiiiiiiiiinirilB
-BlirrrrrrriiiiiiiiiiinijjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiinirilC
-CliiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiirilC
-DlinnnnnnniiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiirilD
-ElijjjjjjijjjjjijijjjjjjjjjjjjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiirilE
-EliFGFFFFFFFFFGFFFFFFFGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGirilE
-EllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllE
-HIIIHJdeeeeeedKLMLNNNNOLPacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaPLQLRRRRRRRLRLRRRRRL
+glimmmmmmmmmiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiinilg
+glioooooooiiiiipqrrrqrrrrqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqrpiiiiiiiiiminilg
+glisissssssisssptuuuuuuuuuutuuuuuuuuututuuuuuuuuuutuuutuuutuuuuuuuutttttttpiiiiiiiiiiinilg
+gliiiiiiiiiiiiipttttttttttttttttttttttttttttttttttttttttttttttttttttttttttpiiiiiiiiiiinilg
+glimmmmmmmmmiiiptvwwwwwwwwvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvtpiiiiiiiiiiinilg
+gliooooiiiiiiiipttxxxxxxxxxtttttttttttttttttttttttttttttttttttttttttttttttpiiiiiiiiiminilg
+gliiiiiiiiiiiiipttttttttttttttttttttttttttttttttttttttttttttttttttttttttttpiiiiiiiiiiinilg
+glimmmmmmmmmiiiptyytyyyyyyyyyttuuuutuuuuuuuuutttttttttttttttttttttttttttttpiiiiiiiiiiinilg
+zliooooooiiiiiipttttttttttttttttttttttttttttttttttttttttttttttttttttttttttpiiiiiiiiimioilA
+AlioooooooiiiiippppppppppppppppppppppppppppppppppppppppppppppppppppppppppppiiiiiiiiimioilB
+BlioooooiiiiiiiiiiiiimijjiiiiiiiiiiiCCCiCCCCCiCCiCCCCCCCiCCCCCCiCCiCCCCCiCCCCCCCCCCimioilD
+DliiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiioilD
+ElimmmmmmmiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiioilE
+FlijjjjjjijjjjjijijjjjjjjjjjjjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiioilF
+FliGHGGGGGGGGGHGGGGGGGHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHioilF
+FllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllF
+IJJJIKdeeeeeedLMNMOOOOPMQacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaQMRMSSSSSSSMSMSSSSSM
 acacccaccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacaccccccacacaccccccccacacacccccccacacaccccca
 
 a — on #0c1116
@@ -64,15 +64,15 @@ i — on #0b1015
 j #303940 on #0b1015
 k #2f5242 on #0b1015
 l #154a47 on #0a0f14
-m #0f151a on #0b1015
-n #232b31 on #0b1015
-o #2dd4bf on #0b1015
-p — on #2dd4bf
-q #0f1419 on #2dd4bf bold
-r #154a47 on #0b1015
-s — on #0f1419
-t #8a9ba6 on #0f1419
-u #522c36 on #0b1015
+m #232b31 on #0b1015
+n #0f151a on #0b1015
+o #154a47 on #0b1015
+p #2dd4bf on #0b1015
+q — on #2dd4bf
+r #0f1419 on #2dd4bf bold
+s #522c36 on #0b1015
+t — on #0f1419
+u #8a9ba6 on #0f1419
 v — on #f5c26b
 w #0f1419 on #f5c26b
 x #d6e4ea on #0f1419
@@ -80,19 +80,20 @@ y #2dd4bf on #0f1419
 z #0b1318 on #0a0f14
 A — on #0b1318
 B #0c161c on #0b1318
-C — on #0c161c
-D #0c1a20 on #0c161c
-E — on #0c1a20
-F #0c1116 on #51452e
-G — on #51452e
-H — on #0e2329
-I #474f54 on #0e2329
-J #0e2329 on #154a47
-K #154a47 on #0f151a
-L — on #0f151a
-M #232b31 on #0f151a
-N #2f5242 on #0f151a italic
-O #523620 on #0f151a
-P #0f151a on #0c1116
-Q #2f5242 on #0f151a
-R #474f54 on #0f151a
+C #523620 on #0b1015
+D — on #0c161c
+E #0c1a20 on #0c161c
+F — on #0c1a20
+G #0c1116 on #51452e
+H — on #51452e
+I — on #0e2329
+J #474f54 on #0e2329
+K #0e2329 on #154a47
+L #154a47 on #0f151a
+M — on #0f151a
+N #232b31 on #0f151a
+O #2f5242 on #0f151a italic
+P #523620 on #0f151a
+Q #0f151a on #0c1116
+R #2f5242 on #0f151a
+S #474f54 on #0f151a
