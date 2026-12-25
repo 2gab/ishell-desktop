@@ -9,8 +9,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 What they say to each other is in [protocol.md](protocol.md), and the why in
 [adr/0001-architecture.md](adr/0001-architecture.md).
 
-> In this stage (D15) there is a library, a player, a queue, playlists, the listening
-> history and its stats, the visualizer and the lyrics. These commands still answer error -32008, "ainda não disponível nesta versão":
+> In this stage (D16) there is a library, a player, a queue, playlists, the listening
+> history and its stats, the visualizer, the lyrics and [MPRIS](#mpris). These commands still answer error -32008, "ainda não disponível nesta versão":
 > `:messages` and the keys of `:set`
 > that are not in [Config](#config). The topics are `player`, `queue`, `playlist`,
 > `library`, `jobs`, `history`, `stats`, `lyrics`, `config`, `echo`, `viz`, `levels` and
@@ -226,6 +226,38 @@ one replaces it.
 - **Nothing playing** for 5 seconds closes the device.
 - `--audio null` (or `ISHELLD_AUDIO=null`) drops the sound, at the pace of a sound card.
   The tests use it.
+
+## MPRIS
+
+The daemon is `org.mpris.MediaPlayer2.ishell` on the D-Bus of the session, at
+`/org/mpris/MediaPlayer2`. For the keys of i3 and a bar, see the
+[README](../README.md#media-keys-and-i3).
+
+```sh
+playerctl -p ishell play-pause
+playerctl -p ishell metadata
+playerctl -p ishell position 30
+```
+
+- **The same commands**: what comes from the bus runs as the command of any client does, with
+  its echo, and is `client=mpris` in the log.
+- **The name**: when another ishelld has it, this one is
+  `org.mpris.MediaPlayer2.ishell.instance<pid>`.
+- **`Metadata`**: `mpris:trackid`, `mpris:length`, `xesam:title`, and `xesam:artist` and
+  `xesam:album` when the track has them. `mpris:artUrl` is there only when the cover is a file
+  in the folder of the track: one that is inside the audio has no address.
+- **`CanGoNext` and `CanGoPrevious`** are of the queue as it is: at its end, without repeat, there
+  is no next, and `Next` does nothing.
+- **`Position`** is never told by itself, as the specification says: who wants it asks. A jump is
+  told, with `Seeked`. `SetPosition` with the id of another track, or a time out of this one, does
+  nothing.
+- **`LoopStatus`, `Shuffle` and `Volume`** are the ones of the queue, and can be changed. The
+  volume goes from 0 to 1. `Rate` is always 1.
+- **What isn't there**: to quit, to raise a window, to open an address, or a `DesktopEntry`.
+- **Without a session bus**, or when it goes away, the daemon goes on without it, says why once in
+  the log and beside `mpris` in the config, and tries again every 30 seconds.
+- **Turned off** with `:set mpris=off`, at once. `:set mpris=on` brings it back.
+- What is on the bus is not a client: a bar that listens doesn't keep an idle daemon from ending.
 
 ## Visualizer
 
