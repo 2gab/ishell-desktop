@@ -177,6 +177,8 @@ fn the_last_tracks_come_once_each() {
     assert_eq!(fixture.recent(9), "a b c");
     assert_eq!(fixture.recent(2), "a b");
     assert_eq!(fixture.recent(0), "");
+    let last = fixture.history().recent(Some(1)).unwrap().tracks.remove(0);
+    assert_eq!(last.duration_ms, Some(200_000));
 }
 
 #[test]

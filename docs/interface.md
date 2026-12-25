@@ -53,7 +53,8 @@ is in the corner.
 - The panes are as tall as what they have, and the room left is at the bottom.
 - The modeline leaves out what a pane says: the playlist, with `queue` on the screen, and the
   job, with `monitor`.
-- **Queue**: the first line is `⎇ maré*`, or `fila solta`, and `+2 −1` is what `:w` would save. The
+- **Queue**: the column on the right is always how long the track is, also in the ones that
+  played. The first line is `⎇ maré*`, or `fila solta`, and `+2 −1` is what `:w` would save. The
   next tracks are in the order they play, also shuffled, and the ones that can't play are not
   there. `+6 · 23:33` is how many don't fit, and how long they last.
 - **Lyrics** always have three rows, so that nothing below moves with the song.

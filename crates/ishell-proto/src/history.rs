@@ -77,6 +77,9 @@ pub struct RecentTrack {
     pub artist: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub album: Option<String>,
+    /// How long the track is, if it is known.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub duration_ms: Option<u64>,
     /// When its last play that counts started, in Unix milliseconds.
     pub played_at_ms: u64,
 }

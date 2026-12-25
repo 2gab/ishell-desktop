@@ -229,7 +229,7 @@ They need the topic `history`.
 {"jsonrpc":"2.0","id":25,"method":"history/track","params":{"recording_id":"01JA"}}
 {"jsonrpc":"2.0","id":25,"result":{"plays":9,"last_played_at_ms":1798000000000}}
 {"jsonrpc":"2.0","id":26,"method":"history/recent","params":{"limit":1}}
-{"jsonrpc":"2.0","id":26,"result":{"tracks":[{"recording_id":"01JA","title":"Farol","artist":"Lia Prado","album":"Costa Clara","played_at_ms":1798000000000}]}}
+{"jsonrpc":"2.0","id":26,"result":{"tracks":[{"recording_id":"01JA","title":"Farol","artist":"Lia Prado","album":"Costa Clara","duration_ms":162000,"played_at_ms":1798000000000}]}}
 ```
 
 - The history keeps everything that played, and only some of it **counts as a play**: a

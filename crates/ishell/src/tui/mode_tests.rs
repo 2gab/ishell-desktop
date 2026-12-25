@@ -109,11 +109,11 @@ fn answer(method: &str, params: &Value) -> Option<Value> {
         "history/track" => json!({"plays": 0}),
         "history/recent" => json!({"tracks": [
             {"recording_id": "r1", "title": "Farol Aceso", "artist": "Vela Norte",
-             "played_at_ms": days_ago(0)},
+             "duration_ms": 162_000, "played_at_ms": days_ago(0)},
             {"recording_id": "r6", "title": "Onda Mansa", "artist": "Lia Prado",
-             "played_at_ms": days_ago(0) - 12 * 60_000},
+             "duration_ms": 187_000, "played_at_ms": days_ago(0) - 12 * 60_000},
             {"recording_id": "r7", "title": "Lia Prado - Cais Antigo", "artist": "Lia Prado",
-             "played_at_ms": days_ago(1)},
+             "duration_ms": 254_000, "played_at_ms": days_ago(1)},
         ]}),
         "playlist/list" => json!({"playlists": [
             {"id": "1", "name": "maré", "tracks": 4, "head": "a41c9", "updated_at_ms": 0,
@@ -1500,7 +1500,7 @@ fn the_home_follows_the_daemon() {
         &[
             "-2 Cais Antigo",
             "-1 Onda Mansa",
-            "12min",
+            "3:07",
             "▶  Farol Aceso",
             "1  Maré Baixa",
         ],

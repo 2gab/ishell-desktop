@@ -17,8 +17,8 @@ expression: "bench.snapshot(width, height)"
 |  +-------------------------------------------------------+  +-------------------------------------------------------+  |
 |  +- queue ------------------------------------------- 3 -+  +- library ----------------------------------------- 4 -+  |
 |  | git: maré*                                      +1 -1 |  | folders  1                                            |  |
-|  | -2 Onda Mansa                                   12min |  | artists  87                                           |  |
-|  | -1 Farol Aceso                                  agora |  | albums   112                                          |  |
+|  | -2 Onda Mansa                                    3:07 |  | artists  87                                           |  |
+|  | -1 Farol Aceso                                   2:42 |  | albums   112                                          |  |
 |  | =  Maré de Vidro                                 2:42 |  | tracks   1204                                         |  |
 |  | 1  Sal                                           2:42 |  | time     78h 2min                                     |  |
 |  | 2  Farol Aceso                                   2:42 |  +-------------------------------------------------------+  |
@@ -54,8 +54,8 @@ ggfjaakkllkmllallllljjccccrrrrssssttttaaaakkkklllluuuujjjjfggfjvvvvvvvvvvvvvvvvv
 ggfffffffffffffffffffffffffffffffffffffffffffffffffffffffffggfffffffffffffffffffffffffffffffffffffffffffffffffffffffffgg
 ggffghhhhhgfffffffffffffffffffffffffffffffffffffffffffgigffggffghhhhhhhgfffffffffffffffffffffffffffffffffffffffffgigffgg
 ggfjvvvvjwwwwxjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjyyjzzjfggfjpppppppjjqjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjfgg
-ggfjvvjvvvvjvvvvvjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjvvvvvjfggfjpppppppjjqqjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjfgg
-ggfjvvjvvvvvjvvvvvjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjvvvvvjfggfjppppppjjjqqqjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjfgg
+ggfjvvjvvvvjvvvvvjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjvvvvjfggfjpppppppjjqqjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjfgg
+ggfjvvjvvvvvjvvvvvjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjvvvvjfggfjppppppjjjqqqjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjfgg
 ggfjABBAAAABAABAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBAAAAjfggfjppppppjjjqqqqjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjfgg
 ggfjpjjqqqjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjppppjfggfjppppjjjjjqqqjqqqqjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjfgg
 ggfjpjjqqqqqjqqqqqjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjppppjfggfffffffffffffffffffffffffffffffffffffffffffffffffffffffffgg

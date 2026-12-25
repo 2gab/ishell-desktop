@@ -25,8 +25,8 @@ expression: "bench.rows(width, height).join(\"\\n\")"
   +----------------------------------------------------------------------------------------+                            
   +- queue ------------------------------------------- 3 -+                                                             
   | git: maré*                                      +1 -1 |                                                             
-  | -2 Cais Antigo                                     1d |                                                             
-  | -1 Onda Mansa                                   12min |                                                             
+  | -2 Cais Antigo                                   4:14 |                                                             
+  | -1 Onda Mansa                                    3:07 |                                                             
   | >  Farol Aceso                                   2:42 |                                                             
   | 1  Maré de Vidro                                 2:42 |                                                             
   | 2  Sal                                           2:42 |                                                             

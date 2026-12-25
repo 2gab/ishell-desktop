@@ -16,8 +16,8 @@ expression: "bench.snapshot(width, height)"
 | └──────────────────────────────────────────┘ └─────────────────────────────────────────┘ |
 | ┌─ queue ────────────────────────────── 3 ─┐ ┌─ library ─────────────────────────── 4 ─┐ |
 | │ ⎇ maré*                            +1 −1 │ │ folders  1                              │ |
-| │ -2 Cais Antigo                        1d │ │ artists  87                             │ |
-| │ -1 Onda Mansa                      12min │ │ albums   112                            │ |
+| │ -2 Cais Antigo                      4:14 │ │ artists  87                             │ |
+| │ -1 Onda Mansa                       3:07 │ │ albums   112                            │ |
 | │ ▶  Farol Aceso                      2:42 │ │ tracks   1204                           │ |
 | │ 1  Maré de Vidro                    2:42 │ │ time     78h 2min                       │ |
 | │ 2  Sal                              2:42 │ └─────────────────────────────────────────┘ |
@@ -41,8 +41,8 @@ ghlECDDDECDDDECDDDEllccHHIIJJaaKKLLMMlllllllhghlNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
 ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
 ghhgjjjjjghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgkghhghhgjjjjjjjghhhhhhhhhhhhhhhhhhhhhhhhhhhgkghhg
 ghlOlPPPPQllllllllllllllllllllllllllllRRlSSlhghlqqqqqqqllrllllllllllllllllllllllllllllllhg
-ghlOOlOOOOlOOOOOOllllllllllllllllllllllllOOlhghlqqqqqqqllrrlllllllllllllllllllllllllllllhg
-ghlOOlOOOOlOOOOOllllllllllllllllllllllOOOOOlhghlqqqqqqlllrrrllllllllllllllllllllllllllllhg
+ghlOOlOOOOlOOOOOOllllllllllllllllllllllOOOOlhghlqqqqqqqllrrlllllllllllllllllllllllllllllhg
+ghlOOlOOOOlOOOOOlllllllllllllllllllllllOOOOlhghlqqqqqqlllrrrllllllllllllllllllllllllllllhg
 ghlTUUTTTTTUTTTTTUUUUUUUUUUUUUUUUUUUUUUTTTTlhghlqqqqqqlllrrrrlllllllllllllllllllllllllllhg
 ghlqllrrrrlrrlrrrrrllllllllllllllllllllqqqqlhghlqqqqlllllrrrlrrrrlllllllllllllllllllllllhg
 ghlqllrrrllllllllllllllllllllllllllllllqqqqlhghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg

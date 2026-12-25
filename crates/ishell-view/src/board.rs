@@ -20,7 +20,7 @@ use crate::pane::{NARROWEST, Pane};
 use crate::text::{Line, Look, Placed, Span, span};
 use crate::theme::Token;
 use crate::viz::{self, Style};
-use crate::words::{ago, long_time, time, without_artist};
+use crate::words::{long_time, time, without_artist};
 
 /// The fewest and the most rows of the bars when they are over or under the others.
 const FEWEST_BARS: usize = 3;
@@ -64,7 +64,6 @@ pub struct Queue<'a> {
     pub player: Option<&'a PlayerState>,
     /// The last tracks that played, the newest first.
     pub recent: &'a [RecentTrack],
-    pub now_ms: u64,
 }
 
 /// A pane that opens a mode, and where it is.
@@ -445,8 +444,9 @@ impl<'a> Queue<'a> {
         let past: Vec<_> = past.enumerate().collect();
         lines.extend(past.into_iter().rev().map(|(at, track)| {
             let title = without_artist(&track.title, &track.artist);
-            let when = ago(self.now_ms, track.played_at_ms);
-            row(&format!("-{}", at + 1), title, &when, [Token::Faint; 3])
+            // As long as it is, as in every other row, and not when it played.
+            let duration = track.duration_ms.map_or(String::new(), time);
+            row(&format!("-{}", at + 1), title, &duration, [Token::Faint; 3])
         }));
         let duration = |item: &QueueItem| item.duration_ms.map_or(String::new(), time);
         if let Some(item) = current {
@@ -632,7 +632,6 @@ mod tests {
                 playlist: &PlaylistState::default(),
                 player: Some(&player),
                 recent: &[],
-                now_ms: 0,
             };
             let titles: Vec<_> = queue.upcoming().iter().map(|i| i.title.clone()).collect();
             titles.join(" ")

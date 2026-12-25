@@ -329,7 +329,6 @@ impl Shell {
                 playlist: self.playlists.state(),
                 player: self.player.as_ref(),
                 recent: &self.recent,
-                now_ms: self.now_ms,
             },
             lyrics: self.lyrics.state(),
             jobs: &self.monitor.jobs,

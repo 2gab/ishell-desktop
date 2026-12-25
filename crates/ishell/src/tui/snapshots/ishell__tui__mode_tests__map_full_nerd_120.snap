@@ -17,8 +17,8 @@ expression: "bench.rows(width, height).join(\"\\n\")"
   └───────────────────────────────────────────────────────┘  └───────────────────────────────────────────────────────┘  
   ┌─ queue ────────────────────────── 3 ─┐  ┌─ lyrics ───────────────────── 6 ─┐  ┌─ library ──────────────────── 4 ─┐  
   │ ⎇ maré*                        +1 −1 │  │ que a noite vem devagar          │  │ folders  1                       │  
-  │ -2 Cais Antigo                    1d │  │ ▸ o barco sabe o caminho         │  │ artists  87                      │  
-  │ -1 Onda Mansa                  12min │  │ mesmo sem ver o mar              │  │ albums   112                     │  
+  │ -2 Cais Antigo                  4:14 │  │ ▸ o barco sabe o caminho         │  │ artists  87                      │  
+  │ -1 Onda Mansa                   3:07 │  │ mesmo sem ver o mar              │  │ albums   112                     │  
   │ ▶  Farol Aceso                  2:42 │  └──────────────────────────────────┘  │ tracks   1204                    │  
   │ 1  Maré Baixa                   3:03 │                                        │ time     78h 2min                │  
   │ 2  Rua Sete                     3:10 │                                        └──────────────────────────────────┘  
