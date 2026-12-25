@@ -22,3 +22,9 @@ SPDX-License-Identifier = "GPL-3.0-or-later"
 path = "TRADEMARKS.md"
 SPDX-FileCopyrightText = "2026 Gabriel da Silva"
 SPDX-License-Identifier = "GPL-3.0-or-later"
+
+# makepkg rewrites this file and drops any comment added to it.
+[[annotations]]
+path = "packaging/aur/.SRCINFO"
+SPDX-FileCopyrightText = "2026 Gabriel da Silva"
+SPDX-License-Identifier = "GPL-3.0-or-later"

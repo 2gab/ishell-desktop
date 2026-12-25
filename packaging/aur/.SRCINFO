@@ -1,0 +1,21 @@
+pkgbase = ishell-desktop
+	pkgdesc = Music player for your own files, in the terminal, with playlists versioned like git
+	pkgver = 0.1.0rc1
+	pkgrel = 1
+	url = https://github.com/2gab/ishell-desktop
+	arch = x86_64
+	license = GPL-3.0-or-later AND MIT
+	checkdepends = dbus
+	makedepends = cargo
+	depends = alsa-lib
+	depends = glibc
+	depends = libgcc
+	depends = opus
+	optdepends = playerctl: media keys
+	conflicts = ishell
+	options = !lto
+	options = !debug
+	source = ishell-desktop-0.1.0-rc1.tar.gz::https://github.com/2gab/ishell-desktop/archive/refs/tags/v0.1.0-rc1.tar.gz
+	sha256sums = SKIP
+
+pkgname = ishell-desktop
