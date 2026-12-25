@@ -172,6 +172,8 @@ and `salvo` at the top. What is wrong with the whole file takes the place of `sa
 - `✕ apagar histórico` and `✕ restaurar padrões` ask first, as `:history clear` and `:set all&` do.
   The first does not come back; the second does, with `u`.
 - `:about` goes to `[sobre]`, at the end.
+- `:import <arquivo>` shows what is here now and what the file has, and which keys change, before it
+  replaces everything: see [export.md](export.md). `:import!` doesn't ask.
 
 Not as on Android: `[sobre]` has only the version and the license, and `nick` is in the list.
 

@@ -9,7 +9,10 @@ mod select;
 
 use std::collections::{BTreeMap, HashMap};
 
-use ishell_proto::command::call::{Call, CheckoutArgs, NameArgs, PlayTracksArgs, SetArgs};
+use ishell_proto::backup::PreviewParams;
+use ishell_proto::command::call::{
+    Call, CheckoutArgs, NameArgs, PathArgs, PlayTracksArgs, SetArgs,
+};
 use ishell_proto::command::parser::{CONFIG_MODE, Command};
 use ishell_proto::command::route::{Route, route};
 use ishell_proto::command::spec::{CommandSpec, commands};
@@ -21,8 +24,9 @@ use ishell_proto::jsonrpc::{Id, Message, Request, Response};
 use ishell_proto::library::{Candidate, Folders, MissingTrack};
 use ishell_proto::method::{
     Capabilities, CommandList, CommandRun, CommandRunParams, Empty, HistoryRecent, HistoryTrack,
-    LibraryCounts, LibraryCover, LibraryFile, LibraryTrack, Method, PlaylistList, PlaylistLog,
-    StateGet, StateGetResult, Subscribe, SubscribeParams, TopicsParams, Unsubscribe, VizOptions,
+    ImportPreview, LibraryCounts, LibraryCover, LibraryFile, LibraryTrack, Method, PlaylistList,
+    PlaylistLog, StateGet, StateGetResult, Subscribe, SubscribeParams, TopicsParams, Unsubscribe,
+    VizOptions,
 };
 use ishell_proto::playlist::Diff;
 use ishell_view::bars::{Connection, Playlist, Typing};
@@ -39,6 +43,7 @@ use ishell_view::screen::{Looks, Screen, Shell};
 use ishell_view::theme::Theme;
 use ishell_view::viz::Style;
 use ishell_view::wallpaper::Wallpaper;
+use ishell_view::words;
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
 use super::draw::look;
@@ -117,6 +122,8 @@ enum Asked {
         after: bool,
     },
     Candidates(MissingTrack),
+    /// What the import of this file would do.
+    Import(String),
 }
 
 /// What choosing an entry of the open picker does.
@@ -612,6 +619,7 @@ impl App {
                 self.show_missing(at.as_deref(), open, after, response);
             }
             Asked::Candidates(missing) => self.show_candidates(missing, response),
+            Asked::Import(path) => self.show_import(path, response),
             Asked::Run
             | Asked::Option
             | Asked::Risky(_)
@@ -1118,6 +1126,11 @@ impl App {
                 {
                     self.show_options(&key);
                 }
+                Call::Import(PathArgs { path }) if !forced => {
+                    self.say(line);
+                    let params = PreviewParams { path: path.clone() };
+                    self.ask_or_say::<ImportPreview>(Asked::Import(path), &params);
+                }
                 Call::ClearHistory(_) | Call::ResetConfig(_) if !has_bang(line) => {
                     self.confirm(line, call);
                 }
@@ -1144,7 +1157,7 @@ impl App {
                     self.warn(format!("{line}: ainda não disponível nesta versão"));
                 }
                 // They lack the path.
-                Command::AddRoot { .. } | Command::Export { .. } | Command::Import { .. } => {
+                Command::AddRoot { .. } | Command::Import { .. } => {
                     self.line = Some(CommandLine::new(format!("{line} ")));
                 }
                 Command::About => {
@@ -1218,18 +1231,28 @@ impl App {
         self.open_picker(picker, Purpose::Option);
     }
 
-    /// Asks before what can't be taken back. The first entry does nothing.
+    /// Asks before what can't be taken back.
     fn confirm(&mut self, line: &str, call: Call) {
-        let (does, notes) = match call {
-            Call::ClearHistory(_) => (
-                "apagar",
-                ["playlists, biblioteca e config não são apagados"],
-            ),
+        let (does, note) = match call {
+            Call::ClearHistory(_) => ("apagar", "playlists, biblioteca e config não são apagados"),
             _ => (
                 "restaurar",
-                ["playlists, histórico e biblioteca não são apagados"],
+                "playlists, histórico e biblioteca não são apagados",
             ),
         };
+        let command = format!(":{line}");
+        self.ask_to_confirm(line, vec![note.to_owned()], does, command, call);
+    }
+
+    /// The first entry does nothing.
+    fn ask_to_confirm(
+        &mut self,
+        title: &str,
+        notes: Vec<String>,
+        does: &str,
+        command: String,
+        call: Call,
+    ) {
         let entries = vec![
             Entry {
                 label: "cancelar".to_owned(),
@@ -1237,14 +1260,29 @@ impl App {
             },
             Entry {
                 label: does.to_owned(),
-                command: format!(":{line}"),
+                command,
                 ..Entry::default()
             },
         ];
-        let mut picker = Picker::new(line, entries).short();
-        picker.notes = notes.map(|note| [note.to_owned(), String::new()]).to_vec();
+        let mut picker = Picker::new(title, entries).short();
+        let notes = notes.into_iter().map(|note| [note, String::new()]);
+        picker.notes = notes.collect();
         picker.keys = ["escolher", "cancelar"];
         self.open_picker(picker, Purpose::Confirm(call));
+    }
+
+    /// What the import would do, before it does. `typed` is the path.
+    fn show_import(&mut self, typed: String, response: Response) {
+        let preview = match response.result::<ImportPreview>() {
+            Ok(preview) => preview,
+            Err(error) => {
+                return self.echo(error.message, ishell_proto::event::Level::Error);
+            }
+        };
+        let command = format!(":import! {typed}");
+        let call = Call::Import(PathArgs { path: typed });
+        let notes = words::about_import(&preview);
+        self.ask_to_confirm("import", notes, "substituir", command, call);
     }
 
     fn show_folders(&mut self, list: &Folders) {

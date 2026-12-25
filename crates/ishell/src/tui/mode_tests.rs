@@ -498,6 +498,90 @@ fn what_can_not_be_taken_back_is_asked_first() {
     );
 }
 
+fn preview() -> Value {
+    let key = |key: &str, from: &str, to: &str| json!({"key": key, "from": from, "to": to});
+    json!({
+        "path": "/home/ana/ishell-2026-12-25.zip", "app": "1.0.0",
+        "current": {"playlists": 2, "commits": 9, "queue": 12, "plays": 140},
+        "file": {"playlists": 7, "commits": 41, "queue": 30, "plays": 2210},
+        "config": [
+            key("theme", "ishell", "gruvbox"), key("viz", "wave", "off"),
+            key("wallpaper", "none", "image"), key("autosave", "on", "off"),
+            key("nick", "ana", "teste"),
+        ],
+        "folders": ["/home/ana/music", "/mnt/disco/music"],
+    })
+}
+
+/// The picker of the import, with what the daemon says of the file.
+fn asked_to_import(glyphs: &str) -> Bench {
+    let mut bench = Bench::at("c");
+    bench.event("config", whole_config(glyphs));
+    bench.requests();
+    bench.run("import ~/ishell-2026-12-25.zip");
+    let request = bench.requests().remove(0);
+    assert_eq!(request["method"], "import/preview");
+    assert_eq!(request["params"]["path"], "~/ishell-2026-12-25.zip");
+    bench.answer(&request, &preview());
+    bench
+}
+
+#[test]
+fn the_confirmation_of_the_import_in_every_width_and_font() {
+    for glyphs in ["unicode", "nerd", "ascii"] {
+        let mut bench = asked_to_import(glyphs);
+        bench.press(KeyCode::Down);
+        for (width, height) in SIZES {
+            let name = format!("import_{glyphs}_{width}");
+            if glyphs == "unicode" {
+                insta::assert_snapshot!(name, bench.snapshot(width, height));
+            } else {
+                insta::assert_snapshot!(name, bench.rows(width, height).join("\n"));
+            }
+        }
+    }
+}
+
+#[test]
+fn an_import_says_what_is_lost_and_waits() {
+    let mut bench = asked_to_import("unicode");
+    let screen = bench.screen();
+    assert!(screen.contains("substitui a library, o histórico e as playlists atuais"));
+    // Enter alone does nothing: the first is to cancel.
+    bench.press(KeyCode::Enter);
+    assert!(!bench.app.has_picker());
+    assert!(bench.serve().is_empty());
+
+    let mut bench = asked_to_import("unicode");
+    bench.press(KeyCode::Down);
+    bench.press(KeyCode::Enter);
+    let command = bench.command();
+    let args = json!({"path": "~/ishell-2026-12-25.zip"});
+    assert_eq!(
+        command,
+        json!({"name": "import", "args": args, "confirm": true})
+    );
+
+    // With the `!`, it was confirmed already.
+    let mut bench = Bench::at("c");
+    bench.run("import! ~/x.zip");
+    let command = bench.command();
+    assert_eq!(command, json!({"line": "import! ~/x.zip", "confirm": true}));
+
+    // What the daemon refuses is said, with no picker.
+    bench.run("import ~/x.zip");
+    let request = bench.requests().remove(0);
+    bench.refuse(&request, "não é um arquivo do :export");
+    assert_eq!(bench.echo(), "não é um arquivo do :export");
+    assert!(!bench.app.has_picker());
+
+    // The export needs nothing, and the import asks for the path.
+    bench.run("export");
+    assert_eq!(bench.command()["line"], "export");
+    bench.run("import");
+    assert_eq!(bench.echo(), ":import");
+}
+
 const SIZES: [(u16, u16); 3] = [(90, 24), (120, 36), (190, 50)];
 
 #[test]

@@ -134,11 +134,13 @@ impl Picker {
     pub fn draw(&self, width: usize, height: usize, look: &Look) -> Vec<Placed> {
         let footer = if height >= FOOTER_NEEDS { 3 } else { 0 };
         // The title, the filter and the bottom border. A blank line after the notes.
-        let notes = match self.notes.len() {
-            0 => 0,
-            count => count + 1,
-        };
-        let around = 2 + usize::from(self.filters) + notes + footer;
+        // On a short screen the last ones go, and the entries stay.
+        let needs = (self.entries.len().max(1) * self.tall()).min(FEW * self.tall());
+        let others = 2 + usize::from(self.filters) + footer;
+        let for_notes = height.saturating_sub(others + needs + 1);
+        let shown = &self.notes[..self.notes.len().min(for_notes)];
+        let notes = shown.len() + usize::from(!shown.is_empty());
+        let around = others + notes;
         let wide = (width * 92 / 100).min(self.width(look));
         let room = height.saturating_sub(around);
         if wide < 16 || room < self.tall() {
@@ -154,7 +156,7 @@ impl Picker {
         let preview = previews.map(|preview| preview.rows() + 1).max();
         let preview = preview.filter(|preview| rows + preview <= room);
         let preview = preview.unwrap_or_default();
-        let lines = self.lines(wide, rows, preview, footer > 0, look);
+        let lines = self.lines(shown, wide, rows, preview, footer > 0, look);
         let (x, y) = ((width - wide) / 2, (height - around - rows - preview) / 2);
         let after = lines.len() - 1 - footer;
         let lines = lines.into_iter().enumerate();
@@ -204,6 +206,7 @@ impl Picker {
     /// `preview` is how many lines to leave blank under the list.
     fn lines(
         &self,
+        notes: &[[String; 2]],
         width: usize,
         rows: usize,
         preview: usize,
@@ -239,12 +242,12 @@ impl Picker {
         bar.push(right);
         let mut lines = vec![bar];
 
-        for [text, path] in &self.notes {
+        for [text, path] in notes {
             let room = inside.saturating_sub((look.measure)(text));
             let note = format!("{text}{}", look.tail(path, room));
             lines.push(framed(vec![span(note, Token::Dim)]));
         }
-        if !self.notes.is_empty() {
+        if !notes.is_empty() {
             lines.push(framed(Line::new()));
         }
         if self.filters {
@@ -480,5 +483,30 @@ mod tests {
         let mut picker = Picker::new("itens", (0..6).map(entry).collect()).short();
         picker.insert("7");
         assert_eq!(picker.at(), Some(0));
+    }
+
+    #[test]
+    fn many_notes_leave_room_for_the_entries() {
+        let entry = |label: &str| Entry {
+            label: label.to_owned(),
+            ..Entry::default()
+        };
+        let entries = vec![entry("cancelar"), entry("substituir")];
+        let mut picker = Picker::new("import", entries).short();
+        picker.notes = (0..12)
+            .map(|n| [format!("nota {n}."), String::new()])
+            .collect();
+        for height in 4..30 {
+            let shown = rows(&picker, height);
+            assert!(shown.len() <= height);
+            let shown = shown.concat();
+            assert!(
+                shown.contains("cancelar") && shown.contains("substituir"),
+                "{height}"
+            );
+            // The first is what matters most.
+            assert!(height < 10 || shown.contains("nota 0."), "{height}");
+        }
+        assert!(rows(&picker, 24).concat().contains("nota 11."));
     }
 }

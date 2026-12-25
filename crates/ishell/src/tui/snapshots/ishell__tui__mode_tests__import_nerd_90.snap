@@ -1,0 +1,28 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.rows(width, height).join(\"\\n\")"
+---
+ 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config    󰕾 72% 
+                                                                                          
+ ┌───────────▐ import                                                      ✕▌───────────┐ 
+ │ ~/.config/│ substitui a library, o histórico e as playlists atuais       │     salvo │ 
+ └───────────│                                                              │───────────┘ 
+ ┌───────────│                agora    do arquivo                           │───────────┐ 
+ │ [look]    │ playlists          2             7                           │         █ │ 
+ │ theme     │ commits            9            41                           │       › █ │ 
+ │ viz       │ fila              12            30                           │       › █ │ 
+ │ wallpaper │ plays            140          2210                           │       › █ │ 
+ │ player_wal│                                                              │o cava › █ │ 
+ │ player_cav│ config: muda theme, viz, wallpaper, autosave e mais 1        │       › █ │ 
+ │ lyrics_sty│ ficam: 2 pastas deste computador, [desktop]                  │       › █ │ 
+ │ font      │ ficam: os offsets de letra, que não vão no arquivo           │ Android █ │ 
+▁│ glyphs    │ antes, uma cópia do banco atual fica ao lado dele            │desktop] █ │ 
+ │           │                                                              │         █ │▃
+▁│ [playlist]│  cancelar                                                    │         █ │ 
+ │ autosave  │  substituir                                                  │       › █ │ 
+▁│ autosave_i│                                                              │       › █ │▇
+ │           │ [⏎ escolher]  [esc cancelar]                                 │         █ │ 
+ │ [history] │ = :import! ~/ishell-2026-12-25.zip                           │         █ │ 
+ └───────────└──────────────────────────────────────────────────────────────┘───────────┘ 
+ ana  CONFIG  ⎇ maré*  ▶                                            ● ishelld · local 
+ : import ~/ishell-2026-12-25.zip                 u desfaz · ⏎ muda · : comando · ? ajuda

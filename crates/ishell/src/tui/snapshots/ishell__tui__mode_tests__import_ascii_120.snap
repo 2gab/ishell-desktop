@@ -1,0 +1,40 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.rows(width, height).join(\"\\n\")"
+---
+ 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config                                vol 72% 
+------------------------------------------------------------------------------------------------------------------------
+                                                                                                                        
+  +--------------------------------------------------------------------------------------------------+                  
+  | ~/.config/ishell/config.toml                                                               salvo |                  
+  +--------------------------------------------------------------------------------------------------+                  
+  +--------------------------------------------------------------------------------------------------+                  
+  | [look]                                                                                         # |                  
+  | theme             = ishe| import                                                      x|     > # |                  
+  | viz               = wave| substitui a library, o histórico e as playlists atuais       |     > # |                  
+  | wallpaper         = moun|                                                              |     > # |                  
+  | player_wallpaper  = cava|                agora    do arquivo                           |cava > # |                  
+  | player_cava       = off | playlists          2             7                           |     > # |                  
+  | lyrics_style      = curs| commits            9            41                           |     > # |     .            
+  | font              = 14  | fila              12            30                           |ndroid # |                  
+  | glyphs            = nerd| plays            140          2210                           |sktop] # |                  
+  |                         |                                                              |       # |                  
+  | [playlist]              | config: muda theme, viz, wallpaper, autosave e mais 1        |       # |                  
+  | autosave          = on  | ficam: 2 pastas deste computador, [desktop]                  |     > # |                  
+  | autosave_interval = 30  | ficam: os offsets de letra, que não vão no arquivo           |     > # |                  
+  |                         | antes, uma cópia do banco atual fica ao lado dele            |       # |                  
+  | [history]               |                                                              |       # |                  
+  | history           = on  |  cancelar                                                    |     > # |                  
+  | x apagar histórico      |  substituir                                                  |       # |                  
+  |                         |                                                              |       # |                  
+  | [profile]               | [enter escolher]  [esc cancelar]                             |       # |                  
+  | nick              = ana | = :import! ~/ishell-2026-12-25.zip                           |     > # |                  
+  |                         +--------------------------------------------------------------+       # |                  
+  | [desktop]                                                                                      # |                  
+  | glyphs            = ascii                                                                    > # |                  
+  | viz_fps           = 30                                                                       > # |                  
+  |                                                                                                # |                  
+  +--------------------------------------------------------------------------------------------------+                  
+------------------------------------------------------------------------------------------------------------------------
+ ana > CONFIG > git: maré* > >                                                                      < * ishelld · local 
+ : import ~/ishell-2026-12-25.zip                                           u desfaz · enter muda · : comando · ? ajuda

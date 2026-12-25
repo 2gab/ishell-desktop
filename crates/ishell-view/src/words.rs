@@ -3,6 +3,7 @@
 
 //! How times, counts and reasons are written, with the texts of ishell-android.
 
+use ishell_proto::backup::Preview;
 use ishell_proto::history::TrackPlays;
 use ishell_proto::library::{MissingTrack, Reason, fold};
 
@@ -101,6 +102,42 @@ pub fn without_artist<'a>(title: &'a str, artist: &str) -> &'a str {
     let rest = rest.and_then(|rest| rest.strip_prefix(['-', '–', '—', ':', '|', '·']));
     let rest = rest.filter(|rest| rest.starts_with(char::is_whitespace));
     rest.map_or(title, str::trim_start)
+}
+
+/// How many keys of the config are named.
+const FEW_KEYS: usize = 4;
+
+/// What an import would do, for whoever has to confirm it. First, what is lost.
+pub fn about_import(preview: &Preview) -> Vec<String> {
+    let mut lines = vec![
+        "substitui a library, o histórico e as playlists atuais".to_owned(),
+        String::new(),
+        format!("{:<10}{:>10}{:>14}", "", "agora", "do arquivo"),
+    ];
+    let (now, file) = (&preview.current, &preview.file);
+    for (name, now, file) in [
+        ("playlists", now.playlists, file.playlists),
+        ("commits", now.commits, file.commits),
+        ("fila", now.queue, file.queue),
+        ("plays", now.plays, file.plays),
+    ] {
+        lines.push(format!("{name:<10}{now:>10}{file:>14}"));
+    }
+    lines.push(String::new());
+    let keys: Vec<_> = preview.config.iter().map(|key| key.key.as_str()).collect();
+    lines.push(match keys.len().checked_sub(FEW_KEYS) {
+        None | Some(0) if keys.is_empty() => "config: nada muda".to_owned(),
+        None | Some(0) => format!("config: muda {}", keys.join(", ")),
+        Some(more) => format!("config: muda {} e mais {more}", keys[..FEW_KEYS].join(", ")),
+    });
+    let folders = u32::try_from(preview.folders.len()).unwrap_or(u32::MAX);
+    if folders > 0 {
+        let folders = count(folders, "pasta");
+        lines.push(format!("ficam: {folders} deste computador, [desktop]"));
+    }
+    lines.push("ficam: os offsets de letra, que não vão no arquivo".to_owned());
+    lines.push("antes, uma cópia do banco atual fica ao lado dele".to_owned());
+    lines
 }
 
 #[cfg(test)]
