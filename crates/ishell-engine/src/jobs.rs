@@ -17,6 +17,8 @@ pub enum Owner {
     Scan,
     Details,
     Autosave,
+    /// An export or an import.
+    Backup,
 }
 
 pub struct JobList {

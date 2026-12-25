@@ -15,6 +15,7 @@ mod tags;
 #[cfg(test)]
 mod tests;
 
+use std::collections::HashMap;
 use std::io;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::PathBuf;
@@ -51,6 +52,8 @@ enum Signal {
     Changed,
     /// Someone wants what is in the files now.
     Read(Sender<()>),
+    /// The new ids of the tracks, by the old ones.
+    Renamed(HashMap<String, String>),
     Shift {
         ms: i64,
         relative: bool,
@@ -135,6 +138,11 @@ impl Lyrics {
         let _ = answered.recv_timeout(patience);
     }
 
+    /// The tracks have other ids now, by the old ones.
+    pub(crate) fn rename(&self, ids: HashMap<String, String>) {
+        self.signals.send(Signal::Renamed(ids));
+    }
+
     /// Sets the offset of the current track, or adds to it, and answers what to tell.
     pub fn offset(&self, ms: i64, relative: bool) -> Echo {
         // In the line of the others: it is for the track that is playing by now.
@@ -192,6 +200,12 @@ impl Reader {
             Signal::Changed => {
                 // Before reading: what changes meanwhile is another signal.
                 self.signals.changed.store(false, Ordering::Relaxed);
+                self.read(self.state.recording_id.clone());
+            }
+            Signal::Renamed(ids) => {
+                if let Err(error) = self.offsets.rename(&ids) {
+                    tracing::error!(%error, "could not write the offsets of the lyrics");
+                }
                 self.read(self.state.recording_id.clone());
             }
             Signal::Read(answer) => {

@@ -91,7 +91,7 @@ pub enum Call {
     #[serde(rename = "undo")]
     Undo(NoArgs),
     #[serde(rename = "export")]
-    Export(PathArgs),
+    Export(ExportArgs),
     #[serde(rename = "import")]
     Import(PathArgs),
     #[serde(rename = "kill")]
@@ -247,6 +247,16 @@ pub struct PathArgs {
     /// Absolute, or starting with `~/`: the daemon has another working directory.
     #[schemars(length(min = 1))]
     pub path: String,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ExportArgs {
+    /// A file that doesn't exist yet or a folder: absolute, or starting with `~/`. Without it, or
+    /// with a folder, the name has the date. The default folder is the home.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(length(min = 1))]
+    pub path: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]

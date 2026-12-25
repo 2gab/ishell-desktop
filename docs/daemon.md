@@ -9,9 +9,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 What they say to each other is in [protocol.md](protocol.md), and the why in
 [adr/0001-architecture.md](adr/0001-architecture.md).
 
-> In this stage (D14) there is a library, a player, a queue, playlists, the listening
+> In this stage (D15) there is a library, a player, a queue, playlists, the listening
 > history and its stats, the visualizer and the lyrics. These commands still answer error -32008, "ainda não disponível nesta versão":
-> `:messages`, `:export`, `:import`, `:set all&` and the keys of `:set`
+> `:messages` and the keys of `:set`
 > that are not in [Config](#config). The topics are `player`, `queue`, `playlist`,
 > `library`, `jobs`, `history`, `stats`, `lyrics`, `config`, `echo`, `viz`, `levels` and
 > `monitor`.
@@ -25,6 +25,7 @@ What they say to each other is in [protocol.md](protocol.md), and the why in
 | `$XDG_RUNTIME_DIR/ishell/ishelld.lock` | `0600` | always empty, and never deleted |
 | `$XDG_DATA_HOME/ishell/` | `0700` | |
 | `$XDG_DATA_HOME/ishell/library.sqlite3` | | the database, opened only by the daemon; SQLite keeps a `-wal` and a `-shm` next to it |
+| `$XDG_DATA_HOME/ishell/antes-do-import-*.sqlite3` | `0600` | the database before each `:import`, never deleted; see [export.md](export.md) |
 | `$XDG_DATA_HOME/ishell/lyrics_offsets.tsv` | `0600` | what `:lyrics offset` set for each track; see [Lyrics](#lyrics) |
 | `$XDG_CONFIG_HOME/ishell/config.toml` | `0600` | created with only its version; see [Config](#config) |
 | `$XDG_STATE_HOME/ishell/state.toml` | `0600` | what a restart keeps; see [Queue](#queue) |
@@ -130,6 +131,13 @@ viz_fps = 30            # frames of the visualizer a second, at most: 5 to 60
   daemon says to use the new one. With both in the file, the new one counts.
 - **A file that is not valid** is never written over. The daemon says which line is wrong,
   and uses the last values it read, or the defaults.
+
+## Export and import
+
+`:export` and `:import` are in [export.md](export.md). Each one is a job, `export` or `import`, that
+can't be stopped. Only one runs at a time, and the music goes on during an export. While it works it
+uses `export.part` or `import.part`, next to the database; what a daemon that died left there goes
+away the next time.
 
 ## Queue
 

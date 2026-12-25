@@ -248,6 +248,31 @@ impl Queue {
         self.shared.refresh()
     }
 
+    /// Does `work`, which puts another queue in the database, with the music stopped and nobody
+    /// changing this one. What the new one has is ready, and waits for `:play`.
+    pub(crate) fn replace<E>(&self, work: impl FnOnce() -> Result<(), E>) -> Result<(), Error>
+    where
+        Error: From<E>,
+    {
+        let shared = &self.shared;
+        let mut state = shared.state();
+        let state = &mut *state;
+        shared.player.unload()?;
+        work()?;
+        // What was waiting to be saved is of the playlist that left.
+        if state.pending.take().is_some() {
+            shared.jobs.show(Owner::Autosave, Vec::new());
+        }
+        let worktree = shared.store.worktree()?;
+        state.base = None;
+        state.saved.commit = None;
+        state.saved.edited = worktree.checked_out.is_none() && worktree.dirty;
+        shared.start_over(state, &worktree);
+        shared.settle(state, &worktree);
+        shared.schedule(state, &worktree);
+        Ok(())
+    }
+
     /// Goes on from where it is or, with nothing loaded, starts the queue.
     pub fn play(&self) -> Result<Done, Error> {
         let mut state = self.shared.state();

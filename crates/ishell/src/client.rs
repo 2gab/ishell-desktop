@@ -13,7 +13,7 @@ use ishell_proto::command::spec::Effect;
 use ishell_proto::event::{Event, Topic};
 use ishell_proto::jsonrpc::{ErrorObject, Id, Message, Request};
 use ishell_proto::method::{
-    Actor, Capabilities, Initialize, InitializeParams, Method, PROTOCOL_VERSION, Peer,
+    Actor, Capabilities, CommandRun, Initialize, InitializeParams, Method, PROTOCOL_VERSION, Peer,
 };
 
 /// Every answer is immediate: a daemon that takes this long is stuck.
@@ -93,6 +93,10 @@ impl Client {
     }
 
     pub fn call<M: Method>(&mut self, params: &M::Params) -> Result<M::Result, Error> {
+        // An export of a large library takes as long as it takes.
+        if M::NAME == CommandRun::NAME {
+            self.stream.get_ref().set_read_timeout(None)?;
+        }
         self.last_id += 1;
         let id = Id::Number(self.last_id);
         let mut line = Message::Request(Request::new::<M>(id.clone(), params)).to_line();

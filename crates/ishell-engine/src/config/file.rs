@@ -460,6 +460,42 @@ pub fn with(text: &str, section: &str, key: &str, value: Value) -> Result<Change
     }
 }
 
+/// `text` with the values of another config, one of ishell-android or of another machine. The
+/// section `[desktop]` stays, and so does what the format doesn't have. A key that the other
+/// doesn't have gets its default.
+pub fn merged(text: &str, other: &str) -> Result<String, String> {
+    let other = parse(other)?;
+    let mut merged = text.to_owned();
+    let shared = KNOWN.iter().filter(|(section, _)| *section != "desktop");
+    for (section, key) in
+        shared.flat_map(|(section, keys)| keys.iter().map(move |key| (*section, *key)))
+    {
+        let table = other.get(section);
+        let old = (key == "autosave_interval").then_some(OLD_INTERVAL);
+        let mut names = std::iter::once(key).chain(old);
+        let found = names.find_map(|name| table?.get(name)).cloned();
+        // What no version writes is as if it weren't there.
+        let found = found.filter(|value| match value {
+            Value::String(word) => !word.contains(char::is_control),
+            Value::Boolean(_) | Value::Integer(_) => true,
+            _ => false,
+        });
+        let current = parse(&merged)?;
+        let current = current.get(section).and_then(|table| table.get(key));
+        let default = || {
+            current?;
+            typed(key, &Values::default().get(key)?)
+        };
+        match found.or_else(default) {
+            Some(value) if current != Some(&value) => {
+                merged = with(&merged, section, key, value)?.text;
+            }
+            _ => {}
+        }
+    }
+    Ok(merged)
+}
+
 /// The line that this byte is in, from 1.
 fn line_of(text: &str, at: usize) -> u32 {
     let before = text.as_bytes()[..at].iter();
@@ -516,6 +552,24 @@ mod tests {
     fn read(text: &str) -> Result<(Values, Vec<String>), String> {
         let (values, problems) = super::read(text)?;
         Ok((values, problems.into_iter().map(|p| p.text).collect()))
+    }
+
+    #[test]
+    fn another_config_changes_the_values_and_nothing_else() {
+        let text = "# meu\nschema_version = 1\n\n[look]\ntheme = \"nord\" # azul\nviz = \"wave\"\n\n\
+                    [desktop]\nglyphs = \"nerd\"\n";
+        let other = "[look]\ntheme = \"gruvbox\"\nfont = 14\npanes = [1]\nlyrics_style = \"a\\nb\"\n\
+                     [playlist]\nintervalo = 60\n[desktop]\nglyphs = \"ascii\"\n[outra]\nx = 1\n";
+        assert_eq!(
+            merged(text, other).unwrap(),
+            "# meu\nschema_version = 1\n\n[look]\ntheme = \"gruvbox\" # azul\nviz = \"bars\"\n\
+             font = 14\n\n[desktop]\nglyphs = \"nerd\"\n\n[playlist]\nautosave_interval = 60\n"
+        );
+        // The same again, and its own, change nothing.
+        let once = merged(text, other).unwrap();
+        assert_eq!(merged(&once, other).unwrap(), once);
+        assert_eq!(merged(text, text).unwrap(), text);
+        assert!(merged(text, "[look").is_err());
     }
 
     fn with_theme(text: &str, theme: &str) -> Result<String, String> {

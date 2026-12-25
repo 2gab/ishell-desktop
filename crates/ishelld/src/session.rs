@@ -7,6 +7,7 @@ use std::io;
 use std::sync::Arc;
 use std::time::Duration;
 
+use ishell_engine::backup::{self, Backup};
 use ishell_engine::config::{self, Config, Undone};
 use ishell_engine::history::History;
 use ishell_engine::library::{self, Asked, Library};
@@ -14,10 +15,11 @@ use ishell_engine::lyrics::Lyrics;
 use ishell_engine::player::{self, Player};
 use ishell_engine::queue::{self, Queue};
 use ishell_engine::stats::Stats;
+use ishell_proto::backup::{Exported, Imported, PreviewParams};
 use ishell_proto::command::call::{
-    AddToArgs, BranchArgs, Call, CheckoutArgs, LyricsOffsetArgs, MoveArgs, NameArgs, NumberArgs,
-    PathArgs, PlayArgs, PlayTracksArgs, QueueAddArgs, QueueItemArgs, RelinkArgs, SeekArgs, SetArgs,
-    VolumeArgs, WriteArgs,
+    AddToArgs, BranchArgs, Call, CheckoutArgs, ExportArgs, LyricsOffsetArgs, MoveArgs, NameArgs,
+    NumberArgs, PathArgs, PlayArgs, PlayTracksArgs, QueueAddArgs, QueueItemArgs, RelinkArgs,
+    SeekArgs, SetArgs, VolumeArgs, WriteArgs,
 };
 use ishell_proto::command::spec::{Effect, commands};
 use ishell_proto::daemon::MAX_LINE_BYTES;
@@ -30,11 +32,11 @@ use ishell_proto::library::{
 };
 use ishell_proto::method::{
     Actor, Capabilities, CommandList, CommandListResult, CommandRun, CommandRunParams,
-    CommandRunResult, Empty, HistoryRecent, HistoryTrack, Initialize, InitializeParams,
-    InitializeResult, LibraryAlbums, LibraryArtists, LibraryCandidates, LibraryCounts,
-    LibraryCover, LibraryFile, LibraryFolders, LibraryIds, LibraryMissing, LibraryRecent,
-    LibrarySearch, LibraryTrack, LibraryTracks, Method, PROTOCOL_VERSION, Peer, PlaylistDiff,
-    PlaylistList, PlaylistLog, StateGet, StateGetResult, Subscribe, SubscribeParams,
+    CommandRunResult, Empty, HistoryRecent, HistoryTrack, ImportPreview, Initialize,
+    InitializeParams, InitializeResult, LibraryAlbums, LibraryArtists, LibraryCandidates,
+    LibraryCounts, LibraryCover, LibraryFile, LibraryFolders, LibraryIds, LibraryMissing,
+    LibraryRecent, LibrarySearch, LibraryTrack, LibraryTracks, Method, PROTOCOL_VERSION, Peer,
+    PlaylistDiff, PlaylistList, PlaylistLog, StateGet, StateGetResult, Subscribe, SubscribeParams,
     SubscribeResult, TopicsParams, Unsubscribe,
 };
 use ishell_proto::playlist::DiffParams;
@@ -60,6 +62,7 @@ const LYRICS_PATIENCE: Duration = Duration::from_secs(1);
 
 /// What the commands act on.
 pub struct Engine {
+    pub backup: Backup,
     pub config: Arc<Config>,
     pub library: Arc<Library>,
     pub player: Arc<Player>,
@@ -275,6 +278,24 @@ impl Session {
                     library.candidates(&params.identity_id)
                 };
                 self.query::<LibraryCandidates>(request, &granted, candidates)
+                    .await
+            }
+            // Whoever may import may look at the file first.
+            ImportPreview::NAME if !granted.effects.contains(&Effect::WriteFile) => Response {
+                id: Some(request.id.clone()),
+                outcome: Err(not_granted(ImportPreview::NAME)),
+            },
+            ImportPreview::NAME => {
+                let preview = |engine: &Engine, params: PreviewParams| {
+                    let Engine {
+                        backup,
+                        library,
+                        config,
+                        ..
+                    } = engine;
+                    Ok(backup.preview(library, config, &params.path)?)
+                };
+                self.query_of::<ImportPreview>(Topic::Library, request, &granted, preview)
                     .await
             }
             PlaylistList::NAME => {
@@ -556,6 +577,14 @@ impl Session {
                 })
                 .await
             }
+            Call::Export(ExportArgs { path }) => {
+                let (engine, path) = (Arc::clone(&self.engine), path.clone());
+                blocking(move || run_export(&engine, path.as_deref())).await
+            }
+            Call::Import(PathArgs { path }) => {
+                let (engine, path) = (Arc::clone(&self.engine), path.clone());
+                blocking(move || run_import(&engine, &path)).await
+            }
             // The others come in later stages.
             _ => Err(ErrorObject::new(
                 ErrorCode::NOT_AVAILABLE,
@@ -646,6 +675,47 @@ fn clear_history(history: &History) -> Result<Done, ErrorObject> {
     Ok(Done {
         echo: Some(Echo { text, level }),
         output: Some(json!(Cleared { deleted })),
+    })
+}
+
+fn run_export(engine: &Engine, path: Option<&str>) -> Result<Done, ErrorObject> {
+    let Engine {
+        backup,
+        library,
+        config,
+        ..
+    } = engine;
+    let path = backup.export(library, config, path)?;
+    let text = format!("✓ exportado em {}", backup.shown(&path));
+    let (path, level) = (path.display().to_string(), Level::Ok);
+    Ok(Done {
+        echo: Some(Echo { text, level }),
+        output: Some(json!(Exported { path })),
+    })
+}
+
+fn run_import(engine: &Engine, path: &str) -> Result<Done, ErrorObject> {
+    let parts = backup::Parts {
+        config: &engine.config,
+        library: &engine.library,
+        queue: &engine.queue,
+        history: &engine.history,
+        lyrics: &engine.lyrics,
+    };
+    let backup::Imported { backup, config } = engine.backup.import(&parts, path)?;
+    let shown = engine.backup.shown(&backup);
+    let (text, level) = match config {
+        Ok(()) => (format!("✓ importado · banco de antes: {shown}"), Level::Ok),
+        Err(error) => (
+            format!("importado sem o config · banco de antes: {shown} · {error}"),
+            Level::Warn,
+        ),
+    };
+    Ok(Done {
+        echo: Some(Echo { text, level }),
+        output: Some(json!(Imported {
+            backup: backup.display().to_string()
+        })),
     })
 }
 

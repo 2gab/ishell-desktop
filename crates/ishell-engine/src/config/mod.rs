@@ -15,6 +15,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
+use ishell_proto::backup::ConfigChange;
 use ishell_proto::config::{DRAWN_WALLPAPERS, WALLPAPERS};
 use ishell_proto::error::IshellError;
 use ishell_proto::event::{ConfigEntry, ConfigState, Echo, Level};
@@ -206,6 +207,45 @@ impl Config {
         }
         self.write(&mut known, DEFAULTS, before, text)?;
         Ok(true)
+    }
+
+    /// The text of the file, if it can be read.
+    pub(crate) fn whole(&self) -> Result<String, Error> {
+        let text = self.text().map_err(Error::File)?;
+        file::read(&text).map_err(Error::File)?;
+        Ok(text)
+    }
+
+    /// What [`import`](Self::import) would change, of what this version uses.
+    pub(crate) fn changes_of(&self, imported: &str) -> Result<Vec<ConfigChange>, Error> {
+        let before = self.text().map_err(Error::File)?;
+        let after = file::merged(&before, imported).map_err(Error::File)?;
+        let [(before, _), (after, _)] = [file::read(&before), file::read(&after)]
+            .map(|read| read.map_err(Error::File))
+            .into_iter()
+            .collect::<Result<Vec<_>, _>>()?
+            .try_into()
+            .unwrap_or_else(|_| unreachable!("there are two"));
+        let changes = USED.into_iter().filter_map(|(_, key)| {
+            let (from, to) = (before.get(key)?, after.get(key)?);
+            (from != to).then(|| ConfigChange {
+                key: key.to_owned(),
+                from,
+                to,
+            })
+        });
+        Ok(changes.collect())
+    }
+
+    /// Takes the values of another config. What is only of this machine stays, as do the comments.
+    pub(crate) fn import(&self, imported: &str) -> Result<(), Error> {
+        let mut known = self.known();
+        let before = self.text().map_err(Error::File)?;
+        let after = file::merged(&before, imported).map_err(Error::File)?;
+        if after == before {
+            return Ok(());
+        }
+        self.write(&mut known, "import", before, after)
     }
 
     /// Takes back the last change made here, byte by byte. Another one before it may follow.

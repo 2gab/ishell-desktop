@@ -4,8 +4,9 @@
 //! Who runs what was typed.
 
 use super::call::{
-    BranchArgs, Call, CheckoutArgs, LyricsOffsetArgs, NameArgs, NoArgs, NumberArgs, PathArgs,
-    PlayArgs, SeekArgs, SetArgs, VolumeArgs, WriteArgs, interface_command, not_on_desktop,
+    BranchArgs, Call, CheckoutArgs, ExportArgs, LyricsOffsetArgs, NameArgs, NoArgs, NumberArgs,
+    PathArgs, PlayArgs, SeekArgs, SetArgs, VolumeArgs, WriteArgs, interface_command,
+    not_on_desktop,
 };
 use super::parser::{CONFIG_MODE, Command, parse};
 use super::spec;
@@ -48,7 +49,6 @@ pub fn route(line: &str) -> Result<Route, IshellError> {
         | Command::VizFullScreen
         | Command::Help
         | Command::AddRoot { path: None }
-        | Command::Export { path: None }
         | Command::Import { path: None, .. } => return Ok(Route::Interface(command)),
         Command::QueueAddSelection
         | Command::PlaySelection { .. }
@@ -115,7 +115,7 @@ pub fn route(line: &str) -> Result<Route, IshellError> {
         }
         Command::ClearHistory => Call::ClearHistory(NoArgs {}),
         Command::Messages => Call::Messages(NoArgs {}),
-        Command::Export { path: Some(path) } => Call::Export(PathArgs { path }),
+        Command::Export { path } => Call::Export(ExportArgs { path }),
         Command::Import {
             path: Some(path),
             force,
@@ -134,9 +134,9 @@ pub fn call_from_line(line: &str) -> Result<Call, ErrorObject> {
     let typed = line.strip_prefix(':').unwrap_or(line).trim();
     match route(line)? {
         Route::Daemon { call, .. } => Ok(call),
-        Route::Interface(
-            Command::AddRoot { .. } | Command::Export { .. } | Command::Import { .. },
-        ) => Err(IshellError::ArgumentRequired(typed.to_owned()).into()),
+        Route::Interface(Command::AddRoot { .. } | Command::Import { .. }) => {
+            Err(IshellError::ArgumentRequired(typed.to_owned()).into())
+        }
         Route::Interface(_) => Err(interface_command(typed)),
         Route::Selection(_) => Err(ErrorObject::new(
             ErrorCode::SELECTION_REQUIRED,

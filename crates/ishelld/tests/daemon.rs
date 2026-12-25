@@ -253,10 +253,10 @@ fn two_clients_get_the_same_echo() {
         assert_eq!(subscribed.unwrap(), json!({"revs": {"echo": 0, "jobs": 0}}));
     }
 
-    assert_eq!(third.refused(":export ~/x"), -32008);
+    assert_eq!(third.refused(":messages"), -32008);
     let echo = json!({
         "rev": 1,
-        "text": "export: ainda não disponível nesta versão",
+        "text": "messages: ainda não disponível nesta versão",
         "level": "error",
     });
     let event = json!({"jsonrpc": "2.0", "method": "event/echo", "params": echo});
@@ -1651,4 +1651,59 @@ fn the_lyrics_come_with_the_track_and_follow_the_file() {
     fs::write(&lrc, "sem tempo nenhum").unwrap();
     let state = client.topic("lyrics");
     assert_eq!(state["lines"], json!([{"text": "sem tempo nenhum"}]));
+}
+
+#[test]
+fn an_import_is_shown_and_confirmed_before_it_replaces_everything() {
+    let home = Home::new();
+    home.put("farol.mp3");
+    let _daemon = home.start();
+    let mut client = home.client();
+    client.run(":library add ~/music").unwrap();
+    client.run(":set theme=nord").unwrap();
+    client
+        .command("branch", &json!({"name": "estrada", "empty": true}))
+        .unwrap();
+    let exported = client.run(":export").unwrap();
+    let path = exported["output"]["path"].as_str().unwrap().to_owned();
+    let name = path.rsplit('/').next().unwrap();
+    assert_eq!(exported["echo"]["text"], format!("✓ exportado em ~/{name}"));
+    assert_eq!(fs::read(&path).unwrap()[..2], *b"PK");
+
+    client
+        .command("branch", &json!({"name": "outra", "empty": true}))
+        .unwrap();
+    client.run(":set theme=gruvbox").unwrap();
+    let preview = client
+        .call("import/preview", json!({ "path": path }))
+        .unwrap();
+    assert_eq!(preview["current"]["playlists"], 2);
+    assert_eq!(preview["file"]["playlists"], 1);
+    let theme = json!([{"key": "theme", "from": "gruvbox", "to": "nord"}]);
+    assert_eq!(preview["config"], theme);
+
+    // Refused until it is confirmed, and only then something changes.
+    assert_eq!(client.refused(&format!(":import {path}")), -32002);
+    let count = |client: &mut Client| {
+        let playlists = client.call("playlist/list", json!({})).unwrap();
+        playlists["playlists"].as_array().unwrap().len()
+    };
+    assert_eq!(count(&mut client), 2);
+    let line = format!(":import! {path}");
+    let imported = client.call("command/run", json!({"line": line, "confirm": true}));
+    let imported = imported.unwrap();
+    let copy = imported["output"]["backup"].as_str().unwrap();
+    assert!(PathBuf::from(copy).is_file());
+    let text = imported["echo"]["text"].as_str().unwrap();
+    assert!(text.contains(copy.rsplit('/').next().unwrap()), "{text}");
+    assert_eq!(count(&mut client), 1);
+    assert_eq!(
+        client.run(":set theme?").unwrap()["echo"]["text"],
+        ": theme=nord"
+    );
+    // What is not an export says so.
+    let config = home.directory.path().join("config/ishell/config.toml");
+    let params = json!({ "path": config });
+    let refused = client.call("import/preview", params).unwrap_err();
+    assert_eq!(refused["message"], "não é um arquivo do :export");
 }

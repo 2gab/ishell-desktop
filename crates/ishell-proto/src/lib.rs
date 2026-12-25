@@ -6,6 +6,7 @@
 //!
 //! No audio, no database, no terminal code and no I/O in here.
 
+pub mod backup;
 pub mod command;
 pub mod config;
 pub mod daemon;
