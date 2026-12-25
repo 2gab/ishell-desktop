@@ -12,6 +12,12 @@ license = "GPL-3.0-or-later"
 repository = "https://github.com/2gab/ishell-desktop"
 publish = false
 
+# Two binaries a third smaller, for a build that takes about twice as long. Only a release
+# pays for it.
+[profile.release]
+lto = true
+strip = true
+
 [workspace.dependencies]
 clap = { version = "4.6.10", default-features = false, features = ["std", "derive", "env", "error-context", "help", "usage"] }
 # Only ALSA, which on a desktop with PipeWire goes through it. The `pipewire` feature
