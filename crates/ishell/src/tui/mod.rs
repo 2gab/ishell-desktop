@@ -9,6 +9,7 @@
 mod app;
 mod draw;
 mod keymap;
+mod kitty;
 mod line;
 mod link;
 #[cfg(test)]
@@ -27,8 +28,9 @@ use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
+use ishell_view::theme::Token;
 use ratatui::Terminal;
-use ratatui::backend::CrosstermBackend;
+use ratatui::backend::{Backend, CrosstermBackend};
 use ratatui::crossterm::event::{
     self, DisableBracketedPaste, EnableBracketedPaste, Event, KeyEventKind, MouseButton,
     MouseEventKind,
@@ -39,6 +41,7 @@ use crate::start;
 use app::App;
 use draw::Depth;
 use keymap::Keymap;
+use kitty::Kitty;
 use link::News;
 
 /// Who this is, for the daemon.
@@ -83,8 +86,13 @@ pub fn run() -> ExitCode {
     // output goes in pieces of 1 KB, and a frame of the visualizer has dozens of them.
     drop(ratatui::init());
     let restore = panic::take_hook();
+    app.has_pictures = kitty::is_here(env::var("TERM").ok().as_deref());
+    let has_pictures = app.has_pictures;
     panic::set_hook(Box::new(move |info| {
         follow_mouse(false);
+        if has_pictures {
+            let _ = kitty::leave(&mut io::stdout());
+        }
         restore(info);
     }));
     let _ = execute!(io::stdout(), EnableBracketedPaste);
@@ -93,6 +101,9 @@ pub fn run() -> ExitCode {
     let terminal = Terminal::new(CrosstermBackend::new(whole_frames));
     let outcome = terminal.and_then(|terminal| show(terminal, &mut app, &inputs, &mut writer));
     follow_mouse(false);
+    if has_pictures {
+        let _ = kitty::leave(&mut io::stdout());
+    }
     let _ = execute!(io::stdout(), DisableBracketedPaste);
     ratatui::restore();
     match outcome {
@@ -119,15 +130,32 @@ fn show(
         variable("TERM").as_deref(),
     );
     let mut has_mouse = false;
+    let mut kitty = Kitty::default();
     while !app.quit {
         if app.takes_clicks() != has_mouse {
             has_mouse = !has_mouse;
             follow_mouse(has_mouse);
         }
+        terminal.autoresize()?;
+        if app.has_pictures {
+            app.cell = kitty::cell(terminal.backend_mut().window_size().ok());
+        }
+        let size = terminal.get_frame().area();
+        let mut screen = app.screen(size.width, size.height, now_ms());
+        if let Some((area, (number, cover))) = screen.cover.zip(app.large_cover()) {
+            kitty.send(terminal.backend_mut(), number, cover, area)?;
+        }
         terminal.draw(|frame| {
+            // It may have another size by now.
             let area = frame.area();
-            let screen = app.screen(area.width, area.height, now_ms());
+            if area != size {
+                screen = app.screen(area.width, area.height, now_ms());
+            }
             draw::paint(frame.buffer_mut(), &screen, app.theme(), depth);
+            if let Some(cover) = screen.cover.filter(|_| app.has_pictures) {
+                let panel = draw::rgb(app.theme().color(Token::Panel));
+                kitty.place(frame.buffer_mut(), cover, panel);
+            }
         })?;
         // The new screen may follow something else.
         send(app, writer);

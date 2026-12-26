@@ -6,35 +6,35 @@ expression: "bench.snapshot(width, height)"
 |────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
 |                                                                                                                        |
 |                                                                                                                        |
+|                                             ┌─ ● now playing ────────────┐                                             |
+|                                             │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                             |
+|                                             │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                             |
+|                                             │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                             |
+|                                             │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                             |
+|                                             │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                             |
+|                                             │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                             |
+|                                             │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                             |
+|                                             │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                             |
+|                                             │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                             |
+|                                             │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                             |
+|                                             │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                             |
+|                                             │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                             |
+|                                             │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                             |
+|                                             └──────────────────── 1 / 3 ─┘                                             |
 |                                                                                                                        |
-|  ┌─ ● now playing ──────────────────────────────────┐                                                                  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                           Farol Aceso                            |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                 Vela Norte · Costa Clara · 2019                  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                    flac 912k 44.1k · plays 9                     |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                                                  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │  ┌────────────────────────────────────────────────────────────┐  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │  │ 1:01 ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 2:42 │  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │  └────────────────────────────────────────────────────────────┘  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │  ┌───────────────┐ ┌────────────────────────┐ ┌───────────────┐  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │  │       ⏮       │ │           ⏸            │ │       ⏭       │  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │  └───────────────┘ └────────────────────────┘ └───────────────┘  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │  ┌────────────────────────────────────────────────────────────┐  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │  │ next Sal                                   · ⇄ off · ↻ off │  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │  └────────────────────────────────────────────────────────────┘  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                                                  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                                                  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                                                  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                                                  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                                                  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                                                  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                                                  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                                                  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                                                  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                                                  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                                                  |
-|  └────────────────────────────────────────── 1 / 3 ─┘                                                                  |
+|                                                      Farol Aceso                                                       |
+|                                                Vela Norte · Costa Clara                                                |
+|                                               flac 912k 44.1k · plays 9                                                |
 |                                                                                                                        |
-|                                                                                                                        |
+|                            ┌──────────────────────────────────────────────────────────────┐                            |
+|                            │ 1:01 ■■■■■■■■■■■■■■■■■■■                                2:42 │                            |
+|                            └──────────────────────────────────────────────────────────────┘                            |
+|                            ┌────────────────┐ ┌────────────────────────┐ ┌────────────────┐                            |
+|                            │       ⏮        │ │           ⏸            │ │       ⏭        │                            |
+|                            └────────────────┘ └────────────────────────┘ └────────────────┘                            |
+|                            ┌──────────────────────────────────────────────────────────────┐                            |
+|                            │ next Sal                                       ⇄ off · ↻ off │                            |
+|                            └──────────────────────────────────────────────────────────────┘                            |
 |────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
 | ana ▶ PLAYER ▶ ⎇ maré* ▶                                                                           ◀ ● ishelld · local |
 | :                                   s shuffle · r repeat · p anterior · n próxima · espaço pausa · : comando · ? ajuda |
@@ -43,38 +43,38 @@ abaccccadedeeeeeedabaccccccccaabacccccccaabaccccccaabacccccccaabacccccaabacccccc
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhiihjhkkkhkkkkkkkhiiiiiiiiiiiiihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhilmmmmmmmmmmmmmmmmmmmmmmmmmmlihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhilmmmmmmmmmmmmmmmmmmmmmmmmmmlihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhilmmmmmmmmmmmmmnnmmmmmmmmmmmlihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhilmmmmmmmmmmnnnoonnnmmmmmmmmlihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhilmmmmmmmmmmoooooooommmmmmmmlihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhilmmmmmmmmmooooooooooommmmmmlihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhilmmmmmmmmmmoooooooommmmmmmmlihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhilppqqpppppprrssssssqqpppppplihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhilttuuvvvvvtuuvvvvvtuuvvvvvtlihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhilvvvvvvvwwvvvvvvwwvvvvvvwwvlihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhilvvvvvwwvvvvvvwwvvvvvvvwvvvlihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhilvvttuvvvvvttuvvvvvttuuvvvvlihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhilttuuvvvvvtuuvvvvvtuuvvvvvtlihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhiiiiiiiiiiiiiiiiiiiiixyxyxyxiihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhiihjhkkkhkkkkkkkhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhilmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmlihhhhhhhhhhhhhhhllllllllllllnnnnnlnnnnnllllllllllllhhhhhhhhhhhhhhhh
-hhilmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmlihhhhhhhhhhhhhhhlloooolooooolplooooolooooolplqqqqllhhhhhhhhhhhhhhhh
-hhilmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmlihhhhhhhhhhhhhhhlllllqqqqlqqqqlqqqqqlqlqqqqqlqlllllhhhhhhhhhhhhhhhh
-hhilmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmlihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhilmmmmmmmmmmmmmmmmmmmmmmmmrrrmmmmmmmmmmmmmmmmmmmmmlihhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghh
-hhilmmmmmmmmmmmmmmmmmmmmmmmmsssmmmmmmmmmmmmmmmmmmmmmlihhgloooolttttttttttttttttttuuuuuuuuuuuuuuuuuuuuuuuuuuuuuulqqqqlghh
-hhilmmmmmmmmmmmmmmmmmmsssssssssssssssmmmmmmmmmmmmmmmlihhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghh
-hhilmmmmmmmmmmmmmmmmmmsssssssssssssssmmmmmmmmmmmmmmmlihhggggggggggggggggghiiiiiiiiiiiiiiiiiiiiiiiiiihggggggggggggggggghh
-hhilmmmmmmmmmmmmmmmmmmsssssssssssssssmmmmmmmmmmmmmmmlihhglllllllolllllllghivvvvvvvvvvvwvvvvvvvvvvvvihglllllllolllllllghh
-hhilmmmmmmmmmmmmmmmsssssssssssssssssssssmmmmmmmmmmmmlihhggggggggggggggggghiiiiiiiiiiiiiiiiiiiiiiiiiihggggggggggggggggghh
-hhilmmmmmmmmmmmmmmmxxxsssssssssssssssxxxmmmmmmmmmmmmlihhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghh
-hhilmmmmmmmmmmmmmmmmmmsssssssssssssssmmmmmmmmmmmmmmmlihhglqqqqlooolllllllllllllllllllllllllllllllllllplqlqqqlplqlqqqlghh
-hhilmmmmmmmmmmmmmmmmmmsssssssssssssssmmmmmmmmmmmmmmmlihhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghh
-hhilyyyzzzyyyyyyyyyyyyAAABBBBBBBBBBBBzzzyyyyyyyyyyyylihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhilCCCDDDCCCCCCCCCCCCDDDCCCCCCCCCCCCDDDCCCCCCCCCCCClihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhilDDDCCCCCCCCCCCCDDDCCCCCCCCCCCCDDDCCCCCCCCCCCCDDDlihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhilEEECCCCCCCCCFFFEEECCCCCCCCCFFFEEECCCCCCCCCFFFEEElihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhilCCCCCCCCCCCCDDDCCCCCCCCCCCCDDDCCCCCCCCCCCCDDDCCClihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhilCCCCCCCCCDDDCCCCCCCCCCCCDDDCCCCCCCCCCCCDDDCCCCCClihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhilCCCCCCFFFEEECCCCCCCCCFFFEEECCCCCCCCCFFFEEECCCCCClihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhilCCCCCCDDDCCCCCCCCCCCCDDDCCCCCCCCCCCCDDDCCCCCCCCClihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhilCCCDDDCCCCCCCCCCCCDDDCCCCCCCCCCCCDDDCCCCCCCCCCCClihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhilFFFEEECCCCCCCCCFFFEEECCCCCCCCCFFFEEECCCCCCCCCFFFlihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhilDDDCCCCCCCCCCCCDDDCCCCCCCCCCCCDDDCCCCCCCCCCCCDDDlihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihGhGhGhiihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhllllllllllllllzzzzzlzzzzzlllllllllllllllhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhllllllllAAAAlAAAAAlAlAAAAAlAAAAAllllllllhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhlllllllAAAAlAAAAlAAAAAlAlAAAAAlAllllllllhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhglBBBBlCCCCCCCCCCCCCCCCCCCllllllllllllllllllllllllllllllllAAAAlghhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhgggggggggggggggggghiiiiiiiiiiiiiiiiiiiiiiiiiihgggggggggggggggggghhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhglllllllDllllllllghiEEEEEEEEEEEFEEEEEEEEEEEEihglllllllDllllllllghhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhgggggggggggggggggghiiiiiiiiiiiiiiiiiiiiiiiiiihgggggggggggggggggghhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhglAAAAlDDDlllllllllllllllllllllllllllllllllllllllAlAAAlGlAlAAAlghhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghhhhhhhhhhhhhhhhhhhhhhhhhhhh
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-HIIIHJdeeeeeedKLMLNNNNOLPaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaPLQLRRRRRRRLRLRRRRRL
-aSaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacacccccccacacaccccccacacaccccccccacacacccccccacaccccccacccccacacacccccccacacaccccca
+HIIIHJdeeeeeedKxLxMMMMNxOaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaOxPxQQQQQQQxQxQQQQQx
+aRaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacacccccccacacaccccccacacaccccccccacacacccccccacaccccccacccccacacacccccccacacaccccca
 
 a — on #22232d
 b #bd93f9 on #22232d
@@ -86,38 +86,37 @@ g #44475a on #282a36
 h — on #282a36
 i #bd93f9 on #282a36
 j #50fa7b on #282a36
-k #6272a4 on #282a36
+k #a4aac6 on #282a36
 l — on #22242e
 m #2b1f4a on #2b1f4a
-n #bd93f9 on #22242e bold
-o #f8f8f2 on #22242e
-p #6272a4 on #22242e
-q #a4aac6 on #22242e
-r #2b1f4a on #f5a35c
-s #f5a35c on #f5a35c
-t #bd93f9 on #22242e
-u #343746 on #22242e
-v — on #413a57
-w #bd93f9 on #413a57
-x #f5a35c on #2b1f4a
-y #2b1f4a on #103a5c
-z #2b1f4a on #3fa7d6
-A #f5a35c on #3fa7d6
-B #f5a35c on #103a5c
-C #103a5c on #103a5c
-D #3fa7d6 on #3fa7d6
-E #3fa7d6 on #103a5c
-F #103a5c on #3fa7d6
-G #a4aac6 on #282a36
+n #2b1f4a on #f5a35c
+o #f5a35c on #f5a35c
+p #2b1f4a on #103a5c
+q #2b1f4a on #3fa7d6
+r #f5a35c on #3fa7d6
+s #f5a35c on #103a5c
+t #103a5c on #3fa7d6
+u #3fa7d6 on #103a5c
+v #103a5c on #103a5c
+w #3fa7d6 on #3fa7d6
+x — on #343746
+y #a4aac6 on #343746
+z #bd93f9 on #22242e bold
+A #a4aac6 on #22242e
+B #f8f8f2 on #22242e bold
+C #bd93f9 on #22242e
+D #f8f8f2 on #22242e
+E — on #4d4367
+F #bd93f9 on #4d4367
+G #6272a4 on #22242e
 H — on #44475a
 I #f8f8f2 on #44475a
 J #44475a on #bd93f9
 K #bd93f9 on #343746
-L — on #343746
-M #6272a4 on #343746
-N #50fa7b on #343746 italic
-O #ffb86c on #343746
-P #343746 on #22232d
-Q #50fa7b on #343746
-R #f8f8f2 on #343746
-S #6272a4 on #22232d
+L #6272a4 on #343746
+M #50fa7b on #343746 italic
+N #ffb86c on #343746
+O #343746 on #22232d
+P #50fa7b on #343746
+Q #f8f8f2 on #343746
+R #6272a4 on #22232d

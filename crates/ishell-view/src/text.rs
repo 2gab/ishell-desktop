@@ -65,10 +65,16 @@ pub struct Placed {
     pub line: Line,
 }
 
+/// A cell in most terminals: two pixels of a cover, one over the other, are a square each.
+pub const CELL: f64 = 2.0;
+
 /// What depends on the terminal and not on the content.
 #[derive(Debug, Clone, Copy)]
 pub struct Look {
     pub glyphs: Glyphs,
+    /// How many times a cell is as tall as it is wide: `CELL`, but for a terminal with pictures,
+    /// where a cover has to be as wide as its cells.
+    pub cell: f64,
     /// How many columns a text takes. Each interface measures as it draws, and they don't
     /// all use the same version of the Unicode tables.
     pub measure: fn(&str) -> usize,
@@ -200,6 +206,7 @@ pub(crate) mod tests {
     }
 
     pub(crate) const LOOK: Look = Look {
+        cell: CELL,
         glyphs: Glyphs::Unicode,
         measure,
     };

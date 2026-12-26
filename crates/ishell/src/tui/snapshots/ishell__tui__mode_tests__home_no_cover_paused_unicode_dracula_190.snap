@@ -5,38 +5,38 @@ expression: "bench.snapshot(width, height)"
 | 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config                                                                                                       🔊 72% |
 |──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
 |                                                                                                                                                                                              |
-|  ┌─ ● now playing ────────────────────────────────────────────────────────────────────── 2 ─┐  ┌─ cava ─────────────────────────────────────────────────────────────────────────────── 2 ─┐  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  Maré de Vidro                                .l.       │  │                                                                                          │  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  artist   Vela Norte                        .. 'll      │  │                                                                                          │  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  album    Costa Clara               ..   .  'll 'll.    │  │                                                                                          │  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  time     1:00 / 2:42             .llll. 'll 'll. cl.   │  │                                                                                          │  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  codec    flac 912k 44.1k         lllllll 'll. ll. ll   │  │                                                                                          │  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                            ......  'llllll  ll  ll 'll  │  │                                                                                          │  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                          .lllllcll. 'lllll; 'll :l; cl  │  │                                                                                          │  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                         lll'..:;.:ll clllll  ll  ll :l; │  │                                                                                          │  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                        :lll l:..::ll clllll  cl' ll :l; │  │                                                                                          │  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                        :lll.'l..cl' .lllll   ll .ll cl; │  │                                                                                          │  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                         cllll..::..llllll   :ll cl' ll  │  │                                                                                          │  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                          'lllllllllllll'   .ll .ll :l;  │  │                                                                                          │  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                            ''cllllll''     c' .ll .ll   │  │                                                                                          │  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                               '' .ll    │  │                                                                                          │  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                                  ''     │  │                                                                                          │  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                                         │  │ ⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀ │  |
-|  └──────────────────────────────────────────────────────────────────────────────────────────┘  └──────────────────────────────────────────────────────────────────────────────────────────┘  |
-|  ┌─ queue ────────────────────────────────────────────────────────────────────────────── 3 ─┐  ┌─ library ──────────────────────────────────────────────────────────────────────────── 4 ─┐  |
-|  │ ⎇ maré*                                                                            +1 −1 │  │ folders  1                                                                               │  |
-|  │ -2 Onda Mansa                                                                       3:07 │  │ artists  87                                                                              │  |
-|  │ -1 Farol Aceso                                                                      2:42 │  │ albums   112                                                                             │  |
-|  │ ⏸  Maré de Vidro                                                                    2:42 │  │ tracks   1204                                                                            │  |
-|  │ 1  Sal                                                                              2:42 │  │ time     78h 2min                                                                        │  |
-|  │ 2  Farol Aceso                                                                      2:42 │  └──────────────────────────────────────────────────────────────────────────────────────────┘  |
-|  └──────────────────────────────────────────────────────────────────────────────────────────┘                                                                                                |
-|                                                                                                                                                                                              |
-|                                                                                                                                                                                              |
-|                                                                                                                                                                                              |
-|                                                                                                                                                                                              |
-|                                                                                                                                                                                              |
-|                                                                                                                                                                                              |
+|  ┌───────────────────────────────────────────────────────────────────────────────────┐  ┌───────────────────────────────────────────────┐  ┌──────────────────────────────────────────────┐  |
+|  │ ● now playing                                                                   2 │  │ cava                                        2 │  │ queue                                      3 │  |
+|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  Maré de Vidro                                       .l.         │  │                                               │  │    Cais Antigo                            1d │  |
+|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  artist   Vela Norte                                 'lll        │  │                                               │  │    Onda Mansa                            12m │  |
+|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  album    Costa Clara                             ll.  'll.      │  │                                               │  │    Farol Aceso                         agora │  |
+|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  time     1:00 / 2:42                  .....   ..  cll. 'lll     │  │                                               │  │ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │  |
+|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  codec    flac 912k 44.1k             lllllll. cll. 'lll  lll    │  │                                               │  │ ▮▮ Maré de Vidro                             │  |
+|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  queue    2 / 3                      :llllllll. 'll.  lll  ll;   │  │                                               │  │ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │  |
+|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                 ..    'llllllll. 'll;  ll; 'll.  │  │                                               │  │    Sal                                       │  |
+|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                             .llllllll.  'lllllll. 'll. :ll  cll  │  │                                               │  │    Farol Aceso                               │  |
+|  │                                            .llll'''''lll. :lllllll  cll  ll; :ll  │  │                                               │  │                                              │  |
+|  │                                           clll' .l''; lll  lllllll  :ll. cll  ll: │  │                                               │  │                                              │  |
+|  │                                          .llll cl.  :'cll  llllll;  'll: cll  ll; │  │                                               │  │                                              │  |
+|  │                                          :llll 'l.:;;.ll' cllllll   :ll' cll  ll: │  │                                               │  │                                              │  |
+|  │                                           lllll. 'cll'' .cllllll'   cll  ll; :ll  │  │                                               │  │                                              │  |
+|  │                                            llllll......llllllll'   .ll' :ll  lll  │  │                                               │  │                                              │  |
+|  │                                             'llllllllllllllll'    .ll' .ll' :ll'  │  │                                               │  │                                              │  |
+|  │                                               ''llllllllll''      cl' .ll; .ll;   │  │                                               │  │                                              │  |
+|  │                                                    '''                ll' .lll    │  │                                               │  │                                              │  |
+|  │                                                                           ll'     │  │                                               │  │                                              │  |
+|  │                                                                           ''      │  │                                               │  │                                              │  |
+|  └───────────────────────────────────────────────────────────────────────────────────┘  │                                               │  │                                              │  |
+|                                                                                         │                                               │  │                                              │  |
+|  ┌───────────────────────────────────────────────────────────────────────────────────┐  │ ▁ ▁ ▁ ▁ ▁ ▁ ▁ ▁ ▁ ▁ ▁ ▁ ▁ ▁ ▁ ▁ ▁ ▁ ▁ ▁ ▁ ▁ ▁ │  │                                              │  |
+|  │ playlist · git                                                                  3 │  └───────────────────────────────────────────────┘  └──────────────────────────────────────────────┘  |
+|  │ ⎇ maré*                                                                     +1 −1 │                                                                                                       |
+|  │ a41c9 · 4 faixas · 2 branches                                                     │  ┌────────────────────────────────────┐  ┌─────────────────────────────────────────────────────────┐  |
+|  └───────────────────────────────────────────────────────────────────────────────────┘  │ lyrics                           6 │  │ monitor                                               7 │  |
+|                                                                                         │                                    │  │                                                         │  |
+|                                                                                         │                                    │  │                                                         │  |
+|                                                                                         │                                    │  │                                                         │  |
+|                                                                                         └────────────────────────────────────┘  └─────────────────────────────────────────────────────────┘  |
 |                                                                                                                                                                                              |
 |                                                                                                                                                                                              |
 |                                                                                                                                                                                              |
@@ -50,44 +50,44 @@ expression: "bench.snapshot(width, height)"
 |                                                                                                                                                                                              |
 |                                                                                                                                                                                              |
 |──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
-| ana ▶ HOME ▶                                                                                                                                                             ◀ ● ishelld · local |
+| ana ▶ HOME ▶ ⎇ maré* ▶                                                                                                                                                   ◀ ● ishelld · local |
 | :                                                                                                                                                           tab painel · : comando · ? ajuda |
 
 ababbbbacdceeeeeeccdceeeeeeeeccdceeeeeeeccdceeeeeeccdceeeeeeeccdceeeeeccdceeeeeecccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccefceeec
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhgghihiiihiiiiiiihgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghjhgghhgghiiiihggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghjhgghh
-hhgklllmmmmmmmmlllnnmmmmmmnnmmmooonnkkppppkppkpppppkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqqqkkkkkkkghhgkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkghh
-hhgkrrrsssttmmmuuunntttsssvvwwwxxxyykkzzzzzzkkkAAAAkAAAAAkkkkkkkkkkkkkkkkkkkkkkkkBBkqqqkkkkkkghhgkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkghh
-hhgknnnnnnoommmmmmnnooonnnooCCCnnnllkkzzzzzkkkkAAAAAkAAAAAkkkkkkkkkkkkkkkDDkkkEkkBBBkqqqqkkkkghhgkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkghh
-hhgklllnnnmmmmmlllllnnnlllnnnnnnnnllkkzzzzkkkkkAAAAkAkAAAAkkkkkkkkkkkkkDDDDDDkEEEkBBBBkqqqkkkghhgkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkghh
-hhgkoooooonnnnnmmmnnmmmooollnnnooommkkzzzzzkkkkAAAAkAAAAkAAAAAkkkkkkkkkDDDDDDDkEEEEkBBBkqqkkkghhgkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkghh
-hhgkoooFFFnnGGGHHHyymmmIIIuuyyyIIImmkkkkkkkkkkkkkkkkkkkkkkkkkkkkDDDDDDkkDDDDDDDkkEEkkBBkqqqkkghhgkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkghh
-hhgkoooCCCnnmmmlllllmmmlllmmllllllmmkkkkkkkkkkkkkkkkkkkkkkkkkkDDDDDDDDDDkDDDDDDDkEEEkBBBkqqkkghhgkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkghh
-hhgknnnooommnnnmmmoolllmmmllnnnlllmmkkkkkkkkkkkkkkkkkkkkkkkkkDDDDDDDDDDDDkDDDDDDkkEEkkBBkqqqkghhgkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkghh
-hhgkooolllnnmmmlllmmmmmnnnmmooonnnmmkkkkkkkkkkkkkkkkkkkkkkkkDDDDkDDDDDDDDkDDDDDDkkEEEkBBkqqqkghhgkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkghh
-hhgkxxxuuuyysssrrrtttttGGGttIIIGGGHHkkkkkkkkkkkkkkkkkkkkkkkkDDDDDDDDDDDDkDDDDDDkkkEEkBBBkqqqkghhgkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkghh
-hhgknnnmmmllnnnnnnooooommmoolllmmmllkkkkkkkkkkkkkkkkkkkkkkkkkDDDDDDDDDDDDDDDDDkkkEEEkBBBkqqkkghhgkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkghh
-hhgklllmmmnnooonnnooooollloommmmmmmmkkkkkkkkkkkkkkkkkkkkkkkkkkDDDDDDDDDDDDDDDkkkEEEkBBBkqqqkkghhgkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkghh
-hhgkmmmlllmmlllooonnlllmmmoooooooommkkkkkkkkkkkkkkkkkkkkkkkkkkkkDDDDDDDDDDDkkkkkEEkBBBkqqqkkkghhgkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkghh
-hhgkssslllHHuuuIIIvvuuusssJJJJJJJJmmkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkBBkqqqkkkkghhgkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkghh
-hhgknnnlllllmmmllloommmnnnmmmmmmmmmmkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkqqkkkkkghhgkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkghh
-hhgkmmmlllllmmmooollnnnlllooooommmmmkkKKKKKKLLLLLLMMMMMMNNNNNNaaaaaaOOOOOOPPPPPPQQQQQQkkkkkkkghhgkRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRkghh
-hhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghh
-hhgghiiiiihgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghjhgghhgghiiiiiiihgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghjhgghh
-hhgkRkSSSSTkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkUUkVVkghhgkzzzzzzzkkAkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkghh
-hhgkRRkRRRRkRRRRRkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkRRRRkghhgkzzzzzzzkkAAkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkghh
-hhgkRRkRRRRRkRRRRRkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkRRRRkghhgkzzzzzzkkkAAAkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkghh
-hhgkWXXWWWWXWWXWWWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXWWWWkghhgkzzzzzzkkkAAAAkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkghh
-hhgkzkkAAAkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkzzzzkghhgkzzzzkkkkkAAAkAAAAkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkghh
-hhgkzkkAAAAAkAAAAAkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkzzzzkghhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghh
-hhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghhggggggggggggggggggggggggggggggggggggggggggggggggghhgggggggggggggggggggggggggggggggggggggggggggggggghh
+hhgijijjjijjjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiikighhgijjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiikighhgijjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiikighh
+hhgillmmmmlnmmmnmmoniikkkkikkikkkkkiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiipppiiiiiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgiiiijjjjijjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiijjighh
+hhgiqqnrmmsqttqtuunliijjjjjjiiivvvvivvvvviiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiippppiiiiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgiiiijjjjijjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiijjjighh
+hhgiooonnnmnmmolnnomiijjjjjiiiivvvvvivvvvviiiiiiiiiiiiiiiiiiiiiiiiiiiiiwwwiippppiiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgiiiijjjjjijjjjjiiiiiiiiiiiiiiiiiiiiiiiiijjjjjighh
+hhgittxyzzABssAsCClmiijjjjiiiiivvvvivivvvviiiiiiiiiiiiiiiiiiDDDDDiiiEEiiwwwwippppiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgiFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFighh
+hhgioolnmmlmmmnmoonmiijjjjjiiiivvvvivvvvivvvvviiiiiiiiiiiiiDDDDDDDDiEEEEiwwwwiipppiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgikkikkkkikkikkkkkiiiiiiiiiiiiiiiiiiiiiiiiiiiiighh
+hhgiqqmCGGnooosoAAmAiijjjjjiiiiviviviiiiiiiiiiiiiiiiiiiiiiDDDDDDDDDDiEEEEiiwwwiipppiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgiFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFighh
+hhgimmlmllonllmoooomiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiDDiiiiDDDDDDDDDDiEEEEiiwwwippppiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgiiiivvviiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighh
+hhgiyyllmmBHzzqIIImmiiJJJJKKKKKaaaaaLLLLLMMMMMiiiDDDDDDDDDDiiDDDDDDDDDiEEEEiwwwiipppiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgiiiivvvvvivvvvviiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighh
+hhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiDDDDDDDDDDDDDDiDDDDDDDDiiEEEiiwwwipppiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighh
+hhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiDDDDDiDDDDDiDDDiiDDDDDDDiiEEEEiwwwiipppighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighh
+hhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiDDDDDiDDDiiDDDDDiiDDDDDDDiiEEEEiwwwiipppighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighh
+hhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiDDDDDiDDDDDDDDDDiDDDDDDDiiiEEEEiwwwiipppighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighh
+hhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiDDDDDDiDDDDDDiDDDDDDDDDiiiEEEiiwwwipppiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighh
+hhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiDDDDDDDDDDDDDDDDDDDDDiiiEEEEiwwwiipppiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighh
+hhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiDDDDDDDDDDDDDDDDDDiiiiEEEEiwwwwippppiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighh
+hhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiDDDDDDDDDDDDDDiiiiiiEEEiwwwwippppiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighh
+hhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiDDDiiiiiiiiiiiiiiiiwwwippppiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighh
+hhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiipppiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighh
+hhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiippiiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighh
+hhggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighh
+hhggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghhgiNiNiNiNiNiNiNiNiNiNiNiNiNiNiNiNiNiNiNiNiNiNiNighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighh
+hhgijjjjjjjjijijjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiikighhggggggggggggggggggggggggggggggggggggggggggggggggghhgggggggggggggggggggggggggggggggggggggggggggggggghh
+hhgiNiOOOOPiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiQQiRRighhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhgijjjjjijijijjjjjjijijijjjjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgggggggggggggggggggggggggggggggggggggghhggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghh
+hhggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghhgijjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiikighhgijjjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiikighh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgggggggggggggggggggggggggggggggggggggghhggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghh
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
@@ -101,8 +101,8 @@ hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-LYYYLxabbbbadcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccZΑΒΑΓΓΓΓΓΓΓΑΓΑΓΓΓΓΓΑ
-cΔccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccceeeceeeeeecececeeeeeeecececeeeeec
+LSSSLtabbbbaTUVUWWWWXUYcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccYUZUΑΑΑΑΑΑΑUΑUΑΑΑΑΑU
+cΒccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccceeeceeeeeecececeeeeeeecececeeeeec
 
 a — on #bd93f9
 b #282a36 on #bd93f9 bold
@@ -112,51 +112,49 @@ e #a4aac6 on #22232d
 f — on Reset
 g #44475a on #282a36
 h — on #282a36
-i #6272a4 on #282a36
-j #a4aac6 on #282a36
-k — on #22242e
+i — on #22242e
+j #a4aac6 on #22242e
+k #bd93f9 on #22242e bold
 l #8be9fd on #8be9fd
 m #6272a4 on #6272a4
 n #bd93f9 on #bd93f9
 o #44475a on #44475a
-p #bd93f9 on #22242e bold
-q #619aaa on #22242e
-r #8be9fd on #bd93f9
-s #6272a4 on #bd93f9
-t #6272a4 on #44475a
-u #8be9fd on #6272a4
-v #bd93f9 on #44475a
-w #6272a4 on #ffb86c
-x #44475a on #bd93f9
-y #bd93f9 on #8be9fd
-z #a4aac6 on #22242e
-A #f8f8f2 on #22242e
-B #76c2d4 on #22242e
-C #ffb86c on #ffb86c
-D #bd93f9 on #22242e
-E #8be9fd on #22242e
-F #44475a on #ffb86c
-G #bd93f9 on #6272a4
-H #6272a4 on #8be9fd
-I #44475a on #8be9fd
-J #44475a on #6272a4
-K — on #21222c
+p #1e8a9a on #22242e
+q #bd93f9 on #8be9fd
+r #44475a on #6272a4
+s #6272a4 on #8be9fd
+t #44475a on #bd93f9
+u #ffb86c on #bd93f9
+v #f8f8f2 on #22242e
+w #22a1a3 on #22242e
+x #ffb86c on #44475a
+y #bd93f9 on #6272a4
+z #6272a4 on #bd93f9
+A #8be9fd on #6272a4
+B #8be9fd on #44475a
+C #8be9fd on #bd93f9
+D #2dd4bf on #22242e
+E #29c3b5 on #22242e
+F #44475a on #22242e
+G #bd93f9 on #44475a
+H #44475a on #8be9fd
+I #6272a4 on #44475a
+J — on #6272a4
+K — on #8be9fd
 L — on #44475a
-M — on #a4aac6
-N — on #f8f8f2
-O — on #8be9fd
-P — on #6272a4
-Q — on #f1fa8c
-R #6272a4 on #22242e
-S #50fa7b on #22242e italic
-T #ffb86c on #22242e
-U #50fa7b on #22242e
-V #ff5555 on #22242e
-W #bd93f9 on #413a57 bold
-X — on #413a57
-Y #f8f8f2 on #44475a
-Z #343746 on #22232d
-Α — on #343746
-Β #50fa7b on #343746
-Γ #f8f8f2 on #343746
-Δ #6272a4 on #22232d
+M — on #ffb86c
+N #6272a4 on #22242e
+O #50fa7b on #22242e italic
+P #ffb86c on #22242e
+Q #50fa7b on #22242e
+R #ff5555 on #22242e
+S #f8f8f2 on #44475a
+T #bd93f9 on #343746
+U — on #343746
+V #6272a4 on #343746
+W #50fa7b on #343746 italic
+X #ffb86c on #343746
+Y #343746 on #22232d
+Z #50fa7b on #343746
+Α #f8f8f2 on #343746
+Β #6272a4 on #22232d

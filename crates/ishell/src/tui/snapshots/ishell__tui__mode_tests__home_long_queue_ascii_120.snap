@@ -1,0 +1,40 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.rows(width, height).join(\"\\n\")"
+---
+ 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config                                vol 72% 
+------------------------------------------------------------------------------------------------------------------------
+                                                                                                                        
+  +--------------------------------------------------+  +----------------------------+  +----------------------------+  
+  | * now playing                                  2 |  | cava                     2 |  | queue                    3 |  
+  |                   Farol Aceso                    |  |           :                |  |    Cais Antigo          1d |  
+  |                   artist   Vela Norte            |  |         # #                |  |    Onda Mansa          12m |  
+  |                   album    Costa Clara           |  |         # # # . :          |  | - - - - - - - - - - - - -  |  
+  |                   time     1:01 / 2:42           |  |       : # # # # #          |  | || Farol Aceso             |  
+  |                   codec    flac 912k 44.1k       |  |     : # # # # # # :        |  | - - - - - - - - - - - - -  |  
+  |                   queue    3 / 14                |  |   : # # # # # # # #        |  |    Maré Baixa              |  
+  |                                                  |  |   # # # # # # # # #        |  |    Rua Sete                |  
+  |                                                  |  |   # # # # # # # # # :      |  |    Vento de Agosto         |  
+  +--------------------------------------------------+  |   # # # # # # # # # # :    |  |    Quando o Vento Vira...  |  
+                                                        |   # # # # # # # # # # # #  |  |    Linha do Mar            |  
+  +--------------------------------------------------+  | # # # # # # # # # # # # #  |  |    Pedra Lisa              |  
+  | playlist · git                                 3 |  | # # # # # # # # # # # # #  |  |    Sal e Areia             |  
+  | git: maré*                                 +1 -1 |  +----------------------------+  |    Noite Clara             |  
+  | a41c9 · 14 faixas · 2 branches                   |                                  |    Porto Velho             |  
+  +--------------------------------------------------+  +----------------------+        |    Barco Azul              |  
+                                                        | lyrics             6 |        |    Fim de Tarde            |  
+                                                        | o barco sabe o ca... |        |                            |  
+                                                        | mesmo sem ver o mar  |        | fim da fila                |  
+                                                        | a corda presa no...  |        +----------------------------+  
+                                                        | acende a luz do f... |                                        
+                                                        | que a noite vem d... |  +----------------------------------+  
+                                                        | > o barco sabe o...  |  | monitor                        7 |  
+                                                        | mesmo sem ver o mar  |  | cpu                  ....   3.1% |  
+                                                        | a corda presa no...  |  | buf    #####                1.3s |  
+                                                        | acende a luz do f... |  | out    pipewire · ~82 ms         |  
+                                                        | que a noite vem d... |  +----------------------------------+  
+                                                        | o barco sabe o ca... |                                        
+                                                        +----------------------+                                        
+------------------------------------------------------------------------------------------------------------------------
+ ana > HOME > git: maré* >                                                                          < * ishelld · local 
+ :                                                                                     tab painel · : comando · ? ajuda

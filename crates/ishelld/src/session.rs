@@ -16,8 +16,8 @@ use ishell_proto::event::Topic;
 use ishell_proto::history::{RecentParams, TrackPlaysParams};
 use ishell_proto::jsonrpc::{ErrorCode, ErrorObject, Message, Request, Response};
 use ishell_proto::library::{
-    AlbumsParams, ArtistsParams, CandidatesParams, Folders, IdsParams, SearchParams, TrackParams,
-    TracksParams,
+    AlbumsParams, ArtistsParams, CandidatesParams, CoverParams, Folders, IdsParams, SearchParams,
+    TrackParams, TracksParams,
 };
 use ishell_proto::method::{
     Actor, Capabilities, CommandList, CommandListResult, CommandRun, CommandRunParams,
@@ -218,8 +218,7 @@ impl Session {
                 self.query::<LibraryTrack>(request, &granted, track).await
             }
             LibraryCover::NAME => {
-                let cover =
-                    |library: &Library, params: TrackParams| library.cover(&params.recording_id);
+                let cover = |library: &Library, params: CoverParams| library.cover(&params);
                 self.query::<LibraryCover>(request, &granted, cover).await
             }
             LibraryFile::NAME => {

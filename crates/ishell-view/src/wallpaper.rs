@@ -46,9 +46,15 @@ impl Wallpaper {
 }
 
 /// The bars, as tall as the area.
-pub fn cava(bars: &[u16], style: Style, area: Area, look: &Look) -> Vec<Placed> {
-    let lines = viz::draw(bars, style, Place::Wallpaper, area.width, area.height, look);
+pub fn cava(bars: &[u16], style: Style, place: Place, area: Area, look: &Look) -> Vec<Placed> {
+    let lines = viz::draw(bars, style, place, area.width, area.height, look);
     placed(lines, area)
+}
+
+/// The background of the theme, over what is there.
+pub fn nothing(area: Area) -> Vec<Placed> {
+    let line = vec![span(" ".repeat(area.width), Token::Fg).on(Token::Bg)];
+    placed(vec![line; area.height], area)
 }
 
 fn placed(lines: Vec<Line>, area: Area) -> Vec<Placed> {

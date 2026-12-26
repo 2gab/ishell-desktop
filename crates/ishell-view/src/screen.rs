@@ -5,10 +5,10 @@
 
 use ishell_proto::event::{Echo, PlayerState, QueueItem};
 use ishell_proto::history::RecentTrack;
-use ishell_proto::library::{Counts, Track};
+use ishell_proto::library::Track;
 
 use crate::bars::{Modeline, Typing, echo, tabs};
-use crate::board::{Block, Board, Door, Grid, Queue};
+use crate::board::{Block, Board, Door, Queue};
 use crate::config::{Config, Item};
 use crate::home::Area;
 use crate::library::Library;
@@ -22,7 +22,7 @@ use crate::playlist::{Focus, Playlists};
 use crate::stats::Stats;
 use crate::text::{Look, Placed, span};
 use crate::theme::{Theme, Token};
-use crate::viz::{self, Style};
+use crate::viz::{self, Place, Style};
 use crate::wallpaper::{self, Wallpaper};
 
 /// Everything the screen shows.
@@ -37,7 +37,6 @@ pub struct Shell {
     pub details: Details,
     /// In Unix milliseconds.
     pub now_ms: u64,
-    pub counts: Option<Counts>,
     pub library: Library,
     pub playlists: Playlists,
     /// The last tracks that played, the newest first.
@@ -92,6 +91,9 @@ pub struct Screen {
     pub lyrics_bottom: usize,
     /// The panes of the home.
     pub doors: Vec<Door>,
+    /// Where the cover of the current track is, if it has its own and nothing is over it, for who
+    /// can draw it as a picture.
+    pub cover: Option<Area>,
 }
 
 /// What the modes draw with.
@@ -200,26 +202,27 @@ impl Shell {
         let (mut under, mut bars) = self.under(behind, look);
         let mut lyrics_bottom = 0;
         let mut doors = Vec::new();
+        let mut cover = None;
         match mode {
             Mode::Home => {
-                let grid = match size {
-                    Size::Wide => Grid::Three,
-                    Size::Medium => Grid::Two,
-                    Size::Narrow => Grid::One,
-                };
-                let drawn = self.board(now).draw(grid, margin, area, look);
+                let drawn = self.board(now).draw(columns > 1, margin, area, look);
                 // The wallpaper has as many as the pane, as on Android.
                 bars = drawn.bars.or(bars);
                 lines.extend(drawn.placed);
-                doors = drawn.doors;
+                (doors, cover) = (drawn.doors, drawn.cover);
             }
             Mode::Player => {
                 if let Some(now) = &now {
-                    let (placed, free) = player::draw(now, area, margin, columns > 1, look);
+                    let (placed, area) = player::draw(now, behind, look);
                     lines.extend(placed);
-                    let (placed, count) = self.player_bars(free, look);
+                    cover = area;
+                    let (placed, count) = self.player_bars(behind, look);
                     under.extend(placed);
                     bars = count;
+                    // What is behind is only seen beside the column, and not between its parts.
+                    if let Some(column) = player::column(behind).filter(|_| !under.is_empty()) {
+                        under.extend(wallpaper::nothing(column));
+                    }
                 }
             }
             Mode::Library => lines.extend(self.library.draw(area, &stage)),
@@ -250,7 +253,7 @@ impl Shell {
             }
         }
         if height >= 2 {
-            let line = self.modeline(&doors).line(width, look);
+            let line = self.modeline.line(width, look);
             let y = height - 2;
             lines.push(Placed { x: 0, y, line });
         }
@@ -267,6 +270,7 @@ impl Shell {
             lines.push(Placed { x: 0, y, line });
         }
 
+        let cover = cover.filter(|_| over.is_empty());
         Screen {
             under,
             lines,
@@ -274,20 +278,8 @@ impl Shell {
             bars,
             lyrics_bottom,
             doors,
+            cover,
         }
-    }
-
-    /// Without what the panes of the home already say.
-    fn modeline(&self, doors: &[Door]) -> Modeline {
-        let shows = |mode| doors.iter().any(|door| door.block.mode() == mode);
-        let mut modeline = self.modeline.clone();
-        if shows(Mode::Playlist) {
-            modeline.playlist = None;
-        }
-        if shows(Mode::Monitor) {
-            modeline.job = None;
-        }
-        modeline
     }
 
     /// The wallpaper of the mode, and how many bars it has. The ones of the player are apart, in
@@ -313,29 +305,41 @@ impl Shell {
         let has_bars = chosen == Wallpaper::Cava && !is_player;
         let has_bars = has_bars && area.width > 0 && area.height > 0;
         if has_bars {
-            placed.extend(wallpaper::cava(&self.bars, style, area, look));
+            placed.extend(wallpaper::cava(
+                &self.bars,
+                style,
+                Place::Wallpaper,
+                area,
+                look,
+            ));
         }
         (placed, has_bars.then(|| viz::count(area.width)))
     }
 
-    /// The bars of the player, in what its parts leave free, and how many there are.
-    fn player_bars(&self, free: Area, look: &Look) -> (Vec<Placed>, Option<usize>) {
+    /// The bars at the bottom of the player, and how many there are.
+    fn player_bars(&self, behind: Area, look: &Look) -> (Vec<Placed>, Option<usize>) {
+        let height = behind.height * 2 / 5;
+        let free = Area {
+            y: behind.y + behind.height - height,
+            height,
+            ..behind
+        };
         let looks = &self.looks;
         let is_chosen = looks.player_wallpaper == Wallpaper::Cava || looks.player_cava;
         let fits = free.width > 0 && free.height > 0;
         if !is_chosen || looks.viz == Style::Off || !fits {
             return (Vec::new(), None);
         }
-        let placed = wallpaper::cava(&self.bars, looks.viz, free, look);
+        let placed = wallpaper::cava(&self.bars, looks.viz, Place::Player, free, look);
         (placed, Some(viz::count(free.width)))
     }
 
     fn board<'a>(&'a self, now: Option<Now<'a>>) -> Board<'a> {
         Board {
             now,
+            now_ms: self.now_ms,
             bars: &self.bars,
             viz: self.looks.viz,
-            counts: self.counts.as_ref(),
             queue: Queue {
                 items: self.playlists.queue.items(),
                 order: &self.playlists.order,
@@ -343,10 +347,10 @@ impl Shell {
                 player: self.player.as_ref(),
                 recent: &self.recent,
             },
+            branches: self.playlists.playlists.items().len(),
             lyrics: self.lyrics.state(),
             lyrics_style: self.lyrics.style,
-            jobs: &self.monitor.jobs,
-            stats: self.stats.state(),
+            monitor: &self.monitor,
             focus: self.focus,
         }
     }
@@ -495,7 +499,6 @@ mod tests {
         let check = |mode| {
             let mut shell = Shell {
                 player: Some(PlayerState::default()),
-                counts: Some(Counts::default()),
                 picker: Some(Picker::new("vazio", Vec::new())),
                 bars: viz::still(20),
                 ..Shell::default()

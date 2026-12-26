@@ -29,68 +29,65 @@ on is in the accent color.
 
 ## Home
 
-`1`. A map of ishell: each pane says how a part of it is, and is the door to its mode, whose key
-is in the corner.
+`1`. A map of ishell: each pane says how a part of it is, and is the door to its mode. As on Android,
+its name is inside it, on the first row, with the key of the mode on the right.
 
 | Pane | | What it has |
 |---|---|---|
-| `now playing` | `2` | the cover, what is known of the track, and the palette of the theme, with the colors of the samples in `:set theme` |
-| `cava` | `2` | the [visualizer](#visualizer), as tall as `now playing`; it opens the player too |
-| `queue` | `3` | what the queue is of, the last two tracks that played, the current one and the next ones |
-| `lyrics` | `6` | the current line, between the one before and the one after |
-| `library` | `4` | how much there is |
-| `stats` | `8` | how long you listened in the last 7 days, and the artist that played the most |
-| `monitor` | `7` | the scan and the audio hash, while they run |
+| `now playing` | `2` | the cover, what is known of the track, eight colors of the cover and, where it fits whole, the logo |
+| `cava` | `2` | the [visualizer](#visualizer); it opens the player too |
+| `queue` | `3` | the last tracks that played, up to three, with how long ago; the current one, between two dashed lines; and the next ones |
+| `lyrics` | `6` | the current line, in the middle of the ones around it, or `sem letra` |
+| `monitor` | `7` | the processor and the buffer of the daemon, where the sound goes, and the jobs, while they run |
+| `playlist · git` | `3` | what the queue is of, and how much there is |
 
 - `tab` goes through the panes, and `enter` opens the mode of the one with the border in the accent
   color. Back in the home, it is still that one. A click on a pane opens its mode too.
 - Only the home takes the clicks. To select text there with the mouse, hold `shift`, as the
   terminals do; in the other modes, the mouse is of the terminal.
-- A pane with nothing to say isn't there: `queue` without tracks, `lyrics` without synced lyrics,
-  `monitor` without jobs, `stats` without a history. What there is none of has no line.
-- The panes are as tall as what they have, and the room left is at the bottom.
-- The modeline leaves out what a pane says: the playlist, with `queue` on the screen, and the
-  job, with `monitor`.
-- **Queue**: the column on the right is always how long the track is, also in the ones that
-  played. The first line is `⎇ maré*`, or `fila solta`, and `+2 −1` is what `:w` would save. The
-  next tracks are in the order they play, also shuffled, and the ones that can't play are not
-  there. `+6 · 23:33` is how many don't fit, and how long they last.
-- **Lyrics** always have three rows, so that nothing below moves with the song.
-- A wide `now playing` has the cover twice as large, if the title is still whole beside it, and,
-  if no text touches it, the logo.
+- What is zero, or isn't known, has no line: `jobs` without jobs, the branches without playlists.
+- **Queue**: the next tracks are in the order they play, also shuffled, and the ones that can't play
+  are not there. `+6 · 23:33` is how many don't fit, and how long they last. After the last one
+  comes `fim da fila`, but not with `repeat=all`.
+- **Playlist · git**: `não salvo · :branch <nome>` for a queue that is of no playlist, or
+  `⎇ maré*` with `+2 −1`, which is what `:w` would save.
+- The logo has two sizes, and the largest that fits whole is there: from 175 columns and 37 rows,
+  the large one; from 158 and 31, or in a single column from 72 and 52, the small one. On any other
+  screen there is none. Only a long title goes over it.
 
-Where they go depends on the width:
+Where they go:
 
-- **From 120×36**, the approved board: `now playing` and `cava` over three columns, `queue`,
-  `lyrics` and `library`, with `stats` and `monitor` under the last. The first is a little wider.
-- **From 80 columns**, two below: `queue`, with `monitor` under it, and `lyrics` over `library` and
-  `stats`. The queue is what gives way when a job starts, and nothing else moves.
-- **Below that**, one: `now playing`, `cava`, `queue`, `lyrics`, `library`, `stats` and
-  `monitor`.
-- When a pane isn't there, the others take its place, and two are always halves of the screen.
-- On a short screen, first `stats` has everything in one line and `library` loses some, the number
-  of tracks the last. Then whole panes go away: `cava` when it is not beside another, `stats`,
-  `library`, `monitor`, `lyrics` and `queue`.
+- **From 80 columns**, two columns that don't depend on each other: `now playing`, with 46% of the
+  width, over `playlist · git`; and `cava` beside `queue`, over `lyrics`, with 40%, and `monitor`.
+- Each pane is as tall as what it has, and none is stretched to end where another does. `cava` and
+  `queue` are about square, and taller than `now playing`. On a tall screen only `queue` and
+  `lyrics` grow, up to what they have.
+- **Below 80 columns**, one: `now playing`, `cava`, `queue`, `lyrics`, `monitor` and
+  `playlist · git`.
+- On a short screen the cover gets smaller, and the panes that don't fit go away whole: the ones at
+  the bottom or, with one column, `cava` first.
 
 ## Player
 
-`2`. The cover, the track, where it is, the buttons, what plays next, and the shuffle and the
-repeat. The dot of `now playing` is green while it plays.
+`2`. One column in the middle of the screen, with 64 columns or, on a narrow one, four less than it
+has. The cover and the track are at the top; where it is, the buttons and what plays next, with the
+shuffle and the repeat, are right above the modeline. What is left of the screen is between them.
+The name `now playing` is on the border of the cover, and its dot is green while it plays.
 
 - The cover is the one in the tags of the file or, without it, `cover` or `folder` (`.jpg`,
-  `.jpeg` or `.png`) in its folder. The daemon reduces it once to 16×16 pixels, and each
-  cell has two of them with `▀`. A track without a cover has a mosaic in the colors of the
-  theme, the same as on Android for the same title. With `glyphs = "ascii"`, the pixels are
-  the background of the cells.
-- The cover is as large as the screen allows, always with pixels of the same size. Below 80
-  columns it is over the rest, when there is room for it.
-- Beside the cover, the title starts at its top, the rest follows right below, and the room left
-  is at the bottom.
+  `.jpeg` or `.png`) in its folder. In kitty it is the picture itself; see [Terminal](#terminal).
+  In the others each cell has two pixels, with `▀`. A track without a cover has a mosaic in the
+  colors of the theme, the same as on Android for the same title. With `glyphs = "ascii"`, the
+  pixels are the background of the cells.
+- The cover is square, its pane is as wide as it is, but never narrower than
+  its name, and it is what shrinks first. With less than four rows it goes away; then the
+  other parts do, whole, first the ones that say the least.
 - The title doesn't repeat the artist, here and in the home: `Vela Norte - Farol`, of `Vela
   Norte`, is `Farol`.
+- The plays of a track come after its codec, and one with none doesn't say so.
 - After the last track, the line of the next one says `fim da fila`.
-- On a short screen the parts go away whole, first the ones that say the least.
-- `3 / 14` is the place of the track among the ones of the queue that can play.
+- `3 / 14`, on the border of the cover, is the place of the track among the ones of the queue that
+  can play.
 
 ## Lyrics
 
@@ -118,7 +115,8 @@ says which one instead: `linha selecionada: 5 de 12`.
 
 ## Monitor
 
-`7` or `:monitor`. The daemon only measures the levels and itself while it is open.
+`7` or `:monitor`. The daemon only measures the levels while it is open, and itself also while
+the home is.
 
 - `audio` is the peak of the last 30 seconds, mirrored around the middle.
 - `levels` has the RMS of each channel, on a scale of −60 to 0 dB, and the peak in the corner.
@@ -191,12 +189,12 @@ sound, and only for the bars that are on the screen: a mode without them asks fo
   | `blocks` | eight heights in all, and no space between the bars |
   | `mirror` | from the middle, up and down |
   | `wave` | a line over the tops, in braille |
-  | `off` | nothing is drawn, and nothing is measured: in the home, `library` takes the place of `cava`, as wide as what it says |
+  | `off` | nothing is drawn, and nothing is measured: in the home, `cava` says `viz off` |
 
 - There are as many bars as fit, from 8 to 96. The color goes with the height, from `deep` to
-  `accent` and to `accent2`.
-- With nothing playing there is only a dotted line where the bars start, as in the `audio` of
-  the monitor.
+  `accent` and to `accent2`: in the home, of the whole bar by how tall it is, as on Android.
+- With nothing playing, the bars of the home are at rest, one eighth of a row tall. Behind the panes
+  there is only a dotted line where they start, as in the `audio` of the monitor.
 - `viz_fps`, in `[desktop]`, is the most frames a second, from 5 to 60: 30 without it. Paused
   there are none.
 - With `glyphs = "ascii"`, a row has three heights: `.`, `:` and `#`.
@@ -213,8 +211,8 @@ What is behind the panes: `wallpaper` in every mode but the player, which has
 - `image`, of Android, isn't drawn yet: in its place there are the mountains, or `cava` in the
   player. The config says so on the key, and so does the echo of an `:import` that brings it.
 - `player_cava=on` puts the bars over the mountains of the player.
-- The bars of the player are only in what is free beside the cover, below the other parts. On
-  Android they take the whole screen.
+- The bars of the player are on the last two fifths of the screen, in one color and even fainter.
+  They, or the mountains, are only on the sides of its column, and never between its parts.
 - It is only seen where the screen is empty: a pane and a text always have a background.
 - `:set wallpaper` and `:set player_wallpaper`, without a value, show the options.
 
@@ -297,6 +295,9 @@ The list is in [keys.md](keys.md). To change some, write only those in
 
 - **Colors**: true color if `COLORTERM` says so, or if `TERM` is `xterm-kitty` or ends in
   `-direct`. Otherwise, the nearest of 256.
+- **Pictures**: with `TERM` as `xterm-kitty`, the covers of the home and of the player are pictures,
+  by its [graphics protocol](https://sw.kovidgoyal.net/kitty/graphics-protocol/). Inside tmux, whose
+  `TERM` is another, they are made of `▀`.
 - **Symbols**: `[desktop] glyphs` in `config.toml`. `unicode`, the default, works with any
   font. `nerd` has the arrows of powerline in the modeline, and needs a
   [Nerd Font](https://www.nerdfonts.com). `ascii` is for terminals without the others.

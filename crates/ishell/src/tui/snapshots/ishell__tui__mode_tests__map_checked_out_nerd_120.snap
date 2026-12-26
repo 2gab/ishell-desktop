@@ -1,0 +1,40 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.rows(width, height).join(\"\\n\")"
+---
+ 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config                                  󰕾 72% 
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+                                                                                                                        
+  ┌──────────────────────────────────────────────────┐  ┌────────────────────────────┐  ┌────────────────────────────┐  
+  │ ● now playing                                  2 │  │ cava                     2 │  │ queue                    3 │  
+  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  Farol Aceso                    │  │           ▅                │  │    Cais Antigo          1d │  
+  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  artist   Vela Norte            │  │         █ █                │  │    Onda Mansa          12m │  
+  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  album    Costa Clara           │  │         █ █ ▇ ▂ ▄          │  │ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │  
+  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  time     1:01 / 2:42           │  │       ▅ █ █ █ █ █          │  │ ▮▮ Farol Aceso             │  
+  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  codec    flac 912k 44.1k       │  │     ▅ █ █ █ █ █ █ ▅        │  │ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │  
+  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  queue    3 / 14                │  │   ▄ █ █ █ █ █ █ █ █        │  │    Maré Baixa              │  
+  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                 │  │   █ █ █ █ █ █ █ █ █        │  │    Rua Sete                │  
+  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                 │  │   █ █ █ █ █ █ █ █ █ ▅      │  │    Vento de Agosto         │  
+  └──────────────────────────────────────────────────┘  │   █ █ █ █ █ █ █ █ █ █ ▄    │  │    Quando o Vento Vira no… │  
+                                                        │   █ █ █ █ █ █ █ █ █ █ █ ▆  │  │    Linha do Mar            │  
+  ┌──────────────────────────────────────────────────┐  │ ▆ █ █ █ █ █ █ █ █ █ █ █ █  │  │    Pedra Lisa              │  
+  │ playlist · git                                 3 │  │ █ █ █ █ █ █ █ █ █ █ █ █ █  │  │    Sal e Areia             │  
+  │ ⎇ viagem*                                        │  └────────────────────────────┘  │    Noite Clara             │  
+  │ 0be77 · 14 faixas · 2 branches                   │                                  │    Porto Velho             │  
+  └──────────────────────────────────────────────────┘  ┌──────────────────────┐        │    Barco Azul              │  
+                                                        │ lyrics             6 │        │    Fim de Tarde            │  
+                                                        │ o barco sabe o cami… │        │                            │  
+                                                        │ mesmo sem ver o mar  │        │ fim da fila                │  
+                                                        │ a corda presa no ca… │        └────────────────────────────┘  
+                                                        │ acende a luz do far… │                                        
+                                                        │ que a noite vem dev… │  ┌──────────────────────────────────┐  
+                                                        │ ▸ o barco sabe o ca… │  │ monitor                        7 │  
+                                                        │ mesmo sem ver o mar  │  │ cpu                  ⢀⣀⣀⣀   3.1% │  
+                                                        │ a corda presa no ca… │  │ buf    ■■■■■                1.3s │  
+                                                        │ acende a luz do far… │  │ out    pipewire · ~82 ms         │  
+                                                        │ que a noite vem dev… │  └──────────────────────────────────┘  
+                                                        │ o barco sabe o cami… │                                        
+                                                        └──────────────────────┘                                        
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ana  HOME  ⎇ viagem*                                                                             ● ishelld · local 
+ :                                                                                     tab painel · : comando · ? ajuda

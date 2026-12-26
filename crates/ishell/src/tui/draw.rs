@@ -37,9 +37,10 @@ impl Depth {
     }
 }
 
-pub fn look(glyphs: Glyphs) -> Look {
+pub fn look(glyphs: Glyphs, cell: f64) -> Look {
     Look {
         glyphs,
+        cell,
         measure: |text| {
             if is_plain(text) {
                 text.chars().count()
@@ -179,7 +180,7 @@ fn place(buffer: &mut Buffer, lines: &[Placed], theme: &Theme, layer: Layer) {
     }
 }
 
-fn rgb(Rgb(r, g, b): Rgb) -> Color {
+pub fn rgb(Rgb(r, g, b): Rgb) -> Color {
     Color::Rgb(r, g, b)
 }
 

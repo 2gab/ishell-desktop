@@ -5,52 +5,52 @@ expression: "bench.snapshot(width, height)"
 | 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config   🔊 72% |
 |                                                                                          |
 |                                                                                          |
-| ┌─ ● now playing ──────────────────┐                                                     |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                     Farol Aceso                     |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │           Vela Norte · Costa Clara · 2019           |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │              flac 912k 44.1k · plays 9              |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                                     |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │ ┌─────────────────────────────────────────────────┐ |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │ │ 1:01 ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 2:42 │ |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │ └─────────────────────────────────────────────────┘ |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │ ┌────────────┐ ┌───────────────────┐ ┌────────────┐ |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │ │     ⏮      │ │         ⏸         │ │     ⏭      │ |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │ └────────────┘ └───────────────────┘ └────────────┘ |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │ ┌─────────────────────────────────────────────────┐ |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │ │ next Sal                        · ⇄ off · ↻ off │ |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │ └─────────────────────────────────────────────────┘ |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                                     |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                                     |
-| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                                     |
-| └────────────────────────── 1 / 3 ─┘                                                     |
+|                                       Farol Aceso                                        |
+|                                 Vela Norte · Costa Clara                                 |
+|                                flac 912k 44.1k · plays 9                                 |
 |                                                                                          |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
+|             ┌──────────────────────────────────────────────────────────────┐             |
+|             │ 1:01 ■■■■■■■■■■■■■■■■■■■                                2:42 │             |
+|             └──────────────────────────────────────────────────────────────┘             |
+|             ┌────────────────┐ ┌────────────────────────┐ ┌────────────────┐             |
+|             │       ⏮        │ │           ⏸            │ │       ⏭        │             |
+|             └────────────────┘ └────────────────────────┘ └────────────────┘             |
+|             ┌──────────────────────────────────────────────────────────────┐             |
+|             │ next Sal                                       ⇄ off · ↻ off │             |
+|             └──────────────────────────────────────────────────────────────┘             |
 | ana ▶ PLAYER ▶ ⎇ maré* ▶                                             ◀ ● ishelld · local |
 | :     s shuffle · r repeat · p anterior · n próxima · espaço pausa · : comando · ? ajuda |
 
 abaccccadedeeeeeedabaccccccccaabacccccccaabaccccccaabacccccccaabacccccaabaccccccaaacfaccca
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-ghhgigjjjgjjjjjjjghhhhhhhhhhhhhhhhhhhggggggggggggggggggggggggggggggggggggggggggggggggggggg
-ghkllllllllllllllllllllllllllllllllkhgggggggggkkkkkkkkkkkkmmmmmkmmmmmkkkkkkkkkkkkggggggggg
-ghkllllllllllllllllllllllllllllllllkhgggggggggkknnnnknnnnnkoknnnnnknnnnnkokppppkkggggggggg
-ghkllllllllllllllllllllllllllllllllkhgggggggggkkkkkppppkppppkpppppkpkpppppkpkkkkkggggggggg
-ghkllllllllllllllllqqllllllllllllllkhggggggggggggggggggggggggggggggggggggggggggggggggggggg
-ghkllllllllllllqqqqqqqqqqllllllllllkhgrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrg
-ghkllllllllllllqqqqqqqqqqllllllllllkhgrknnnnksssssssssssssstttttttttttttttttttttttkppppkrg
-ghkllllllllllqqqqqqqqqqqqqqllllllllkhgrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrg
-ghkllllllllllllqqqqqqqqqqllllllllllkhgrrrrrrrrrrrrrrghhhhhhhhhhhhhhhhhhhhhgrrrrrrrrrrrrrrg
-ghkllllllllllllqqqqqqqqqqllllllllllkhgrkkkkknkkkkkkrghuuuuuuuuuvuuuuuuuuuhgrkkkkknkkkkkkrg
-ghkwwxxwwwwwwwwxxwwwwwwwwxxwwwwwwwwkhgrrrrrrrrrrrrrrghhhhhhhhhhhhhhhhhhhhhgrrrrrrrrrrrrrrg
-ghkxxwwwwwwwwxxwwwwwwwwxxwwwwwwwwxxkhgrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrg
-ghkwwwwwwwwxxwwwwwwwwxxwwwwwwwwxxwwkhgrkppppknnnkkkkkkkkkkkkkkkkkkkkkkkkokpkpppkokpkpppkrg
-ghkwwwwwwxxwwwwwwwwxxwwwwwwwwxxwwwwkhgrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrg
-ghkwwwwxxwwwwwwwwxxwwwwwwwwxxwwwwwwkhggggggggggggggggggggggggggggggggggggggggggggggggggggg
-ghkwwxxwwwwwwwwxxwwwwwwwwxxwwwwwwwwkhggggggggggggggggggggggggggggggggggggggggggggggggggggg
-ghkxxwwwwwwwwxxwwwwwwwwxxwwwwwwwwxxkhggggggggggggggggggggggggggggggggggggggggggggggggggggg
-ghhhhhhhhhhhhhhhhhhhhhhhhhhhgygygyghhggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ggggggggggggggggggggggggghhhhhhhhhhhhhhiiiiihiiiiihhhhhhhhhhhhhhhggggggggggggggggggggggggg
+ggggggggggggggggggggggggghhhhhhhhjjjjhjjjjjhjhjjjjjhjjjjjhhhhhhhhggggggggggggggggggggggggg
+ggggggggggggggggggggggggghhhhhhhjjjjhjjjjhjjjjjhjhjjjjjhjhhhhhhhhggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-zAAAzBdeeeeeedCDEDFFFFGDHaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaHDIDJJJJJJJDJDJJJJJD
-aKaaaaacacccccccacacaccccccacacaccccccccacacacccccccacaccccccacccccacacacccccccacacaccccca
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkggggggggggggg
+gggggggggggggkhllllhmmmmmmmmmmmmmmmmmmmhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhjjjjhkggggggggggggg
+gggggggggggggkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkggggggggggggg
+gggggggggggggkkkkkkkkkkkkkkkkkkgnnnnnnnnnnnnnnnnnnnnnnnnnngkkkkkkkkkkkkkkkkkkggggggggggggg
+gggggggggggggkhhhhhhhohhhhhhhhkgnpppppppppppqppppppppppppngkhhhhhhhohhhhhhhhkggggggggggggg
+gggggggggggggkkkkkkkkkkkkkkkkkkgnnnnnnnnnnnnnnnnnnnnnnnnnngkkkkkkkkkkkkkkkkkkggggggggggggg
+gggggggggggggkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkggggggggggggg
+gggggggggggggkhjjjjhooohhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhjhjjjhrhjhjjjhkggggggggggggg
+gggggggggggggkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkggggggggggggg
+stttsudeeeeeedvwxwyyyyzwAaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaAwBwCCCCCCCwCwCCCCCw
+aDaaaaacacccccccacacaccccccacacaccccccccacacacccccccacaccccccacccccacacacccccccacacaccccca
 
 a — on #22232d
 b #bd93f9 on #22232d
@@ -59,33 +59,26 @@ d — on #bd93f9
 e #282a36 on #bd93f9 bold
 f — on Reset
 g — on #282a36
-h #bd93f9 on #282a36
-i #50fa7b on #282a36
-j #6272a4 on #282a36
-k — on #22242e
-l #2b1f4a on #2b1f4a
-m #bd93f9 on #22242e bold
-n #f8f8f2 on #22242e
-o #6272a4 on #22242e
-p #a4aac6 on #22242e
-q #f5a35c on #f5a35c
-r #44475a on #282a36
-s #bd93f9 on #22242e
-t #343746 on #22242e
-u — on #413a57
-v #bd93f9 on #413a57
-w #103a5c on #103a5c
-x #3fa7d6 on #3fa7d6
-y #a4aac6 on #282a36
-z — on #44475a
-A #f8f8f2 on #44475a
-B #44475a on #bd93f9
-C #bd93f9 on #343746
-D — on #343746
-E #6272a4 on #343746
-F #50fa7b on #343746 italic
-G #ffb86c on #343746
-H #343746 on #22232d
-I #50fa7b on #343746
-J #f8f8f2 on #343746
-K #6272a4 on #22232d
+h — on #22242e
+i #bd93f9 on #22242e bold
+j #a4aac6 on #22242e
+k #44475a on #282a36
+l #f8f8f2 on #22242e bold
+m #bd93f9 on #22242e
+n #bd93f9 on #282a36
+o #f8f8f2 on #22242e
+p — on #4d4367
+q #bd93f9 on #4d4367
+r #6272a4 on #22242e
+s — on #44475a
+t #f8f8f2 on #44475a
+u #44475a on #bd93f9
+v #bd93f9 on #343746
+w — on #343746
+x #6272a4 on #343746
+y #50fa7b on #343746 italic
+z #ffb86c on #343746
+A #343746 on #22232d
+B #50fa7b on #343746
+C #f8f8f2 on #343746
+D #6272a4 on #22232d

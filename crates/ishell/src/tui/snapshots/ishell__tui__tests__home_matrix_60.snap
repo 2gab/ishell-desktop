@@ -4,7 +4,8 @@ expression: "bench.snapshot(width, height)"
 ---
 | 1  2  3  4  6  7  8  c                              🔊 72% |
 |                                                            |
-| ┌─ ● now playing ──────────────────────────────────── 2 ─┐ |
+| ┌────────────────────────────────────────────────────────┐ |
+| │ ● now playing                                        2 │ |
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  Farol Aceso                          │ |
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  artist   Vela Norte                  │ |
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  album    Costa Clara                 │ |
@@ -14,35 +15,34 @@ expression: "bench.snapshot(width, height)"
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                       │ |
 | │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                       │ |
 | └────────────────────────────────────────────────────────┘ |
-| ┌─ library ────────────────────────────────────────── 4 ─┐ |
-| │ tracks   1204                                          │ |
+| ┌────────────────────────────────────────────────────────┐ |
+| │ queue                                                3 │ |
+| │ ▮▮ Farol Aceso                                         │ |
+| │ fim da fila                                            │ |
 | └────────────────────────────────────────────────────────┘ |
-| ┌─ monitor ────────────────────────────────────────── 7 ─┐ |
-| │ scan        ■■■■■■■■■■■■■■■■■■■■  42%                  │ |
-| └────────────────────────────────────────────────────────┘ |
-| 2gab ▶ HOME ▶ ⎇ daft-mix* ▶            ◀ ● ishelld · local |
+| 2gab ▶ HOME ▶ ⎇ daft-mix* ▶ ⟳ scan 42% ◀ ● ishelld · local |
 | :                         tab painel · : comando · ? ajuda |
 
 abacdccdccdccdccdccdccdccccccccccccccccccccccccccccccefceeec
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-ghhgigjjjgjjjjjjjghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgkghhg
-ghlmmnommpnooonnnppllqqqqqlqqqqqllllllllllllllllllllllllllhg
-ghlrrstmmuvvvmmwwrtllxxxxxxlllyyyylyyyyyllllllllllllllllllhg
-ghlnnpppponnnommmnmllxxxxxllllyyyyylyyyyylllllllllllllllllhg
-ghlppozpptpzzvzppAollxxxxlllllyyyylylyyyylllllllllllllllllhg
-ghlnnnmmmmmooBpmmnolllllllllllllllllllllllllllllllllllllllhg
-ghlCCuossvDmmDzttAnlllllllllllllllllllllllllllllllllllllllhg
-ghlnnonnnppppommmmolllllllllllllllllllllllllllllllllllllllhg
-ghlEEFoFFoCtttFwwuFllGGGGHHHHIIIIJJJJaaaaKKKKLLLLJJJJlllllhg
 ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
-ghhgjjjjjjjghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgkghhg
-ghlxxxxxxlllyyyyllllllllllllllllllllllllllllllllllllllllllhg
+ghijikkkikkkkkkkiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiilihg
+ghimmnommpnooonnnppiilllllillllliiiiiiiiiiiiiiiiiiiiiiiiiihg
+ghiqqrsmmtuuummvvqsiikkkkkkiiiwwwwiwwwwwiiiiiiiiiiiiiiiiiihg
+ghinnpppponnnommmnmiikkkkkiiiiwwwwwiwwwwwiiiiiiiiiiiiiiiiihg
+ghippoxppspxxuxppyoiikkkkiiiiiwwwwiwiwwwwiiiiiiiiiiiiiiiiihg
+ghinnnmmmmmoozpmmnoiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihg
+ghiAAtorruBmmBxssyniiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihg
+ghinnonnnppppommmmoiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihg
+ghiCCDoDDoAsssDvvtDiiaaaaEEEEEFFFFFGGGGGHHHHHiiiiiiiiiiiiihg
 ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
-ghhgjjjjjjjghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgkghhg
-ghlyyyyllllllllMMMMMMMMNNNNNNNNNNNNllyyyllllllllllllllllllhg
 ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
-OPPPPOrabbbbaQRSRTTTTTTTTURVccccccccccccVRQRWWWWWWWRWRWWWWWR
-cXccccccccccccccccccccccccceeeceeeeeecececeeeeeeecececeeeeec
+ghikkkkkiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiilihg
+ghillilllllillllliiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihg
+ghikkkikkikkkkiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
+EIIIIEqabbbbaJKLKMMMMMMMMNKOcPcPPPPcPPPcOKJKQQQQQQQKQKQQQQQK
+cRccccccccccccccccccccccccceeeceeeeeecececeeeeeeecececeeeeec
 
 a — on #00ff41
 b #020702 on #00ff41 bold
@@ -52,45 +52,39 @@ e #5fbf6f on #061106
 f — on Reset
 g — on #020702
 h #0f2a12 on #020702
-i #00ff41 on #020702
-j #2f6b38 on #020702
-k #5fbf6f on #020702
-l — on #051005
+i — on #051005
+j #00ff41 on #051005
+k #5fbf6f on #051005
+l #00ff41 on #051005 bold
 m #003b00 on #003b00
 n #22b14c on #22b14c
 o #00ff41 on #00ff41
 p #008f11 on #008f11
-q #00ff41 on #051005 bold
-r #003b00 on #00ff41
-s #00ff41 on #008f11
-t #00ff41 on #22b14c
-u #003b00 on #008f11
-v #22b14c on #00ff41
-w #22b14c on #008f11
-x #5fbf6f on #051005
-y #b6f5c0 on #051005
-z #008f11 on #003b00
-A #008f11 on #22b14c
-B #ff9f1c on #ff9f1c
-C #008f11 on #00ff41
-D #22b14c on #003b00
-E #ff9f1c on #00ff41
-F #003b00 on #22b14c
-G — on #061206
-H — on #0f2a12
-I — on #5fbf6f
-J — on #b6f5c0
-K — on #22b14c
-L — on #008f11
-M #00ff41 on #051005
-N #0a1d0c on #051005
-O — on #003b00
-P #b6f5c0 on #003b00
-Q #00ff41 on #0a1d0c
-R — on #0a1d0c
-S #2f6b38 on #0a1d0c
-T #00ff41 on #0a1d0c italic
-U #ff9f1c on #0a1d0c
-V #0a1d0c on #061106
-W #b6f5c0 on #0a1d0c
-X #2f6b38 on #061106
+q #003b00 on #00ff41
+r #00ff41 on #008f11
+s #00ff41 on #22b14c
+t #003b00 on #008f11
+u #22b14c on #00ff41
+v #22b14c on #008f11
+w #b6f5c0 on #051005
+x #008f11 on #003b00
+y #008f11 on #22b14c
+z #ff9f1c on #ff9f1c
+A #008f11 on #00ff41
+B #22b14c on #003b00
+C #ff9f1c on #00ff41
+D #003b00 on #22b14c
+E — on #003b00
+F — on #22b14c
+G — on #008f11
+H — on #ff9f1c
+I #b6f5c0 on #003b00
+J #00ff41 on #0a1d0c
+K — on #0a1d0c
+L #2f6b38 on #0a1d0c
+M #00ff41 on #0a1d0c italic
+N #ff9f1c on #0a1d0c
+O #0a1d0c on #061106
+P #ff9f1c on #061106
+Q #b6f5c0 on #0a1d0c
+R #2f6b38 on #061106

@@ -9,7 +9,8 @@ use ishell_proto::event::{QueueItem, Topic};
 use ishell_proto::history::{RecentParams, TrackPlaysParams};
 use ishell_proto::jsonrpc::Response;
 use ishell_proto::library::{
-    AlbumsParams, ArtistsParams, IdsParams, Listing, Page, SearchParams, TrackParams, TracksParams,
+    AlbumsParams, ArtistsParams, Cover, CoverParams, IdsParams, Listing, Page, SearchParams,
+    TrackParams, TracksParams,
 };
 use ishell_proto::method::{
     Empty, HistoryRecent, HistoryTrack, LibraryAlbums, LibraryArtists, LibraryCover, LibraryFile,
@@ -19,6 +20,7 @@ use ishell_proto::method::{
 use ishell_proto::playlist::{Diff, DiffParams};
 use ishell_view::bars::Connection;
 use ishell_view::config;
+use ishell_view::cover;
 use ishell_view::library::{Chosen, Level, Place};
 use ishell_view::mode::Mode;
 use ishell_view::playlist::Focus;
@@ -114,16 +116,23 @@ impl App {
             }
             Mode::Playlist => {
                 self.browse.diff = None;
-                self.ask::<PlaylistList>(Asked::Playlists, &Empty {});
+                self.ask_playlists();
                 self.ask::<PlaylistLog>(Asked::Commits, &Empty {});
             }
             // The daemon looks for the file again.
             Mode::Lyrics if self.granted.contains(&Topic::Lyrics) => {
                 self.ask_state(vec![Topic::Lyrics]);
             }
-            Mode::Home => self.ask_recent(),
+            Mode::Home => {
+                self.ask_recent();
+                self.ask_playlists();
+            }
             _ => {}
         }
+    }
+
+    pub(super) fn ask_playlists(&mut self) {
+        self.ask::<PlaylistList>(Asked::Playlists, &Empty {});
     }
 
     /// The tracks that the queue of the home starts with.
@@ -131,8 +140,8 @@ impl App {
         if self.is_waiting(&Asked::Recent) {
             self.browse.recent_again = true;
         } else {
-            // The current one may be among them, and is not one of the two.
-            let params = RecentParams { limit: Some(3) };
+            // The current one may be among them, and is not one of the three.
+            let params = RecentParams { limit: Some(4) };
             self.ask::<HistoryRecent>(Asked::Recent, &params);
         }
     }
@@ -207,7 +216,15 @@ impl App {
         if self.browse.current.as_ref() != Some(&id) && !waiting {
             self.browse.current = Some(id.clone());
             self.ask::<LibraryTrack>(track, &params());
-            self.ask::<LibraryCover>(cover, &params());
+            let params = CoverParams {
+                recording_id: id.clone(),
+                side: Some(if self.has_pictures {
+                    Cover::MOST
+                } else {
+                    cover::SIDE
+                }),
+            };
+            self.ask::<LibraryCover>(cover, &params);
         }
         let file = Asked::File(id.clone());
         let is_shown = self.shell.modeline.mode == Mode::Monitor;

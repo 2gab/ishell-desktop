@@ -41,6 +41,11 @@ pub fn ago(now_ms: u64, then_ms: u64) -> String {
     }
 }
 
+/// The same with a single letter: `12m`.
+pub fn short_ago(now_ms: u64, then_ms: u64) -> String {
+    ago(now_ms, then_ms).replace("min", "m")
+}
+
 /// `plays 9 · last 2d`, or `nunca tocada`
 pub fn plays(plays: &TrackPlays, now_ms: u64) -> String {
     match plays.last_played_at_ms {

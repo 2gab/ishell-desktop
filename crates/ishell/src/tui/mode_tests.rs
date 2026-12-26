@@ -9,6 +9,7 @@ use ishell_view::theme::Token;
 use ratatui::crossterm::event::KeyCode;
 use serde_json::{Value, json};
 
+use super::draw::Depth;
 use super::tests::Bench;
 
 const DAY: u64 = 24 * 60 * 60 * 1000;
@@ -349,7 +350,8 @@ impl Bench {
     fn spectrum(&mut self, width: u16, height: u16) {
         self.rows(width, height);
         self.requests();
-        if let Some(asked) = self.frames.last() {
+        let of_bars = |asked: &&Value| asked["params"]["viz"].is_object();
+        if let Some(asked) = self.frames.iter().rfind(of_bars) {
             let count = asked["params"]["viz"]["bars"].as_u64().unwrap();
             let bars = ishell_view::viz::still(count as usize);
             self.event("viz", json!({ "bars": bars }));
@@ -662,9 +664,9 @@ fn the_visualizer_in_every_width_and_font() {
     }
 }
 
-/// Paused, the last frame has nothing in it.
+/// Paused, the last frame has nothing in it: in the home the bars are at rest.
 #[test]
-fn with_no_sound_the_bars_leave_a_dotted_line() {
+fn with_no_sound_the_bars_are_at_rest_or_a_dotted_line() {
     for (name, mode) in [("viz_home_paused", "1"), ("viz_player_paused", "2")] {
         let mut bench = Bench::at(mode);
         bench.event("config", config("unicode", &[("player_wallpaper", "cava")]));
@@ -711,20 +713,21 @@ fn the_frames_are_only_followed_while_they_are_seen() {
         bench.rows(width, 36);
         assert!(bench.serve().is_empty());
         let frames = std::mem::take(&mut bench.frames);
+        let of_bars = |request: &&Value| request["params"]["topics"] == json!(["viz"]);
         let what = |request: &Value| {
             let bars = request["params"]["viz"]["bars"].clone();
             (request["method"].as_str().unwrap().to_owned(), bars)
         };
-        frames.iter().map(what).collect::<Vec<_>>()
+        frames.iter().filter(of_bars).map(what).collect::<Vec<_>>()
     };
     let subscribe = |bars: u32| vec![("subscribe".to_owned(), json!(bars))];
     let nothing: Vec<(String, Value)> = Vec::new();
     let unsubscribe = vec![("unsubscribe".to_owned(), Value::Null)];
     // Asked for already, when the mode was served.
     bench.frames.clear();
-    assert_eq!(asked(&mut bench, 120), subscribe(27));
+    assert_eq!(asked(&mut bench, 120), subscribe(13));
     assert_eq!(asked(&mut bench, 120), nothing);
-    assert_eq!(asked(&mut bench, 190), subscribe(44));
+    assert_eq!(asked(&mut bench, 190), subscribe(23));
     // The library has no bars, and what still comes is for nobody.
     bench.keys("4");
     assert_eq!(asked(&mut bench, 190), unsubscribe);
@@ -749,6 +752,17 @@ fn the_frames_are_only_followed_while_they_are_seen() {
 }
 
 impl Bench {
+    /// What the daemon says of itself in half a minute.
+    fn measured(&mut self) {
+        for cpu in [12, 15, 31, 28, 19, 22, 31] {
+            let output = json!({
+                "route": ["ishelld", "alsa", "pipewire"],
+                "latency_ms": 82, "buffer_ms": 1_300, "target_ms": 2_000,
+            });
+            self.event("monitor", json!({"cpu": cpu, "output": output}));
+        }
+    }
+
     /// Half a minute of a wave that never changes, and a daemon with some work.
     fn monitored(&mut self) {
         // The first screen asks for the frames.
@@ -762,13 +776,7 @@ impl Bench {
             let channels = [channel(peak / 2), channel(peak / 3)];
             self.event("levels", json!({ "channels": channels }));
         }
-        for cpu in [12, 15, 31, 28, 19, 22, 31] {
-            let output = json!({
-                "route": ["ishelld", "alsa", "pipewire"],
-                "latency_ms": 82, "buffer_ms": 1_300, "target_ms": 2_000,
-            });
-            self.event("monitor", json!({"cpu": cpu, "output": output}));
-        }
+        self.measured();
         let job = |number: u32, kind: &str, state: &str, percent: Option<u32>| {
             let mut job = json!({"number": number, "kind": kind, "state": state});
             job["killable"] = (state != "done").into();
@@ -811,24 +819,33 @@ fn the_monitor_in_every_width_and_font() {
 }
 
 #[test]
-fn the_monitor_is_only_followed_while_it_is_open() {
+fn the_monitor_is_only_followed_while_it_is_seen() {
     let mut bench = Bench::at("7");
     let asked = |bench: &mut Bench| {
         bench.rows(120, 36);
         assert!(bench.serve().is_empty());
         let frames = std::mem::take(&mut bench.frames);
+        let of_bars = |request: &&Value| request["params"]["topics"] != json!(["viz"]);
         let what = |request: &Value| {
             let topics = request["params"]["topics"].to_string();
             format!("{} {topics}", request["method"].as_str().unwrap())
         };
-        frames.iter().map(what).collect::<Vec<_>>()
+        frames.iter().filter(of_bars).map(what).collect::<Vec<_>>()
     };
     assert_eq!(asked(&mut bench), [r#"subscribe ["levels","monitor"]"#]);
     assert!(asked(&mut bench).is_empty());
     bench.monitored();
     bench.frames.clear();
+    // The home has some of it.
+    bench.keys("1");
+    assert_eq!(asked(&mut bench), [r#"unsubscribe ["levels"]"#]);
+    assert!(bench.screen().contains("buf    ■■■■■"));
     bench.keys("4");
-    assert_eq!(asked(&mut bench), [r#"unsubscribe ["levels","monitor"]"#]);
+    assert_eq!(asked(&mut bench), [r#"unsubscribe ["monitor"]"#]);
+    bench.keys("1");
+    assert_eq!(asked(&mut bench), [r#"subscribe ["monitor"]"#]);
+    bench.keys("4");
+    asked(&mut bench);
     // By its name, it says what the daemon is doing.
     bench.run("monitor");
     assert_eq!(bench.echo(), ": jobs · 1 run · 1 wait · 2 done");
@@ -893,21 +910,208 @@ fn the_visualizer_is_chosen_from_a_list() {
     }
 }
 
-/// The last track, whose title starts with the artist.
+/// The modes that show the current track, in what the screens of above don't have: the last track,
+/// whose title starts with the artist, a queue longer than the screen, and a screen with few rows.
 #[test]
-fn the_end_of_the_queue_in_every_width() {
-    for (mode, key) in [("player", "2"), ("home", "1")] {
-        let mut bench = Bench::at(key);
+fn the_current_track_in_every_queue_and_height() {
+    type Scene = (&'static str, fn(&mut Bench), [(u16, u16); 3]);
+    let last = |bench: &mut Bench| {
         let title = "Vela Norte - Quando o Vento Vira no Fim da Tarde";
         let player = json!({
             "playing": true, "position_ms": 0, "at_ms": super::tests::THEN, "volume": 72,
             "repeat": "off", "shuffle": false, "item": item("4", Some("r4"), title),
         });
         bench.event("player", player);
+    };
+    let long = |bench: &mut Bench| {
+        bench.event("queue", long_queue());
+        let player = json!({
+            "playing": true, "position_ms": 60_000, "at_ms": super::tests::THEN, "volume": 72,
+            "repeat": "off", "shuffle": false, "item": item("3", Some("r1"), "Farol Aceso"),
+            "next": item("4", Some("q4"), "Maré Baixa"),
+        });
+        bench.event("player", player);
+    };
+    let scenes: [Scene; 4] = [
+        ("end", last, SIZES),
+        ("long_queue", long, SIZES),
+        ("short", long, [(90, 16), (120, 20), (190, 24)]),
+        ("tall", long, [(90, 50), (120, 60), (190, 70)]),
+    ];
+    for (mode, key) in [("home", "1"), ("player", "2")] {
+        for (name, change, sizes) in scenes {
+            for glyphs in ["unicode", "nerd", "ascii"] {
+                for (width, height) in sizes {
+                    let mut bench = Bench::at(key);
+                    bench.event("config", config(glyphs, &[("player_wallpaper", "cava")]));
+                    change(&mut bench);
+                    bench.event("lyrics", home_lyrics());
+                    bench.serve();
+                    bench.spectrum(width, height);
+                    bench.measured();
+                    let name = format!("{mode}_{name}_{glyphs}_{width}");
+                    if glyphs == "unicode" {
+                        insta::assert_snapshot!(name, bench.snapshot(width, height));
+                    } else {
+                        insta::assert_snapshot!(name, bench.rows(width, height).join("\n"));
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// The home has the largest of the two logos that fits whole, or none.
+#[test]
+fn the_logo_of_each_size() {
+    let logo = |width, height| {
+        let mut bench = Bench::at("1");
+        bench.event("lyrics", home_lyrics());
         bench.serve();
-        for (width, height) in [(90, 24), (120, 36), (190, 50)] {
-            let name = format!("{mode}_end_{width}");
-            insta::assert_snapshot!(name, bench.snapshot(width, height));
+        let rows = bench.rows(width, height).concat();
+        // A row that only one of them has.
+        match (
+            rows.contains("llllll......llllllll'"),
+            rows.contains("cllll..::..llllll"),
+        ) {
+            (true, false) => "large",
+            (false, true) => "small",
+            (false, false) => "",
+            both => panic!("{both:?}"),
+        }
+    };
+    // As documented in docs/interface.md.
+    let sizes = [
+        (71, 52, ""),
+        (72, 51, ""),
+        (72, 52, "small"),
+        (80, 60, ""),
+        (120, 36, ""),
+        (157, 50, ""),
+        (158, 30, ""),
+        (158, 31, "small"),
+        (174, 50, "small"),
+        (175, 36, "small"),
+        (175, 37, "large"),
+        (190, 50, "large"),
+    ];
+    for (width, height, expected) in sizes {
+        assert_eq!(logo(width, height), expected, "{width}x{height}");
+    }
+}
+
+/// The small logo, beside the track and in the single column.
+#[test]
+fn the_small_logo() {
+    for glyphs in ["unicode", "nerd", "ascii"] {
+        for (width, height) in [(78, 60), (160, 40), (190, 36)] {
+            let mut bench = Bench::at("1");
+            bench.event("config", config(glyphs, &[]));
+            bench.event("lyrics", home_lyrics());
+            bench.serve();
+            bench.spectrum(width, height);
+            bench.measured();
+            let name = format!("home_small_logo_{glyphs}_{width}");
+            if glyphs == "unicode" {
+                insta::assert_snapshot!(name, bench.snapshot(width, height));
+            } else {
+                insta::assert_snapshot!(name, bench.rows(width, height).join("\n"));
+            }
+        }
+    }
+}
+
+/// A cover that is narrower than its name is in the middle of a pane that has it whole.
+#[test]
+fn the_low_cover_of_the_player() {
+    for glyphs in ["unicode", "nerd", "ascii"] {
+        for (width, height) in [(90, 25), (120, 27), (190, 28)] {
+            let mut bench = Bench::at("2");
+            bench.event("config", config(glyphs, &[("player_wallpaper", "cava")]));
+            bench.serve();
+            bench.spectrum(width, height);
+            let name = format!("player_low_cover_{glyphs}_{width}");
+            if glyphs == "unicode" {
+                insta::assert_snapshot!(name, bench.snapshot(width, height));
+            } else {
+                insta::assert_snapshot!(name, bench.rows(width, height).join("\n"));
+            }
+        }
+    }
+}
+
+/// The bars and the mountains are beside the column of the player, and never between its parts.
+#[test]
+fn nothing_is_behind_the_column_of_the_player() {
+    let looks: [&[(&str, &str)]; 2] = [
+        &[("player_wallpaper", "cava")],
+        &[("player_wallpaper", "mountains"), ("player_cava", "on")],
+    ];
+    for look in looks {
+        for (width, height) in SIZES.into_iter().chain([(190, 24), (190, 80), (60, 40)]) {
+            let mut bench = Bench::at("2");
+            bench.event("config", config("unicode", look));
+            bench.serve();
+            bench.spectrum(width, height);
+            let behind = bench.buffer(width, height, Depth::TrueColor);
+            bench.event("config", config("unicode", &[("player_wallpaper", "none")]));
+            let alone = bench.buffer(width, height, Depth::TrueColor);
+            let columns = 64.min(width - 4);
+            let left = (width - columns) / 2;
+            let mut beside = 0;
+            // Without the tabs and the modeline.
+            for y in 2..height - 3 {
+                for x in 0..width {
+                    let is_same = behind[(x, y)] == alone[(x, y)];
+                    if (left..left + columns).contains(&x) {
+                        assert!(is_same, "{x},{y} of {width}x{height}");
+                    } else if !is_same {
+                        beside += 1;
+                    }
+                }
+            }
+            assert!(beside > 0, "{width}x{height}");
+        }
+    }
+}
+
+/// Where the cover is drawn as a picture is where it is made of characters.
+#[test]
+fn the_picture_goes_over_the_cover() {
+    for mode in ["1", "2"] {
+        for (width, height) in SIZES
+            .into_iter()
+            .chain([(190, 24), (60, 40), (90, 25), (121, 27)])
+        {
+            let mut bench = Bench::at(mode);
+            bench.app.has_pictures = true;
+            bench.app.cell = 15.0 / 9.0;
+            bench.event("library", json!({"tracks": 5}));
+            let asked = bench.serve();
+            assert!(asked.is_empty(), "{asked:?}");
+            let screen = bench.app.screen(width, height, super::tests::NOW);
+            let area = screen.cover;
+            let rows = bench.rows(width, height);
+            let is_cover = |x: usize, y: usize| rows[y].chars().nth(x) == Some('▀');
+            let cells = rows.concat().matches('▀').count();
+            assert_eq!(
+                cells,
+                area.map_or(0, |area| area.width * area.height),
+                "{rows:#?}"
+            );
+            if let Some(area) = area {
+                let (right, bottom) = (area.x + area.width - 1, area.y + area.height - 1);
+                assert!(is_cover(area.x, area.y) && is_cover(right, bottom));
+            }
+            // The same cover is not another one because the library changed.
+            let number = bench.app.large_cover().unwrap().0;
+            bench.event("library", json!({"tracks": 6}));
+            bench.serve();
+            assert_eq!(bench.app.large_cover().unwrap().0, number);
+            // Something is over it.
+            bench.keys("?");
+            let screen = bench.app.screen(width, height, super::tests::NOW);
+            assert!(screen.over.is_empty() || screen.cover.is_none());
         }
     }
 }
@@ -1742,7 +1946,7 @@ impl Bench {
 #[test]
 fn the_home_in_every_width_and_font() {
     type Scene = (&'static str, fn(&mut Bench));
-    let scenes: [Scene; 5] = [
+    let scenes: [Scene; 6] = [
         ("full", |_| {}),
         ("no_lyrics", |bench| {
             bench.event(
@@ -1752,6 +1956,10 @@ fn the_home_in_every_width_and_font() {
         }),
         ("no_queue", |bench| {
             bench.event("queue", json!({"items": []}))
+        }),
+        ("checked_out", |bench| {
+            let head = json!({"id": "2", "name": "viagem", "head": "0be77"});
+            bench.event("playlist", json!({"checked_out": head, "dirty": true}));
         }),
         ("jobs", |bench| bench.event("jobs", home_jobs())),
         ("focused", |bench| {
@@ -1766,6 +1974,7 @@ fn the_home_in_every_width_and_font() {
                 let mut bench = Bench::home();
                 bench.event("config", config(glyphs, &[]));
                 bench.spectrum(width, height);
+                bench.measured();
                 change(&mut bench);
                 let name = format!("map_{name}_{glyphs}_{width}");
                 if glyphs == "unicode" {
@@ -1791,20 +2000,20 @@ fn the_home_follows_the_daemon() {
             assert!(!screen.contains(text), "{text}: {screen}");
         }
     };
-    // Two tracks from before, and not the current one, which also played today.
+    // What played before, and not the current one, which also played today.
     shows(
         &mut bench,
         &[
-            "-2 Cais Antigo",
-            "-1 Onda Mansa",
-            "3:07",
-            "▶  Farol Aceso",
-            "1  Maré Baixa",
+            "▮▮ Farol Aceso",
+            "   Maré Baixa",
+            "    1d │",
+            "a41c9 · 14 faixas · 2 branches",
+            "fim da fila",
         ],
-        &["─ monitor ─", "-3"],
+        &["nada tocando"],
     );
     // The line of the lyrics changes with the clock of the track alone.
-    shows(&mut bench, &["▸ o barco sabe o caminho"], &[]);
+    shows(&mut bench, &["▸ o barco sabe"], &[]);
     let now = super::tests::NOW;
     assert_eq!(bench.app.next_change_ms(now), Some(1_000));
     bench.app.screen(120, 36, now + 4_000);
@@ -1822,30 +2031,35 @@ fn the_home_follows_the_daemon() {
     // What can't play is not next.
     shows(
         &mut bench,
-        &["1  Ponte Baixa", "2  Neblina"],
+        &["   Ponte Baixa", "   Neblina", "fim da fila"],
         &["Maré Baixa", "Último Barco"],
     );
     let mut shuffled = queue;
     shuffled["order"] = json!(["3", "22", "21", "20"]);
     bench.event("queue", shuffled);
-    shows(&mut bench, &["1  Neblina", "2  Ponte Baixa"], &[]);
+    let screen = bench.screen();
+    assert!(screen.find("   Neblina") < screen.find("   Ponte Baixa"));
     let head = json!({"id": "2", "name": "viagem", "head": "0be77"});
     bench.event("playlist", json!({"checked_out": head, "dirty": false}));
-    shows(&mut bench, &["⎇ viagem "], &["viagem*", "+1", "−1"]);
+    shows(
+        &mut bench,
+        &["⎇ viagem ", "0be77 · 4 faixas"],
+        &["viagem*", "+1", "−1"],
+    );
     bench.event("playlist", json!({"dirty": false}));
-    shows(&mut bench, &["│ fila solta "], &["fila solta*"]);
+    shows(
+        &mut bench,
+        &["sem playlist · :branch <nome>", "4 faixas na fila solta"],
+        &["não salvo"],
+    );
 
     // The jobs come and go.
     bench.event("jobs", home_jobs());
-    shows(
-        &mut bench,
-        &["─ monitor ─", "audio hash", "64%"],
-        &["autosave", "⟳"],
-    );
+    shows(&mut bench, &["jobs   2 run", "⟳"], &["autosave", "0 wait"]);
     let ended = json!({"jobs": [{"number": 5, "kind": "audio hash", "state": "done",
         "percent": 100, "killable": false}]});
     bench.event("jobs", ended);
-    shows(&mut bench, &[], &["─ monitor ─"]);
+    shows(&mut bench, &["● ", "monitor"], &["jobs", "0 run"]);
 
     // Another track: its lyrics are not the ones of before.
     let player = json!({
@@ -1855,13 +2069,13 @@ fn the_home_follows_the_daemon() {
     bench.event("player", player);
     shows(
         &mut bench,
-        &["▶  Neblina", "1  Ponte Baixa"],
-        &["─ lyrics ─", "─ cava ─ 1"],
+        &["▮▮ Neblina", "   Ponte Baixa"],
+        &["▸ ", "sem letra"],
     );
     let mut lyrics = home_lyrics();
     lyrics["recording_id"] = "r22".into();
     bench.event("lyrics", lyrics);
-    shows(&mut bench, &["▸ acende a luz do farol"], &[]);
+    shows(&mut bench, &["▸ acende a luz"], &[]);
 
     // What played is asked for when the history says that there is something new.
     bench.serve();
@@ -1873,10 +2087,23 @@ fn the_home_follows_the_daemon() {
             .any(|request| request["method"] == "history/recent")
     );
 
-    // The queue is gone, and what it said is again in the modeline.
+    // A new playlist, made by someone else.
     bench.event("playlist", json!({"dirty": true}));
+    let asked = bench.requests();
+    let asked = asked.iter().find(|r| r["method"] == "playlist/list");
+    let playlist = |id: &str| json!({"id": id, "name": id, "tracks": 1, "head": "0be77"});
+    let playlists = json!({"playlists": [playlist("a"), playlist("b")]});
+    bench.answer(asked.unwrap(), &playlists);
     bench.event("queue", json!({"items": []}));
-    shows(&mut bench, &["⎇ fila solta*"], &["─ queue ─"]);
+    shows(
+        &mut bench,
+        &[
+            "não salvo · :branch <nome>",
+            "fila vazia · 2 branches",
+            "⎇ fila solta*",
+        ],
+        &[],
+    );
 }
 
 /// Of the texts that this has, none is cut without an ellipsis.
@@ -1923,9 +2150,20 @@ impl Bench {
         let is_label = |line: &&ishell_view::text::Placed| {
             line.line[0].text.starts_with('┌') && line.line[0].fg == Token::Accent
         };
-        let lines = screen.lines.iter().filter(is_label);
-        let label = |line: &ishell_view::text::Placed| line.line[2].text.trim().to_owned();
-        lines.map(label).collect()
+        let tops = screen.lines.iter().filter(is_label);
+        let label = |top: &ishell_view::text::Placed| {
+            if let Some(label) = top.line.get(2) {
+                return label.text.trim().to_owned();
+            }
+            // In the row below, after the dot if there is one.
+            let is_below =
+                |line: &&ishell_view::text::Placed| line.x == top.x && line.y == top.y + 1;
+            let header = &screen.lines.iter().find(is_below).unwrap().line;
+            let said = header.iter().map(|span| span.text.trim());
+            let mut said = said.filter(|text| !["", "│", "●"].contains(text));
+            said.next().unwrap().trim_start_matches("● ").to_owned()
+        };
+        tops.map(label).collect()
     }
 }
 
@@ -1942,8 +2180,8 @@ fn tab_goes_through_the_panes_and_enter_opens_them() {
         ("cava", "PLAYER"),
         ("queue", "PLAYLIST"),
         ("lyrics", "LYRICS"),
-        ("library", "LIBRARY"),
         ("monitor", "MONITOR"),
+        ("playlist · git", "PLAYLIST"),
     ];
     for (label, mode) in panes {
         bench.press(KeyCode::Tab);
@@ -1959,14 +2197,7 @@ fn tab_goes_through_the_panes_and_enter_opens_them() {
     bench.press(KeyCode::Tab);
     assert_eq!(bench.focused(), ["now playing"]);
     bench.press(KeyCode::BackTab);
-    assert_eq!(bench.focused(), ["monitor"]);
-    // It goes away, and there is nothing to open.
-    bench.event("jobs", json!({"jobs": []}));
-    assert!(bench.focused().is_empty());
-    bench.press(KeyCode::Enter);
-    assert_eq!(bench.mode(), "HOME");
-    bench.press(KeyCode::BackTab);
-    assert_eq!(bench.focused(), ["library"]);
+    assert_eq!(bench.focused(), ["playlist · git"]);
     bench.press(KeyCode::Esc);
     assert!(bench.focused().is_empty());
     // The lists of the playlist are where they were.
@@ -1982,10 +2213,10 @@ fn the_key_in_the_corner_opens_the_pane() {
     assert_eq!(screen.doors.len(), 6);
     for door in screen.doors {
         let rows = bench.rows(120, 36);
-        let top: Vec<_> = rows[door.area.y].chars().skip(door.area.x).collect();
+        let top: Vec<_> = rows[door.area.y + 1].chars().skip(door.area.x).collect();
         let top: String = top[..door.area.width].iter().collect();
         let key = door.block.mode().key();
-        assert!(top.ends_with(&format!(" {key} ─┐")), "{top}");
+        assert!(top.ends_with(&format!(" {key} │")), "{top}");
         bench.keys(key);
         assert_eq!(bench.mode(), door.block.mode().name().to_uppercase());
         bench.keys("1");
@@ -2309,62 +2540,4 @@ fn the_period_and_the_list_have_commands() {
     bench.event("config", config("unicode", &[("history", "off")]));
     let off = "histórico desligado · :set history=on";
     assert!(bench.screen().contains(off));
-}
-
-#[test]
-fn the_home_with_the_stats_in_every_width_and_font() {
-    type Scene = (&'static str, fn(&mut Bench));
-    let scenes: [Scene; 5] = [
-        ("full", |_| {}),
-        ("jobs", |bench| bench.event("jobs", home_jobs())),
-        ("no_lyrics", |bench| {
-            bench.event(
-                "lyrics",
-                json!({"recording_id": "r1", "lines": [], "offset_ms": 0}),
-            );
-        }),
-        ("no_queue", |bench| {
-            bench.event("queue", json!({"items": []}));
-        }),
-        ("quiet_week", |bench| bench.event("stats", old_stats())),
-    ];
-    for (name, change) in scenes {
-        for glyphs in ["unicode", "nerd", "ascii"] {
-            for (width, height) in SIZES {
-                let mut bench = Bench::home();
-                bench.event("stats", stats());
-                bench.event("config", config(glyphs, &[]));
-                bench.spectrum(width, height);
-                change(&mut bench);
-                let name = format!("home_stats_{name}_{glyphs}_{width}");
-                if glyphs == "unicode" {
-                    insta::assert_snapshot!(name, bench.snapshot(width, height));
-                } else {
-                    insta::assert_snapshot!(name, bench.rows(width, height).join("\n"));
-                }
-            }
-        }
-    }
-}
-
-/// With nothing in the history, the home is as it was before there were stats.
-#[test]
-fn the_stats_are_a_door_of_the_home() {
-    for (width, height) in SIZES {
-        let mut bench = Bench::home();
-        bench.spectrum(width, height);
-        let before = bench.snapshot(width, height);
-        bench.event("stats", no_stats());
-        assert_eq!(bench.snapshot(width, height), before);
-        bench.event("stats", stats());
-        let screen = bench.rows(width, height).join("\n");
-        assert!(screen.contains(" stats ─"), "{screen}");
-        assert!(screen.contains("week     3h 20min"), "{screen}");
-        let rows = bench.rows(width, height);
-        let is_corner = |row: &String| row.contains(" stats ─");
-        let y = rows.iter().position(is_corner).unwrap();
-        let x = rows[y].split(" stats ─").next().unwrap().chars().count();
-        bench.app.click(x as u16, y as u16);
-        assert!(bench.rows(width, height).concat().contains("stats · week"));
-    }
 }

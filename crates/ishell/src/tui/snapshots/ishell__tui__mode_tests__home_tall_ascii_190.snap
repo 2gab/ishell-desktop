@@ -1,0 +1,74 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.rows(width, height).join(\"\\n\")"
+---
+ 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config                                                                                                      vol 72% 
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                                                                                                                                              
+  +-----------------------------------------------------------------------------------+  +-----------------------------------------------+  +----------------------------------------------+  
+  | * now playing                                                                   2 |  | cava                                        2 |  | queue                                      3 |  
+  |                   Farol Aceso                                         .l.         |  |                 .                             |  |    Cais Antigo                            1d |  
+  |                   artist   Vela Norte                                 'lll        |  |                 # :     :                     |  |    Onda Mansa                            12m |  
+  |                   album    Costa Clara                             ll.  'll.      |  |                 # #   . #                     |  | - - - - - - - - - - - - - - - - - - - - - -  |  
+  |                   time     1:01 / 2:42                  .....   ..  cll. 'lll     |  |           .     # #   # #                     |  | || Farol Aceso                               |  
+  |                   codec    flac 912k 44.1k             lllllll. cll. 'lll  lll    |  |           #   # # # # # # :                   |  | - - - - - - - - - - - - - - - - - - - - - -  |  
+  |                   queue    3 / 14                     :llllllll. 'll.  lll  ll;   |  |           # # # # # # # # #   .               |  |    Maré Baixa                                |  
+  |                                                  ..    'llllllll. 'll;  ll; 'll.  |  |         # # # # # # # # # #   # :             |  |    Rua Sete                                  |  
+  |                                              .llllllll.  'lllllll. 'll. :ll  cll  |  |         # # # # # # # # # # # # #             |  |    Vento de Agosto                           |  
+  |                                            .llll'''''lll. :lllllll  cll  ll; :ll  |  |         # # # # # # # # # # # # #             |  |    Quando o Vento Vira no Fim da Tarde, O... |  
+  |                                           clll' .l''; lll  lllllll  :ll. cll  ll: |  |         # # # # # # # # # # # # #             |  |    Linha do Mar                              |  
+  |                                          .llll cl.  :'cll  llllll;  'll: cll  ll; |  |       : # # # # # # # # # # # # # :           |  |    Pedra Lisa                                |  
+  |                                          :llll 'l.:;;.ll' cllllll   :ll' cll  ll: |  |     . # # # # # # # # # # # # # # #   .       |  |    Sal e Areia                               |  
+  |                                           lllll. 'cll'' .cllllll'   cll  ll; :ll  |  |   : # # # # # # # # # # # # # # # # : #       |  |    Noite Clara                               |  
+  |                                            llllll......llllllll'   .ll' :ll  lll  |  |   # # # # # # # # # # # # # # # # # # #       |  |    Porto Velho                               |  
+  |                                             'llllllllllllllll'    .ll' .ll' :ll'  |  |   # # # # # # # # # # # # # # # # # # # #     |  |    Barco Azul                                |  
+  |                                               ''llllllllll''      cl' .ll; .ll;   |  |   # # # # # # # # # # # # # # # # # # # #     |  |    Fim de Tarde                              |  
+  |                                                    '''                ll' .lll    |  |   # # # # # # # # # # # # # # # # # # # #     |  |                                              |  
+  |                                                                           ll'     |  |   # # # # # # # # # # # # # # # # # # # #     |  | fim da fila                                  |  
+  |                                                                           ''      |  | . # # # # # # # # # # # # # # # # # # # # :   |  |                                              |  
+  +-----------------------------------------------------------------------------------+  | # # # # # # # # # # # # # # # # # # # # # # # |  |                                              |  
+                                                                                         | # # # # # # # # # # # # # # # # # # # # # # # |  |                                              |  
+  +-----------------------------------------------------------------------------------+  | # # # # # # # # # # # # # # # # # # # # # # # |  |                                              |  
+  | playlist · git                                                                  3 |  +-----------------------------------------------+  +----------------------------------------------+  
+  | git: maré*                                                                  +1 -1 |                                                                                                       
+  | a41c9 · 14 faixas · 2 branches                                                    |  +------------------------------------+  +---------------------------------------------------------+  
+  +-----------------------------------------------------------------------------------+  | lyrics                           6 |  | monitor                                               7 |  
+                                                                                         | que a noite vem devagar            |  | cpu                                         ....   3.1% |  
+                                                                                         | o barco sabe o caminho             |  | buf    #####                                       1.3s |  
+                                                                                         | mesmo sem ver o mar                |  | out    pipewire · ~82 ms                                |  
+                                                                                         | a corda presa no cais segura o...  |  +---------------------------------------------------------+  
+                                                                                         | acende a luz do farol              |                                                               
+                                                                                         | que a noite vem devagar            |                                                               
+                                                                                         | o barco sabe o caminho             |                                                               
+                                                                                         | mesmo sem ver o mar                |                                                               
+                                                                                         | a corda presa no cais segura o...  |                                                               
+                                                                                         | acende a luz do farol              |                                                               
+                                                                                         | que a noite vem devagar            |                                                               
+                                                                                         | > o barco sabe o caminho           |                                                               
+                                                                                         | mesmo sem ver o mar                |                                                               
+                                                                                         | a corda presa no cais segura o...  |                                                               
+                                                                                         | acende a luz do farol              |                                                               
+                                                                                         | que a noite vem devagar            |                                                               
+                                                                                         | o barco sabe o caminho             |                                                               
+                                                                                         | mesmo sem ver o mar                |                                                               
+                                                                                         | a corda presa no cais segura o...  |                                                               
+                                                                                         | acende a luz do farol              |                                                               
+                                                                                         | que a noite vem devagar            |                                                               
+                                                                                         | o barco sabe o caminho             |                                                               
+                                                                                         | mesmo sem ver o mar                |                                                               
+                                                                                         +------------------------------------+                                                               
+                                                                                                                                                                                              
+                                                                                                                                                                                              
+                                                                                                                                                                                              
+                                                                                                                                                                                              
+                                                                                                                                                                                              
+                                                                                                                                                                                              
+                                                                                                                                                                                              
+                                                                                                                                                                                              
+                                                                                                                                                                                              
+                                                                                                                                                                                              
+                                                                                                                                                                                              
+                                                                                                                                                                                              
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ ana > HOME > git: maré* >                                                                                                                                                < * ishelld · local 
+ :                                                                                                                                                           tab painel · : comando · ? ajuda

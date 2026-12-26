@@ -5,28 +5,28 @@ expression: "bench.snapshot(120, 36)"
 | 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config                                 🔊 72% |
 |────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
 |                                                                                                                        |
-|  ┌─ ● now playing ─────────────────────────────────── 2 ─┐  ┌─ cava ──────────────────────────────────────────── 2 ─┐  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  Farol Aceso                         │  │                                                       │  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  artist   Vela Norte                 │  │                                                       │  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  album    Costa Clara                │  │                                                       │  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  time     1:01 / 2:42                │  │                                                       │  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                      │  │                                                       │  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                      │  │                                                       │  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                      │  │                                                       │  |
-|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                ▐ theme                                       ✕▌⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀⡀ │  |
-|  └─────────────────────────────────│ ›                                            │─────────────────────────────────┘  |
-|  ┌─ library ───────────────────────│  ishell                        ●             │───────────────────────────── 7 ─┐  |
-|  │ folders  1                      │  tokyonight                                  │■■■■■■■■■■■  42%                 │  |
-|  │ artists  87                     │  gruvbox                                     │─────────────────────────────────┘  |
-|  │ albums   112                    │  catppuccin                                  │                                    |
-|  │ tracks   1204                   │  nord                                        │                                    |
-|  │ time     78h 2min               │  dracula                                     │                                    |
-|  └─────────────────────────────────│  matrix                                      │                                    |
-|                                    │  discovery                                   │                                    |
-|                                    │                                              │                                    |
-|                                    │ [⏎ escolher]  [esc fechar]                   │                                    |
-|                                    │ = :set theme=ishell                          │                                    |
-|                                    └──────────────────────────────────────────────┘                                    |
+|  ┌──────────────────────────────────────────────────┐  ┌────────────────────────────┐  ┌────────────────────────────┐  |
+|  │ ● now playing                                  2 │  │ cava                     2 │  │ queue                    3 │  |
+|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  Farol Aceso                    │  │                            │  │ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │  |
+|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  artist   Vela Norte            │  │                            │  │ ▮▮ Farol Aceso             │  |
+|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  album    Costa Clara           │  │                            │  │ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │  |
+|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  time     1:01 / 2:42           │  │                            │  │                            │  |
+|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                 │  │                            │  │ fim da fila                │  |
+|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                 │  │                            │  │                            │  |
+|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                ▐ theme                                       ✕▌ │  │                            │  |
+|  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                │ ›                                            │ │  │                            │  |
+|  └─────────────────────────────────│  ishell                        ●             │ │  │                            │  |
+|                                    │  tokyonight                                  │ │  │                            │  |
+|  ┌─────────────────────────────────│  gruvbox                                     │ │  │                            │  |
+|  │ playlist · git                  │  catppuccin                                  │ │  │                            │  |
+|  │ ⎇ daft-mix*                     │  nord                                        │─┘  └────────────────────────────┘  |
+|  │ a41c9                           │  dracula                                     │                                    |
+|  └─────────────────────────────────│  matrix                                      │─────────────────────────────────┐  |
+|                                    │  discovery                                   │monitor                        7 │  |
+|                                    │                                              │jobs   1 run                     │  |
+|                                    │ [⏎ escolher]  [esc fechar]                   │                                 │  |
+|                                    │ = :set theme=ishell                          │                                 │  |
+|                                    └──────────────────────────────────────────────┘─────────────────────────────────┘  |
 |                                                                                                                        |
 |                                                                                                                        |
 |                                                                                                                        |
@@ -36,34 +36,34 @@ expression: "bench.snapshot(120, 36)"
 |                                                                                                                        |
 |                                                                                                                        |
 |────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
-| 2gab ▶ HOME ▶ ⎇ daft-mix* ▶                                                                        ◀ ● ishelld · local |
+| 2gab ▶ HOME ▶ ⎇ daft-mix* ▶ ⟳ scan 42%                                                             ◀ ● ishelld · local |
 | : set theme                                                                           tab painel · : comando · ? ajuda |
 
 ababbbbacdceeeeeeccdceeeeeeeeccdceeeeeeeccdceeeeeeccdceeeeeeeccdceeeeeccdceeeeeecccccccccccccccccccccccccccccccccefceeec
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhgghihjjjhjjjjjjjhggggggggggggggggggggggggggggggggggghkhgghhgghjjjjhgggggggggggggggggggggggggggggggggggggggggggghkhgghh
-hhglmmnommpnooonnnppllqqqqqlqqqqqlllllllllllllllllllllllllghhglllllllllllllllllllllllllllllllllllllllllllllllllllllllghh
-hhglrrstmmuvvvmmwwrtllxxxxxxlllyyyylyyyyylllllllllllllllllghhglllllllllllllllllllllllllllllllllllllllllllllllllllllllghh
-hhglnnpppponnnommmnmllxxxxxllllyyyyylyyyyyllllllllllllllllghhglllllllllllllllllllllllllllllllllllllllllllllllllllllllghh
-hhglppozpptpzzvzppAollxxxxlllllyyyylylyyyyllllllllllllllllghhglllllllllllllllllllllllllllllllllllllllllllllllllllllllghh
-hhglnnnmmmmmooBpmmnollllllllllllllllllllllllllllllllllllllghhglllllllllllllllllllllllllllllllllllllllllllllllllllllllghh
-hhglCCuossvDmmDzttAnllllllllllllllllllllllllllllllllllllllghhglllllllllllllllllllllllllllllllllllllllllllllllllllllllghh
-hhglnnonnnppppommmmollllllllllllllllllllllllllllllllllllllghhglllllllllllllllllllllllllllllllllllllllllllllllllllllllghh
-hhglEEFoFFoCtttFwwuFllccccGGGGHHHHIIJKLLLLLKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKLMNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNlghh
-hhggggggggggggggggggggggggggggggggggOPQPKPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPOgggggggggggggggggggggggggggggggggghh
-hhgghjjjjjjjhgggggggggggggggggggggggOPRSSSSSSRRRRRRPPTTUUVVKKWWXXRRRRSRRRRRRRRRRRRPOggggggggggggggggggggggggggggghkhgghh
-hhglxxxxxxxllyllllllllllllllllllllllMPPYYYYYYYYYYPPZZΑΑΒΒΓΓΔΔΕΕΖΖΗΗPPPPPPPPPPPPPPPPMΘΘΘΘΘΘΘΘΘΘΘllyyylllllllllllllllllghh
-hhglxxxxxxxllyylllllllllllllllllllllMPPYYYYYYYPPPPPΙΙΚΚΛΛΜΜΝΝΞΞΟΟΠΠPPPPPPPPPPPPPPPPOgggggggggggggggggggggggggggggggggghh
-hhglxxxxxxlllyyyllllllllllllllllllllMPPYYYYYYYYYYPPΡΡΣΣΤΤΥΥΦΦΧΧΨΨΩΩPPPPPPPPPPPPPPPPOhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhglxxxxxxlllyyyylllllllllllllllllllMPPYYYYPPPPPPPPααββγγδδεεζζηηθθPPPPPPPPPPPPPPPPOhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhglxxxxlllllyyylyyyylllllllllllllllMPPYYYYYYYPPPPPιικκλλμμννξξοοππPPPPPPPPPPPPPPPPOhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhggggggggggggggggggggggggggggggggggOPPYYYYYYPPPPPPρρςςσσττυυφφχχττPPPPPPPPPPPPPPPPOhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhOPPYYYYYYYYYPPPψψωωааббввггддееPPPPPPPPPPPPPPPPOhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhOPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPOhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhOPQQPQQQQQQQQQPPжжжжPжжжжжжжPPPPPPPPPPPPPPPPPPPOhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhOPзPззззPззззззззззззPPPPPPPPPPPPPPPPPPPPPPPPPPOhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhgggggggggggggggggggggggggggggggggggggggggggggggggggghhgggggggggggggggggggggggggggggghhgggggggggggggggggggggggggggggghh
+hhgijikkkikkkkkkkiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiilighhgikkkkiiiiiiiiiiiiiiiiiiiiilighhgikkkkkiiiiiiiiiiiiiiiiiiiilighh
+hhgimmnommpnooonnnppiilllllillllliiiiiiiiiiiiiiiiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgiqqqqqqqqqqqqqqqqqqqqqqqqqqighh
+hhgirrstmmuvvvmmwwrtiikkkkkkiiixxxxixxxxxiiiiiiiiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgillilllllillllliiiiiiiiiiiiighh
+hhginnpppponnnommmnmiikkkkkiiiixxxxxixxxxxiiiiiiiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgiqqqqqqqqqqqqqqqqqqqqqqqqqqighh
+hhgippoypptpyyvyppzoiikkkkiiiiixxxxixixxxxiiiiiiiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiighh
+hhginnnmmmmmooApmmnoiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgikkkikkikkkkiiiiiiiiiiiiiiiighh
+hhgiBBuossvCmmCyttzniiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiighh
+hhginnonnnppppommmmoiiiiiiiiiiiiiiiiDEFFFFFEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEFDighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiighh
+hhgiGGHoHHoBtttHwwuHiiaaaaIIIIIJJJJJKLMLELLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLDighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiighh
+hhggggggggggggggggggggggggggggggggggNLOPPPPPPOOOOOOLLQQRRSSEETTUUOOOOPOOOOOOOOOOOOLDighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiighh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhNLLVVVVVVVVVVLLWWXXYYZZΑΑΒΒΓΓΔΔLLLLLLLLLLLLLLLLDighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiighh
+hhggggggggggggggggggggggggggggggggggNLLVVVVVVVLLLLLΕΕΖΖΗΗΘΘΙΙΚΚΛΛΜΜLLLLLLLLLLLLLLLLDighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiighh
+hhgikkkkkkkkikikkkiiiiiiiiiiiiiiiiiiDLLVVVVVVVVVVLLΝΝΞΞΟΟΠΠΡΡΣΣΤΤΥΥLLLLLLLLLLLLLLLLDighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiighh
+hhgiΦiΧΧΧΧΧΧΧΧΨiiiiiiiiiiiiiiiiiiiiiDLLVVVVLLLLLLLLΩΩααββγγδδεεζζηηLLLLLLLLLLLLLLLLNgghhgggggggggggggggggggggggggggggghh
+hhgikkkkkiiiiiiiiiiiiiiiiiiiiiiiiiiiDLLVVVVVVVLLLLLθθιικκλλμμννξξοοLLLLLLLLLLLLLLLLNhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhggggggggggggggggggggggggggggggggggNLLVVVVVVLLLLLLππρρςςσσττυυφφσσLLLLLLLLLLLLLLLLNgggggggggggggggggggggggggggggggggghh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhNLLVVVVVVVVVLLLχχψψωωааббввггддLLLLLLLLLLLLLLLLDkkkkkkkiiiiiiiiiiiiiiiiiiiiiiiilighh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhNLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLDkkkkiiixixxxiiiiiiiiiiiiiiiiiiiiighh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhNLMMLMMMMMMMMMLLееееLеееееееLLLLLLLLLLLLLLLLLLLDiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhNLжLжжжжLжжжжжжжжжжжжLLLLLLLLLLLLLLLLLLLLLLLLLLDiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNgggggggggggggggggggggggggggggggggghh
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
@@ -73,7 +73,7 @@ hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-иййййиrabbbbaклмлннннннннолпccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccплрлссссссслслсссссл
+IззззIrabbbbaийкйллллллллмйнcоcооооcоооcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccнйпйрррррррйрйрррррй
 ceceeeceeeeeccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccceeeceeeeeecececeeeeeeecececeeeeec
 
 a — on #154a47
@@ -84,114 +84,113 @@ e #303940 on #0c1116
 f — on Reset
 g #121a20 on #0a0f14
 h — on #0a0f14
-i #2f5242 on #0a0f14
-j #232b31 on #0a0f14
-k #303940 on #0a0f14
-l — on #0b1015
+i — on #0b1015
+j #2f5242 on #0b1015
+k #303940 on #0b1015
+l #154a47 on #0b1015 bold
 m #0e2329 on #0e2329
 n #114a55 on #114a55
 o #154a47 on #154a47
 p #10343c on #10343c
-q #154a47 on #0b1015 bold
+q #121a20 on #0b1015
 r #0e2329 on #154a47
 s #154a47 on #10343c
 t #154a47 on #114a55
 u #0e2329 on #10343c
 v #114a55 on #154a47
 w #114a55 on #10343c
-x #303940 on #0b1015
-y #474f54 on #0b1015
-z #10343c on #0e2329
-A #10343c on #114a55
-B #523620 on #523620
-C #10343c on #154a47
-D #114a55 on #0e2329
-E #523620 on #154a47
-F #0e2329 on #114a55
-G — on #121a20
-H — on #303940
-I — on #474f54
-J #2dd4bf on #474f54
-K — on #2dd4bf
-L #0f1419 on #2dd4bf bold
-M #2dd4bf on #0b1015
-N #232b31 on #0b1015
-O #2dd4bf on #0a0f14
-P — on #0f1419
-Q #2dd4bf on #0f1419
-R — on #f5c26b
-S #0f1419 on #f5c26b
-T — on #26323c
-U — on #8a9ba6
-V — on #d6e4ea
-W — on #22d3ee
-X — on #1e8a9a
-Y #d6e4ea on #0f1419
-Z — on #1a1b26
-Α — on #414868
-Β — on #a9b1d6
-Γ — on #c0caf5
-Δ — on #7aa2f7
-Ε — on #bb9af7
-Ζ — on #9ece6a
-Η — on #e0af68
-Θ #0f151a on #0b1015
-Ι — on #282828
-Κ — on #504945
-Λ — on #a89984
-Μ — on #ebdbb2
-Ν — on #fe8019
-Ξ — on #fabd2f
-Ο — on #b8bb26
-Π — on #8ec07c
-Ρ — on #1e1e2e
-Σ — on #45475a
-Τ — on #9399b2
-Υ — on #cdd6f4
-Φ — on #cba6f7
-Χ — on #89b4fa
-Ψ — on #a6e3a1
-Ω — on #f9e2af
-α — on #3b4252
-β — on #4c566a
-γ — on #d8dee9
-δ — on #eceff4
-ε — on #88c0d0
-ζ — on #8fbcbb
-η — on #5e81ac
-θ — on #ebcb8b
-ι — on #21222c
-κ — on #44475a
-λ — on #a4aac6
-μ — on #f8f8f2
-ν — on #bd93f9
-ξ — on #8be9fd
-ο — on #6272a4
-π — on #f1fa8c
-ρ — on #061206
-ς — on #0f2a12
-σ — on #5fbf6f
-τ — on #b6f5c0
-υ — on #00ff41
-φ — on #22b14c
-χ — on #008f11
-ψ — on #1c1620
-ω — on #2c2534
-а — on #a3907c
-б — on #d9cbbb
-в — on #c99a2e
-г — on #8ca3c7
-д — on #8a6b24
-е — on #3d3454
-ж #8a9ba6 on #0f1419
-з #5c6b75 on #0f1419
-и — on #0e2329
-й #474f54 on #0e2329
-к #154a47 on #0f151a
-л — on #0f151a
-м #232b31 on #0f151a
-н #2f5242 on #0f151a italic
-о #523620 on #0f151a
-п #0f151a on #0c1116
-р #2f5242 on #0f151a
-с #474f54 on #0f151a
+x #474f54 on #0b1015
+y #10343c on #0e2329
+z #10343c on #114a55
+A #523620 on #523620
+B #10343c on #154a47
+C #114a55 on #0e2329
+D #2dd4bf on #0b1015
+E — on #2dd4bf
+F #0f1419 on #2dd4bf bold
+G #523620 on #154a47
+H #0e2329 on #114a55
+I — on #0e2329
+J — on #114a55
+K #2dd4bf on #10343c
+L — on #0f1419
+M #2dd4bf on #0f1419
+N #2dd4bf on #0a0f14
+O — on #f5c26b
+P #0f1419 on #f5c26b
+Q — on #26323c
+R — on #8a9ba6
+S — on #d6e4ea
+T — on #22d3ee
+U — on #1e8a9a
+V #d6e4ea on #0f1419
+W — on #1a1b26
+X — on #414868
+Y — on #a9b1d6
+Z — on #c0caf5
+Α — on #7aa2f7
+Β — on #bb9af7
+Γ — on #9ece6a
+Δ — on #e0af68
+Ε — on #282828
+Ζ — on #504945
+Η — on #a89984
+Θ — on #ebdbb2
+Ι — on #fe8019
+Κ — on #fabd2f
+Λ — on #b8bb26
+Μ — on #8ec07c
+Ν — on #1e1e2e
+Ξ — on #45475a
+Ο — on #9399b2
+Π — on #cdd6f4
+Ρ — on #cba6f7
+Σ — on #89b4fa
+Τ — on #a6e3a1
+Υ — on #f9e2af
+Φ #232b31 on #0b1015
+Χ #2f5242 on #0b1015 italic
+Ψ #523620 on #0b1015
+Ω — on #3b4252
+α — on #4c566a
+β — on #d8dee9
+γ — on #eceff4
+δ — on #88c0d0
+ε — on #8fbcbb
+ζ — on #5e81ac
+η — on #ebcb8b
+θ — on #21222c
+ι — on #44475a
+κ — on #a4aac6
+λ — on #f8f8f2
+μ — on #bd93f9
+ν — on #8be9fd
+ξ — on #6272a4
+ο — on #f1fa8c
+π — on #061206
+ρ — on #0f2a12
+ς — on #5fbf6f
+σ — on #b6f5c0
+τ — on #00ff41
+υ — on #22b14c
+φ — on #008f11
+χ — on #1c1620
+ψ — on #2c2534
+ω — on #a3907c
+а — on #d9cbbb
+б — on #c99a2e
+в — on #8ca3c7
+г — on #8a6b24
+д — on #3d3454
+е #8a9ba6 on #0f1419
+ж #5c6b75 on #0f1419
+з #474f54 on #0e2329
+и #154a47 on #0f151a
+й — on #0f151a
+к #232b31 on #0f151a
+л #2f5242 on #0f151a italic
+м #523620 on #0f151a
+н #0f151a on #0c1116
+о #523620 on #0c1116
+п #2f5242 on #0f151a
+р #474f54 on #0f151a

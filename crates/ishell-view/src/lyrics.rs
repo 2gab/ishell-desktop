@@ -6,7 +6,6 @@
 
 use ishell_proto::event::{LyricsLine, LyricsSource, LyricsState, signed_ms};
 
-use crate::cover::SIDE;
 use crate::home::Area;
 use crate::list::scroll_bar;
 use crate::now::Now;
@@ -475,7 +474,7 @@ impl Lyrics {
 /// The cover, the title and `Vela Norte · 1:12 / 5:20`, on two rows if it doesn't fit in one.
 /// Without room, first the cover goes away, and then everything.
 fn playing(now: &Now, width: usize, height: usize, look: &Look) -> Vec<Line> {
-    const COVER: usize = SIDE / 2;
+    const COVER: usize = 8;
     const GAP: usize = 2;
     let inside = width.saturating_sub(FRAME);
     let Some(item) = now.item() else {
@@ -511,7 +510,12 @@ fn playing(now: &Now, width: usize, height: usize, look: &Look) -> Vec<Line> {
     let lines = if has_cover {
         let before = (COVER / 2).saturating_sub(text.len()) / 2;
         let mut text = text.into_iter();
-        let cover = now.picture().draw(COVER, look).into_iter().enumerate();
+        let cover = now
+            .picture()
+            .picked(COVER)
+            .draw(COVER, look)
+            .into_iter()
+            .enumerate();
         let rows = cover.map(|(row, mut line)| {
             line.push(span(" ".repeat(GAP), Token::Fg));
             if row >= before {

@@ -36,8 +36,8 @@ use ishell_core::library::{
 use ishell_core::playlist::SqlitePlaylistStore;
 use ishell_proto::event::{Echo, Job, JobState, Level, LibraryState};
 use ishell_proto::library::{
-    Album, Artist, Candidate, Candidates, Counts, Folder, Ids, IdsParams, Listing, MissingTrack,
-    Page, Reason, Track, TrackCover, TrackFile, TracksParams, fold,
+    Album, Artist, Candidate, Candidates, Counts, Cover, CoverParams, Folder, Ids, IdsParams,
+    Listing, MissingTrack, Page, Reason, Track, TrackCover, TrackFile, TracksParams, fold,
 };
 
 use crate::jobs::{JobList, Owner};
@@ -517,9 +517,10 @@ impl Library {
 }
 
 impl Library {
-    pub fn cover(&self, recording_id: &str) -> Result<TrackCover, Error> {
-        let (_, path) = self.file(recording_id)?;
-        let cover = self.shared.covers.of(&path);
+    pub fn cover(&self, params: &CoverParams) -> Result<TrackCover, Error> {
+        let (_, path) = self.file(&params.recording_id)?;
+        let side = params.side.unwrap_or(Cover::SIDE);
+        let cover = self.shared.covers.of(&path, side);
         Ok(TrackCover { cover })
     }
 

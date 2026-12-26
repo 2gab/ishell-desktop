@@ -4,25 +4,25 @@ expression: "bench.rows(width, height).join(\"\\n\")"
 ---
  1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config  vol 72% 
                                                                                           
- +- * now playing ---------------------- 2 -+ +- cava ------------------------------ 2 -+ 
- |                   Farol Aceso            | |                 # :                     | 
- |                   artist   Vela Norte    | |         . # : # # # . : #               | 
- |                   album    Costa Clara   | |         # # # # # # # # # :             | 
- |                   time     1:01 / 2:42   | |       : # # # # # # # # # # : : .       | 
- |                   codec    flac 912k     | |   : # # # # # # # # # # # # # # #       | 
- |                                          | |   # # # # # # # # # # # # # # # # :     | 
- |                                          | | . # # # # # # # # # # # # # # # # # : # | 
- |                                          | | # # # # # # # # # # # # # # # # # # # # | 
- +------------------------------------------+ +-----------------------------------------+ 
- +- queue ------------------------------ 3 -+ +- lyrics ---------------------------- 6 -+ 
- | git: maré*                         +1 -1 | | que a noite vem devagar                 | 
- | >  Farol Aceso                      2:42 | | > o barco sabe o caminho                | 
- | 1  Maré Baixa                       3:03 | | mesmo sem ver o mar                     | 
- | +10 · 36:55                              | +-----------------------------------------+ 
- +------------------------------------------+ +- library --------------------------- 4 -+ 
- +- monitor ---------------------------- 7 -+ | artists  87                             | 
- | scan                                     | | albums   112                            | 
- | audio hash  ############--------  64%    | | tracks   1204                           | 
- +------------------------------------------+ +-----------------------------------------+ 
- ana > HOME >                                                         < * ishelld · local 
+ +--------------------------------------+ +---------------------+ +---------------------+ 
+ | * now playing                      2 | | cava              2 | | queue             3 | 
+ |                   Farol Aceso        | |         : .         | |    Cais Antigo   1d | 
+ |                   artist Vela Norte  | |       . # #         | |    Onda Mansa   12m | 
+ |                   album  Costa Clara | |     : # # #         | | - - - - - - - - - - | 
+ |                   time   1:01 / 2:42 | |   : # # # # #       | | || Farol Aceso      | 
+ |                   codec  flac 912k   | |   # # # # # # :     | | - - - - - - - - - - | 
+ |                   queue  3 / 14      | |   # # # # # # # #   | |    Maré Baixa       | 
+ |                                      | |   # # # # # # # #   | |    Rua Sete         | 
+ |                                      | | : # # # # # # # # : | |    Vento de Agosto  | 
+ +--------------------------------------+ | # # # # # # # # # # | | +8 · 30:28          | 
+                                          +---------------------+ +---------------------+ 
+ +--------------------------------------+                                                 
+ | playlist · git                     3 | +------------------+ +------------------------+ 
+ | git: maré*                     +1 -1 | | lyrics         6 | | monitor              7 | 
+ | a41c9 · 14 faixas · 2 branches       | | que a noite v... | | cpu        ....   3.1% | 
+ +--------------------------------------+ | > o barco sab... | | buf    #####      1.3s | 
+                                          | mesmo sem ver... | | jobs   2 run           | 
+                                          +------------------+ | out    pipewire · ~... | 
+                                                               +------------------------+ 
+ ana > HOME > git: maré* > ~ scan                                     < * ishelld · local 
  :                                                       tab painel · : comando · ? ajuda

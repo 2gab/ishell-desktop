@@ -5,50 +5,50 @@ expression: "bench.rows(width, height).join(\"\\n\")"
  1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config                                                                                                      vol 72% 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
                                                                                                                                                                                               
-  +- * now playing ---------------------------------------------------------------------- 2 -+  +- cava ------------------------------------------------------------------------------- 2 -+  
-  |                                   Farol Aceso                                  .l.       |  |                                 :     :                                                  |  
-  |                                   artist   Vela Norte                        .. 'll      |  |                         :     : #     # #     #                                          |  
-  |                                   album    Costa Clara               ..   .  'll 'll.    |  |                         # :   # # : : # #   : # :     :                                  |  
-  |                                   time     1:01 / 2:42             .llll. 'll 'll. cl.   |  |                 . .   : # # : # # # # # # # # # #   # #                                  |  
-  |                                   codec    flac 912k 44.1k         lllllll 'll. ll. ll   |  |                 # # . # # # # # # # # # # # # # # # # # .   # .                          |  
-  |                                                             ......  'llllll  ll  ll 'll  |  |                 # # # # # # # # # # # # # # # # # # # # # : # #                          |  
-  |                                                           .lllllcll. 'lllll; 'll :l; cl  |  |           #   : # # # # # # # # # # # # # # # # # # # # # # # #     #                    |  
-  |                                                          lll'..:;.:ll clllll  ll  ll :l; |  |         : # # # # # # # # # # # # # # # # # # # # # # # # # # # # : # .                  |  
-  |                                                         :lll l:..::ll clllll  cl' ll :l; |  |         # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #     .            |  
-  |                                                         :lll.'l..cl' .lllll   ll .ll cl; |  |         # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #   : #            |  
-  |                                                          cllll..::..llllll   :ll cl' ll  |  |   : . : # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #            |  
-  |                                                           'lllllllllllll'   .ll .ll :l;  |  |   # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #   : .    |  
-  |                                                             ''cllllll''     c' .ll .ll   |  |   # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # : # #    |  
-  |                                                                                '' .ll    |  | : # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #    |  
-  |                                                                                   ''     |  | # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # :  |  
-  |                                                                                          |  | # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #  |  
-  +------------------------------------------------------------------------------------------+  +------------------------------------------------------------------------------------------+  
-  +- queue ---------------------------------------------------- 3 -+  +- lyrics ------------------------------------------- 6 -+  +- library ------------------------------------------ 4 -+  
-  | git: maré*                                               +1 -1 |  | que a noite vem devagar                                |  | folders  1                                             |  
-  | -2 Cais Antigo                                            4:14 |  | > o barco sabe o caminho                               |  | artists  87                                            |  
-  | -1 Onda Mansa                                             3:07 |  | mesmo sem ver o mar                                    |  | albums   112                                           |  
-  | >  Farol Aceso                                            2:42 |  +--------------------------------------------------------+  | tracks   1204                                          |  
-  | 1  Maré Baixa                                             3:03 |                                                              | time     78h 2min                                      |  
-  | 2  Rua Sete                                               3:10 |                                                              +--------------------------------------------------------+  
-  | 3  Vento de Agosto                                        3:17 |                                                                                                                          
-  | 4  Quando o Vento Vira no Fim da Tarde, Outra Vez, Mai... 3:24 |                                                                                                                          
-  | 5  Linha do Mar                                           3:31 |                                                                                                                          
-  | 6  Pedra Lisa                                             3:38 |                                                                                                                          
-  | 7  Sal e Areia                                            3:45 |                                                                                                                          
-  | 8  Noite Clara                                            3:52 |                                                                                                                          
-  | 9  Porto Velho                                            3:59 |                                                                                                                          
-  | 10 Barco Azul                                             4:06 |                                                                                                                          
-  | 11 Fim de Tarde                                           4:13 |                                                                                                                          
-  +----------------------------------------------------------------+                                                                                                                          
-                                                                                                                                                                                              
-                                                                                                                                                                                              
-                                                                                                                                                                                              
-                                                                                                                                                                                              
-                                                                                                                                                                                              
-                                                                                                                                                                                              
-                                                                                                                                                                                              
-                                                                                                                                                                                              
-                                                                                                                                                                                              
+  +-----------------------------------------------------------------------------------+  +-----------------------------------------------+  +----------------------------------------------+  
+  | * now playing                                                                   2 |  | cava                                        2 |  | queue                                      3 |  
+  |                   Farol Aceso                                         .l.         |  |                 .                             |  |    Cais Antigo                            1d |  
+  |                   artist   Vela Norte                                 'lll        |  |                 # :     :                     |  |    Onda Mansa                            12m |  
+  |                   album    Costa Clara                             ll.  'll.      |  |                 # #   . #                     |  | - - - - - - - - - - - - - - - - - - - - - -  |  
+  |                   time     1:01 / 2:42                  .....   ..  cll. 'lll     |  |           .     # #   # #                     |  | || Farol Aceso                               |  
+  |                   codec    flac 912k 44.1k             lllllll. cll. 'lll  lll    |  |           #   # # # # # # :                   |  | - - - - - - - - - - - - - - - - - - - - - -  |  
+  |                   queue    3 / 14                     :llllllll. 'll.  lll  ll;   |  |           # # # # # # # # #   .               |  |    Maré Baixa                                |  
+  |                                                  ..    'llllllll. 'll;  ll; 'll.  |  |         # # # # # # # # # #   # :             |  |    Rua Sete                                  |  
+  |                                              .llllllll.  'lllllll. 'll. :ll  cll  |  |         # # # # # # # # # # # # #             |  |    Vento de Agosto                           |  
+  |                                            .llll'''''lll. :lllllll  cll  ll; :ll  |  |         # # # # # # # # # # # # #             |  |    Quando o Vento Vira no Fim da Tarde, O... |  
+  |                                           clll' .l''; lll  lllllll  :ll. cll  ll: |  |         # # # # # # # # # # # # #             |  |    Linha do Mar                              |  
+  |                                          .llll cl.  :'cll  llllll;  'll: cll  ll; |  |       : # # # # # # # # # # # # # :           |  |    Pedra Lisa                                |  
+  |                                          :llll 'l.:;;.ll' cllllll   :ll' cll  ll: |  |     . # # # # # # # # # # # # # # #   .       |  |    Sal e Areia                               |  
+  |                                           lllll. 'cll'' .cllllll'   cll  ll; :ll  |  |   : # # # # # # # # # # # # # # # # : #       |  |    Noite Clara                               |  
+  |                                            llllll......llllllll'   .ll' :ll  lll  |  |   # # # # # # # # # # # # # # # # # # #       |  |    Porto Velho                               |  
+  |                                             'llllllllllllllll'    .ll' .ll' :ll'  |  |   # # # # # # # # # # # # # # # # # # # #     |  |    Barco Azul                                |  
+  |                                               ''llllllllll''      cl' .ll; .ll;   |  |   # # # # # # # # # # # # # # # # # # # #     |  |    Fim de Tarde                              |  
+  |                                                    '''                ll' .lll    |  |   # # # # # # # # # # # # # # # # # # # #     |  |                                              |  
+  |                                                                           ll'     |  |   # # # # # # # # # # # # # # # # # # # #     |  | fim da fila                                  |  
+  |                                                                           ''      |  | . # # # # # # # # # # # # # # # # # # # # :   |  |                                              |  
+  +-----------------------------------------------------------------------------------+  | # # # # # # # # # # # # # # # # # # # # # # # |  |                                              |  
+                                                                                         | # # # # # # # # # # # # # # # # # # # # # # # |  |                                              |  
+  +-----------------------------------------------------------------------------------+  | # # # # # # # # # # # # # # # # # # # # # # # |  |                                              |  
+  | playlist · git                                                                  3 |  +-----------------------------------------------+  +----------------------------------------------+  
+  | git: maré*                                                                  +1 -1 |                                                                                                       
+  | a41c9 · 14 faixas · 2 branches                                                    |  +------------------------------------+  +---------------------------------------------------------+  
+  +-----------------------------------------------------------------------------------+  | lyrics                           6 |  | monitor                                               7 |  
+                                                                                         | acende a luz do farol              |  | cpu                                         ....   3.1% |  
+                                                                                         | que a noite vem devagar            |  | buf    #####                                       1.3s |  
+                                                                                         | o barco sabe o caminho             |  | out    pipewire · ~82 ms                                |  
+                                                                                         | mesmo sem ver o mar                |  +---------------------------------------------------------+  
+                                                                                         | a corda presa no cais segura o...  |                                                               
+                                                                                         | acende a luz do farol              |                                                               
+                                                                                         | que a noite vem devagar            |                                                               
+                                                                                         | > o barco sabe o caminho           |                                                               
+                                                                                         | mesmo sem ver o mar                |                                                               
+                                                                                         | a corda presa no cais segura o...  |                                                               
+                                                                                         | acende a luz do farol              |                                                               
+                                                                                         | que a noite vem devagar            |                                                               
+                                                                                         | o barco sabe o caminho             |                                                               
+                                                                                         | mesmo sem ver o mar                |                                                               
+                                                                                         | a corda presa no cais segura o...  |                                                               
+                                                                                         +------------------------------------+                                                               
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- ana > HOME >                                                                                                                                                             < * ishelld · local 
+ ana > HOME > git: maré* >                                                                                                                                                < * ishelld · local 
  :                                                                                                                                                           tab painel · : comando · ? ajuda
