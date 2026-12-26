@@ -44,6 +44,7 @@ pub struct Monitor {
     cpu: VecDeque<u32>,
     last: MonitorFrame,
     left_ms: Option<u64>,
+    levels_left_ms: Option<u64>,
     pub jobs: JobsState,
     /// The file of a track, by its id.
     pub file: Option<(String, TrackFile)>,
@@ -68,21 +69,32 @@ impl Monitor {
         self.last = frame;
     }
 
-    /// Nobody looks at it from now on.
-    pub fn leave(&mut self, now_ms: u64) {
-        self.left_ms = Some(now_ms);
+    /// Nobody looks at the levels, or at the rest, from now on.
+    pub fn leave(&mut self, levels: bool, now_ms: u64) {
+        *self.left_ms(levels) = Some(now_ms);
     }
 
     /// What is too old would be a lie about the last seconds.
-    pub fn enter(&mut self, now_ms: u64) {
-        let left = self.left_ms.take();
-        if left.is_some_and(|left| now_ms.saturating_sub(left) > GAP_MS) {
-            let (jobs, file) = (std::mem::take(&mut self.jobs), self.file.take());
-            *self = Self {
-                jobs,
-                file,
-                ..Self::default()
-            };
+    pub fn enter(&mut self, levels: bool, now_ms: u64) {
+        let left = self.left_ms(levels).take();
+        if left.is_none_or(|left| now_ms.saturating_sub(left) <= GAP_MS) {
+            return;
+        }
+        if levels {
+            self.peaks.clear();
+            self.recent.clear();
+            self.end = 0;
+        } else {
+            self.cpu.clear();
+            self.last = MonitorFrame::default();
+        }
+    }
+
+    fn left_ms(&mut self, levels: bool) -> &mut Option<u64> {
+        if levels {
+            &mut self.levels_left_ms
+        } else {
+            &mut self.left_ms
         }
     }
 
@@ -96,6 +108,60 @@ impl Monitor {
         let jobs = || self.jobs.jobs.iter().chain(&self.jobs.done);
         [JobState::Run, JobState::Wait, JobState::Done]
             .map(|state| jobs().filter(|job| job.state == state).count())
+    }
+
+    /// The monitor in a few rows, for the home: `cpu`, `buf`, `jobs` and `out`. What is zero, or is
+    /// not known, has no row.
+    pub fn short(&self, width: usize, look: &Look) -> Vec<Line> {
+        const KEY: usize = 7;
+        const BLOCKS: usize = 8;
+        let key = |name: &str| span(format!("{name:<KEY$}"), Token::Dim);
+        let row = |name: &str, middle: Line, value: String| {
+            let value = [span(value, Token::Fg)];
+            let left = [vec![key(name)], middle].concat();
+            let line = look.ends(&left, &value, width, 1);
+            line.unwrap_or_else(|| [vec![key(name)], value.to_vec()].concat())
+        };
+        let output = self.last.output.as_ref();
+        let cpu = self.last.cpu.filter(|cpu| *cpu > 0).map(|cpu| {
+            let value = format!("{}.{}%", cpu / 10, cpu % 10);
+            // Beside the number, and not beside the name.
+            let room = width.saturating_sub(KEY + GRAPH + 7);
+            let mut graph = vec![span(" ".repeat(room), Token::Fg)];
+            graph.push(span(self.cpu_dots(look), Token::Accent));
+            row("cpu", graph, value)
+        });
+        let buffer = output.filter(|output| output.buffer_ms > 0).map(|output| {
+            let lit = lit_of(output.buffer_ms, output.target_ms, BLOCKS);
+            let [on, _] = look.glyphs.blocks();
+            let value = format!("{:.1}s", f64::from(output.buffer_ms) / 1000.0);
+            row("buf", vec![span(on.repeat(lit), Token::Accent)], value)
+        });
+        let running = self.jobs.jobs.iter().filter(|job| job.kind != "autosave");
+        let count = |state| running.clone().filter(|job| job.state == state).count();
+        let (run, wait) = (count(JobState::Run), count(JobState::Wait));
+        let text = |name: &str, text: String| {
+            let room = width.saturating_sub(KEY);
+            vec![key(name), span(look.fit(&text, room), Token::Fg)]
+        };
+        let jobs = (run + wait > 0).then(|| text("jobs", active(run, wait)));
+        let out = output.and_then(|output| {
+            let latency = output.latency_ms.map(|ms| format!("~{ms} ms"));
+            let route = output.route.last().cloned();
+            route.map(|route| text("out", join([Some(route), latency])))
+        });
+        [cpu, buffer, jobs, out].into_iter().flatten().collect()
+    }
+
+    /// The last measures of the processor.
+    fn cpu_dots(&self, look: &Look) -> String {
+        let mut dots = Dots::new(GRAPH, 1, look.glyphs);
+        let heights = sparkline(self.cpu.iter().copied(), GRAPH * Dots::COLUMNS);
+        for (column, height) in heights.into_iter().enumerate() {
+            (0..height).for_each(|up| dots.set(column, Dots::ROWS - 1 - up));
+        }
+        let line = dots.line(0, |_| Token::Ok);
+        line.into_iter().map(|span| span.text).collect()
     }
 
     /// Two columns or, with `side_by_side` false, one.
@@ -300,7 +366,6 @@ impl Monitor {
         const KEY: usize = 8;
         const BLOCKS: usize = 8;
         let inside = width.saturating_sub(4);
-        let glyphs = look.glyphs;
         let output = self.last.output.as_ref();
         let field = |name: &str, value: String| vec![key(name, KEY), span(value, Token::Fg)];
         // The graph gives way to the number.
@@ -313,9 +378,7 @@ impl Monitor {
         };
         let latency = output.and_then(|output| output.latency_ms);
         let buffer = output.map(|output| {
-            let (now, most) = (output.buffer_ms as usize, output.target_ms.max(1) as usize);
-            let lit = (now * BLOCKS * 2 + most) / (most * 2);
-            let lit = lit.clamp(usize::from(now > 0), BLOCKS);
+            let lit = lit_of(output.buffer_ms, output.target_ms, BLOCKS);
             (lit, format!("{:.1}s", f64::from(output.buffer_ms) / 1000.0))
         });
         let buffer = buffer.map(|(lit, value)| {
@@ -324,11 +387,7 @@ impl Monitor {
         });
         let cpu = self.last.cpu;
         let cpu = cpu.map(|cpu| format!("{}.{}%", cpu / 10, cpu % 10));
-        let mut dots = Dots::new(GRAPH, 1, glyphs);
-        let heights = sparkline(self.cpu.iter().copied(), GRAPH * Dots::COLUMNS);
-        for (column, height) in heights.into_iter().enumerate() {
-            (0..height).for_each(|up| dots.set(column, Dots::ROWS - 1 - up));
-        }
+        let dots = self.cpu_dots(look);
         let route = output.map_or(&[][..], |output| &output.route);
         Pane {
             label: "output".to_owned(),
@@ -336,7 +395,7 @@ impl Monitor {
                 route_line(route, inside, look),
                 latency.map(|ms| field("latency", format!("~{ms} ms"))),
                 buffer,
-                cpu.map(|cpu| graph("cpu", dots.line(0, |_| Token::Ok), cpu)),
+                cpu.map(|cpu| graph("cpu", vec![span(&dots, Token::Ok)], cpu)),
             ]
             .into_iter()
             .flatten()
@@ -431,6 +490,13 @@ fn push<T>(list: &mut VecDeque<T>, item: T, most: usize) {
         list.pop_front();
     }
     list.push_back(item);
+}
+
+/// How many blocks of `blocks` stand for what is ready of what there should be.
+fn lit_of(now_ms: u32, target_ms: u32, blocks: usize) -> usize {
+    let (now, most) = (now_ms as usize, target_ms.max(1) as usize);
+    let lit = (now * blocks * 2 + most) / (most * 2);
+    lit.clamp(usize::from(now > 0), blocks)
 }
 
 /// `1 run · 1 wait`: the second only when something waits.
@@ -707,11 +773,15 @@ mod tests {
         let mut monitor = Monitor::default();
         let channels = vec![ChannelLevel { rms: 1, peak: 2 }];
         monitor.levels(LevelsFrame { channels });
-        monitor.leave(10_000);
-        monitor.enter(12_000);
+        monitor.leave(true, 10_000);
+        monitor.leave(false, 10_000);
+        monitor.enter(true, 12_000);
+        monitor.enter(false, 12_000);
         assert_eq!(monitor.peaks.len(), 1);
-        monitor.leave(20_000);
-        monitor.enter(24_000);
+        monitor.leave(true, 20_000);
+        monitor.leave(false, 20_000);
+        monitor.enter(true, 24_000);
+        monitor.enter(false, 24_000);
         assert!(monitor.peaks.is_empty() && monitor.recent.is_empty());
     }
 

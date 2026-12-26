@@ -3,71 +3,76 @@
 
 //! Where the panes of the home go. Each one is the door to a mode, with its key in the corner.
 //!
-//! A pane is as tall as what it has, and one with nothing to say, or without room, isn't there.
+//! Two columns that don't depend on each other. A pane is as tall as what it has, and is never
+//! stretched to end where another does. On a tall screen only the queue and the lyrics grow, and
+//! one without room isn't there.
 
 use std::collections::HashMap;
 
-use ishell_proto::event::{
-    Job, JobState, JobsState, LyricsState, PlayerState, PlaylistState, QueueItem, Repeat,
-};
+use ishell_proto::event::{LyricsState, PlayerState, PlaylistState, QueueItem, Repeat};
 use ishell_proto::history::RecentTrack;
-use ishell_proto::library::Counts;
-use ishell_proto::stats::StatsState;
 
-use crate::home::{self, Area};
+use crate::home::{self, Area, WITH_LOGO};
 use crate::lyrics::{LyricsStyle, typed};
 use crate::mode::Mode;
+use crate::monitor::Monitor;
 use crate::now::Now;
-use crate::pane::{NARROWEST, Pane};
+use crate::pane::{NARROWEST_CARD, Pane};
 use crate::text::{Line, Look, Placed, Span, span};
 use crate::theme::Token;
-use crate::viz::{self, Style};
-use crate::words::{long_time, time, without_artist};
+use crate::viz::{self, Place, Style};
+use crate::words::{count, join, long_time, short_ago, time, without_artist};
 
-/// The fewest and the most rows of the bars when they are over or under the others.
-const FEWEST_BARS: usize = 3;
-const MOST_BARS: usize = 8;
-
-/// The rows that the current track has whatever else there is.
-const SHORTEST_NOW: usize = 6;
-
-/// How many of the last tracks that played the queue starts with, as on the board.
-const PAST: usize = 2;
-
-/// The current line of the lyrics, and the ones around it.
-const LYRICS_ROWS: usize = 3;
-
-/// The longest bar of a job.
-const JOB_BAR: usize = 20;
-
-/// What the borders take from a pane.
+/// What the border and the space inside it take from a pane, and its name.
 const FRAME: usize = 4;
+const FRAME_ROWS: usize = 3;
+
+/// The fewest rows of the bars and of the queue, with everything, beside each other.
+const LEAST_TOP: usize = 8;
+
+/// The fewest rows of the bars and of the queue in a single column.
+const LEAST_BARS: usize = 8;
+const LEAST_QUEUE: usize = 5;
+
+/// The rows of the lyrics and of the monitor that are always there, so that nothing moves when a
+/// line of theirs comes or goes.
+const ROWS: usize = 3;
+
+/// What the pane of the playlist has.
+const GIT_ROWS: usize = 2;
+
+/// How many of the last tracks that played the queue starts with.
+const PAST: usize = 3;
+
+/// The current track and the two lines around it.
+const CURRENT: usize = 3;
 
 /// What the home shows.
 pub struct Board<'a> {
     pub now: Option<Now<'a>>,
+    /// In Unix milliseconds.
+    pub now_ms: u64,
     pub bars: &'a [u16],
     pub viz: Style,
-    pub counts: Option<&'a Counts>,
     pub queue: Queue<'a>,
+    /// How many playlists there are.
+    pub branches: usize,
     pub lyrics: &'a LyricsState,
     pub lyrics_style: LyricsStyle,
-    pub jobs: &'a JobsState,
-    pub stats: Option<&'a StatsState>,
+    pub monitor: &'a Monitor,
     /// The pane whose mode Enter opens.
     pub focus: Option<Block>,
 }
 
-/// Each pane of the home, by what it shows.
+/// Each pane of the home, by what it shows, in the order that the keys go through them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Block {
     Now,
     Cava,
     Queue,
     Lyrics,
-    Library,
-    Stats,
     Monitor,
+    Git,
 }
 
 impl Block {
@@ -75,10 +80,8 @@ impl Block {
     pub fn mode(self) -> Mode {
         match self {
             Self::Now | Self::Cava => Mode::Player,
-            Self::Queue => Mode::Playlist,
+            Self::Queue | Self::Git => Mode::Playlist,
             Self::Lyrics => Mode::Lyrics,
-            Self::Library => Mode::Library,
-            Self::Stats => Mode::Stats,
             Self::Monitor => Mode::Monitor,
         }
     }
@@ -110,310 +113,318 @@ pub struct Drawn {
     pub doors: Vec<Door>,
     /// How many bars `cava` has.
     pub bars: Option<usize>,
+    /// Where the cover is.
+    pub cover: Option<Area>,
 }
 
-/// How the panes share the screen.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Grid {
-    /// The approved board: the current track and the bars, and three columns below them.
-    Three,
-    /// The same with two columns below.
-    Two,
-    /// One pane under the other.
-    One,
-}
-
-/// A pane that is not drawn yet.
-struct Part<'a> {
-    block: Block,
-    /// The fewest rows it needs, with the borders.
-    least: usize,
-    /// In so many columns, and in at most so many rows.
-    pane: Box<dyn Fn(usize, usize) -> Pane + 'a>,
-}
-
-impl Part<'_> {
-    /// Without room for all, the last ones go away.
-    fn rank(&self) -> usize {
-        match self.block {
-            Block::Now => 0,
-            Block::Queue => 1,
-            Block::Lyrics => 2,
-            Block::Monitor => 3,
-            Block::Library => 4,
-            Block::Stats => 5,
-            Block::Cava => 6,
-        }
-    }
-
-    /// Who gets first the rows that are left. The queue takes any there are.
-    fn growth(&self) -> usize {
-        match self.block {
-            Block::Queue => 2,
-            Block::Cava => 3,
-            _ => 1,
-        }
-    }
-}
-
-impl<'a> Board<'a> {
-    pub fn draw(&self, grid: Grid, gap: usize, area: Area, look: &'a Look) -> Drawn {
+impl Board<'_> {
+    /// Side by side or, on a narrow screen, one pane under the other.
+    pub fn draw(&self, side_by_side: bool, gap: usize, area: Area, look: &Look) -> Drawn {
         let mut drawn = Drawn::default();
-        if grid == Grid::One {
-            let parts = [
-                self.now(look),
-                self.cava(MOST_BARS, look),
-                self.queue(look),
-                self.lyrics(look),
-                self.library(look),
-                self.stats(look),
-                self.monitor(look),
-            ];
-            drawn.stack(parts.into_iter().flatten().collect(), area, self, look);
+        // Without a daemon nothing is known, and none of it would be true.
+        let Some(now) = self.now else {
             return drawn;
-        }
-        let room = area.width.saturating_sub(gap);
-        let halves = [room - room / 2, room / 2];
-        // Without the bars, the library takes their place, only as wide as it needs.
-        let is_beside = self.viz == Style::Off && self.now.is_some();
-        let beside = self.library(look).filter(|_| is_beside);
-        let library = || self.library(look).filter(|_| !is_beside);
-        let columns = match grid {
-            Grid::Three => vec![
-                vec![self.queue(look)],
-                vec![self.lyrics(look)],
-                vec![library(), self.stats(look), self.monitor(look)],
-            ],
-            // Under the queue, which is what gives way, so that nothing else moves.
-            _ => vec![
-                vec![self.queue(look), self.monitor(look)],
-                vec![self.lyrics(look), library(), self.stats(look)],
-            ],
         };
-        let columns = columns.into_iter();
-        let columns = columns.map(|parts| parts.into_iter().flatten().collect::<Vec<_>>());
-        let mut columns: Vec<_> = columns.filter(|parts| !parts.is_empty()).collect();
-        if let [alone] = &mut columns[..]
-            && alone.len() > 1
-        {
-            let last = alone.split_off(1);
-            columns.push(last);
+        if side_by_side {
+            self.columns(&now, gap, area, look, &mut drawn);
+        } else {
+            self.stack(&now, area, look, &mut drawn);
         }
-
-        let mut top = area.y;
-        if self.now.is_some() {
-            let least = |parts: &Vec<Part>| parts.iter().map(|part| part.least).sum::<usize>();
-            let below = columns.iter().map(least).max().unwrap_or(0);
-            let most = area.height.saturating_sub(below);
-            let most = most.max(area.height.min(SHORTEST_NOW));
-            let widths = match &beside {
-                Some(library) => {
-                    let library = (library.pane)(room / 2, usize::MAX);
-                    home::columns(&library, gap, area, look)
-                }
-                None if is_beside => [area.width, 0],
-                None => halves,
-            };
-            let mut row = |x: usize, width: usize, height: usize, part: Option<Part>| {
-                let area = Area {
-                    x: area.x + x,
-                    y: area.y,
-                    width,
-                    height,
-                };
-                drawn.stack(part.into_iter().collect(), area, self, look)
-            };
-            let height = row(0, widths[0], most, self.now(look));
-            // The bars are as tall as what is beside them.
-            let rows = height.saturating_sub(2);
-            let cava = self.cava(rows, look);
-            let cava = cava.map(|cava| Part {
-                least: height,
-                ..cava
-            });
-            let other = beside.or(cava.filter(|_| height > 0));
-            let beside = row(widths[0] + gap, widths[1], most, other);
-            top += height.max(beside);
-        }
-
-        let widths = match columns.len() {
-            3 => {
-                // As on the board, where the queue is a little wider.
-                let room = area.width.saturating_sub(gap * 2);
-                let first = room * 65 / 178;
-                let rest = room - first;
-                vec![first, rest - rest / 2, rest / 2]
-            }
-            _ => halves.to_vec(),
-        };
-        let mut x = area.x;
-        for (parts, width) in columns.into_iter().zip(widths) {
-            let area = Area {
-                x,
-                y: top,
-                width,
-                height: (area.y + area.height).saturating_sub(top),
-            };
-            drawn.stack(parts, area, self, look);
-            x += width + gap;
-        }
+        drawn.doors.sort_by_key(|door| door.block as usize);
         drawn
     }
 
-    fn now(&self, look: &'a Look) -> Option<Part<'a>> {
-        let now = self.now?;
-        Some(Part {
-            block: Block::Now,
-            least: match now.item() {
-                Some(_) => SHORTEST_NOW,
-                None => 3,
+    fn columns(&self, now: &Now, gap: usize, area: Area, look: &Look, drawn: &mut Drawn) {
+        let room = area.width.saturating_sub(gap);
+        let left = (room * 46 + 50) / 100;
+        let right = Area {
+            x: area.x + left + gap,
+            width: room - left,
+            ..area
+        };
+        let queue_width = right.width.saturating_sub(gap) / 2;
+        let cava_width = right.width.saturating_sub(gap) - queue_width;
+        let half = right.width.saturating_sub(gap);
+        let lyrics_width = (half * 40 / 100).max(NARROWEST_CARD);
+        let monitor_width = half.saturating_sub(lyrics_width);
+        let monitor = self.monitor(monitor_width, look);
+
+        // The logo only comes when it makes nothing else go away.
+        let below = monitor.height() + 1;
+        let with_logo = home::has_logo(left) && area.height > WITH_LOGO + 1 + below;
+        let (track, cover) = home::now_playing(now, left, area.height, with_logo, look);
+        let height = track.height();
+
+        // As tall as they are wide, which in a terminal is half as many rows, and taller than what
+        // is beside them.
+        let ideal = cava_width.div_ceil(2).max(height + 1);
+        let space = usize::from(area.height > height.max(LEAST_TOP) + below);
+        let above = area.height.checked_sub(monitor.height() + space);
+        let above = above.filter(|above| *above >= LEAST_TOP);
+        let has_below = above.is_some();
+        let most = above.unwrap_or(area.height);
+        let top = ideal.min(most);
+
+        drawn.cover = (cover > 0 && now.has_cover()).then_some(Area {
+            x: area.x + 2,
+            y: area.y + 2,
+            width: cover,
+            height: cover / 2,
+        });
+        let next = drawn.put(
+            self,
+            Block::Now,
+            track,
+            Area {
+                width: left,
+                ..area
             },
-            pane: Box::new(move |width, height| home::now_playing(&now, width, height, look)),
-        })
-    }
+            look,
+        );
+        let git = Area {
+            y: area.y + next + space,
+            width: left,
+            height: area.height.saturating_sub(next + space),
+            ..area
+        };
+        drawn.put(self, Block::Git, self.git(left, look), git, look);
 
-    /// In at most so many rows.
-    fn cava(&self, most: usize, look: &'a Look) -> Option<Part<'a>> {
-        let (bars, style) = (self.bars, self.viz);
-        self.now.filter(|_| style != Style::Off)?;
-        Some(Part {
-            block: Block::Cava,
-            least: FEWEST_BARS + 2,
-            pane: Box::new(move |width, height| {
-                let rows = height.saturating_sub(2).min(most);
-                home::cava(bars, style, width, rows, look)
-            }),
-        })
-    }
-
-    fn library(&self, look: &'a Look) -> Option<Part<'a>> {
-        let counts = self.counts?;
-        Some(Part {
-            block: Block::Library,
-            // Only how many tracks there are or, without folders, how to add one.
-            least: if counts.folders == 0 { 4 } else { 3 },
-            pane: Box::new(move |width, height| home::library(counts, width, height, look)),
-        })
-    }
-
-    /// Not there until something is heard.
-    fn stats(&self, look: &'a Look) -> Option<Part<'a>> {
-        let stats = self.stats.filter(|stats| !stats.all.is_empty())?;
-        Some(Part {
-            block: Block::Stats,
-            // Everything in one row.
-            least: 3,
-            pane: Box::new(move |width, height| home::stats(&stats.week, width, height, look)),
-        })
-    }
-
-    fn queue(&self, look: &'a Look) -> Option<Part<'a>> {
-        let queue = self.queue;
-        // Without a daemon, what was known of the queue may no longer be so.
-        if queue.items.is_empty() || queue.player.is_none() {
-            return None;
+        if top >= LEAST_TOP {
+            let cava = Area {
+                width: cava_width,
+                height: top,
+                ..right
+            };
+            drawn.cava(self, cava, look);
+            let queue = self.queue.lines(self.now_ms, queue_width, None, look).len() + FRAME_ROWS;
+            let queue = Area {
+                x: right.x + cava_width + gap,
+                width: queue_width,
+                height: queue.clamp(top, most),
+                ..right
+            };
+            drawn.put(self, Block::Queue, self.queue(queue, look), queue, look);
+            if has_below {
+                // Each under what is over it: the lyrics are narrower than the bars.
+                let under = |area: Area, x: usize, width: usize| {
+                    let y = area.y + area.height + space;
+                    let height = (right.y + right.height).saturating_sub(y);
+                    Area {
+                        x,
+                        y,
+                        width,
+                        height,
+                    }
+                };
+                let lyrics = under(cava, right.x, lyrics_width);
+                let pane = self.lyrics(now, lyrics.width, lyrics.height, look);
+                drawn.put(self, Block::Lyrics, pane, lyrics, look);
+                let x = right.x + lyrics_width + gap;
+                let area = under(queue, x, monitor_width);
+                drawn.put(self, Block::Monitor, monitor, area, look);
+            }
         }
-        let (current, next) = (queue.current().is_some(), queue.upcoming());
-        Some(Part {
-            block: Block::Queue,
-            least: 3 + (usize::from(current) + next.len()).clamp(1, 3),
-            pane: Box::new(move |width, height| queue.pane(&next, width, height, look)),
-        })
     }
 
-    /// Only the synced ones have a current line, and what comes for the track before is not of
-    /// this one.
-    fn lyrics(&self, look: &'a Look) -> Option<Part<'a>> {
-        let (now, lyrics, style) = (self.now?, self.lyrics, self.lyrics_style);
-        let recording = now.item()?.recording_id.as_ref();
-        if !lyrics.is_synced() || recording != lyrics.recording_id.as_ref() {
-            return None;
+    /// One under the other. Without room for all, the bars are the first to go.
+    fn stack(&self, now: &Now, area: Area, look: &Look, drawn: &mut Drawn) {
+        let width = area.width;
+        let (track, cover) = home::now_playing(now, width, area.height, false, look);
+        let monitor = self.monitor(width, look);
+        let least = |block: Block| match block {
+            Block::Now => track.height(),
+            Block::Cava => LEAST_BARS,
+            Block::Queue => LEAST_QUEUE,
+            Block::Lyrics => ROWS + FRAME_ROWS,
+            Block::Monitor => monitor.height(),
+            Block::Git => GIT_ROWS + FRAME_ROWS,
+        };
+        let mut left = area.height;
+        let mut kept = Vec::new();
+        for block in [
+            Block::Now,
+            Block::Queue,
+            Block::Lyrics,
+            Block::Monitor,
+            Block::Git,
+            Block::Cava,
+        ] {
+            if let Some(room) = left.checked_sub(least(block)) {
+                left = room;
+                kept.push(block);
+            }
         }
-        Some(Part {
-            block: Block::Lyrics,
-            least: LYRICS_ROWS + 2,
-            pane: Box::new(move |width, _| {
-                lyrics_pane(lyrics, style, now.position_ms, width, look)
-            }),
-        })
+        kept.sort_by_key(|block| *block as usize);
+        let mut y = area.y;
+        for block in kept {
+            let mut area = Area {
+                y,
+                height: least(block),
+                ..area
+            };
+            let pane = match block {
+                Block::Now => {
+                    drawn.cover = (cover > 0 && now.has_cover()).then_some(Area {
+                        x: area.x + 2,
+                        y: area.y + 2,
+                        width: cover,
+                        height: cover / 2,
+                    });
+                    track.clone()
+                }
+                Block::Cava => {
+                    drawn.cava(self, area, look);
+                    y += area.height;
+                    continue;
+                }
+                Block::Queue => {
+                    let whole = self.queue.lines(self.now_ms, width, None, look).len();
+                    let whole = whole + FRAME_ROWS;
+                    area.height = whole.clamp(LEAST_QUEUE, LEAST_QUEUE + left);
+                    self.queue(area, look)
+                }
+                Block::Lyrics => self.lyrics(now, width, area.height, look),
+                Block::Monitor => monitor.clone(),
+                Block::Git => self.git(width, look),
+            };
+            y += drawn.put(self, block, pane, area, look);
+        }
     }
 
-    fn monitor(&self, look: &'a Look) -> Option<Part<'a>> {
-        let running: Vec<_> = self
-            .jobs
-            .jobs
-            .iter()
-            .filter(|job| is_running(job))
-            .collect();
-        if running.is_empty() {
-            return None;
-        }
-        Some(Part {
-            block: Block::Monitor,
-            least: running.len() + 2,
-            pane: Box::new(move |width, _| Pane {
-                label: "monitor".to_owned(),
-                lines: running
-                    .iter()
-                    .map(|job| job_line(job, width, look))
-                    .collect(),
-                ..Pane::default()
-            }),
-        })
+    /// The bars, or that they are off.
+    fn cava(&self, area: Area, look: &Look) -> Pane {
+        let rows = area.height.saturating_sub(FRAME_ROWS);
+        let width = area.width.saturating_sub(FRAME);
+        let lines = if self.viz == Style::Off {
+            vec![vec![span("viz off", Token::Dim)]]
+        } else {
+            viz::draw(self.bars, self.viz, Place::Home, width, rows, look)
+        };
+        card("cava", lines, rows)
+    }
+
+    fn queue(&self, area: Area, look: &Look) -> Pane {
+        let rows = area.height.saturating_sub(FRAME_ROWS);
+        let lines = self.queue.lines(self.now_ms, area.width, Some(rows), look);
+        card("queue", lines, rows)
+    }
+
+    /// The lines around the current one, as many as there is room for. The ones that are not synced
+    /// start at the first.
+    fn lyrics(&self, now: &Now, width: usize, height: usize, look: &Look) -> Pane {
+        let lyrics = self.lyrics;
+        let inside = width.saturating_sub(FRAME);
+        let most = height.saturating_sub(FRAME_ROWS).max(ROWS);
+        let recording = now.item().and_then(|item| item.recording_id.as_ref());
+        let lines = if now.item().is_some() && recording != lyrics.recording_id.as_ref() {
+            // Of the track before: what this one has is not known yet.
+            Vec::new()
+        } else if lyrics.lines.iter().all(|line| line.text.trim().is_empty()) {
+            vec![vec![span("sem letra", Token::Dim)]]
+        } else if lyrics.is_synced() {
+            // With an odd number, there is one in the middle.
+            let rows = most.min(lyrics.lines.len()).max(ROWS);
+            let rows = rows - usize::from(rows.is_multiple_of(2));
+            around(
+                lyrics,
+                self.lyrics_style,
+                now.position_ms,
+                rows,
+                inside,
+                look,
+            )
+        } else {
+            let said = lyrics.lines.iter().map(|line| line.text.replace('\t', " "));
+            let said = said.filter(|text| !text.trim().is_empty()).take(most);
+            let line = |text: String| vec![span(look.fit(text.trim(), inside), Token::Dim)];
+            said.map(line).collect()
+        };
+        card("lyrics", lines, ROWS)
+    }
+
+    fn monitor(&self, width: usize, look: &Look) -> Pane {
+        let lines = self.monitor.short(width.saturating_sub(FRAME), look);
+        card("monitor", lines, ROWS)
+    }
+
+    /// What the queue is of, and how much there is.
+    fn git(&self, width: usize, look: &Look) -> Pane {
+        let inside = width.saturating_sub(FRAME);
+        let (queue, state) = (&self.queue, self.queue.playlist);
+        let is_loose = state.checked_out.is_none() && state.commit.is_none();
+        let first = if is_loose {
+            let (text, color) = if state.dirty {
+                ("não salvo", Token::Warn)
+            } else {
+                ("sem playlist", Token::Dim)
+            };
+            vec![
+                span(text, color),
+                span(" · ", Token::Faint),
+                span(":branch <nome>", Token::Dim),
+            ]
+        } else {
+            queue.state(inside, look)
+        };
+        let some = |number: usize, word: &str| {
+            let number = u32::try_from(number).unwrap_or(u32::MAX);
+            (number > 0).then(|| count(number, word))
+        };
+        let tracks = some(queue.items.len(), "faixa");
+        let tracks = if is_loose {
+            Some(tracks.map_or("fila vazia".to_owned(), |tracks| {
+                format!("{tracks} na fila solta")
+            }))
+        } else {
+            tracks
+        };
+        let head = state.checked_out.as_ref().map(|head| head.head.clone());
+        let branches = (self.branches > 0).then(|| {
+            let plural = if self.branches == 1 { "" } else { "es" };
+            format!("{} branch{plural}", self.branches)
+        });
+        let second = look.fit(&join([head, tracks, branches]), inside);
+        let lines = vec![first, vec![span(second, Token::Dim)]];
+        card("playlist · git", lines, GIT_ROWS)
+    }
+}
+
+/// A pane with its name inside, and at least so many rows.
+fn card(label: &str, mut lines: Vec<Line>, rows: usize) -> Pane {
+    lines.resize(lines.len().max(rows), Line::new());
+    Pane {
+        card: true,
+        label: label.to_owned(),
+        lines,
+        ..Pane::default()
     }
 }
 
 impl Drawn {
-    /// The parts one under the other. Answers how many rows they took.
-    fn stack(&mut self, parts: Vec<Part>, area: Area, board: &Board, look: &Look) -> usize {
-        if area.width < NARROWEST {
-            return 0;
+    /// Answers how many rows it took: none without room for all of it.
+    fn put(&mut self, board: &Board, block: Block, pane: Pane, area: Area, look: &Look) -> usize {
+        let pane = Pane {
+            corner: block.mode().key().to_owned(),
+            focused: board.focus == Some(block),
+            ..pane
+        };
+        let lines = pane.draw(area.width, area.height, look);
+        let height = lines.len();
+        if height > 0 {
+            let area = Area { height, ..area };
+            self.doors.push(Door { block, area });
         }
-        let mut left = area.height;
-        let mut by_rank: Vec<_> = (0..parts.len()).collect();
-        by_rank.sort_by_key(|at| parts[*at].rank());
-        let mut kept = Vec::new();
-        for at in by_rank {
-            if let Some(room) = left.checked_sub(parts[at].least) {
-                left = room;
-                kept.push(at);
-            }
+        let lines = lines.into_iter().zip(area.y..);
+        self.placed
+            .extend(lines.map(|(line, y)| Placed { x: area.x, y, line }));
+        height
+    }
+
+    fn cava(&mut self, board: &Board, area: Area, look: &Look) {
+        let height = self.put(board, Block::Cava, board.cava(area, look), area, look);
+        if height > 0 && board.viz != Style::Off {
+            self.bars = Some(viz::count(area.width - FRAME));
         }
-        kept.sort_by_key(|at| parts[*at].growth());
-        let mut panes: Vec<_> = parts.iter().map(|_| None).collect();
-        for at in kept {
-            let part = &parts[at];
-            let most = part.least + left;
-            let mut pane = (part.pane)(area.width, most);
-            pane.corner = part.block.mode().key().to_owned();
-            pane.focused = board.focus == Some(part.block);
-            left = most.saturating_sub(pane.height());
-            panes[at] = Some(pane);
-        }
-        let mut y = area.y;
-        for (part, pane) in parts.iter().zip(panes) {
-            let Some(pane) = pane else {
-                continue;
-            };
-            let room = (area.y + area.height).saturating_sub(y);
-            let lines = pane.draw(area.width, room, look);
-            let height = lines.len();
-            if height == 0 {
-                continue;
-            }
-            self.doors.push(Door {
-                block: part.block,
-                area: Area { y, height, ..area },
-            });
-            if part.block == Block::Cava {
-                self.bars = Some(viz::count(area.width - FRAME));
-            }
-            let lines = lines.into_iter().zip(y..);
-            self.placed
-                .extend(lines.map(|(line, y)| Placed { x: area.x, y, line }));
-            y += height;
-        }
-        y - area.y
     }
 }
 
@@ -454,54 +465,65 @@ impl<'a> Queue<'a> {
         next.filter(|item| item.recording_id.is_some()).collect()
     }
 
-    fn pane(&self, next: &[&QueueItem], width: usize, height: usize, look: &Look) -> Pane {
+    /// The last ones that played, the current one between two dashed lines, and what comes, in at
+    /// most `rows`, or in as many as it takes. What doesn't fit is counted in the last one, and
+    /// what played gives way first.
+    fn lines(&self, now_ms: u64, width: usize, rows: Option<usize>, look: &Look) -> Vec<Line> {
         let inside = width.saturating_sub(FRAME);
-        let mut lines = vec![self.state(inside, look)];
-        let rows = height.saturating_sub(2 + lines.len());
-        let current = self.current();
-        let taken = usize::from(current.is_some()) + next.len();
-        if taken == 0 {
-            lines.push(vec![span("nenhuma faixa disponível", Token::Faint)]);
-        }
-        let shown = if taken <= rows {
-            next.len()
-        } else {
-            // The last row says how many are left.
-            rows.saturating_sub(usize::from(current.is_some()) + 1)
-        };
-        let playing = self.player.is_some_and(|player| player.playing);
-        let mark = if playing {
-            look.glyphs.play()
-        } else {
-            look.glyphs.pause()
-        };
-        let marks = shown.to_string().len().max(2).max((look.measure)(mark)) + 1;
-        let row = |mark: &str, title: &str, detail: &str, colors: [Token; 3]| {
-            queue_row(mark, marks, title, detail, colors, inside, look)
-        };
+        let rows = rows.unwrap_or(usize::MAX);
+        let (current, next) = (self.current(), self.upcoming());
         let current_id = current.and_then(|item| item.recording_id.as_ref());
         let past = self.recent.iter();
         let past = past.filter(|track| Some(&track.recording_id) != current_id);
-        let past = past.take(PAST.min(rows.saturating_sub(taken)));
-        let past: Vec<_> = past.enumerate().collect();
-        lines.extend(past.into_iter().rev().map(|(at, track)| {
-            let title = without_artist(&track.title, &track.artist);
-            // As long as it is, as in every other row, and not when it played.
-            let duration = track.duration_ms.map_or(String::new(), time);
-            row(&format!("-{}", at + 1), title, &duration, [Token::Faint; 3])
-        }));
-        let duration = |item: &QueueItem| item.duration_ms.map_or(String::new(), time);
+        let past: Vec<_> = past
+            .take(PAST.min(rows.saturating_sub(CURRENT * 2)))
+            .collect();
+
+        let indent = (look.measure)(look.glyphs.current()) + 1;
+        let row = |mark: &str, title: &str, detail: &str, color: Token| {
+            let mark = format!("{mark:<indent$}");
+            let taken = indent + (look.measure)(detail) + usize::from(!detail.is_empty());
+            let title = look.fit(title, inside.saturating_sub(taken));
+            let left = [span(mark, color), span(title, color)];
+            let line = look.ends(&left, &[span(detail, Token::Dim)], inside, 0);
+            line.unwrap_or_else(|| left.to_vec())
+        };
+        let mut lines: Vec<Line> = past
+            .into_iter()
+            .rev()
+            .map(|track| {
+                let title = without_artist(&track.title, &track.artist);
+                row(
+                    "",
+                    title,
+                    &short_ago(now_ms, track.played_at_ms),
+                    Token::Dim,
+                )
+            })
+            .collect();
         if let Some(item) = current {
-            let line = row(mark, title(item), &duration(item), [Token::Accent; 3]);
-            let line = line.into_iter().map(|span| span.on(Token::AccentPanel));
-            lines.push(line.map(Span::bold).collect());
+            let dashes = look.glyphs.dash().repeat(inside.div_ceil(2));
+            let dashes: String = dashes.chars().take(inside).collect();
+            let dashes = (rows > CURRENT + 1).then(|| vec![span(dashes, Token::Border)]);
+            let line = row(look.glyphs.current(), title(item), "", Token::Accent);
+            lines.extend(dashes.clone());
+            lines.push(line.into_iter().map(Span::bold).collect());
+            lines.extend(dashes);
         }
-        let colors = [Token::Dim, Token::Fg, Token::Dim];
-        lines.extend((1..).zip(&next[..shown.min(next.len())]).map(|(at, item)| {
-            let at: usize = at;
-            row(&at.to_string(), title(item), &duration(item), colors)
-        }));
-        let rest = &next[shown.min(next.len())..];
+        let room = rows.saturating_sub(lines.len());
+        let shown = if next.len() <= room {
+            next.len()
+        } else {
+            room.saturating_sub(1)
+        };
+        lines.extend(
+            next[..shown]
+                .iter()
+                .map(|item| row("", title(item), "", Token::Fg)),
+        );
+        let rest = &next[shown..];
+        let room = room - shown;
+        let said = |text: String| vec![span(look.fit(&text, inside), Token::Dim)];
         if !rest.is_empty() {
             // Only if it is known of all of them.
             let whole: Option<u64> = rest.iter().map(|item| item.duration_ms).sum();
@@ -509,13 +531,27 @@ impl<'a> Queue<'a> {
                 let is_long = ms >= 60 * 60 * 1000;
                 format!(" · {}", if is_long { long_time(ms) } else { time(ms) })
             });
-            lines.push(vec![span(format!("+{}{whole}", rest.len()), Token::Faint)]);
+            if room > 0 {
+                lines.push(said(format!("+{}{whole}", rest.len())));
+            }
+        } else if room > 0 {
+            // Repeating, it has no end.
+            let repeats = self.player.is_some_and(|p| p.repeat == Repeat::All);
+            let text = if self.items.is_empty() && current.is_none() {
+                "fila vazia"
+            } else if current.is_none() && next.is_empty() {
+                "nenhuma faixa disponível"
+            } else if repeats {
+                return lines;
+            } else {
+                "fim da fila"
+            };
+            if room > 1 && !lines.is_empty() {
+                lines.push(Line::new());
+            }
+            lines.push(said(text.to_owned()));
         }
-        Pane {
-            label: "queue".to_owned(),
-            lines,
-            ..Pane::default()
-        }
+        lines
     }
 
     /// `⎇ maré* … +2 −1`: what the queue is of, and what `:w` would save.
@@ -556,41 +592,16 @@ fn title(item: &QueueItem) -> &str {
     without_artist(&item.title, item.artist.as_deref().unwrap_or_default())
 }
 
-/// `12 Farol Aceso    2:42`. A title that doesn't fit ends in an ellipsis before the detail.
-fn queue_row(
-    mark: &str,
-    marks: usize,
-    title: &str,
-    detail: &str,
-    [mark_color, color, detail_color]: [Token; 3],
-    width: usize,
-    look: &Look,
-) -> Line {
-    let detail = if detail.is_empty() {
-        String::new()
-    } else {
-        format!(" {detail}")
-    };
-    let space = " ".repeat(marks.saturating_sub((look.measure)(mark)));
-    let room = width.saturating_sub(marks + (look.measure)(&detail));
-    let left = [
-        span(format!("{mark}{space}"), mark_color),
-        span(look.fit(title, room), color),
-    ];
-    look.ends(&left, &[span(detail, detail_color)], width, 0)
-        .unwrap_or_else(|| left.to_vec())
-}
-
-/// The current line between the one before and the one after, always in the middle row. Each has
-/// one row: what is below must not move with the song.
-fn lyrics_pane(
+/// The current line and the ones around it, always in the middle row. Each has one row: what is
+/// there must not move with the song.
+fn around(
     lyrics: &LyricsState,
     style: LyricsStyle,
     position_ms: u64,
-    width: usize,
+    rows: usize,
+    inside: usize,
     look: &Look,
-) -> Pane {
-    let inside = width.saturating_sub(FRAME);
+) -> Vec<Line> {
     let current = lyrics.current(position_ms);
     let text = |at: usize, room: usize| {
         let text = lyrics.lines[at].text.replace('\t', " ");
@@ -601,8 +612,9 @@ fn lyrics_pane(
         }
     };
     // Before the first line is sung, it is what comes.
-    let first = current.map_or(-1, |at| at as isize - 1);
-    let rows = (first..).take(LYRICS_ROWS).map(|at| {
+    let middle = (rows / 2) as isize;
+    let first = current.map_or(1 - middle.max(1) - 1, |at| at as isize - middle);
+    let rows = (first..).take(rows).map(|at| {
         let at = usize::try_from(at).ok();
         match at.filter(|at| *at < lyrics.lines.len()) {
             None => Line::new(),
@@ -622,39 +634,7 @@ fn lyrics_pane(
             Some(at) => vec![span(text(at, inside), Token::Dim)],
         }
     });
-    Pane {
-        label: "lyrics".to_owned(),
-        lines: rows.collect(),
-        ..Pane::default()
-    }
-}
-
-/// The autosave is in the queue, whose name loses its `*`, and only takes an instant.
-fn is_running(job: &Job) -> bool {
-    job.state == JobState::Run && job.kind != "autosave"
-}
-
-/// `audio hash  ■■■■■■■■■■  64%`
-fn job_line(job: &Job, width: usize, look: &Look) -> Line {
-    let inside = width.saturating_sub(FRAME);
-    let name = span(look.fit(&job.kind, inside), Token::Fg);
-    let Some(percent) = job.percent.map(usize::from).filter(|percent| *percent > 0) else {
-        return vec![name];
-    };
-    let number = span(format!("{percent:>4}%"), Token::Fg);
-    let kind = (look.measure)(&name.text).max("audio hash".len());
-    let room = inside.saturating_sub(kind + 2 + (look.measure)(&number.text));
-    let bar = room.min(JOB_BAR);
-    let lit = (percent * bar / 100).min(bar);
-    let [on, off] = look.glyphs.blocks();
-    let space = " ".repeat(kind + 2 - (look.measure)(&name.text));
-    vec![
-        name,
-        span(space, Token::Fg),
-        span(on.repeat(lit), Token::Ok),
-        span(off.repeat(bar - lit), Token::Surface),
-        number,
-    ]
+    rows.collect()
 }
 
 #[cfg(test)]

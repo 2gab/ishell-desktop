@@ -1,0 +1,101 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.snapshot(width, height)"
+---
+| 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config   🔊 72% |
+|                                                                                          |
+| ┌──────────────────────────────────────┐ ┌─────────────────────┐ ┌─────────────────────┐ |
+| │ ● now playing                      2 │ │ cava              2 │ │ queue             3 │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  Farol Aceso        │ │         ▄ ▁         │ │    Cais Antigo   1d │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  artist Vela Norte  │ │       ▂ █ █         │ │    Onda Mansa   12m │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  album  Costa Clara │ │     ▅ █ █ █         │ │ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  time   1:01 / 2:42 │ │   ▄ █ █ █ █ █       │ │ ▮▮ Farol Aceso      │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  codec  flac 912k   │ │   █ █ █ █ █ █ ▅     │ │ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  queue  3 / 14      │ │   █ █ █ █ █ █ █ ▇   │ │    Maré Baixa       │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                     │ │   █ █ █ █ █ █ █ █   │ │    Rua Sete         │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                     │ │ ▃ █ █ █ █ █ █ █ █ ▅ │ │    Vento de Agosto  │ |
+| └──────────────────────────────────────┘ │ █ █ █ █ █ █ █ █ █ █ │ │    Quando o Vento…  │ |
+|                                          └─────────────────────┘ │ +7 · 27:04          │ |
+| ┌──────────────────────────────────────┐                         └─────────────────────┘ |
+| │ playlist · git                     3 │ ┌──────────────────┐                            |
+| │ ⎇ viagem*                            │ │ lyrics         6 │ ┌────────────────────────┐ |
+| │ 0be77 · 14 faixas · 2 branches       │ │ que a noite vem… │ │ monitor              7 │ |
+| └──────────────────────────────────────┘ │ ▸ o barco sabe…  │ │ cpu        ⢀⣀⣀⣀   3.1% │ |
+|                                          │ mesmo sem ver o… │ │ buf    ■■■■■      1.3s │ |
+|                                          └──────────────────┘ │ out    pipewire · ~82… │ |
+|                                                               └────────────────────────┘ |
+| ana ▶ HOME ▶ ⎇ viagem* ▶                                             ◀ ● ishelld · local |
+| :                                                       tab painel · : comando · ? ajuda |
+
+ababbbbacdceeeeeeccdceeeeeeeeccdceeeeeeeccdceeeeeeccdceeeeeeeccdceeeeeccdceeeeeecccefceeec
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhghhhhhhhhhhhhhhhhhhhhhhhghhhhhhhhhhhhhhhhhhhhhhhg
+ghijikkkikkkkkkkiiiiiiiiiiiiiiiiiiiiiilihghikkkkiiiiiiiiiiiiiilihghikkkkkiiiiiiiiiiiiilihg
+ghimmmmmmmmmmmmmmmmiilllllillllliiiiiiiihghiiiiiiiiininiiiiiiiiihghiiiikkkkikkkkkkiiikkihg
+ghimmmmmmmmommmmmmmiikkkkkkippppipppppiihghiiiiiiinininiiiiiiiiihghiiiikkkkikkkkkiiikkkihg
+ghimmmmmmqqqqqmmmmmiikkkkkiipppppipppppihghiiiiininininiiiiiiiiihghirrrrrrrrrrrrrrrrrrrihg
+ghimmmmmsqqqqqsmmmmiikkkkiiippppipippppihghiiitinininininiiiiiiihghillilllllillllliiiiiihg
+ghiuvuuuuwxxxxvuuuuiikkkkkiippppippppiiihghiiitinininininitiiiiihghirrrrrrrrrrrrrrrrrrrihg
+ghiyzzzAyzzzAyzzzAyiikkkkkiipipippiiiiiihghiiitinininininititiiihghiiiippppipppppiiiiiiihg
+ghizzAyzzzAyzzzAyzziiiiiiiiiiiiiiiiiiiiihghiiitinininininititiiihghiiiipppippppiiiiiiiiihg
+ghiAyzzzAyzzzAyzzzAiiBBBBCCCCDDDDEEEEiiihghiFitinininininititiFihghiiiipppppippippppppiihg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhghiFitinininininititiFihghiiiippppppipippppppiihg
+gggggggggggggggggggggggggggggggggggggggggghhhhhhhhhhhhhhhhhhhhhhhghikkikikkkkkiiiiiiiiiihg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhggggggggggggggggggggggggghhhhhhhhhhhhhhhhhhhhhhhg
+ghikkkkkkkkikikkkiiiiiiiiiiiiiiiiiiiiilihghhhhhhhhhhhhhhhhhhhhgggggggggggggggggggggggggggg
+ghiGiHHHHHHIiiiiiiiiiiiiiiiiiiiiiiiiiiiihghikkkkkkiiiiiiiiilihghhhhhhhhhhhhhhhhhhhhhhhhhhg
+ghikkkkkikikkikkkkkkikikikkkkkkkkiiiiiiihghiGGGiGiGGGGGiGGGGihghikkkkkkkiiiiiiiiiiiiiilihg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhghilililllllillllliihghikkkiiiiiiiittttiiippppihg
+gggggggggggggggggggggggggggggggggggggggggghikkkkkikkkikkkikkihghikkkiiiitttttiiiiiippppihg
+gggggggggggggggggggggggggggggggggggggggggghhhhhhhhhhhhhhhhhhhhghikkkiiiippppppppipippppihg
+ggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghhhhhhhhhhhhhhhhhhhhhhhhhhg
+JKKKJLabbbbaMNONPPPPPPQNRcccccccccccccccccccccccccccccccccccccccccccccRNSNTTTTTTTNTNTTTTTN
+cUccccccccccccccccccccccccccccccccccccccccccccccccccccccceeeceeeeeecececeeeeeeecececeeeeec
+
+a — on #2dd4bf
+b #0a0f14 on #2dd4bf bold
+c — on #0f1419
+d #2dd4bf on #0f1419
+e #8a9ba6 on #0f1419
+f — on Reset
+g — on #0a0f14
+h #26323c on #0a0f14
+i — on #0e1318
+j #86efac on #0e1318
+k #8a9ba6 on #0e1318
+l #2dd4bf on #0e1318 bold
+m #2b1f4a on #2b1f4a
+n #22d3ee on #0e1318
+o #2b1f4a on #f5a35c
+p #d6e4ea on #0e1318
+q #f5a35c on #f5a35c
+r #26323c on #0e1318
+s #f5a35c on #2b1f4a
+t #2dd4bf on #0e1318
+u #2b1f4a on #103a5c
+v #2b1f4a on #3fa7d6
+w #f5a35c on #3fa7d6
+x #f5a35c on #103a5c
+y #3fa7d6 on #103a5c
+z #103a5c on #103a5c
+A #103a5c on #3fa7d6
+B — on #2b1f4a
+C — on #103a5c
+D — on #3fa7d6
+E — on #f5a35c
+F #1e8a9a on #0e1318
+G #5c6b75 on #0e1318
+H #86efac on #0e1318 italic
+I #fb923c on #0e1318
+J — on #18505a
+K #d6e4ea on #18505a
+L #18505a on #2dd4bf
+M #2dd4bf on #1a2229
+N — on #1a2229
+O #5c6b75 on #1a2229
+P #86efac on #1a2229 italic
+Q #fb923c on #1a2229
+R #1a2229 on #0f1419
+S #86efac on #1a2229
+T #d6e4ea on #1a2229
+U #5c6b75 on #0f1419

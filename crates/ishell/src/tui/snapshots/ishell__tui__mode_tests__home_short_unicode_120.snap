@@ -1,0 +1,94 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.snapshot(width, height)"
+---
+| 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config                                 🔊 72% |
+|                                                                                                                        |
+| ┌────────────────────────────────────────────────────┐ ┌─────────────────────────────┐ ┌─────────────────────────────┐ |
+| │ ● now playing                                    2 │ │ cava                      2 │ │ queue                     3 │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  Farol Aceso                      │ │         ▂ ▆                 │ │    Onda Mansa           12m │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  artist   Vela Norte              │ │         █ █ ▇ ▅ █           │ │ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  album    Costa Clara             │ │     ▂ ▇ █ █ █ █ █ █         │ │ ▮▮ Farol Aceso              │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  time     1:01 / 2:42             │ │   ▅ █ █ █ █ █ █ █ █ ▄       │ │ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  codec    flac 912k 44.1k         │ │   █ █ █ █ █ █ █ █ █ █ █ ▅   │ │    Maré Baixa               │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  queue    3 / 14                  │ │   █ █ █ █ █ █ █ █ █ █ █ █   │ │    Rua Sete                 │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                   │ │ █ █ █ █ █ █ █ █ █ █ █ █ █ █ │ │ +9 · 33:45                  │ |
+| │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                   │ └─────────────────────────────┘ └─────────────────────────────┘ |
+| └────────────────────────────────────────────────────┘ ┌──────────────────────┐ ┌────────────────────────────────────┐ |
+| ┌────────────────────────────────────────────────────┐ │ lyrics             6 │ │ monitor                          7 │ |
+| │ playlist · git                                   3 │ │ que a noite vem dev… │ │ cpu                    ⢀⣀⣀⣀   3.1% │ |
+| │ ⎇ maré*                                      +1 −1 │ │ ▸ o barco sabe o ca… │ │ buf    ■■■■■                  1.3s │ |
+| │ a41c9 · 14 faixas · 2 branches                     │ │ mesmo sem ver o mar  │ │ out    pipewire · ~82 ms           │ |
+| └────────────────────────────────────────────────────┘ └──────────────────────┘ └────────────────────────────────────┘ |
+| ana ▶ HOME ▶ ⎇ maré* ▶                                                                             ◀ ● ishelld · local |
+| :                                                                                     tab painel · : comando · ? ajuda |
+
+ababbbbacdceeeeeeccdceeeeeeeeccdceeeeeeeccdceeeeeeccdceeeeeeeccdceeeeeccdceeeeeecccccccccccccccccccccccccccccccccefceeec
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
+ghijikkkikkkkkkkiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiilihghikkkkiiiiiiiiiiiiiiiiiiiiiilihghikkkkkiiiiiiiiiiiiiiiiiiiiilihg
+ghimmmmmmmmmmmmmmmmiilllllillllliiiiiiiiiiiiiiiiiiiiiihghiiiiiiiiininiiiiiiiiiiiiiiiiihghiiiikkkkikkkkkiiiiiiiiiiikkkihg
+ghimmmmmmmmommmmmmmiikkkkkkiiippppipppppiiiiiiiiiiiiiihghiiiiiiiiinininininiiiiiiiiiiihghiqqqqqqqqqqqqqqqqqqqqqqqqqqqihg
+ghimmmmmmrrrrrmmmmmiikkkkkiiiipppppipppppiiiiiiiiiiiiihghiiiiisinininininininiiiiiiiiihghillilllllillllliiiiiiiiiiiiiihg
+ghimmmmmtrrrrrtmmmmiikkkkiiiiippppipippppiiiiiiiiiiiiihghiiisisinininininininisiiiiiiihghiqqqqqqqqqqqqqqqqqqqqqqqqqqqihg
+ghiuvuuuuwxxxxvuuuuiikkkkkiiiippppippppipppppiiiiiiiiihghiiisisinininininininisisisiiihghiiiippppipppppiiiiiiiiiiiiiiihg
+ghiyzzzAyzzzAyzzzAyiikkkkkiiiipipippiiiiiiiiiiiiiiiiiihghiiisisinininininininisisisiiihghiiiipppippppiiiiiiiiiiiiiiiiihg
+ghizzAyzzzAyzzzAyzziiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihghiBisisinininininininisisisiBihghikkikikkkkkiiiiiiiiiiiiiiiiiihg
+ghiAyzzzAyzzzAyzzzAiiCCCCCCDDDDDDEEEEEEFFFFFFiiiiiiiiihghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhghhhhhhhhhhhhhhhhhhhhhhhhghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhghikkkkkkiiiiiiiiiiiiilihghikkkkkkkiiiiiiiiiiiiiiiiiiiiiiiiiilihg
+ghikkkkkkkkikikkkiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiilihghiGGGiGiGGGGGiGGGiGGGGihghikkkiiiiiiiiiiiiiiiiiiiissssiiippppihg
+ghiGiHHHHIiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiijjiJJihghilililllllillllililllihghikkkiiiisssssiiiiiiiiiiiiiiiiiippppihg
+ghikkkkkikikkikkkkkkikikikkkkkkkkiiiiiiiiiiiiiiiiiiiiihghikkkkkikkkikkkikikkkiihghikkkiiiippppppppipipppippiiiiiiiiiiihg
+ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhghhhhhhhhhhhhhhhhhhhhhhhhghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhg
+KLLLKMabbbbaNOPOQQQQROScccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccSOTOUUUUUUUOUOUUUUUO
+cVccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccceeeceeeeeecececeeeeeeecececeeeeec
+
+a — on #2dd4bf
+b #0a0f14 on #2dd4bf bold
+c — on #0f1419
+d #2dd4bf on #0f1419
+e #8a9ba6 on #0f1419
+f — on Reset
+g — on #0a0f14
+h #26323c on #0a0f14
+i — on #0e1318
+j #86efac on #0e1318
+k #8a9ba6 on #0e1318
+l #2dd4bf on #0e1318 bold
+m #2b1f4a on #2b1f4a
+n #22d3ee on #0e1318
+o #2b1f4a on #f5a35c
+p #d6e4ea on #0e1318
+q #26323c on #0e1318
+r #f5a35c on #f5a35c
+s #2dd4bf on #0e1318
+t #f5a35c on #2b1f4a
+u #2b1f4a on #103a5c
+v #2b1f4a on #3fa7d6
+w #f5a35c on #3fa7d6
+x #f5a35c on #103a5c
+y #3fa7d6 on #103a5c
+z #103a5c on #103a5c
+A #103a5c on #3fa7d6
+B #1e8a9a on #0e1318
+C — on #2b1f4a
+D — on #103a5c
+E — on #3fa7d6
+F — on #f5a35c
+G #5c6b75 on #0e1318
+H #86efac on #0e1318 italic
+I #fb923c on #0e1318
+J #fb7185 on #0e1318
+K — on #18505a
+L #d6e4ea on #18505a
+M #18505a on #2dd4bf
+N #2dd4bf on #1a2229
+O — on #1a2229
+P #5c6b75 on #1a2229
+Q #86efac on #1a2229 italic
+R #fb923c on #1a2229
+S #1a2229 on #0f1419
+T #86efac on #1a2229
+U #d6e4ea on #1a2229
+V #5c6b75 on #0f1419

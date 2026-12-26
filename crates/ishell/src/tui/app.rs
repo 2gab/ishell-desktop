@@ -24,9 +24,8 @@ use ishell_proto::jsonrpc::{Id, Message, Request, Response};
 use ishell_proto::library::{Candidate, Folders, MissingTrack};
 use ishell_proto::method::{
     Capabilities, CommandList, CommandRun, CommandRunParams, Empty, HistoryRecent, HistoryTrack,
-    ImportPreview, LibraryCounts, LibraryCover, LibraryFile, LibraryTrack, Method, PlaylistList,
-    PlaylistLog, StateGet, StateGetResult, Subscribe, SubscribeParams, TopicsParams, Unsubscribe,
-    VizOptions,
+    ImportPreview, LibraryCover, LibraryFile, LibraryTrack, Method, PlaylistList, PlaylistLog,
+    StateGet, StateGetResult, Subscribe, SubscribeParams, TopicsParams, Unsubscribe, VizOptions,
 };
 use ishell_proto::playlist::Diff;
 use ishell_view::bars::{Connection, Playlist, Typing};
@@ -81,7 +80,6 @@ enum Asked {
     /// The file of a track.
     File(String),
     State,
-    Counts,
     Run,
     /// An option that is being shown before it is saved.
     Option,
@@ -173,13 +171,11 @@ pub struct App {
     doors: Vec<Door>,
     /// How many bars the daemon was asked for, while the screen has them.
     bars: Option<u16>,
-    /// The frames of the monitor were asked for.
-    monitoring: bool,
+    /// The frames of the monitor that were asked for.
+    monitoring: Vec<Topic>,
     revs: BTreeMap<Topic, u64>,
     last_id: i64,
     asked: HashMap<i64, Asked>,
-    /// The counts changed while they were being asked for.
-    counts_again: bool,
     requests: Vec<String>,
     /// Why there is no daemon, as the echo said it.
     outage: Option<String>,
@@ -210,11 +206,10 @@ impl App {
             granted: Vec::new(),
             doors: Vec::new(),
             bars: None,
-            monitoring: false,
+            monitoring: Vec::new(),
             revs: BTreeMap::new(),
             last_id: 0,
             asked: HashMap::new(),
-            counts_again: false,
             requests: Vec::new(),
             outage: None,
             quit: false,
@@ -250,23 +245,42 @@ impl App {
         screen
     }
 
-    /// The frames of the monitor are only asked for while it is open.
+    /// The frames of the monitor are only asked for while they are seen: some of them are in the
+    /// home, and all of them in its own mode.
     fn follow_monitor(&mut self, now_ms: u64) {
-        let is_open = self.shell.modeline.mode == Mode::Monitor;
-        let is_connected = self.shell.modeline.connection == Connection::Connected;
-        let topics = [Topic::Levels, Topic::Monitor].into_iter();
-        let topics: Vec<_> = topics.filter(|t| self.granted.contains(t)).collect();
-        if is_open == self.monitoring || !is_connected || topics.is_empty() {
+        if self.shell.modeline.connection != Connection::Connected {
             return;
         }
-        self.monitoring = is_open;
-        if is_open {
-            self.shell.monitor.enter(now_ms);
-            let params = SubscribeParams { topics, viz: None };
+        let seen: &[Topic] = match self.shell.modeline.mode {
+            Mode::Monitor => &[Topic::Levels, Topic::Monitor],
+            Mode::Home => &[Topic::Monitor],
+            _ => &[],
+        };
+        let seen = seen.iter().filter(|topic| self.granted.contains(topic));
+        let seen: Vec<_> = seen.copied().collect();
+        let only = |these: &[Topic], others: &[Topic]| -> Vec<Topic> {
+            let only = these.iter().filter(|topic| !others.contains(topic));
+            only.copied().collect()
+        };
+        let come = only(&seen, &self.monitoring);
+        let gone = only(&self.monitoring, &seen);
+        self.monitoring = seen;
+        for topic in &come {
+            self.shell.monitor.enter(*topic == Topic::Levels, now_ms);
+        }
+        for topic in &gone {
+            self.shell.monitor.leave(*topic == Topic::Levels, now_ms);
+        }
+        if !come.is_empty() {
+            let params = SubscribeParams {
+                topics: come,
+                viz: None,
+            };
             self.ask::<Subscribe>(Asked::Subscribe, &params);
-        } else {
-            self.shell.monitor.leave(now_ms);
-            self.ask::<Unsubscribe>(Asked::Unsubscribe, &TopicsParams { topics });
+        }
+        if !gone.is_empty() {
+            let params = TopicsParams { topics: gone };
+            self.ask::<Unsubscribe>(Asked::Unsubscribe, &params);
         }
     }
 
@@ -368,7 +382,6 @@ impl App {
         // Apart, and the last: the daemon may have to read the whole history.
         let (slow, topics) = topics.into_iter().partition(|topic| *topic == Topic::Stats);
         self.ask_state(topics);
-        self.ask_counts();
         self.refresh();
         if !Vec::is_empty(&slow) {
             self.ask_state(slow);
@@ -395,18 +408,17 @@ impl App {
         self.requests.clear();
         self.revs.clear();
         self.bars = None;
-        self.monitoring = false;
+        self.monitoring.clear();
         self.shell.bars.clear();
         self.shell.monitor = Monitor::default();
         let style = self.shell.lyrics.style;
         self.shell.lyrics = Lyrics::default();
         self.shell.lyrics.style = style;
         self.shell.stats.forget();
-        self.counts_again = false;
         self.forget_browse();
         self.player = PlayerState::default();
         let shell = &mut self.shell;
-        (shell.player, shell.counts) = (None, None);
+        shell.player = None;
         shell.recent.clear();
         shell.modeline.job = None;
         shell.modeline.playing = None;
@@ -441,14 +453,6 @@ impl App {
         self.ask::<StateGet>(Asked::State, &TopicsParams { topics });
     }
 
-    fn ask_counts(&mut self) {
-        if self.is_waiting(&Asked::Counts) {
-            self.counts_again = true;
-        } else {
-            self.ask::<LibraryCounts>(Asked::Counts, &Empty {});
-        }
-    }
-
     pub fn message(&mut self, message: Message) {
         match message {
             Message::Notification(notification) => {
@@ -473,8 +477,12 @@ impl App {
         // A lost frame is not asked for again, and one may still come after the last.
         match event {
             Event::Viz(frame) if self.bars.is_some() => self.shell.bars = frame.state.bars,
-            Event::Levels(frame) if self.monitoring => self.shell.monitor.levels(frame.state),
-            Event::Monitor(frame) if self.monitoring => self.shell.monitor.frame(frame.state),
+            Event::Levels(frame) if self.monitoring.contains(&Topic::Levels) => {
+                self.shell.monitor.levels(frame.state)
+            }
+            Event::Monitor(frame) if self.monitoring.contains(&Topic::Monitor) => {
+                self.shell.monitor.frame(frame.state)
+            }
             event => self.state_event(event),
         }
     }
@@ -509,8 +517,10 @@ impl App {
             Event::Queue(new) => self.shell.playlists.set_queue(new.state),
             Event::Playlist(new) => {
                 self.set_playlist(new.state);
-                if self.shell.modeline.mode == Mode::Playlist {
-                    self.refresh();
+                match self.shell.modeline.mode {
+                    Mode::Playlist => self.refresh(),
+                    Mode::Home => self.ask_playlists(),
+                    _ => {}
                 }
             }
             Event::Library(_) => self.library_changed(),
@@ -530,7 +540,6 @@ impl App {
     }
 
     fn library_changed(&mut self) {
-        self.ask_counts();
         self.forget_current();
         if self.shell.modeline.mode == Mode::Library {
             self.refresh();
@@ -553,14 +562,6 @@ impl App {
             Asked::State => {
                 if let Ok(state) = response.result::<StateGet>() {
                     self.set_state(state);
-                }
-            }
-            Asked::Counts => {
-                if let Ok(counts) = response.result::<LibraryCounts>() {
-                    self.shell.counts = Some(counts);
-                }
-                if std::mem::take(&mut self.counts_again) {
-                    self.ask_counts();
                 }
             }
             Asked::Recent => {
@@ -679,6 +680,7 @@ impl App {
     }
 
     fn set_state(&mut self, state: StateGetResult) {
+        let is_first = !self.revs.contains_key(&Topic::Library);
         let mut newer = |topic, rev: u64| {
             let known = self.revs.entry(topic).or_insert(0);
             let newer = rev >= *known;
@@ -729,8 +731,8 @@ impl App {
         {
             self.shell.echo = Some(new.state);
         }
-        // The first ones were already asked for.
-        if library.is_some() && self.shell.counts.is_some() {
+        // What was already asked for is of the first one.
+        if library.is_some() && !is_first {
             self.library_changed();
         }
     }

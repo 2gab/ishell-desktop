@@ -1,0 +1,54 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.rows(width, height).join(\"\\n\")"
+---
+ 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config    󰕾 72% 
+                                                                                          
+ ┌──────────────────────────────────────┐ ┌─────────────────────┐ ┌─────────────────────┐ 
+ │ ● now playing                      2 │ │ cava              2 │ │ queue             3 │ 
+ │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  Farol Aceso        │ │         ▄ ▁         │ │    Cais Antigo   1d │ 
+ │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  artist Vela Norte  │ │       ▂ █ █         │ │    Onda Mansa   12m │ 
+ │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  album  Costa Clara │ │     ▅ █ █ █         │ │ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │ 
+ │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  time   1:01 / 2:42 │ │   ▄ █ █ █ █ █       │ │ ▮▮ Farol Aceso      │ 
+ │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  codec  flac 912k   │ │   █ █ █ █ █ █ ▅     │ │ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │ 
+ │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  queue  3 / 14      │ │   █ █ █ █ █ █ █ ▇   │ │    Maré Baixa       │ 
+ │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                     │ │   █ █ █ █ █ █ █ █   │ │    Rua Sete         │ 
+ │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                     │ │ ▃ █ █ █ █ █ █ █ █ ▅ │ │    Vento de Agosto  │ 
+ └──────────────────────────────────────┘ │ █ █ █ █ █ █ █ █ █ █ │ │    Quando o Vento…  │ 
+                                          └─────────────────────┘ │    Linha do Mar     │ 
+ ┌──────────────────────────────────────┐                         │    Pedra Lisa       │ 
+ │ playlist · git                     3 │ ┌──────────────────┐    │    Sal e Areia      │ 
+ │ ⎇ maré*                        +1 −1 │ │ lyrics         6 │    │    Noite Clara      │ 
+ │ a41c9 · 14 faixas · 2 branches       │ │ que a noite vem… │    │    Porto Velho      │ 
+ └──────────────────────────────────────┘ │ o barco sabe o…  │    │    Barco Azul       │ 
+                                          │ mesmo sem ver o… │    │    Fim de Tarde     │ 
+                                          │ a corda presa n… │    │                     │ 
+                                          │ acende a luz do… │    │ fim da fila         │ 
+                                          │ que a noite vem… │    └─────────────────────┘ 
+                                          │ o barco sabe o…  │                            
+                                          │ mesmo sem ver o… │ ┌────────────────────────┐ 
+                                          │ a corda presa n… │ │ monitor              7 │ 
+                                          │ acende a luz do… │ │ cpu        ⢀⣀⣀⣀   3.1% │ 
+                                          │ que a noite vem… │ │ buf    ■■■■■      1.3s │ 
+                                          │ ▸ o barco sabe…  │ │ out    pipewire · ~82… │ 
+                                          │ mesmo sem ver o… │ └────────────────────────┘ 
+                                          │ a corda presa n… │                            
+                                          │ acende a luz do… │                            
+                                          │ que a noite vem… │                            
+                                          │ o barco sabe o…  │                            
+                                          │ mesmo sem ver o… │                            
+                                          │ a corda presa n… │                            
+                                          │ acende a luz do… │                            
+                                          │ que a noite vem… │                            
+                                          │ o barco sabe o…  │                            
+                                          │ mesmo sem ver o… │                            
+                                          └──────────────────┘                            
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+ ana  HOME  ⎇ maré*                                                 ● ishelld · local 
+ :                                                       tab painel · : comando · ? ajuda

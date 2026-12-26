@@ -90,6 +90,16 @@ impl Glyphs {
         }
     }
 
+    /// Before the current track in the queue of the home.
+    pub fn current(self) -> &'static str {
+        self.pick("▮▮", "||")
+    }
+
+    /// Two columns of a dashed line.
+    pub fn dash(self) -> &'static str {
+        self.pick("╌╌", "- ")
+    }
+
     pub fn stop(self) -> &'static str {
         self.pick("■", "#")
     }

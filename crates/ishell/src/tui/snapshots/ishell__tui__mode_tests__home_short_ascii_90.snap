@@ -1,0 +1,20 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.rows(width, height).join(\"\\n\")"
+---
+ 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config  vol 72% 
+                                                                                          
+ +--------------------------------------+ +---------------------+ +---------------------+ 
+ | * now playing                      2 | | cava              2 | | queue             3 | 
+ |                   Farol Aceso        | |         : .         | |    Cais Antigo   1d | 
+ |                   artist Vela Norte  | |       . # #         | |    Onda Mansa   12m | 
+ |                   album  Costa Clara | |     : # # #         | | - - - - - - - - - - | 
+ |                   time   1:01 / 2:42 | |   : # # # # #       | | || Farol Aceso      | 
+ |                   codec  flac 912k   | |   # # # # # # :     | | - - - - - - - - - - | 
+ |                   queue  3 / 14      | |   # # # # # # # #   | |    Maré Baixa       | 
+ |                                      | |   # # # # # # # #   | |    Rua Sete         | 
+ |                                      | | : # # # # # # # # : | |    Vento de Agosto  | 
+ +--------------------------------------+ | # # # # # # # # # # | | +8 · 30:28          | 
+                                          +---------------------+ +---------------------+ 
+ ana > HOME > git: maré* >                                            < * ishelld · local 
+ :                                                       tab painel · : comando · ? ajuda

@@ -4,16 +4,26 @@
 //! The logo as text. The drawing itself is not under the GPL: see the `.license` beside it.
 
 use crate::text::{Line, span};
-use crate::theme::Token;
+use crate::theme::{Rgb, Token};
 
-const SMALL: &str = include_str!("../assets/ascii/ishell-small.txt");
+/// The same art as on Android, byte by byte.
+const LARGE: &str = include_str!("../assets/ascii/ishell-large.txt");
 
-/// How many columns the small one has.
-pub const SMALL_WIDTH: usize = 32;
+/// How many columns and rows it has.
+pub const WIDTH: usize = 40;
+pub const HEIGHT: usize = 19;
 
-/// The rows of the small logo. Each is how many blanks it starts with, and what comes next.
-pub fn small() -> Vec<(usize, Line)> {
-    SMALL.lines().map(row).collect()
+/// The gradient of the logo, which is the same in every theme: the spiral, and the three waves.
+const TONES: [Token; 4] = [
+    Token::Exact(Rgb(0x2d, 0xd4, 0xbf)),
+    Token::Exact(Rgb(0x29, 0xc3, 0xb5)),
+    Token::Exact(Rgb(0x22, 0xa1, 0xa3)),
+    Token::Exact(Rgb(0x1e, 0x8a, 0x9a)),
+];
+
+/// The rows of the logo. Each is how many blanks it starts with, and what comes next.
+pub fn rows() -> Vec<(usize, Line)> {
+    LARGE.lines().map(row).collect()
 }
 
 /// `{1}` to `{4}` say the color of what follows: the spiral, and then the three waves.
@@ -23,10 +33,10 @@ fn row(text: &str) -> (usize, Line) {
     for (index, part) in text.split('{').enumerate() {
         let marked = part.split_once('}').filter(|_| index > 0);
         let (color, art) = match marked {
-            Some(("1", art)) => (Token::Accent, art),
-            Some(("2", art)) => (Token::Accent2, art),
-            Some(("3", art)) => (Token::Wave2, art),
-            Some(("4", art)) => (Token::Wave3, art),
+            Some(("1", art)) => (TONES[0], art),
+            Some(("2", art)) => (TONES[1], art),
+            Some(("3", art)) => (TONES[2], art),
+            Some(("4", art)) => (TONES[3], art),
             _ => (Token::Fg, part),
         };
         let mut art = art;
@@ -48,19 +58,20 @@ mod tests {
     use crate::text::tests::{LOOK, plain};
 
     #[test]
-    fn the_small_logo_is_read_from_its_drawing() {
-        let rows = small();
-        assert_eq!(rows.len(), 15);
+    fn the_logo_is_read_from_its_drawing() {
+        let rows = rows();
+        assert_eq!(rows.len(), HEIGHT);
         let width = |(blanks, line): &(usize, Line)| blanks + LOOK.width(line);
-        assert_eq!(rows.iter().map(width).max(), Some(SMALL_WIDTH));
-        let (blanks, line) = &rows[2];
-        assert_eq!((*blanks, plain(line).as_str()), (13, "..   .  'll 'll."));
-        let colors: Vec<_> = line.iter().map(|span| span.fg).collect();
-        let waves = [Token::Accent2, Token::Wave2, Token::Wave3];
-        assert_eq!(colors, [&[Token::Accent], &waves[..]].concat());
-        assert!(
-            rows.iter()
-                .all(|(_, line)| !plain(line).contains(['{', '}']))
-        );
+        assert_eq!(rows.iter().map(width).max(), Some(WIDTH));
+        // Nothing is lost but the marks.
+        for ((blanks, line), drawn) in rows.iter().zip(LARGE.lines()) {
+            let marks = ["{1}", "{2}", "{3}", "{4}"];
+            let drawn = marks
+                .iter()
+                .fold(drawn.to_owned(), |d, mark| d.replace(mark, ""));
+            assert_eq!(format!("{}{}", " ".repeat(*blanks), plain(line)), drawn);
+        }
+        let colors: Vec<_> = rows[7].1.iter().map(|span| span.fg).collect();
+        assert_eq!(colors, TONES);
     }
 }

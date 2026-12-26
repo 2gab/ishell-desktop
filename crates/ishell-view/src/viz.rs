@@ -53,6 +53,9 @@ pub fn count(width: usize) -> usize {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Place {
     Pane,
+    /// In the home, as on Android: each bar has one color, by how tall it is, and with no music
+    /// they are at rest and not gone.
+    Home,
     /// Behind the panes, fainter.
     Wallpaper,
     /// Behind the player, almost not there.
@@ -62,8 +65,16 @@ pub enum Place {
 impl Place {
     fn under(self) -> Token {
         match self {
-            Self::Pane => Token::Panel,
+            Self::Pane | Self::Home => Token::Panel,
             Self::Wallpaper | Self::Player => Token::Bg,
+        }
+    }
+
+    /// The color of a cell of a bar, in a row that is so far up: from 0 to 1.
+    fn of(self, height: f64, bar: Option<u16>) -> Token {
+        match (self, bar) {
+            (Self::Home, Some(bar)) => self.color(f64::from(bar.min(FULL)) / f64::from(FULL)),
+            _ => self.color(height),
         }
     }
 
@@ -72,6 +83,11 @@ impl Place {
         let step = (height * 100.0).round() as u8;
         match self {
             Self::Pane => Token::Level(step),
+            Self::Home => match step {
+                67.. => Token::Accent2,
+                34.. => Token::Accent,
+                _ => Token::Deep,
+            },
             Self::Wallpaper => Token::FaintLevel(step),
             Self::Player => Token::Ghost,
         }
@@ -92,9 +108,12 @@ pub fn draw(
     if style == Style::Off || width == 0 || height == 0 {
         return blank();
     }
-    if bars.iter().all(|bar| *bar == 0) {
+    let is_silent = bars.iter().all(|bar| *bar == 0);
+    if is_silent && place != Place::Home {
         return base(style, width, height, look);
     }
+    let at_rest = vec![0; count(width)];
+    let bars = if bars.is_empty() { &at_rest } else { bars };
     // Without a space between them, or as a line, twice as many fit.
     let is_apart = matches!(style, Style::Bars | Style::Mirror);
     let bars = fit(bars, if is_apart { width.div_ceil(2) } else { width });
@@ -117,7 +136,7 @@ pub fn draw(
     } else {
         let heights = columns.iter().map(|bar| match (style, bar) {
             (_, None) => 0,
-            (Style::Blocks, Some(..LEAST_BLOCK)) => 0,
+            (Style::Blocks, Some(..LEAST_BLOCK)) => usize::from(is_silent),
             // One of eight steps: the characters from `▁` to `█`, as tall as the pane.
             (Style::Blocks, Some(bar)) => {
                 let step = (usize::from(*bar) * 7 + 500) / 1000 + 1;
@@ -128,9 +147,10 @@ pub fn draw(
         let heights: Vec<_> = heights.collect();
         let row = |row: usize| {
             let from = (height - 1 - row) * 8;
-            let color = place.color((from as f64 / 8.0 + 0.5) / height as f64);
+            let up = (from as f64 / 8.0 + 0.5) / height as f64;
             let cell = |top: &usize| look.glyphs.eighths(top.saturating_sub(from));
-            merge(heights.iter().map(|top| (cell(top), color, None)))
+            let cells = heights.iter().zip(&columns);
+            merge(cells.map(|(top, bar)| (cell(top), place.of(up, *bar), None)))
         };
         (0..height).map(row).collect()
     };
@@ -182,8 +202,9 @@ fn mirrored(columns: &[Option<u16>], half: usize, place: Place, glyphs: Glyphs) 
     let rows = (0..half).rev().map(|row| (row, true));
     let rows = rows.chain((0..half).map(|row| (row, false)));
     let line = |(row, is_up): (usize, bool)| {
-        let color = place.color((row as f64 + 0.5) / half as f64);
-        merge(heights.iter().map(|top| {
+        let up = (row as f64 + 0.5) / half as f64;
+        merge(heights.iter().zip(columns).map(|(top, bar)| {
+            let color = place.of(up, *bar);
             let filled = top.saturating_sub(row * 8).min(8);
             if is_up || filled == 0 || filled == 8 || glyphs == Glyphs::Ascii {
                 return (glyphs.eighths(filled), color, None);
@@ -344,6 +365,28 @@ mod tests {
         assert_eq!(rows(&[0], Style::Mirror, 5, 1, &LOOK), [dots]);
         assert_eq!(rows(&[0], Style::Bars, 5, 1, &ASCII), ["....."]);
         assert_eq!(rows(&[900, 900], Style::Off, 5, 2, &LOOK), [none; 2]);
+    }
+
+    #[test]
+    fn in_the_home_each_bar_has_one_color_and_is_never_gone() {
+        let lines = draw(&[200, 500, 1000], Style::Bars, Place::Home, 5, 2, &LOOK);
+        let colors: Vec<_> = lines[1].iter().map(|span| span.fg).collect();
+        assert_eq!(colors, [Token::Deep, Token::Accent, Token::Accent2]);
+        assert_eq!(lines[0].last().unwrap().fg, Token::Accent2);
+        for bars in [&[][..], &[0; 8]] {
+            for style in [Style::Bars, Style::Blocks, Style::Mirror] {
+                let lines = draw(bars, style, Place::Home, 15, 4, &LOOK);
+                let text: String = lines.iter().map(|line| plain(line)).collect();
+                assert!(text.contains('▁'), "{style:?} {text}");
+                assert!(
+                    lines
+                        .iter()
+                        .flatten()
+                        .all(|span| span.text.trim().is_empty()
+                            || [span.fg, span.bg.unwrap_or(span.fg)].contains(&Token::Deep))
+                );
+            }
+        }
     }
 
     #[test]

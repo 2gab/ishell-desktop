@@ -4,52 +4,52 @@ expression: "bench.snapshot(90, 24)"
 ---
 | 1 h▐ help                                                                          ✕▌72% |
 |    │ ›                                                                              │    |
-| ┌─ │  :home           abre a home                                                 █ │ ─┐ |
-| │ ▀│  :player         abre o player                                               █ │  │ |
-| │ ▀│  :playlist       abre a playlist                                             █ │  │ |
+| ┌──│  :home           abre a home                                                 █ │──┐ |
+| │ ●│  :player         abre o player                                               █ │3 │ |
+| │ ▀│  :playlist       abre a playlist                                             █ │╌ │ |
 | │ ▀│  :library        abre a biblioteca                                           █ │  │ |
-| │ ▀│  :lyrics         abre a letra                                                █ │  │ |
+| │ ▀│  :lyrics         abre a letra                                                █ │╌ │ |
 | │ ▀│  :monitor        abre o monitor                                              █ │  │ |
 | │ ▀│  :stats          estatísticas do período: week, month, year ou all; top art… █ │  │ |
 | │ ▀│  :config         abre a configuração                                         █ │  │ |
-| │ ▀│  :q              volta para a home; na home, fecha a interface e a música s… █ │⡀ │ |
-| └──│  :play           toca; com um item da fila selecionado, toca ele             █ │──┘ |
-| ┌─ │  :pause          pausa                                                       █ │ ─┐ |
-| │ s│  :toggle         toca ou pausa                                               █ │  │ |
-| └──│  :stop           para e volta ao começo da faixa                             █ │  │ |
-|    │  :next           próxima faixa                                               █ │  │ |
-|    │  :prev           faixa anterior                                              █ │  │ |
-|    │  :seek           vai para um ponto da faixa; +5s e -5s avançam e voltam      █ │  │ |
-|    │  :vol            volume do ishell, de 0 a 100; +5 e -5 somam e tiram; o do…  █ │──┘ |
-|    │  :repeat         muda a repetição: desligada, tudo, uma faixa                █ │    |
-|    │                                                                                │    |
+| │ ▀│  :q              volta para a home; na home, fecha a interface e a música s… █ │  │ |
+| │ ▀│  :play           toca; com um item da fila selecionado, toca ele             █ │  │ |
+| └──│  :pause          pausa                                                       █ │  │ |
+|    │  :toggle         toca ou pausa                                               █ │──┘ |
+| ┌──│  :stop           para e volta ao começo da faixa                             █ │    |
+| │ p│  :next           próxima faixa                                               █ │──┐ |
+| │ ⎇│  :prev           faixa anterior                                              █ │7 │ |
+| │ a│  :seek           vai para um ponto da faixa; +5s e -5s avançam e voltam      █ │  │ |
+| └──│  :vol            volume do ishell, de 0 a 100; +5 e -5 somam e tiram; o do…  █ │  │ |
+|    │  :repeat         muda a repetição: desligada, tudo, uma faixa                █ │  │ |
+|    │                                                                                │──┘ |
 |    │ [⏎ escolher]  [esc fechar]                                                     │    |
 | 2ga│ = :home                                                                        │cal |
 | : h└────────────────────────────────────────────────────────────────────────────────┘uda |
 
 ababcdeeeeddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddefgggh
 iiiijklkdkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjiiii
-immijknooooonnnnnnnnnnnoooononoooonnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnklkjimmi
-impqrkkssssssskkkkkkkkkttttktkttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkklkuppmi
-impvckkssssssssskkkkkkkttttktkttttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkklkuppmi
-impwxkksssssssskkkkkkkkttttktkttttttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkklkuppmi
-impyzkkssssssskkkkkkkkkttttktktttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkklkuppmi
-impwxkksssssssskkkkkkkkttttktktttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkklkuppmi
-impAckksssssskkkkkkkkkkttttttttttttkttkttttttttktttttkttttttkttttkttkttttktttkttttkBkuppmi
-impwxkkssssssskkkkkkkkkttttktkttttttttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkBkuppmi
-impCckksskkkkkkkkkkkkkktttttkttttktktttttkttktttttktttttktktttttttttktktkttttttkttkBkuDpmi
-immmjkkssssskkkkkkkkkkktttttktttkttkttttkttkttttkttttttttttttkttttktttkkkkkkkkkkkkkBkjmmmi
-immijkksssssskkkkkkkkkktttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkBkjimmi
-impEukkssssssskkkkkkkkkttttkttktttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkBkuppmi
-immmjkkssssskkkkkkkkkkkttttktktttttkttkttttttkttktttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkBkuppmi
-iiiijkkssssskkkkkkkkkkktttttttktttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkBkuppmi
-iiiijkkssssskkkkkkkkkkktttttkttttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkBkuppmi
-iiiijkkssssskkkkkkkkkkktttkttttkttktttttkttkttttttktttktktttktttttttktkttttttkkkkkkBkuppmi
-iiiijkksssskkkkkkkkkkkkttttttkttktttttttkttktktkttttkttktkttktttttktkttttttktktttkkBkjmmmi
-iiiijkkssssssskkkkkkkkkttttktkttttttttttkttttttttttktttttktttktttttkkkkkkkkkkkkkkkkBkjiiii
-iiiijkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjiiii
+immmjknooooonnnnnnnnnnnoooononoooonnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnklkjmmmi
+impqrkkssssssskkkkkkkkkttttktkttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkklkrupmi
+impvwkkssssssssskkkkkkkttttktkttttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkklkrxpmi
+impyckksssssssskkkkkkkkttttktkttttttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkklkrppmi
+impzAkkssssssskkkkkkkkkttttktktttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkklkrxpmi
+impBCkksssssssskkkkkkkkttttktktttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkklkrppmi
+impzAkksssssskkkkkkkkkkttttttttttttkttkttttttttktttttkttttttkttttkttkttttktttkttttkDkrppmi
+impEckkssssssskkkkkkkkkttttktkttttttttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkDkrppmi
+impzAkksskkkkkkkkkkkkkktttttkttttktktttttkttktttttktttttktktttttttttktktkttttttkttkDkrppmi
+impFckkssssskkkkkkkkkkktttttktttkttkttttkttkttttkttttttttttttkttttktttkkkkkkkkkkkkkDkrppmi
+immmjkksssssskkkkkkkkkktttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkDkrppmi
+iiiijkkssssssskkkkkkkkkttttkttktttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkDkjmmmi
+immmjkkssssskkkkkkkkkkkttttktktttttkttkttttttkttktttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkDkjiiii
+impGrkkssssskkkkkkkkkkktttttttktttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkDkjmmmi
+impHrkkssssskkkkkkkkkkktttttkttttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkDkrupmi
+impGrkkssssskkkkkkkkkkktttkttttkttktttttkttkttttttktttktktttktttttttktkttttttkkkkkkDkrppmi
+immmjkksssskkkkkkkkkkkkttttttkttktttttttkttktktkttttkttktkttktttttktkttttttktktttkkDkrppmi
+iiiijkkssssssskkkkkkkkkttttktkttttttttttkttttttttttktttttktttktttttkkkkkkkkkkkkkkkkDkrppmi
+iiiijkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjmmmi
 iiiijkllklllllllllkkttttktttttttkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjiiii
-FGGGrkHkHHHHHkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkIJJJK
+IJJJwkKkKKKKKkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkLMMMN
 hghgffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffgggh
 
 a — on #154a47
@@ -68,24 +68,27 @@ m #121a20 on #0a0f14
 n — on #f5c26b
 o #0f1419 on #f5c26b
 p — on #0b1015
-q #0e2329 on #0e2329
-r #2dd4bf on #0e2329
+q #2f5242 on #0b1015
+r #2dd4bf on #0b1015
 s #d6e4ea on #0f1419
 t #8a9ba6 on #0f1419
-u #2dd4bf on #0b1015
-v #0e2329 on #154a47
-w #114a55 on #114a55
-x #2dd4bf on #114a55
-y #10343c on #10343c
-z #2dd4bf on #10343c
-A #10343c on #154a47
-B #1a2229 on #0f1419
-C #523620 on #154a47
-D #232b31 on #0b1015
-E #474f54 on #0b1015
-F — on #0e2329
-G #474f54 on #0e2329
-H #5c6b75 on #0f1419
-I #2dd4bf on #0f151a
-J #474f54 on #0f151a
-K — on #0f151a
+u #154a47 on #0b1015 bold
+v #0e2329 on #0e2329
+w #2dd4bf on #0e2329
+x #121a20 on #0b1015
+y #0e2329 on #154a47
+z #114a55 on #114a55
+A #2dd4bf on #114a55
+B #10343c on #10343c
+C #2dd4bf on #10343c
+D #1a2229 on #0f1419
+E #10343c on #154a47
+F #523620 on #154a47
+G #303940 on #0b1015
+H #232b31 on #0b1015
+I — on #0e2329
+J #474f54 on #0e2329
+K #5c6b75 on #0f1419
+L #2dd4bf on #0f151a
+M #474f54 on #0f151a
+N — on #0f151a

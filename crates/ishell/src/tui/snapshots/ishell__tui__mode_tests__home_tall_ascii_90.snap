@@ -1,0 +1,54 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.rows(width, height).join(\"\\n\")"
+---
+ 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config  vol 72% 
+                                                                                          
+ +--------------------------------------+ +---------------------+ +---------------------+ 
+ | * now playing                      2 | | cava              2 | | queue             3 | 
+ |                   Farol Aceso        | |         : .         | |    Cais Antigo   1d | 
+ |                   artist Vela Norte  | |       . # #         | |    Onda Mansa   12m | 
+ |                   album  Costa Clara | |     : # # #         | | - - - - - - - - - - | 
+ |                   time   1:01 / 2:42 | |   : # # # # #       | | || Farol Aceso      | 
+ |                   codec  flac 912k   | |   # # # # # # :     | | - - - - - - - - - - | 
+ |                   queue  3 / 14      | |   # # # # # # # #   | |    Maré Baixa       | 
+ |                                      | |   # # # # # # # #   | |    Rua Sete         | 
+ |                                      | | : # # # # # # # # : | |    Vento de Agosto  | 
+ +--------------------------------------+ | # # # # # # # # # # | |    Quando o Vent... | 
+                                          +---------------------+ |    Linha do Mar     | 
+ +--------------------------------------+                         |    Pedra Lisa       | 
+ | playlist · git                     3 | +------------------+    |    Sal e Areia      | 
+ | git: maré*                     +1 -1 | | lyrics         6 |    |    Noite Clara      | 
+ | a41c9 · 14 faixas · 2 branches       | | que a noite v... |    |    Porto Velho      | 
+ +--------------------------------------+ | o barco sabe...  |    |    Barco Azul       | 
+                                          | mesmo sem ver... |    |    Fim de Tarde     | 
+                                          | a corda presa... |    |                     | 
+                                          | acende a luz...  |    | fim da fila         | 
+                                          | que a noite v... |    +---------------------+ 
+                                          | o barco sabe...  |                            
+                                          | mesmo sem ver... | +------------------------+ 
+                                          | a corda presa... | | monitor              7 | 
+                                          | acende a luz...  | | cpu        ....   3.1% | 
+                                          | que a noite v... | | buf    #####      1.3s | 
+                                          | > o barco sab... | | out    pipewire · ~... | 
+                                          | mesmo sem ver... | +------------------------+ 
+                                          | a corda presa... |                            
+                                          | acende a luz...  |                            
+                                          | que a noite v... |                            
+                                          | o barco sabe...  |                            
+                                          | mesmo sem ver... |                            
+                                          | a corda presa... |                            
+                                          | acende a luz...  |                            
+                                          | que a noite v... |                            
+                                          | o barco sabe...  |                            
+                                          | mesmo sem ver... |                            
+                                          +------------------+                            
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+ ana > HOME > git: maré* >                                            < * ishelld · local 
+ :                                                       tab painel · : comando · ? ajuda

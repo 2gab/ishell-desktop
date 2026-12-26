@@ -115,16 +115,23 @@ impl App {
             }
             Mode::Playlist => {
                 self.browse.diff = None;
-                self.ask::<PlaylistList>(Asked::Playlists, &Empty {});
+                self.ask_playlists();
                 self.ask::<PlaylistLog>(Asked::Commits, &Empty {});
             }
             // The daemon looks for the file again.
             Mode::Lyrics if self.granted.contains(&Topic::Lyrics) => {
                 self.ask_state(vec![Topic::Lyrics]);
             }
-            Mode::Home => self.ask_recent(),
+            Mode::Home => {
+                self.ask_recent();
+                self.ask_playlists();
+            }
             _ => {}
         }
+    }
+
+    pub(super) fn ask_playlists(&mut self) {
+        self.ask::<PlaylistList>(Asked::Playlists, &Empty {});
     }
 
     /// The tracks that the queue of the home starts with.
@@ -132,8 +139,8 @@ impl App {
         if self.is_waiting(&Asked::Recent) {
             self.browse.recent_again = true;
         } else {
-            // The current one may be among them, and is not one of the two.
-            let params = RecentParams { limit: Some(3) };
+            // The current one may be among them, and is not one of the three.
+            let params = RecentParams { limit: Some(4) };
             self.ask::<HistoryRecent>(Asked::Recent, &params);
         }
     }

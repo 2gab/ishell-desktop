@@ -60,6 +60,12 @@ impl Now<'_> {
         self.is_current(id).then_some(plays.plays)
     }
 
+    /// Whether the cover is its own, and not what stands in for it.
+    pub fn has_cover(&self) -> bool {
+        let cover = self.details.cover.as_ref();
+        cover.is_some_and(|(id, _)| self.is_current(id))
+    }
+
     /// The cover or, until there is one, what stands in for it.
     pub fn picture(&self) -> Picture {
         let cover = self.details.cover.as_ref();

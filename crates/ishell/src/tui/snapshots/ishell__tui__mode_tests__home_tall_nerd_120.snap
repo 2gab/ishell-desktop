@@ -1,0 +1,64 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.rows(width, height).join(\"\\n\")"
+---
+ 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config                                  󰕾 72% 
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+                                                                                                                        
+  ┌──────────────────────────────────────────────────┐  ┌────────────────────────────┐  ┌────────────────────────────┐  
+  │ ● now playing                                  2 │  │ cava                     2 │  │ queue                    3 │  
+  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  Farol Aceso                    │  │           ▅                │  │    Cais Antigo          1d │  
+  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  artist   Vela Norte            │  │         █ █                │  │    Onda Mansa          12m │  
+  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  album    Costa Clara           │  │         █ █ ▇ ▂ ▄          │  │ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │  
+  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  time     1:01 / 2:42           │  │       ▅ █ █ █ █ █          │  │ ▮▮ Farol Aceso             │  
+  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  codec    flac 912k 44.1k       │  │     ▅ █ █ █ █ █ █ ▅        │  │ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │  
+  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  queue    3 / 14                │  │   ▄ █ █ █ █ █ █ █ █        │  │    Maré Baixa              │  
+  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                 │  │   █ █ █ █ █ █ █ █ █        │  │    Rua Sete                │  
+  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                 │  │   █ █ █ █ █ █ █ █ █ ▅      │  │    Vento de Agosto         │  
+  └──────────────────────────────────────────────────┘  │   █ █ █ █ █ █ █ █ █ █ ▄    │  │    Quando o Vento Vira no… │  
+                                                        │   █ █ █ █ █ █ █ █ █ █ █ ▆  │  │    Linha do Mar            │  
+  ┌──────────────────────────────────────────────────┐  │ ▆ █ █ █ █ █ █ █ █ █ █ █ █  │  │    Pedra Lisa              │  
+  │ playlist · git                                 3 │  │ █ █ █ █ █ █ █ █ █ █ █ █ █  │  │    Sal e Areia             │  
+  │ ⎇ maré*                                    +1 −1 │  └────────────────────────────┘  │    Noite Clara             │  
+  │ a41c9 · 14 faixas · 2 branches                   │                                  │    Porto Velho             │  
+  └──────────────────────────────────────────────────┘  ┌──────────────────────┐        │    Barco Azul              │  
+                                                        │ lyrics             6 │        │    Fim de Tarde            │  
+                                                        │ que a noite vem dev… │        │                            │  
+                                                        │ o barco sabe o cami… │        │ fim da fila                │  
+                                                        │ mesmo sem ver o mar  │        └────────────────────────────┘  
+                                                        │ a corda presa no ca… │                                        
+                                                        │ acende a luz do far… │  ┌──────────────────────────────────┐  
+                                                        │ que a noite vem dev… │  │ monitor                        7 │  
+                                                        │ o barco sabe o cami… │  │ cpu                  ⢀⣀⣀⣀   3.1% │  
+                                                        │ mesmo sem ver o mar  │  │ buf    ■■■■■                1.3s │  
+                                                        │ a corda presa no ca… │  │ out    pipewire · ~82 ms         │  
+                                                        │ acende a luz do far… │  └──────────────────────────────────┘  
+                                                        │ que a noite vem dev… │                                        
+                                                        │ ▸ o barco sabe o ca… │                                        
+                                                        │ mesmo sem ver o mar  │                                        
+                                                        │ a corda presa no ca… │                                        
+                                                        │ acende a luz do far… │                                        
+                                                        │ que a noite vem dev… │                                        
+                                                        │ o barco sabe o cami… │                                        
+                                                        │ mesmo sem ver o mar  │                                        
+                                                        │ a corda presa no ca… │                                        
+                                                        │ acende a luz do far… │                                        
+                                                        │ que a noite vem dev… │                                        
+                                                        │ o barco sabe o cami… │                                        
+                                                        │ mesmo sem ver o mar  │                                        
+                                                        └──────────────────────┘                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ana  HOME  ⎇ maré*                                                                               ● ishelld · local 
+ :                                                                                     tab painel · : comando · ? ajuda

@@ -5,10 +5,10 @@
 
 use ishell_proto::event::{Echo, PlayerState, QueueItem};
 use ishell_proto::history::RecentTrack;
-use ishell_proto::library::{Counts, Track};
+use ishell_proto::library::Track;
 
 use crate::bars::{Modeline, Typing, echo, tabs};
-use crate::board::{Block, Board, Door, Grid, Queue};
+use crate::board::{Block, Board, Door, Queue};
 use crate::config::{Config, Item};
 use crate::home::Area;
 use crate::library::Library;
@@ -37,7 +37,6 @@ pub struct Shell {
     pub details: Details,
     /// In Unix milliseconds.
     pub now_ms: u64,
-    pub counts: Option<Counts>,
     pub library: Library,
     pub playlists: Playlists,
     /// The last tracks that played, the newest first.
@@ -202,12 +201,7 @@ impl Shell {
         let mut doors = Vec::new();
         match mode {
             Mode::Home => {
-                let grid = match size {
-                    Size::Wide => Grid::Three,
-                    Size::Medium => Grid::Two,
-                    Size::Narrow => Grid::One,
-                };
-                let drawn = self.board(now).draw(grid, margin, area, look);
+                let drawn = self.board(now).draw(columns > 1, margin, area, look);
                 // The wallpaper has as many as the pane, as on Android.
                 bars = drawn.bars.or(bars);
                 lines.extend(drawn.placed);
@@ -249,7 +243,7 @@ impl Shell {
             }
         }
         if height >= 2 {
-            let line = self.modeline(&doors).line(width, look);
+            let line = self.modeline.line(width, look);
             let y = height - 2;
             lines.push(Placed { x: 0, y, line });
         }
@@ -274,19 +268,6 @@ impl Shell {
             lyrics_bottom,
             doors,
         }
-    }
-
-    /// Without what the panes of the home already say.
-    fn modeline(&self, doors: &[Door]) -> Modeline {
-        let shows = |mode| doors.iter().any(|door| door.block.mode() == mode);
-        let mut modeline = self.modeline.clone();
-        if shows(Mode::Playlist) {
-            modeline.playlist = None;
-        }
-        if shows(Mode::Monitor) {
-            modeline.job = None;
-        }
-        modeline
     }
 
     /// The wallpaper of the mode, and how many bars it has. The ones of the player are apart, in
@@ -344,9 +325,9 @@ impl Shell {
     fn board<'a>(&'a self, now: Option<Now<'a>>) -> Board<'a> {
         Board {
             now,
+            now_ms: self.now_ms,
             bars: &self.bars,
             viz: self.looks.viz,
-            counts: self.counts.as_ref(),
             queue: Queue {
                 items: self.playlists.queue.items(),
                 order: &self.playlists.order,
@@ -354,10 +335,10 @@ impl Shell {
                 player: self.player.as_ref(),
                 recent: &self.recent,
             },
+            branches: self.playlists.playlists.items().len(),
             lyrics: self.lyrics.state(),
             lyrics_style: self.lyrics.style,
-            jobs: &self.monitor.jobs,
-            stats: self.stats.state(),
+            monitor: &self.monitor,
             focus: self.focus,
         }
     }
@@ -506,7 +487,6 @@ mod tests {
         let check = |mode| {
             let mut shell = Shell {
                 player: Some(PlayerState::default()),
-                counts: Some(Counts::default()),
                 picker: Some(Picker::new("vazio", Vec::new())),
                 bars: viz::still(20),
                 ..Shell::default()

@@ -44,9 +44,6 @@ pub enum Token {
     AccentPanel,
     /// The same for the button of the player, a little stronger.
     Button,
-    /// The last two waves of the logo, each fainter than the one before. The first is `Accent2`.
-    Wave2,
-    Wave3,
     /// The visualizer, by how far up it is, from 0 to 100: `Deep`, `Accent` and `Accent2`.
     Level(u8),
     /// The same behind the panes, with 45% of it over `Bg`.
@@ -229,8 +226,6 @@ impl Theme {
             Token::Button if self.name == "ishell" => Rgb(0x13, 0x4e, 0x4a),
             Token::Button => colors.accent.over(self.color(Token::Panel), 0.28),
             Token::Ghost => colors.accent.over(colors.bg, 0.18),
-            Token::Wave2 => colors.accent2.over(self.color(Token::Panel), 0.8),
-            Token::Wave3 => colors.accent2.over(self.color(Token::Panel), 0.6),
             Token::Level(at) => {
                 let (from, to, share) = if at < 50 {
                     (colors.deep, colors.accent, f64::from(at) / 50.0)
