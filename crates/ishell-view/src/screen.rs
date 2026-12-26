@@ -91,6 +91,9 @@ pub struct Screen {
     pub lyrics_bottom: usize,
     /// The panes of the home.
     pub doors: Vec<Door>,
+    /// Where the cover of the current track is, if it has its own and nothing is over it, for who
+    /// can draw it as a picture.
+    pub cover: Option<Area>,
 }
 
 /// What the modes draw with.
@@ -199,17 +202,20 @@ impl Shell {
         let (mut under, mut bars) = self.under(behind, look);
         let mut lyrics_bottom = 0;
         let mut doors = Vec::new();
+        let mut cover = None;
         match mode {
             Mode::Home => {
                 let drawn = self.board(now).draw(columns > 1, margin, area, look);
                 // The wallpaper has as many as the pane, as on Android.
                 bars = drawn.bars.or(bars);
                 lines.extend(drawn.placed);
-                doors = drawn.doors;
+                (doors, cover) = (drawn.doors, drawn.cover);
             }
             Mode::Player => {
                 if let Some(now) = &now {
-                    lines.extend(player::draw(now, behind, look));
+                    let (placed, area) = player::draw(now, behind, look);
+                    lines.extend(placed);
+                    cover = area;
                     let (placed, count) = self.player_bars(behind, look);
                     under.extend(placed);
                     bars = count;
@@ -260,6 +266,7 @@ impl Shell {
             lines.push(Placed { x: 0, y, line });
         }
 
+        let cover = cover.filter(|_| over.is_empty());
         Screen {
             under,
             lines,
@@ -267,6 +274,7 @@ impl Shell {
             bars,
             lyrics_bottom,
             doors,
+            cover,
         }
     }
 

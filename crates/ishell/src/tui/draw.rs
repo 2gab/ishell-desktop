@@ -179,7 +179,7 @@ fn place(buffer: &mut Buffer, lines: &[Placed], theme: &Theme, layer: Layer) {
     }
 }
 
-fn rgb(Rgb(r, g, b): Rgb) -> Color {
+pub fn rgb(Rgb(r, g, b): Rgb) -> Color {
     Color::Rgb(r, g, b)
 }
 

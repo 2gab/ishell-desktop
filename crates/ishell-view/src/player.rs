@@ -35,11 +35,12 @@ const COVER_GAP: usize = 1;
 /// The narrowest block of the track, so that a small cover doesn't cut the title.
 const NARROWEST_TRACK: usize = 40;
 
-/// `area` is everything between the tabs and the modeline.
-pub fn draw(now: &Now, area: Area, look: &Look) -> Vec<Placed> {
+/// `area` is everything between the tabs and the modeline. Answers where the cover of the track is
+/// too, if it has one.
+pub fn draw(now: &Now, area: Area, look: &Look) -> (Vec<Placed>, Option<Area>) {
     let width = area.width.saturating_sub(BESIDE).min(COLUMN);
     if width < NARROWEST {
-        return Vec::new();
+        return (Vec::new(), None);
     }
     let (top, bottom) = parts(now, width, area.height, look);
     let taken = top.iter().chain(&bottom).map(Vec::len).sum::<usize>();
@@ -59,8 +60,16 @@ pub fn draw(now: &Now, area: Area, look: &Look) -> Vec<Placed> {
     let rows = room.min((width - FRAME) / 2);
     let mut y = left.saturating_sub(1).min(ABOVE);
     let mut cover_width = 0;
+    let mut picture = None;
     if rows >= SHORTEST_COVER {
         cover_width = (rows * 2 + FRAME).max(NARROWEST_CARD);
+        picture = now.has_cover().then_some(Area {
+            x: area.x + (area.width - cover_width) / 2 + (cover_width - rows * 2) / 2,
+            // Under the border and the name.
+            y: area.y + y + 2,
+            width: rows * 2,
+            height: rows,
+        });
         let cover = cover(now, rows, cover_width, look);
         let height = cover.len();
         place(y, cover);
@@ -84,7 +93,7 @@ pub fn draw(now: &Now, area: Area, look: &Look) -> Vec<Placed> {
             .map(|line| centered(line, patch, look))
             .collect(),
     );
-    placed
+    (placed, picture)
 }
 
 /// The picture inside the border, with the place in the queue over the one below.
@@ -287,7 +296,7 @@ mod tests {
     /// The screen as text, without what is blank at the end of each row.
     fn rows(player: &PlayerState, details: &Details, width: usize, height: usize) -> Vec<String> {
         let mut rows = vec![String::new(); height];
-        for Placed { x, y, line } in draw(&now(player, details), area(width, height), &LOOK) {
+        for Placed { x, y, line } in draw(&now(player, details), area(width, height), &LOOK).0 {
             assert!(rows[y].is_empty(), "{y}");
             rows[y] = format!("{}{}", " ".repeat(x), plain(&line).trim_end());
         }
@@ -404,7 +413,7 @@ mod tests {
         let counts = [15, 12, 11, 10, 8, 7, 5, 4, 2, 1, 0].map(count);
         assert_eq!(counts, [12, 12, 11, 8, 8, 5, 5, 2, 2, 0, 0]);
         let narrow = area(NARROWEST + BESIDE - 1, 15);
-        assert!(draw(&now(&player, &details), narrow, &LOOK).is_empty());
+        assert!(draw(&now(&player, &details), narrow, &LOOK).0.is_empty());
     }
 
     #[test]

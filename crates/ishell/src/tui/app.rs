@@ -21,7 +21,7 @@ use ishell_proto::event::{
     ConfigState, Echo, Event, JobState, JobsState, Level, PlayerState, PlaylistState, Topic,
 };
 use ishell_proto::jsonrpc::{Id, Message, Request, Response};
-use ishell_proto::library::{Candidate, Folders, MissingTrack};
+use ishell_proto::library::{Candidate, Cover, Folders, MissingTrack};
 use ishell_proto::method::{
     Capabilities, CommandList, CommandRun, CommandRunParams, Empty, HistoryRecent, HistoryTrack,
     ImportPreview, LibraryCover, LibraryFile, LibraryTrack, Method, PlaylistList, PlaylistLog,
@@ -31,7 +31,7 @@ use ishell_proto::playlist::Diff;
 use ishell_view::bars::{Connection, Playlist, Typing};
 use ishell_view::board::{Block, Door};
 use ishell_view::config::Preview;
-use ishell_view::cover::Picture;
+use ishell_view::cover::{self, Picture};
 use ishell_view::glyphs::Glyphs;
 use ishell_view::library::{Chosen, Level as Shelves, Place};
 use ishell_view::lyrics::{Lyrics, LyricsStyle};
@@ -173,6 +173,10 @@ pub struct App {
     bars: Option<u16>,
     /// The frames of the monitor that were asked for.
     monitoring: Vec<Topic>,
+    /// The terminal draws pictures, so the cover is asked for as large as it comes.
+    pub has_pictures: bool,
+    /// The last large cover, with a number that no other has.
+    large_cover: Option<(u64, Cover)>,
     revs: BTreeMap<Topic, u64>,
     last_id: i64,
     asked: HashMap<i64, Asked>,
@@ -207,6 +211,8 @@ impl App {
             doors: Vec::new(),
             bars: None,
             monitoring: Vec::new(),
+            has_pictures: false,
+            large_cover: None,
             revs: BTreeMap::new(),
             last_id: 0,
             asked: HashMap::new(),
@@ -539,6 +545,28 @@ impl App {
         item.and_then(|item| item.recording_id.as_deref()) == Some(id)
     }
 
+    /// What is made of characters has a small one, also where the picture itself is drawn.
+    fn set_cover(&mut self, id: String, cover: Option<Cover>) {
+        let picture = cover.as_ref().and_then(Picture::read);
+        let side = cover::SIDE as usize;
+        let picture = picture.map(|picture| match picture.side() {
+            large if large > side => picture.scaled(side),
+            _ => picture,
+        });
+        self.shell.details.cover = picture.map(|picture| (id, picture));
+        let known = self.large_cover.as_ref().map(|(_, cover)| cover);
+        if self.has_pictures && cover.is_some() && known != cover.as_ref() {
+            let number = self.large_cover.take().map_or(0, |(number, _)| number + 1);
+            self.large_cover = cover.map(|cover| (number, cover));
+        }
+    }
+
+    /// The cover that the screen has, with its number.
+    pub fn large_cover(&self) -> Option<(u64, &Cover)> {
+        let cover = self.large_cover.as_ref();
+        cover.map(|(number, cover)| (*number, cover))
+    }
+
     fn library_changed(&mut self) {
         self.forget_current();
         if self.shell.modeline.mode == Mode::Library {
@@ -588,8 +616,7 @@ impl App {
             Asked::CurrentCover(id) => {
                 let answer = response.result::<LibraryCover>().ok();
                 let cover = answer.and_then(|answer| answer.cover);
-                let picture = cover.and_then(|cover| Picture::read(&cover));
-                self.shell.details.cover = picture.map(|picture| (id, picture));
+                self.set_cover(id, cover);
             }
             Asked::File(id) => {
                 let file = response.result::<LibraryFile>().ok();

@@ -38,7 +38,7 @@ const MAX_SIDE: u32 = 10_000;
 const MAX_DECODED_BYTES: u64 = 256 * 1024 * 1024;
 
 /// How many covers are remembered, and the largest side of them: each has at most 25 KB, and what
-/// is slow is to open them.
+/// is slow is to open them. Of the larger ones, only the last.
 const REMEMBERED: usize = 256;
 const LARGEST_REMEMBERED: u32 = 64;
 
@@ -60,7 +60,7 @@ struct Sources {
 
 impl Covers {
     /// The cover of the track in this file, with at most `side` pixels on each side. It is read
-    /// again only if a file changed, or if it is a large one.
+    /// again only if a file changed, or if it is a large one and not the last.
     pub fn of(&self, track: &Path, side: u32) -> Option<Cover> {
         let side = side.clamp(1, Cover::MOST);
         let key = (track.to_owned(), side);
@@ -81,10 +81,10 @@ impl Covers {
             tracing::warn!("the cover of a file failed");
             None
         });
-        if side > LARGEST_REMEMBERED {
-            return cover;
-        }
         let mut known = self.known();
+        if side > LARGEST_REMEMBERED {
+            known.retain(|(_, side), _| *side <= LARGEST_REMEMBERED);
+        }
         if known.len() >= REMEMBERED {
             known.clear();
         }
@@ -339,7 +339,7 @@ mod tests {
     }
 
     #[test]
-    fn a_large_one_is_as_large_as_asked_and_not_remembered() {
+    fn a_large_one_is_as_large_as_asked_and_only_the_last_is_remembered() {
         let directory = tempfile::tempdir().unwrap();
         let track = directory.path().join("a.flac");
         fs::copy(audio("flac"), &track).unwrap();
@@ -355,8 +355,9 @@ mod tests {
                 assert_eq!((colors[0], colors[colors.len() - 1]), (RED, BLUE));
             }
         }
-        let known: Vec<_> = covers.known().keys().map(|(_, side)| *side).collect();
-        assert!(known.iter().all(|side| *side <= LARGEST_REMEMBERED));
+        let mut known: Vec<_> = covers.known().keys().map(|(_, side)| *side).collect();
+        known.sort_unstable();
+        assert_eq!(known, [1, 64, Cover::MOST]);
         // It is not enlarged.
         fs::write(&cover, halves(RED, BLUE, 40, 30)).unwrap();
         assert_eq!(covers.of(&track, 512).unwrap().side, 40);

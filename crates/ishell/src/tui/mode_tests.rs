@@ -960,6 +960,43 @@ fn the_current_track_in_every_queue_and_height() {
     }
 }
 
+/// Where the cover is drawn as a picture is where it is made of characters.
+#[test]
+fn the_picture_goes_over_the_cover() {
+    for mode in ["1", "2"] {
+        for (width, height) in SIZES.into_iter().chain([(190, 24), (60, 40)]) {
+            let mut bench = Bench::at(mode);
+            bench.app.has_pictures = true;
+            bench.event("library", json!({"tracks": 5}));
+            let asked = bench.serve();
+            assert!(asked.is_empty(), "{asked:?}");
+            let screen = bench.app.screen(width, height, super::tests::NOW);
+            let area = screen.cover;
+            let rows = bench.rows(width, height);
+            let is_cover = |x: usize, y: usize| rows[y].chars().nth(x) == Some('▀');
+            let cells = rows.concat().matches('▀').count();
+            assert_eq!(
+                cells,
+                area.map_or(0, |area| area.width * area.height),
+                "{rows:#?}"
+            );
+            if let Some(area) = area {
+                let (right, bottom) = (area.x + area.width - 1, area.y + area.height - 1);
+                assert!(is_cover(area.x, area.y) && is_cover(right, bottom));
+            }
+            // The same cover is not another one because the library changed.
+            let number = bench.app.large_cover().unwrap().0;
+            bench.event("library", json!({"tracks": 6}));
+            bench.serve();
+            assert_eq!(bench.app.large_cover().unwrap().0, number);
+            // Something is over it.
+            bench.keys("?");
+            let screen = bench.app.screen(width, height, super::tests::NOW);
+            assert!(screen.over.is_empty() || screen.cover.is_none());
+        }
+    }
+}
+
 #[test]
 fn a_late_answer_is_not_of_the_current_track() {
     let mut bench = Bench::at("2");

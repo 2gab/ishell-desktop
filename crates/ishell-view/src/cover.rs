@@ -57,6 +57,11 @@ impl Picture {
         Self { side, colors }
     }
 
+    /// How many pixels each side has.
+    pub fn side(&self) -> usize {
+        self.side
+    }
+
     /// The same picture with another side. A smaller one has the mean of what each pixel covers,
     /// but for the colors of a theme, which are not mixed.
     #[must_use]

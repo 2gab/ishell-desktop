@@ -9,8 +9,8 @@ use ishell_proto::event::{QueueItem, Topic};
 use ishell_proto::history::{RecentParams, TrackPlaysParams};
 use ishell_proto::jsonrpc::Response;
 use ishell_proto::library::{
-    AlbumsParams, ArtistsParams, CoverParams, IdsParams, Listing, Page, SearchParams, TrackParams,
-    TracksParams,
+    AlbumsParams, ArtistsParams, Cover, CoverParams, IdsParams, Listing, Page, SearchParams,
+    TrackParams, TracksParams,
 };
 use ishell_proto::method::{
     Empty, HistoryRecent, HistoryTrack, LibraryAlbums, LibraryArtists, LibraryCover, LibraryFile,
@@ -20,6 +20,7 @@ use ishell_proto::method::{
 use ishell_proto::playlist::{Diff, DiffParams};
 use ishell_view::bars::Connection;
 use ishell_view::config;
+use ishell_view::cover;
 use ishell_view::library::{Chosen, Level, Place};
 use ishell_view::mode::Mode;
 use ishell_view::playlist::Focus;
@@ -217,7 +218,11 @@ impl App {
             self.ask::<LibraryTrack>(track, &params());
             let params = CoverParams {
                 recording_id: id.clone(),
-                side: Some(ishell_view::cover::SIDE),
+                side: Some(if self.has_pictures {
+                    Cover::MOST
+                } else {
+                    cover::SIDE
+                }),
             };
             self.ask::<LibraryCover>(cover, &params);
         }
