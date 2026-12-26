@@ -43,7 +43,7 @@ A request has an `id` and gets one response with the same `id`. A notification h
 | `library/albums` | `artist`, `folder`, page | list of `title`, `year`, `tracks`, `duration_ms` |
 | `library/tracks` | `artist`, `album`, `folder`, page | list of tracks |
 | `library/track` | `recording_id` | the track |
-| `library/cover` | `recording_id` | `cover`: `side` and `pixels` |
+| `library/cover` | `recording_id`, `side` | `cover`: `side` and `pixels` |
 | `library/file` | `recording_id` | `size`, `channels`, `bits`, `bitrate_mode`, `mbid`, `acoustid` |
 | `library/ids` | `folder`, `artist`, `album` | `recording_ids` of everything there |
 | `library/search` | `query`, page | list of tracks |
@@ -173,8 +173,10 @@ the answer to the `subscribe` that asked for it, never before.
   `album` with no `title`, as in `"album":{}`, is the tracks that have no album.
 - `bitrate` is in kbit/s, and `sample_rate` in Hz.
 - `library/cover` has the picture in the tags of the track or, without one, `cover` or
-  `folder` (`.jpg`, `.jpeg` or `.png`) in its folder. It comes as small as it is shown: a
-  square of `side` pixels, 16 for now, row by row, with six hexadecimal digits for each.
+  `folder` (`.jpg`, `.jpeg` or `.png`) in its folder. It is a
+  square of `side` pixels, row by row, with six hexadecimal digits for each. `side` in the request
+  is the largest that is wanted: 16 without it, and 512 at most. With more than 16 pixels, a
+  smaller picture is not enlarged, and the `side` of the answer says what came.
   Without a picture that can be read there is no `cover`, and each interface draws its own.
 - `library/file` reads the file when it is asked: `size` in bytes, `channels`, the `bits` of each
   sample if it is lossless, the ids of MusicBrainz and AcoustID if the tags have them, and

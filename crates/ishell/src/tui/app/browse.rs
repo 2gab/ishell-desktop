@@ -9,7 +9,8 @@ use ishell_proto::event::{QueueItem, Topic};
 use ishell_proto::history::{RecentParams, TrackPlaysParams};
 use ishell_proto::jsonrpc::Response;
 use ishell_proto::library::{
-    AlbumsParams, ArtistsParams, IdsParams, Listing, Page, SearchParams, TrackParams, TracksParams,
+    AlbumsParams, ArtistsParams, CoverParams, IdsParams, Listing, Page, SearchParams, TrackParams,
+    TracksParams,
 };
 use ishell_proto::method::{
     Empty, HistoryRecent, HistoryTrack, LibraryAlbums, LibraryArtists, LibraryCover, LibraryFile,
@@ -207,7 +208,11 @@ impl App {
         if self.browse.current.as_ref() != Some(&id) && !waiting {
             self.browse.current = Some(id.clone());
             self.ask::<LibraryTrack>(track, &params());
-            self.ask::<LibraryCover>(cover, &params());
+            let params = CoverParams {
+                recording_id: id.clone(),
+                side: None,
+            };
+            self.ask::<LibraryCover>(cover, &params);
         }
         let file = Asked::File(id.clone());
         let is_shown = self.shell.modeline.mode == Mode::Monitor;

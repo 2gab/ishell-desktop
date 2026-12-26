@@ -119,6 +119,15 @@ pub struct TrackParams {
     pub recording_id: String,
 }
 
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CoverParams {
+    pub recording_id: String,
+    /// How many pixels each side should have: 16 without it, and never more than
+    /// [`Cover::MOST`]. A picture that is smaller comes as it is.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub side: Option<u32>,
+}
+
 /// The result of `library/cover`. A track without a picture has none.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TrackCover {
@@ -155,7 +164,7 @@ pub enum BitrateMode {
     Vbr,
 }
 
-/// A square picture, as small as it is shown.
+/// A square picture, no larger than it was asked for.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Cover {
     /// How many pixels each side has.
@@ -165,6 +174,11 @@ pub struct Cover {
 }
 
 impl Cover {
+    /// The side of the "pixel" filter of ishell-android, for who doesn't say another.
+    pub const SIDE: u32 = 16;
+    /// The largest side: about 1.5 MB in one message.
+    pub const MOST: u32 = 512;
+
     /// `colors` has `side` times `side` of them, row by row.
     pub fn new(side: u32, colors: impl Iterator<Item = [u8; 3]>) -> Self {
         let hex = |[red, green, blue]: [u8; 3]| format!("{red:02x}{green:02x}{blue:02x}");

@@ -902,6 +902,13 @@ fn a_track_has_the_cover_of_its_folder() {
     let expected = json!({"cover": {"side": 16, "pixels": pixels}});
     assert_eq!(cover(&id).unwrap(), expected);
     assert!(cover("nope").is_err());
+    // As large as it is asked for, but no larger than the picture.
+    let params = json!({"recording_id": id, "side": 300});
+    let large = client.call("library/cover", params).unwrap();
+    let side = large["cover"]["side"].as_u64().unwrap();
+    assert!((16..=300).contains(&side));
+    let pixels = large["cover"]["pixels"].as_str().unwrap();
+    assert_eq!(pixels, "2dd4bf".repeat((side * side) as usize));
 }
 
 #[test]

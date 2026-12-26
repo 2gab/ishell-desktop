@@ -21,9 +21,9 @@ use crate::event::{
 use crate::history::{RecentParams, RecentTracks, TrackPlays, TrackPlaysParams};
 use crate::jsonrpc::{ErrorCode, ErrorObject, Id, Request, Response};
 use crate::library::{
-    Album, AlbumsParams, Artist, ArtistsParams, Candidates, CandidatesParams, Counts, Folders, Ids,
-    IdsParams, Listing, MissingTrack, Page, SearchParams, Track, TrackCover, TrackFile,
-    TrackParams, TracksParams,
+    Album, AlbumsParams, Artist, ArtistsParams, Candidates, CandidatesParams, Counts, CoverParams,
+    Folders, Ids, IdsParams, Listing, MissingTrack, Page, SearchParams, Track, TrackCover,
+    TrackFile, TrackParams, TracksParams,
 };
 use crate::playlist::{Commits, Diff, DiffParams, Playlists};
 use crate::stats::StatsState;
@@ -78,8 +78,8 @@ methods! {
     LibraryTracks = "library/tracks" (TracksParams) -> Listing<Track>;
     /// One track. Fails if it is not in the library.
     LibraryTrack = "library/track" (TrackParams) -> Track;
-    /// The cover of one track, small and square. Fails if none of its files is there.
-    LibraryCover = "library/cover" (TrackParams) -> TrackCover;
+    /// The cover of one track, square and as small as `side`. Fails if none of its files is there.
+    LibraryCover = "library/cover" (CoverParams) -> TrackCover;
     /// What the file of one track is, read when it is asked for. Fails as `library/cover`.
     LibraryFile = "library/file" (TrackParams) -> TrackFile;
     LibraryIds = "library/ids" (IdsParams) -> Ids;
