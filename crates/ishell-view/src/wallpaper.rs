@@ -51,6 +51,12 @@ pub fn cava(bars: &[u16], style: Style, place: Place, area: Area, look: &Look) -
     placed(lines, area)
 }
 
+/// The background of the theme, over what is there.
+pub fn nothing(area: Area) -> Vec<Placed> {
+    let line = vec![span(" ".repeat(area.width), Token::Fg).on(Token::Bg)];
+    placed(vec![line; area.height], area)
+}
+
 fn placed(lines: Vec<Line>, area: Area) -> Vec<Placed> {
     let lines = lines.into_iter().zip(area.y..);
     lines

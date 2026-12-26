@@ -18,9 +18,9 @@ expression: "bench.snapshot(width, height)"
 |             ┌──────────────────────────────────────────────────────────────┐             |
 |             │ 0:01 ■                                                  2:42 │             |
 |             └──────────────────────────────────────────────────────────────┘             |
-|             ┌────────────────┐ ┌────────────────────────┐▃┌────────────────┐             |
-|        ▁ ▇ ▃│       ⏮        │ │           ⏸            │█│       ⏭        │             |
-|        █ █ █└────────────────┘ └────────────────────────┘█└────────────────┘             |
+|             ┌────────────────┐ ┌────────────────────────┐ ┌────────────────┐             |
+|        ▁ ▇ ▃│       ⏮        │ │           ⏸            │ │       ⏭        │             |
+|        █ █ █└────────────────┘ └────────────────────────┘ └────────────────┘             |
 |  ▆ ▅ ▆ █ █ █┌──────────────────────────────────────────────────────────────┐ ▆   ▅ ▃     |
 |▂ █ █ █ █ █ █│ fim da fila                                    ⇄ off · ↻ off │ █ █ █ █ ▁   |
 |█ █ █ █ █ █ █└──────────────────────────────────────────────────────────────┘ █ █ █ █ █ ▇ |
@@ -43,9 +43,9 @@ gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkggggggggggggg
 gggggggggggggkhllllhmhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhjjjjhkggggggggggggg
 gggggggggggggkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkggggggggggggg
-gggggggggggggkkkkkkkkkkkkkkkkkkgnnnnnnnnnnnnnnnnnnnnnnnnnnokkkkkkkkkkkkkkkkkkggggggggggggg
-ggggggggogogokhhhhhhhphhhhhhhhkgnqqqqqqqqqqqrqqqqqqqqqqqqnokhhhhhhhphhhhhhhhkggggggggggggg
-ggggggggogogokkkkkkkkkkkkkkkkkkgnnnnnnnnnnnnnnnnnnnnnnnnnnokkkkkkkkkkkkkkkkkkggggggggggggg
+gggggggggggggkkkkkkkkkkkkkkkkkkgnnnnnnnnnnnnnnnnnnnnnnnnnngkkkkkkkkkkkkkkkkkkggggggggggggg
+ggggggggogogokhhhhhhhphhhhhhhhkgnqqqqqqqqqqqrqqqqqqqqqqqqngkhhhhhhhphhhhhhhhkggggggggggggg
+ggggggggogogokkkkkkkkkkkkkkkkkkgnnnnnnnnnnnnnnnnnnnnnnnnnngkkkkkkkkkkkkkkkkkkggggggggggggg
 ggogogogogogokkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkgogggogoggggg
 ogogogogogogokhjjjhjjhjjjjhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhjhjjjhshjhjjjhkgogogogogoggg
 ogogogogogogokkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkgogogogogogog

@@ -34,13 +34,22 @@ const COVER_GAP: usize = 1;
 /// The narrowest block of the track, so that a small cover doesn't cut the title.
 const NARROWEST_TRACK: usize = 40;
 
+/// Where the column goes, from the top of `area` to its bottom, if there is room for it.
+pub fn column(area: Area) -> Option<Area> {
+    let width = area.width.saturating_sub(BESIDE).min(COLUMN);
+    (width >= NARROWEST).then(|| Area {
+        x: area.x + (area.width - width) / 2,
+        width,
+        ..area
+    })
+}
+
 /// `area` is everything between the tabs and the modeline. Answers where the cover of the track is
 /// too, if it has one.
 pub fn draw(now: &Now, area: Area, look: &Look) -> (Vec<Placed>, Option<Area>) {
-    let width = area.width.saturating_sub(BESIDE).min(COLUMN);
-    if width < NARROWEST {
+    let Some(Area { width, .. }) = column(area) else {
         return (Vec::new(), None);
-    }
+    };
     let (top, bottom) = parts(now, width, area.height, look);
     let taken = top.iter().chain(&bottom).map(Vec::len).sum::<usize>();
     let left = area.height - taken;

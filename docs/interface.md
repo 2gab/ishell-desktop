@@ -210,8 +210,8 @@ What is behind the panes: `wallpaper` in every mode but the player, which has
 - `image`, of Android, isn't drawn yet: in its place there are the mountains, or `cava` in the
   player. The config says so on the key, and so does the echo of an `:import` that brings it.
 - `player_cava=on` puts the bars over the mountains of the player.
-- The bars of the player are behind its parts, on the last two fifths of the screen, in one color
-  and even fainter.
+- The bars of the player are on the last two fifths of the screen, in one color and even fainter.
+  They, or the mountains, are only on the sides of its column, and never between its parts.
 - It is only seen where the screen is empty: a pane and a text always have a background.
 - `:set wallpaper` and `:set player_wallpaper`, without a value, show the options.
 

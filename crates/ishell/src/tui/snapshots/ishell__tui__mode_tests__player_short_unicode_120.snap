@@ -14,9 +14,9 @@ expression: "bench.snapshot(width, height)"
 |                            ┌──────────────────────────────────────────────────────────────┐                            |
 |                            │ 1:01 ■■■■■■■■■■■■■■■■■■■                                2:42 │                            |
 |                            └──────────────────────────────────────────────────────────────┘                            |
-|                            ┌────────────────┐▇┌────────────────────────┐ ┌────────────────┐                            |
-|                      ▁ ▇ ▄ │       ⏮        │█│           ⏸            │ │       ⏭        │                            |
-|          ▁     █ █ ▄ █ █ █ └────────────────┘█└────────────────────────┘ └────────────────┘▄     ▂                     |
+|                            ┌────────────────┐ ┌────────────────────────┐ ┌────────────────┐                            |
+|                      ▁ ▇ ▄ │       ⏮        │ │           ⏸            │ │       ⏭        │                            |
+|          ▁     █ █ ▄ █ █ █ └────────────────┘ └────────────────────────┘ └────────────────┘▄     ▂                     |
 |        ▆ █ ▆ █ █ █ █ █ █ █ ┌──────────────────────────────────────────────────────────────┐█ ▅ ▇ █ ▄   ▄ ▄             |
 |  ▇ ▆ ▆ █ █ █ █ █ █ █ █ █ █ │ next Maré Baixa                                ⇄ off · ↻ off │█ █ █ █ █ █ █ █ ▄ ▃ ▇ ▄     |
 |▇ █ █ █ █ █ █ █ █ █ █ █ █ █ └──────────────────────────────────────────────────────────────┘█ █ █ █ █ █ █ █ █ █ █ █ ▅ ▆ |
@@ -35,12 +35,12 @@ gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 ggggggggggggggggggggggggggggkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkgggggggggggggggggggggggggggg
 ggggggggggggggggggggggggggggkhllllhmmmmmmmmmmmmmmmmmmmhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhjjjjhkgggggggggggggggggggggggggggg
 ggggggggggggggggggggggggggggkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkgggggggggggggggggggggggggggg
-ggggggggggggggggggggggggggggkkkkkkkkkkkkkkkkkknoooooooooooooooooooooooooogkkkkkkkkkkkkkkkkkkgggggggggggggggggggggggggggg
-ggggggggggggggggggggggngngngkhhhhhhhphhhhhhhhknoqqqqqqqqqqqrqqqqqqqqqqqqogkhhhhhhhphhhhhhhhkgggggggggggggggggggggggggggg
-ggggggggggngggggngngngngngngkkkkkkkkkkkkkkkkkknoooooooooooooooooooooooooogkkkkkkkkkkkkkkkkkkngggggnggggggggggggggggggggg
-ggggggggngngngngngngngngngngkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkngngngngngggngnggggggggggggg
-ggngngngngngngngngngngngngngkhjjjjhpppphppppphhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhjhjjjhshjhjjjhkngngngngngngngngngngngnggggg
-ngngngngngngngngngngngngngngkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkngngngngngngngngngngngngngng
+ggggggggggggggggggggggggggggkkkkkkkkkkkkkkkkkkgnnnnnnnnnnnnnnnnnnnnnnnnnngkkkkkkkkkkkkkkkkkkgggggggggggggggggggggggggggg
+ggggggggggggggggggggggogogogkhhhhhhhphhhhhhhhkgnqqqqqqqqqqqrqqqqqqqqqqqqngkhhhhhhhphhhhhhhhkgggggggggggggggggggggggggggg
+ggggggggggogggggogogogogogogkkkkkkkkkkkkkkkkkkgnnnnnnnnnnnnnnnnnnnnnnnnnngkkkkkkkkkkkkkkkkkkogggggoggggggggggggggggggggg
+ggggggggogogogogogogogogogogkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkogogogogogggogoggggggggggggg
+ggogogogogogogogogogogogogogkhjjjjhpppphppppphhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhjhjjjhshjhjjjhkogogogogogogogogogogogoggggg
+ogogogogogogogogogogogogogogkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkogogogogogogogogogogogogogog
 tuuutvdeeeeeedwxyxzzzzAxBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBxCxDDDDDDDxDxDDDDDx
 aEaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacacccccccacacaccccccacacaccccccccacacacccccccacaccccccacccccacacacccccccacacaccccca
 
@@ -57,8 +57,8 @@ j #8a9ba6 on #0e1318
 k #26323c on #0a0f14
 l #d6e4ea on #0e1318 bold
 m #2dd4bf on #0e1318
-n #103233 on #0a0f14
-o #2dd4bf on #0a0f14
+n #2dd4bf on #0a0f14
+o #103233 on #0a0f14
 p #d6e4ea on #0e1318
 q — on #134e4a
 r #2dd4bf on #134e4a

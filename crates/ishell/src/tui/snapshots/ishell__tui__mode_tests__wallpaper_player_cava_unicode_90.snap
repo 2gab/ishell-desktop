@@ -5,22 +5,22 @@ expression: "bench.snapshot(width, height)"
 | 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config   🔊 72% |
 |                                                                                          |
 |        ·                                                                                 |
-|                                       Farol Aceso                   ·                    |
+|                                       Farol Aceso                                        |
 |                                 Vela Norte · Costa Clara                                 |
 |                                flac 912k 44.1k · plays 9                                 |
 |                                                                                          |
 |                                                                                          |
 |                                                                                ·         |
 |                                                                                          |
-|                                                         ·                                |
-|                ·                                                                         |
-|                                          ▄▄▄▄▄▄       ▂▂▂▂▂▂▂       ▂▂▂▂▂▂▂              |
+|                                                                                          |
+|                                                                                          |
+|                                                                                          |
 |             ┌──────────────────────────────────────────────────────────────┐▄▄▄▄▄▄       |
 |▁▁▁▁▁▁▁▅▅▅▅▅▅│ 1:01 ■■■■■■■■■■■■■■■■■■■                                2:42 │             |
 |             └──────────────────────────────────────────────────────────────┘ ▃▃▃▃▃▃▃▃▃▃▃▃|
-|▁▁▁▁▁▁▁▁▁▇▇▇▇┌────────────────┐▅┌────────────────────────┐▃┌────────────────┐▇            |
-|        ▁ ▇ ▃│       ⏮        │ │           ⏸            │█│       ⏭        │             |
-|▁▁▁▁▁▁▁▁█▁█▁█└────────────────┘▇└────────────────────────┘█└────────────────┘▇▇▇▇▇▇▇▇▇▇▇▇▇|
+|▁▁▁▁▁▁▁▁▁▇▇▇▇┌────────────────┐ ┌────────────────────────┐ ┌────────────────┐▇            |
+|        ▁ ▇ ▃│       ⏮        │ │           ⏸            │ │       ⏭        │             |
+|▁▁▁▁▁▁▁▁█▁█▁█└────────────────┘ └────────────────────────┘ └────────────────┘▇▇▇▇▇▇▇▇▇▇▇▇▇|
 |  ▆ ▅ ▆ █ █ █┌──────────────────────────────────────────────────────────────┐ ▆   ▅ ▃     |
 |▂ █ █ █ █ █ █│ fim da fila                                    ⇄ off · ↻ off │ █ █ █ █ ▁   |
 |█ █ █ █ █ █ █└──────────────────────────────────────────────────────────────┘ █ █ █ █ █ ▇ |
@@ -30,25 +30,25 @@ expression: "bench.snapshot(width, height)"
 abaccccadedeeeeeedabaccccccccaabacccccccaabaccccccaabacccccccaabacccccaabaccccccaaacfaccca
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggghggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gggggggggggggggggggggggggiiiiiiiiiiiiiijjjjjijjjjjiiiiiiiiiiiiiiigggghgggggggggggggggggggg
+gggggggggggggggggggggggggiiiiiiiiiiiiiijjjjjijjjjjiiiiiiiiiiiiiiiggggggggggggggggggggggggg
 gggggggggggggggggggggggggiiiiiiiikkkkikkkkkikikkkkkikkkkkiiiiiiiiggggggggggggggggggggggggg
 gggggggggggggggggggggggggiiiiiiikkkkikkkkikkkkkikikkkkkikiiiiiiiiggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-ggggggggggggggggggggggggggggggggggggggggggggggggggggggggghgggggggggggggggggggggggggggggggg
-gggggggggggggggghggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-ggggggggggggggggggggggggggggggggggggggggggllllllggggggglllllllmmmmmmmlllllllgggggggggggggg
-gggggggggggggnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnllllllggggggg
-lllllllllllllniooooipppppppppppppppppppiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiikkkkinmmmmmmmmmmmmm
-mmmmmmmmmmmmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnmqqqqqqqqqqqq
-qqqqqqqqqqqqqnnnnnnnnnnnnnnnnnnqrrrrrrrrrrrrrrrrrrrrrrrrrrsnnnnnnnnnnnnnnnnnnqtttttttttttt
-ttttttttststsniiiiiiiuiiiiiiiintrvvvvvvvvvvvwvvvvvvvvvvvvrsniiiiiiiuiiiiiiiinttttttttttttt
-xxxxxxxxsxsxsnnnnnnnnnnnnnnnnnnxrrrrrrrrrrrrrrrrrrrrrrrrrrynnnnnnnnnnnnnnnnnnxxxxxxxxxxxxx
-zzyzyzyzyzyzynnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnzyzzzyzyzzzzz
-yzyzyzyzyzyzynikkkikkikkkkiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiikikkkiAikikkkinzyzyzyzyzyzzz
-yzyzyzyzyzyzynnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnzyzyzyzyzyzyz
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllmmmmmmggggggg
+mmmmmmmmmmmmmlinnnnioooooooooooooooooooiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiikkkkilppppppppppppp
+pppppppppppppllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllpqqqqqqqqqqqq
+qqqqqqqqqqqqqllllllllllllllllllgrrrrrrrrrrrrrrrrrrrrrrrrrrgllllllllllllllllllqssssssssssss
+sssssssstststliiiiiiiuiiiiiiiilgrvvvvvvvvvvvwvvvvvvvvvvvvrgliiiiiiiuiiiiiiiilsssssssssssss
+xxxxxxxxtxtxtllllllllllllllllllgrrrrrrrrrrrrrrrrrrrrrrrrrrgllllllllllllllllllxxxxxxxxxxxxx
+yyzyzyzyzyzyzllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllyzyyyzyzyyyyy
+zyzyzyzyzyzyzlikkkikkikkkkiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiikikkkiAikikkkilyzyzyzyzyzyyy
+zyzyzyzyzyzyzllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllyzyzyzyzyzyzy
 BCCCBDdeeeeeedEFGFHHHHIFJaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaJFKFLLLLLLLFLFLLLLLF
 aMaaaaacacccccccacacaccccccacacaccccccccacacacccccccacaccccccacccccacacacccccccacacaccccca
 
@@ -63,21 +63,21 @@ h #144d57 on #0a0f14
 i — on #0e1318
 j #2dd4bf on #0e1318 bold
 k #8a9ba6 on #0e1318
-l #0d1b21 on #0a0f14
-m — on #0d1b21
-n #26323c on #0a0f14
-o #d6e4ea on #0e1318 bold
-p #2dd4bf on #0e1318
+l #26323c on #0a0f14
+m #0d1b21 on #0a0f14
+n #d6e4ea on #0e1318 bold
+o #2dd4bf on #0e1318
+p — on #0d1b21
 q #0f262d on #0d1b21
 r #2dd4bf on #0a0f14
-s #103233 on #0f262d
-t — on #0f262d
+s — on #0f262d
+t #103233 on #0f262d
 u #d6e4ea on #0e1318
 v — on #134e4a
 w #2dd4bf on #134e4a
 x #12333b on #0f262d
-y #103233 on #12333b
-z — on #12333b
+y — on #12333b
+z #103233 on #12333b
 A #5c6b75 on #0e1318
 B — on #18505a
 C #d6e4ea on #18505a

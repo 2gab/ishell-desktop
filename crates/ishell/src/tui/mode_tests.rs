@@ -9,6 +9,7 @@ use ishell_view::theme::Token;
 use ratatui::crossterm::event::KeyCode;
 use serde_json::{Value, json};
 
+use super::draw::Depth;
 use super::tests::Bench;
 
 const DAY: u64 = 24 * 60 * 60 * 1000;
@@ -1016,6 +1017,41 @@ fn the_small_logo() {
             } else {
                 insta::assert_snapshot!(name, bench.rows(width, height).join("\n"));
             }
+        }
+    }
+}
+
+/// The bars and the mountains are beside the column of the player, and never between its parts.
+#[test]
+fn nothing_is_behind_the_column_of_the_player() {
+    let looks: [&[(&str, &str)]; 2] = [
+        &[("player_wallpaper", "cava")],
+        &[("player_wallpaper", "mountains"), ("player_cava", "on")],
+    ];
+    for look in looks {
+        for (width, height) in SIZES.into_iter().chain([(190, 24), (190, 80), (60, 40)]) {
+            let mut bench = Bench::at("2");
+            bench.event("config", config("unicode", look));
+            bench.serve();
+            bench.spectrum(width, height);
+            let behind = bench.buffer(width, height, Depth::TrueColor);
+            bench.event("config", config("unicode", &[("player_wallpaper", "none")]));
+            let alone = bench.buffer(width, height, Depth::TrueColor);
+            let columns = 64.min(width - 4);
+            let left = (width - columns) / 2;
+            let mut beside = 0;
+            // Without the tabs and the modeline.
+            for y in 2..height - 3 {
+                for x in 0..width {
+                    let is_same = behind[(x, y)] == alone[(x, y)];
+                    if (left..left + columns).contains(&x) {
+                        assert!(is_same, "{x},{y} of {width}x{height}");
+                    } else if !is_same {
+                        beside += 1;
+                    }
+                }
+            }
+            assert!(beside > 0, "{width}x{height}");
         }
     }
 }

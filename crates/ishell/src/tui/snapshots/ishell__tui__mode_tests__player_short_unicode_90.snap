@@ -12,7 +12,7 @@ expression: "bench.snapshot(width, height)"
 |             └──────────────────────────────────────────────────────────────┘             |
 |             ┌────────────────┐ ┌────────────────────────┐ ┌────────────────┐             |
 |             │       ⏮        │ │           ⏸            │ │       ⏭        │             |
-|             └────────────────┘ └────────────────────────┘▃└────────────────┘             |
+|             └────────────────┘ └────────────────────────┘ └────────────────┘             |
 |        ▅ █ ▆┌──────────────────────────────────────────────────────────────┐             |
 |  ▆ ▅ ▆ █ █ █│ next Maré Baixa                                ⇄ off · ↻ off │ ▆ ▂ ▅ ▄     |
 |▆ █ █ █ █ █ █└──────────────────────────────────────────────────────────────┘ █ █ █ █ ▅ ▄ |
@@ -29,7 +29,7 @@ gggggggggggggkhllllhmmmmmmmmmmmmmmmmmmmhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhjjjjhkggg
 gggggggggggggkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkggggggggggggg
 gggggggggggggkkkkkkkkkkkkkkkkkkgnnnnnnnnnnnnnnnnnnnnnnnnnngkkkkkkkkkkkkkkkkkkggggggggggggg
 gggggggggggggkhhhhhhhohhhhhhhhkgnpppppppppppqppppppppppppngkhhhhhhhohhhhhhhhkggggggggggggg
-gggggggggggggkkkkkkkkkkkkkkkkkkgnnnnnnnnnnnnnnnnnnnnnnnnnnrkkkkkkkkkkkkkkkkkkggggggggggggg
+gggggggggggggkkkkkkkkkkkkkkkkkkgnnnnnnnnnnnnnnnnnnnnnnnnnngkkkkkkkkkkkkkkkkkkggggggggggggg
 ggggggggrgrgrkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkggggggggggggg
 ggrgrgrgrgrgrkhjjjjhoooohooooohhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhjhjjjhshjhjjjhkgrgrgrgrggggg
 rgrgrgrgrgrgrkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkgrgrgrgrgrgrg

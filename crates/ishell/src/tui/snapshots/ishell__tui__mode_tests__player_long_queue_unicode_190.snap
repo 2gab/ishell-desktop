@@ -34,18 +34,18 @@ expression: "bench.snapshot(width, height)"
 |                                                                  │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                                                  |
 |                                                      ▃     ▄ ▅   │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                                                  |
 |                                              ▅     ▂ █     █ █   │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                                                  |
-|                                      ▁ ▁     █ ▄   █ █ ▅ ▂ █ █ ▅ └─────────────────────────────────────────────── 3 / 14 ─┘                                                                  |
-|                                ▂     █ █   ▄ █ █ ▂ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ ▆ █ █   ▄ █ ▃   ▃ █                                                             |
-|                              ▁ █     █ █ ▃ █ █ █ █ █ █ █ █ █ █ █                        Farol Aceso                          █ █     ▇ ▄                                                     |
-|                        ▇     █ █ ▄ ▅ █ █ █ █ █ █ █ █ █ █ █ █ █ █                  Vela Norte · Costa Clara                 ▆ █ █ ▅   █ █     █                                               |
-|                        █ ▅   █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █                 flac 912k 44.1k · plays 9                 █ █ █ █ █ █ █   ▄ █ ▄     ▆                                       |
-|                ▅ ▄   ▆ █ █ ▇ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █   ▇ █     ▂ ▁                               |
+|                                      ▁ ▁     █ ▄   █ █ ▅ ▂ █ █   └─────────────────────────────────────────────── 3 / 14 ─┘                                                                  |
+|                                ▂     █ █   ▄ █ █ ▂ █ █ █ █ █ █                                                                 █                                                             |
+|                              ▁ █     █ █ ▃ █ █ █ █ █ █ █ █ █ █                          Farol Aceso                            █     ▇ ▄                                                     |
+|                        ▇     █ █ ▄ ▅ █ █ █ █ █ █ █ █ █ █ █ █ █                    Vela Norte · Costa Clara                     █ ▅   █ █     █                                               |
+|                        █ ▅   █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █                   flac 912k 44.1k · plays 9                     █ █ █ █ █   ▄ █ ▄     ▆                                       |
+|                ▅ ▄   ▆ █ █ ▇ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █                                                                 █ █ █ █ █ █ █ █ █   ▇ █     ▂ ▁                               |
 |                █ █ ▁ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █┌──────────────────────────────────────────────────────────────┐ █ █ █ █ █ █ █ █ █ ▅ █ █ ▄   █ █     ▃                         |
 |          ▇     █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █│ 1:01 ■■■■■■■■■■■■■■■■■■■                                2:42 │ █ █ █ █ █ █ █ █ █ █ █ █ █ ▄ █ █     █                         |
 |        ▆ █ ▂ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █└──────────────────────────────────────────────────────────────┘ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ ▅ ▅ █ █     █                 |
-|  ▂     █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █┌────────────────┐ ┌────────────────────────┐█┌────────────────┐ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █   ▇ █     ▂ ▂         |
-|  █ ▂   █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █│       ⏮        │ │           ⏸            │█│       ⏭        │ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ ▇ █ █ ▇   █ █     ▂   |
-|  █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █└────────────────┘ └────────────────────────┘█└────────────────┘ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ ▄ █ █     █ ▂ |
+|  ▂     █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █┌────────────────┐ ┌────────────────────────┐ ┌────────────────┐ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █   ▇ █     ▂ ▂         |
+|  █ ▂   █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █│       ⏮        │ │           ⏸            │ │       ⏭        │ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ ▇ █ █ ▇   █ █     ▂   |
+|  █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █└────────────────┘ └────────────────────────┘ └────────────────┘ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ ▄ █ █     █ ▂ |
 |▆ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █┌──────────────────────────────────────────────────────────────┐ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ ▆ ▄ █ █ |
 |█ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █│ next Maré Baixa                                ⇄ off · ↻ off │ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ |
 |█ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █└──────────────────────────────────────────────────────────────┘ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ |
@@ -85,18 +85,18 @@ hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhiltttttttuuuut
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhilttttuuuttttttttttttttuuuttttttttttttttuuutttttttttttttlihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhxhhhhhxhxhhhilvvvvwwwttttttttttvvvvwwwttttttttttvvvvwwwttttttttttvvvlihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhxhhhhhxhxhhhhhxhxhhhiluuuutttttttttttttuuuutttttttttttttuuuutttttttttttttuuulihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhxhxhhhhhxhxhhhxhxhxhxhxhxhxhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiyzyzyzzyiihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhxhhhhhxhxhhhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhhhxhxhxhhhxhxhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhxhxhhhhhxhxhxhxhxhxhxhxhxhxhxhxhxhxhlllllllllllllllllllllllAAAAAlAAAAAllllllllllllllllllllllllhhxhxhhhhhxhxhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhhhhhhhhhhhhhhhhhxhhhhhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhlllllllllllllllllBBBBlBBBBBlBlBBBBBlBBBBBlllllllllllllllllxhxhxhxhhhxhxhhhhhxhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhhhhhhhhhhhhhhhhhxhxhhhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhllllllllllllllllBBBBlBBBBlBBBBBlBlBBBBBlBlllllllllllllllllxhxhxhxhxhxhxhhhxhxhxhhhhhxhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhhhhhhhhhxhxhhhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhhhxhxhhhhhxhxhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhxhxhhhhhxhxhhhxhxhxhxhxhxhhhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiyzyzyzzyiihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhxhhhhhxhxhhhxhxhxhxhxhxhxhxhxhxhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhxhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhxhxhhhhhxhxhxhxhxhxhxhxhxhxhxhxhxhhhlllllllllllllllllllllllAAAAAlAAAAAllllllllllllllllllllllllhhhhxhhhhhxhxhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhxhhhhhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhhhlllllllllllllllllBBBBlBBBBBlBlBBBBBlBBBBBlllllllllllllllllhhhhxhxhhhxhxhhhhhxhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhxhxhhhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhhhllllllllllllllllBBBBlBBBBlBBBBBlBlBBBBBlBlllllllllllllllllhhhhxhxhxhxhxhhhxhxhxhhhhhxhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhxhxhhhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhxhxhxhxhxhxhxhxhxhhhxhxhhhhhxhxhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 hhhhhhhhhhhhhhhhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghxhxhxhxhxhxhxhxhxhxhxhxhxhhhxhxhhhhhxhhhhhhhhhhhhhhhhhhhhhhhhh
 hhhhhhhhhhxhhhhhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxglCCCClDDDDDDDDDDDDDDDDDDDllllllllllllllllllllllllllllllllBBBBlghxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhhhhhxhhhhhhhhhhhhhhhhhhhhhhhhh
 hhhhhhhhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhhhhhxhhhhhhhhhhhhhhhhh
-hhxhhhhhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxgggggggggggggggggghiiiiiiiiiiiiiiiiiiiiiiiiiixgggggggggggggggggghxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhhhxhxhhhhhxhxhhhhhhhhh
-hhxhxhhhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxglllllllEllllllllghiFFFFFFFFFFFGFFFFFFFFFFFFixglllllllEllllllllghxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhhhxhxhhhhhxhhh
-hhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxgggggggggggggggggghiiiiiiiiiiiiiiiiiiiiiiiiiixgggggggggggggggggghxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhhhhhxhxh
+hhxhhhhhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxgggggggggggggggggghiiiiiiiiiiiiiiiiiiiiiiiiiihgggggggggggggggggghxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhhhxhxhhhhhxhxhhhhhhhhh
+hhxhxhhhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxglllllllEllllllllghiFFFFFFFFFFFGFFFFFFFFFFFFihglllllllEllllllllghxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhhhxhxhhhhhxhhh
+hhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxgggggggggggggggggghiiiiiiiiiiiiiiiiiiiiiiiiiihgggggggggggggggggghxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhhhhhxhxh
 xhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxh
 xhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxglBBBBlEEEElEEEEEllllllllllllllllllllllllllllllllBlBBBlHlBlBBBlghxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxh
 xhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxh

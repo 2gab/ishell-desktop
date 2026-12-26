@@ -23,15 +23,15 @@ expression: "bench.snapshot(width, height)"
 |                                             └─────────────────── 3 / 14 ─┘                                             |
 |                                                                                                                        |
 |                                                      Farol Aceso                                                       |
-|                                      ▁         Vela Norte · Costa Clara                                                |
-|                                ▆     █        flac 912k 44.1k · plays 9                                                |
-|                        ▅     █ █ ▄ ▄ █ █ ▆ █ █ █ ▇ █ █ █ ▇ █ █ ▃ ▅ █ ▇   ▃ █                                           |
+|                                                Vela Norte · Costa Clara                                                |
+|                                               flac 912k 44.1k · plays 9                                                |
+|                        ▅                                                                                               |
 |                      ▂ █ █ ┌──────────────────────────────────────────────────────────────┐                            |
 |                █ █ ▁ █ █ █ │ 1:01 ■■■■■■■■■■■■■■■■■■■                                2:42 │                            |
 |          ▃   ▁ █ █ █ █ █ █ └──────────────────────────────────────────────────────────────┘█     ▄                     |
-|        ▄ █ ▄ █ █ █ █ █ █ █ ┌────────────────┐█┌────────────────────────┐ ┌────────────────┐█ ▃ ▇ █                     |
-|        █ █ █ █ █ █ █ █ █ █ │       ⏮        │█│           ⏸            │ │       ⏭        │█ █ █ █ █   ▇ ▇             |
-|  ▇ ▃ ▄ █ █ █ █ █ █ █ █ █ █ └────────────────┘█└────────────────────────┘ └────────────────┘█ █ █ █ █ ▇ █ █ ▁   ▆       |
+|        ▄ █ ▄ █ █ █ █ █ █ █ ┌────────────────┐ ┌────────────────────────┐ ┌────────────────┐█ ▃ ▇ █                     |
+|        █ █ █ █ █ █ █ █ █ █ │       ⏮        │ │           ⏸            │ │       ⏭        │█ █ █ █ █   ▇ ▇             |
+|  ▇ ▃ ▄ █ █ █ █ █ █ █ █ █ █ └────────────────┘ └────────────────────────┘ └────────────────┘█ █ █ █ █ ▇ █ █ ▁   ▆       |
 |  █ █ █ █ █ █ █ █ █ █ █ █ █ ┌──────────────────────────────────────────────────────────────┐█ █ █ █ █ █ █ █ █ ▆ █ █     |
 |▆ █ █ █ █ █ █ █ █ █ █ █ █ █ │ next Maré Baixa                                ⇄ off · ↻ off │█ █ █ █ █ █ █ █ █ █ █ █ ▂ ▅ |
 |█ █ █ █ █ █ █ █ █ █ █ █ █ █ └──────────────────────────────────────────────────────────────┘█ █ █ █ █ █ █ █ █ █ █ █ █ █ |
@@ -60,18 +60,18 @@ hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhilttuuvvvvvtuuvvvvvtuuvvvvvtlihhhhh
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhiiiiiiiiiiiiiiiiiiiixyxyxyyxiihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhllllllllllllllzzzzzlzzzzzlllllllllllllllhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhAhllllllllBBBBlBBBBBlBlBBBBBlBBBBBllllllllhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhAhhhhhAhlllllllBBBBlBBBBlBBBBBlBlBBBBBlBllllllllhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhhhhhhhhhhhhhhhhhAhhhhhAhAhAhAhAhAhAhAhAhAhAhAhAhAhAhAhAhAhAhAhAhhhAhAhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhhhhhhhhhhhhhhhAhAhAhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhhhhhhhhhAhAhAhAhAhAhglCCCClDDDDDDDDDDDDDDDDDDDllllllllllllllllllllllllllllllllBBBBlghhhhhhhhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhhhAhhhAhAhAhAhAhAhAhggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggAhhhhhAhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhAhAhAhAhAhAhAhAhAhAhggggggggggggggggggAiiiiiiiiiiiiiiiiiiiiiiiiiihggggggggggggggggggAhAhAhAhhhhhhhhhhhhhhhhhhhhh
-hhhhhhhhAhAhAhAhAhAhAhAhAhAhglllllllEllllllllgAiFFFFFFFFFFFGFFFFFFFFFFFFihglllllllEllllllllgAhAhAhAhAhhhAhAhhhhhhhhhhhhh
-hhAhAhAhAhAhAhAhAhAhAhAhAhAhggggggggggggggggggAiiiiiiiiiiiiiiiiiiiiiiiiiihggggggggggggggggggAhAhAhAhAhAhAhAhAhhhAhhhhhhh
-hhAhAhAhAhAhAhAhAhAhAhAhAhAhggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggAhAhAhAhAhAhAhAhAhAhAhAhhhhh
-AhAhAhAhAhAhAhAhAhAhAhAhAhAhglBBBBlEEEElEEEEEllllllllllllllllllllllllllllllllBlBBBlHlBlBBBlgAhAhAhAhAhAhAhAhAhAhAhAhAhAh
-AhAhAhAhAhAhAhAhAhAhAhAhAhAhggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggAhAhAhAhAhAhAhAhAhAhAhAhAhAh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhllllllllAAAAlAAAAAlAlAAAAAlAAAAAllllllllhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhlllllllAAAAlAAAAlAAAAAlAlAAAAAlAllllllllhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhBhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhBhBhBhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhBhBhBhBhBhBhglCCCClDDDDDDDDDDDDDDDDDDDllllllllllllllllllllllllllllllllAAAAlghhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhBhhhBhBhBhBhBhBhBhggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggBhhhhhBhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhBhBhBhBhBhBhBhBhBhBhgggggggggggggggggghiiiiiiiiiiiiiiiiiiiiiiiiiihggggggggggggggggggBhBhBhBhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhBhBhBhBhBhBhBhBhBhBhglllllllEllllllllghiFFFFFFFFFFFGFFFFFFFFFFFFihglllllllEllllllllgBhBhBhBhBhhhBhBhhhhhhhhhhhhh
+hhBhBhBhBhBhBhBhBhBhBhBhBhBhgggggggggggggggggghiiiiiiiiiiiiiiiiiiiiiiiiiihggggggggggggggggggBhBhBhBhBhBhBhBhBhhhBhhhhhhh
+hhBhBhBhBhBhBhBhBhBhBhBhBhBhggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggBhBhBhBhBhBhBhBhBhBhBhBhhhhh
+BhBhBhBhBhBhBhBhBhBhBhBhBhBhglAAAAlEEEElEEEEEllllllllllllllllllllllllllllllllAlAAAlHlAlAAAlgBhBhBhBhBhBhBhBhBhBhBhBhBhBh
+BhBhBhBhBhBhBhBhBhBhBhBhBhBhggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggBhBhBhBhBhBhBhBhBhBhBhBhBhBh
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 IJJJIKdeeeeeedLxMxNNNNOxPaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaPxQxRRRRRRRxRxRRRRRx
 aSaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacacccccccacacaccccccacacaccccccccacacacccccccacaccccccacccccacacacccccccacacaccccca
@@ -102,8 +102,8 @@ w #3fa7d6 on #3fa7d6
 x — on #1a2229
 y #8a9ba6 on #1a2229
 z #2dd4bf on #0e1318 bold
-A #103233 on #0a0f14
-B #8a9ba6 on #0e1318
+A #8a9ba6 on #0e1318
+B #103233 on #0a0f14
 C #d6e4ea on #0e1318 bold
 D #2dd4bf on #0e1318
 E #d6e4ea on #0e1318

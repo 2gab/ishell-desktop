@@ -219,6 +219,10 @@ impl Shell {
                     let (placed, count) = self.player_bars(behind, look);
                     under.extend(placed);
                     bars = count;
+                    // What is behind is only seen beside the column, and not between its parts.
+                    if let Some(column) = player::column(behind).filter(|_| !under.is_empty()) {
+                        under.extend(wallpaper::nothing(column));
+                    }
                 }
             }
             Mode::Library => lines.extend(self.library.draw(area, &stage)),
@@ -312,7 +316,7 @@ impl Shell {
         (placed, has_bars.then(|| viz::count(area.width)))
     }
 
-    /// The bars at the bottom of the player, behind its parts, and how many there are.
+    /// The bars at the bottom of the player, and how many there are.
     fn player_bars(&self, behind: Area, look: &Look) -> (Vec<Placed>, Option<usize>) {
         let height = behind.height * 2 / 5;
         let free = Area {

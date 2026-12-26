@@ -18,9 +18,9 @@ expression: "bench.snapshot(width, height)"
 |                                                               ┌──────────────────────────────────────────────────────────────┐                                                               |
 |                                                      ▂     ▃ ▃│ 1:01 ■■■■■■■■■■■■■■■■■■■                                2:42 │                                                               |
 |                                      ▂ ▂     ▇ ▄   ▆ █ ▄ ▃ █ █└──────────────────────────────────────────────────────────────┘ ▂                                                             |
-|                        ▂     ▃ ▇ ▁ ▂ █ █ ▄ █ █ █ ▇ █ █ █ █ █ █┌────────────────┐ ┌────────────────────────┐█┌────────────────┐ █ ▁   ▆ ▄     ▃                                               |
-|                ▂ ▂   ▂ █ ▆ ▃ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █│       ⏮        │ │           ⏸            │█│       ⏭        │ █ █ ▇ █ █ ▄ ▅ █ ▅   ▃ ▆     ▁                                 |
-|          ▄   ▁ █ █ ▅ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █└────────────────┘ └────────────────────────┘█└────────────────┘ █ █ █ █ █ █ █ █ █ ▇ █ █ ▆ ▃ █ █     ▆ ▁     ▁                 |
+|                        ▂     ▃ ▇ ▁ ▂ █ █ ▄ █ █ █ ▇ █ █ █ █ █ █┌────────────────┐ ┌────────────────────────┐ ┌────────────────┐ █ ▁   ▆ ▄     ▃                                               |
+|                ▂ ▂   ▂ █ ▆ ▃ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █│       ⏮        │ │           ⏸            │ │       ⏭        │ █ █ ▇ █ █ ▄ ▅ █ ▅   ▃ ▆     ▁                                 |
+|          ▄   ▁ █ █ ▅ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █└────────────────┘ └────────────────────────┘ └────────────────┘ █ █ █ █ █ █ █ █ █ ▇ █ █ ▆ ▃ █ █     ▆ ▁     ▁                 |
 |  ▃     █ █ ▆ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █┌──────────────────────────────────────────────────────────────┐ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ ▇ █ █ █ ▁ ▅ █ ▁   ▂ ▃         |
 |▂ █ ▇ ▆ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █│ next Maré Baixa                                ⇄ off · ↻ off │ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ ▅ █ █ ▂ ▁ ▇ ▄ |
 |█ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █└──────────────────────────────────────────────────────────────┘ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ █ |
@@ -43,9 +43,9 @@ gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggggggggggggggggggglggggglglkhmmmmhnnnnnnnnnnnnnnnnnnnhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhjjjjhkggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
 gggggggggggggggggggggggggggggggggggggglglggggglglggglglglglglglkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkglggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-gggggggggggggggggggggggglggggglglglglglglglglglglglglglglglglglkkkkkkkkkkkkkkkkkkgoooooooooooooooooooooooooolkkkkkkkkkkkkkkkkkkglglggglglggggglggggggggggggggggggggggggggggggggggggggggggggggg
-gggggggggggggggglglggglglglglglglglglglglglglglglglglglglglglglkhhhhhhhphhhhhhhhkgoqqqqqqqqqqqrqqqqqqqqqqqqolkhhhhhhhphhhhhhhhkglglglglglglglglglggglglggggglggggggggggggggggggggggggggggggggg
-gggggggggglggglglglglglglglglglglglglglglglglglglglglglglglglglkkkkkkkkkkkkkkkkkkgoooooooooooooooooooooooooolkkkkkkkkkkkkkkkkkkglglglglglglglglglglglglglglglglggggglglggggglggggggggggggggggg
+gggggggggggggggggggggggglggggglglglglglglglglglglglglglglglglglkkkkkkkkkkkkkkkkkkgoooooooooooooooooooooooooogkkkkkkkkkkkkkkkkkkglglggglglggggglggggggggggggggggggggggggggggggggggggggggggggggg
+gggggggggggggggglglggglglglglglglglglglglglglglglglglglglglglglkhhhhhhhphhhhhhhhkgoqqqqqqqqqqqrqqqqqqqqqqqqogkhhhhhhhphhhhhhhhkglglglglglglglglglggglglggggglggggggggggggggggggggggggggggggggg
+gggggggggglggglglglglglglglglglglglglglglglglglglglglglglglglglkkkkkkkkkkkkkkkkkkgoooooooooooooooooooooooooogkkkkkkkkkkkkkkkkkkglglglglglglglglglglglglglglglglggggglglggggglggggggggggggggggg
 gglggggglglglglglglglglglglglglglglglglglglglglglglglglglglglglkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkglglglglglglglglglglglglglglglglglglglglglglglglggglglggggggggg
 lglglglglglglglglglglglglglglglglglglglglglglglglglglglglglglglkhjjjjhpppphppppphhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhjhjjjhshjhjjjhkglglglglglglglglglglglglglglglglglglglglglglglglglglglglglglglg
 lglglglglglglglglglglglglglglglglglglglglglglglglglglglglglglglkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkglglglglglglglglglglglglglglglglglglglglglglglglglglglglglglglg
