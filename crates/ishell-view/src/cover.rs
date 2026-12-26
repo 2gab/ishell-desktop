@@ -108,61 +108,6 @@ impl Picture {
         }
     }
 
-    /// At most `count` colors that stand for all of it, from the darkest. The ones of a theme are
-    /// the ones it has, the most common first.
-    pub fn palette(&self, count: usize) -> Vec<Token> {
-        const ENOUGH: usize = 16;
-        let small = if self.side > ENOUGH {
-            &self.scaled(ENOUGH)
-        } else {
-            self
-        };
-        let mut distinct: Vec<(Token, usize)> = Vec::new();
-        for color in &small.colors {
-            match distinct.iter_mut().find(|(known, _)| known == color) {
-                Some((_, times)) => *times += 1,
-                None => distinct.push((*color, 1)),
-            }
-        }
-        let exact = small.colors.iter().filter_map(|color| match color {
-            Token::Exact(color) => Some(*color),
-            _ => None,
-        });
-        let exact: Vec<_> = exact.collect();
-        if exact.is_empty() {
-            distinct.sort_by_key(|(_, times)| std::cmp::Reverse(*times));
-            distinct.truncate(count);
-            return distinct.into_iter().map(|(color, _)| color).collect();
-        }
-        // The group with the widest range of a channel is cut in two, until there are enough.
-        let mut groups = vec![exact];
-        while groups.len() < count {
-            let ranges = groups.iter().map(|group| widest(group));
-            let Some((at, (channel, range))) = ranges
-                .enumerate()
-                .max_by_key(|(at, (_, range))| (*range, std::cmp::Reverse(*at)))
-            else {
-                break;
-            };
-            if range == 0 {
-                break;
-            }
-            let mut group = groups.swap_remove(at);
-            group.sort_by_key(|color| channels(*color)[channel]);
-            // Never between two that are the same.
-            let value = |at: usize| channels(group[at])[channel];
-            let middle = group.len() / 2;
-            let is_cut = |at: &usize| value(*at - 1) != value(*at);
-            let cuts = (1..group.len()).filter(is_cut);
-            let cut = cuts.min_by_key(|at| at.abs_diff(middle)).unwrap_or(middle);
-            let rest = group.split_off(cut);
-            groups.extend([group, rest]);
-        }
-        let mut colors: Vec<_> = groups.iter().map(|group| mean(group)).collect();
-        colors.sort_by(|one, other| one.luminance().total_cmp(&other.luminance()));
-        colors.into_iter().map(Token::Exact).collect()
-    }
-
     /// `columns` wide and half as many rows tall, which in a terminal is a square.
     pub fn draw(&self, columns: usize, look: &Look) -> Vec<Line> {
         self.draw_in(columns, columns / 2, look)
@@ -206,17 +151,6 @@ fn mean(colors: &[Rgb]) -> Rgb {
         ((sum + count / 2) / count) as u8
     };
     Rgb(of(0), of(1), of(2))
-}
-
-/// The channel that changes the most among these, and how much.
-fn widest(colors: &[Rgb]) -> (usize, u8) {
-    let range = |channel: usize| {
-        let values = || colors.iter().map(|color| channels(*color)[channel]);
-        let range = values().max().unwrap_or(0) - values().min().unwrap_or(0);
-        (channel, range)
-    };
-    let ranges = (0..3).map(range);
-    ranges.max_by_key(|(_, range)| *range).unwrap_or((0, 0))
 }
 
 /// `String.hashCode()` of Java, which is the seed on Android.
@@ -362,26 +296,6 @@ mod tests {
         let stand_in = Picture::stand_in("Farol Aceso");
         let small = stand_in.scaled(5);
         assert!(small.colors.iter().all(|c| stand_in.colors.contains(c)));
-    }
-
-    #[test]
-    fn the_palette_has_the_colors_that_are_there() {
-        let (black, red, white) = ([0; 3], [200, 0, 0], [255; 3]);
-        let color = |at: usize| match at {
-            0 => white,
-            1..=40 => red,
-            _ => black,
-        };
-        let cover = Cover::new(16, (0..256).map(color));
-        let palette = Picture::read(&cover).unwrap().palette(8);
-        let exact = |[r, g, b]: [u8; 3]| Token::Exact(Rgb(r, g, b));
-        // However few pixels have it, and no more than there are.
-        assert_eq!(palette, [black, red, white].map(exact));
-        let ramp = Cover::new(64, (0..4096).map(|at| [(at / 16) as u8, 90, 30]));
-        let palette = Picture::read(&ramp).unwrap().palette(8);
-        assert_eq!(palette.len(), 8);
-        assert_eq!(Picture::stand_in("Farol Aceso").palette(8).len(), 5);
-        assert_eq!(Picture::stand_in("Farol Aceso").palette(2).len(), 2);
     }
 
     #[test]

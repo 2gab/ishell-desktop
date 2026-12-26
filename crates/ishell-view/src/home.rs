@@ -35,9 +35,17 @@ const COVERS: [(usize, usize); 2] = [(16, 34), (8, 24)];
 /// Between the cover and the text.
 const GAP: usize = 2;
 
-/// How many colors of the cover there are, and how many columns each has at most.
-const COLORS: usize = 8;
-const COLOR_WIDTH: usize = 3;
+/// The colors of the theme under the text, each with the same columns.
+const COLORS: [Token; 8] = [
+    Token::Bg,
+    Token::Border,
+    Token::Dim,
+    Token::Fg,
+    Token::Accent,
+    Token::Accent2,
+    Token::Deep,
+    Token::Selection,
+];
 
 /// The columns that the text has beside the logo: the art starts with blanks, so some of them are
 /// over it.
@@ -121,8 +129,9 @@ pub fn now_playing(
     (pane(text.into_iter().map(row).collect()), columns)
 }
 
-/// The title, what is known of the track and the colors of its cover. `room` is how many columns
-/// each row has, but for the title, which has all of them.
+/// The title, what is known of the track and, after a blank row, the colors of the theme. `room` is
+/// how many columns each row has, but for the title, which has all of them. There are always as many
+/// rows as the large cover has, whatever is known.
 fn facts(now: &Now, width: usize, room: impl Fn(usize) -> usize, look: &Look) -> Vec<Line> {
     let title = look.fit(now.title(), width);
     let mut lines = vec![vec![span(title, Token::Accent).bold()]];
@@ -162,17 +171,13 @@ fn facts(now: &Now, width: usize, room: impl Fn(usize) -> usize, look: &Look) ->
             span(look.fit(&parts.join(between), room), Token::Fg),
         ]);
     }
-    lines.resize(lines.len().max(COVERS[0].0 / 2 - 1), Line::new());
-    let palette = now.picture().palette(COLORS);
-    let whole = room(lines.len()).min(COLORS * COLOR_WIDTH) / COLORS * COLORS;
-    let edge = |at: usize| at * whole / palette.len();
-    let cell = |at: usize| " ".repeat(edge(at + 1) - edge(at));
-    let colors = palette.iter().enumerate();
-    lines.push(
-        colors
-            .map(|(at, color)| span(cell(at), *color).on(*color))
-            .collect(),
-    );
+    lines.push(Line::new());
+    let room = room(lines.len());
+    // Two columns before the logo, and not one as the text.
+    let room = if room < width { room - 1 } else { width };
+    let block = " ".repeat(room / COLORS.len());
+    lines.push(COLORS.map(|color| span(&block, color).on(color)).to_vec());
+    lines.resize(lines.len().max(COVERS[0].0 / 2), Line::new());
     lines
 }
 
@@ -316,6 +321,55 @@ mod tests {
             let (over, _) = rows(title, width, 40, Some(logo));
             assert!(over[0].contains(title), "{over:#?}");
             assert_eq!(over[1..], short[1..]);
+        }
+    }
+
+    #[test]
+    fn the_colors_of_the_theme_end_two_columns_before_the_logo() {
+        for album in [None, Some("Costa Clara".to_owned())] {
+            let item = QueueItem {
+                title: "Farol".to_owned(),
+                album,
+                ..QueueItem::default()
+            };
+            // After the title, the time and the place in the queue.
+            let row = 4 + usize::from(item.album.is_some());
+            let player = PlayerState {
+                item: Some(item),
+                ..PlayerState::default()
+            };
+            let now = Now {
+                player: &player,
+                position_ms: 0,
+                details: &Details::default(),
+                place: Some((3, 14)),
+                queue_is_empty: false,
+            };
+            for width in 40..130 {
+                let logo = logo(width, 40);
+                let (pane, columns) = now_playing(&now, width, 40, logo, &LOOK);
+                assert!(plain(&pane.lines[row - 2]).contains("queue"));
+                let text: String = plain(&pane.lines[row - 1]).chars().skip(columns).collect();
+                assert!(text.chars().take(GAP + 8).all(|c| c == ' '), "{text}");
+
+                let line = &pane.lines[row];
+                let is_block = |span: &&crate::text::Span| span.bg == Some(span.fg);
+                let first = line.iter().position(|span| span.fg == Token::Bg).unwrap();
+                let blocks: Vec<_> = line[first..].iter().filter(is_block).collect();
+                let colors: Vec<_> = blocks.iter().map(|span| span.fg).collect();
+                assert_eq!(colors, COLORS);
+                let block = blocks[0].text.len();
+                assert!(blocks.iter().all(|span| span.text == " ".repeat(block)));
+
+                let start = columns + GAP;
+                assert_eq!(LOOK.width(&line[..first]), start);
+                let end = match line.get(first + COLORS.len()) {
+                    // The blanks and then the logo.
+                    Some(blanks) => start + block * COLORS.len() + blanks.text.len() - 2,
+                    None => width - FRAME,
+                };
+                assert_eq!(block, (end - start) / COLORS.len(), "{width}");
+            }
         }
     }
 
