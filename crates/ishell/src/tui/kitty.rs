@@ -13,6 +13,8 @@ use std::io::{self, Write};
 
 use ishell_proto::library::Cover;
 use ishell_view::home::Area;
+use ishell_view::text::CELL;
+use ratatui::backend::WindowSize;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Position;
 use ratatui::style::{Color, Modifier};
@@ -41,6 +43,18 @@ const MARKS: [char; 64] = [
 /// Only by its name: inside tmux, as in any other, the cover is made of characters.
 pub fn is_here(term: Option<&str>) -> bool {
     term == Some("xterm-kitty")
+}
+
+/// How many times a cell is as tall as it is wide. The size of the window doesn't have to be known.
+pub fn cell(window: Option<WindowSize>) -> f64 {
+    let sizes = window.map(|window| (window.columns_rows, window.pixels));
+    let cell = sizes.map(|(cells, pixels)| {
+        let width = f64::from(pixels.width) / f64::from(cells.width);
+        f64::from(pixels.height) / f64::from(cells.height) / width
+    });
+    // Neither a window of no pixels nor a font that nobody has.
+    cell.filter(|cell| (1.0..=4.0).contains(cell))
+        .unwrap_or(CELL)
 }
 
 /// What the terminal has of the cover.
@@ -235,6 +249,21 @@ mod tests {
         assert_eq!(buffer.cell((1, 1)).unwrap().symbol(), " ");
         // Each takes one column.
         assert_eq!(ratatui::text::Span::raw(cell.symbol()).width(), 1);
+    }
+
+    #[test]
+    fn the_cell_is_the_one_of_the_font() {
+        let window = |columns_rows: (u16, u16), pixels: (u16, u16)| {
+            Some(WindowSize {
+                columns_rows: columns_rows.into(),
+                pixels: pixels.into(),
+            })
+        };
+        assert_eq!(cell(window((120, 36), (1080, 540))), 15.0 / 9.0);
+        assert_eq!(cell(window((190, 50), (1520, 700))), 14.0 / 8.0);
+        for unknown in [None, window((120, 36), (0, 0)), window((0, 0), (1080, 540))] {
+            assert_eq!(cell(unknown), CELL);
+        }
     }
 
     #[test]

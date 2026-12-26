@@ -79,7 +79,7 @@ The name `now playing` is on the border of the cover, and its dot is green while
   In the others each cell has two pixels, with `▀`. A track without a cover has a mosaic in the
   colors of the theme, the same as on Android for the same title. With `glyphs = "ascii"`, the
   pixels are the background of the cells.
-- The cover is square, and is what shrinks first. With less than four rows it goes away; then the
+- The cover is square, its pane is as wide as it is, and it is what shrinks first. With less than four rows it goes away; then the
   other parts do, whole, first the ones that say the least.
 - The title doesn't repeat the artist, here and in the home: `Vela Norte - Farol`, of `Vela
   Norte`, is `Farol`.

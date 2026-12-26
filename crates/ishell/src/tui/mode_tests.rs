@@ -1063,6 +1063,7 @@ fn the_picture_goes_over_the_cover() {
         for (width, height) in SIZES.into_iter().chain([(190, 24), (60, 40)]) {
             let mut bench = Bench::at(mode);
             bench.app.has_pictures = true;
+            bench.app.cell = 15.0 / 9.0;
             bench.event("library", json!({"tracks": 5}));
             let asked = bench.serve();
             assert!(asked.is_empty(), "{asked:?}");

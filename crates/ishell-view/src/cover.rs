@@ -66,13 +66,22 @@ impl Picture {
     /// but for the colors of a theme, which are not mixed.
     #[must_use]
     pub fn scaled(&self, side: usize) -> Self {
-        let at = |place: usize| place * self.side / side;
+        Self {
+            side,
+            colors: self.sized(side, side),
+        }
+    }
+
+    /// Its pixels, row by row, in another width and height.
+    fn sized(&self, width: usize, height: usize) -> Vec<Token> {
+        let across = |place: usize| place * self.side / width;
+        let down = |place: usize| place * self.side / height;
         let color = |x: usize, y: usize| {
-            let first = self.colors[at(y) * self.side + at(x)];
-            let rows = at(y)..at(y + 1).max(at(y) + 1);
+            let first = self.colors[down(y) * self.side + across(x)];
+            let rows = down(y)..down(y + 1).max(down(y) + 1);
             let pixels = rows.flat_map(|row| {
                 let from = row * self.side;
-                &self.colors[from + at(x)..from + at(x + 1).max(at(x) + 1)]
+                &self.colors[from + across(x)..from + across(x + 1).max(across(x) + 1)]
             });
             let exact = |token: &Token| match token {
                 Token::Exact(color) => Some(*color),
@@ -81,11 +90,10 @@ impl Picture {
             let pixels: Option<Vec<_>> = pixels.map(exact).collect();
             pixels.map_or(first, |pixels| Token::Exact(mean(&pixels)))
         };
-        let colors = (0..side * side).map(|place| color(place % side, place / side));
-        Self {
-            side,
-            colors: colors.collect(),
-        }
+        let places = 0..width * height;
+        places
+            .map(|place| color(place % width, place / width))
+            .collect()
     }
 
     /// With another side, and one of its own pixels in the place of each: for a cover so small that
@@ -157,8 +165,13 @@ impl Picture {
 
     /// `columns` wide and half as many rows tall, which in a terminal is a square.
     pub fn draw(&self, columns: usize, look: &Look) -> Vec<Line> {
-        let scaled = self.scaled(columns);
-        let color = |x: usize, y: usize| scaled.colors[y * columns + x];
+        self.draw_in(columns, columns / 2, look)
+    }
+
+    /// In these columns and rows, for a cell that is not twice as tall as it is wide.
+    pub fn draw_in(&self, columns: usize, rows: usize, look: &Look) -> Vec<Line> {
+        let colors = self.sized(columns, rows * 2);
+        let color = |x: usize, y: usize| colors[y * columns + x];
         let row = |row: usize| {
             let mut line: Line = Vec::new();
             for x in 0..columns {
@@ -175,7 +188,7 @@ impl Picture {
             }
             line
         };
-        (0..columns / 2).map(row).collect()
+        (0..rows).map(row).collect()
     }
 }
 
@@ -321,6 +334,11 @@ mod tests {
         assert_eq!(lines.len(), 2);
         assert_eq!(lines[0].len(), 2);
         assert_eq!(lines[0][0], span("▀▀", exact(a)).on(exact(a)));
+
+        // A cell that is not as tall has more columns than that for the same rows, or fewer.
+        let lines = picture.draw_in(3, 2, &LOOK);
+        assert_eq!(lines.len(), 2);
+        assert!(lines.iter().all(|line| LOOK.width(line) == 3));
 
         let ascii = Look {
             glyphs: Glyphs::Ascii,

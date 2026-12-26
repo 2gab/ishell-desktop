@@ -65,19 +65,20 @@ pub fn draw(now: &Now, area: Area, look: &Look) -> (Vec<Placed>, Option<Area>) {
 
     // The cover is what gives way: a row stays blank between the two parts.
     let room = left.saturating_sub(ABOVE + COVER_FRAME + COVER_GAP + 1);
-    let rows = room.min((width - FRAME) / 2);
+    let rows = room.min(((width - FRAME) as f64 / look.cell) as usize);
     let mut y = left.saturating_sub(1).min(ABOVE);
     let mut cover_width = 0;
     let mut picture = None;
     if rows >= SHORTEST_COVER {
-        cover_width = (rows * 2 + FRAME).max(NARROWEST);
+        let columns = columns(rows, width, look);
+        cover_width = columns + FRAME;
         picture = now.has_cover().then_some(Area {
-            x: area.x + (area.width - cover_width) / 2 + (cover_width - rows * 2) / 2,
+            x: area.x + (area.width - columns) / 2,
             y: area.y + y + 1,
-            width: rows * 2,
+            width: columns,
             height: rows,
         });
-        let cover = cover(now, rows, cover_width, look);
+        let cover = cover(now, columns, rows, look);
         let height = cover.len();
         place(y, cover);
         y += height + COVER_GAP;
@@ -103,21 +104,25 @@ pub fn draw(now: &Now, area: Area, look: &Look) -> (Vec<Placed>, Option<Area>) {
     (placed, picture)
 }
 
+/// How many columns make a square of so many rows. The pane is as wide as them, so nothing is left
+/// beside the cover. They are odd or even as the column of `width` is, to be right in its middle.
+fn columns(rows: usize, width: usize, look: &Look) -> usize {
+    let odd = width % 2;
+    let pairs = (rows as f64 * look.cell - odd as f64) / 2.0;
+    (pairs.round() as usize * 2 + odd).min(width - FRAME)
+}
+
 /// The picture inside the border, with the name on the one above and the place in the queue on the
 /// one below.
-fn cover(now: &Now, rows: usize, width: usize, look: &Look) -> Vec<Line> {
-    let picture = now.picture().draw(rows * 2, look).into_iter();
-    let before = " ".repeat((width - FRAME - rows * 2) / 2);
+fn cover(now: &Now, columns: usize, rows: usize, look: &Look) -> Vec<Line> {
     let pane = Pane {
         focused: true,
         label_color: Some(Token::Dim),
         foot: now.place().unwrap_or_default(),
-        lines: picture
-            .map(|row| [vec![span(&before, Token::Fg)], row].concat())
-            .collect(),
+        lines: now.picture().draw_in(columns, rows, look),
         ..now.pane()
     };
-    pane.draw(width, rows + COVER_FRAME, look)
+    pane.draw_whole(columns + FRAME, look)
 }
 
 /// What goes at the top, without the cover, and at the bottom. Without room, the parts that say the
@@ -266,9 +271,10 @@ fn next(now: &Now, width: usize, look: &Look) -> Vec<Line> {
 mod tests {
     use ishell_proto::event::{PlayerState, QueueItem};
     use ishell_proto::history::TrackPlays;
-    use ishell_proto::library::Track;
+    use ishell_proto::library::{Cover, Track};
 
     use super::*;
+    use crate::cover::Picture;
     use crate::now::Details;
     use crate::text::tests::{LOOK, plain};
 
@@ -384,7 +390,7 @@ mod tests {
     fn cover_at(width: usize, height: usize) -> Option<(usize, usize)> {
         let (player, details) = playing();
         let rows = rows(&player, &details, width, height);
-        let label = rows.iter().position(|row| row.contains("now playing"))?;
+        let label = rows.iter().position(|row| row.contains("┌─ ● no"))?;
         let end = rows.iter().position(|row| row.contains(" 3 / 14 ─┘"))?;
         Some((label, end - label + 1))
     }
@@ -399,6 +405,49 @@ mod tests {
         // It is as wide as the column, and no taller.
         assert_eq!(cover_at(190, 90), Some((2, 32)));
         assert_eq!(cover_at(40, 60), Some((2, 18)));
+    }
+
+    #[test]
+    fn the_pane_is_as_wide_as_the_cover() {
+        let (player, mut details) = playing();
+        let cover = Cover::new(1, std::iter::once([0; 3]));
+        details.cover = Picture::read(&cover).map(|picture| ("Farol".to_owned(), picture));
+        // The most usual fonts, and one as wide as it is tall.
+        for cell in [2.0, 15.0 / 9.0, 14.0 / 8.0, 2.2, 1.0] {
+            let look = Look { cell, ..LOOK };
+            for (width, height) in [
+                (90, 24),
+                (120, 31),
+                (121, 31),
+                (190, 45),
+                (190, 90),
+                (40, 60),
+            ] {
+                let (placed, cover) = draw(&now(&player, &details), area(width, height), &look);
+                let cover = cover.unwrap();
+                let square = cover.height as f64 * cell;
+                assert!(
+                    (cover.width as f64 - square).abs() <= 1.0,
+                    "{cover:?} {cell}"
+                );
+                let pane = placed
+                    .iter()
+                    .filter(|line| (cover.y - 1..=cover.y + cover.height).contains(&line.y));
+                let mut rows = 0;
+                for line in pane {
+                    assert_eq!(
+                        (line.x, LOOK.width(&line.line)),
+                        (cover.x - 2, cover.width + 4)
+                    );
+                    rows += 1;
+                }
+                assert_eq!(rows, cover.height + 2);
+                // In the middle of the column.
+                let column = column(area(width, height)).unwrap();
+                let (left, right) = (cover.x - column.x, column.x + column.width - cover.x);
+                assert_eq!(left, right - cover.width);
+            }
+        }
     }
 
     #[test]

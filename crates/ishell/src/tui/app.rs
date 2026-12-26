@@ -39,6 +39,7 @@ use ishell_view::mode::Mode;
 use ishell_view::monitor::Monitor;
 use ishell_view::picker::{Entry, Picker};
 use ishell_view::screen::{Looks, Screen, Shell};
+use ishell_view::text::CELL;
 use ishell_view::theme::Theme;
 use ishell_view::viz::Style;
 use ishell_view::wallpaper::Wallpaper;
@@ -175,6 +176,8 @@ pub struct App {
     monitoring: Vec<Topic>,
     /// The terminal draws pictures, so the cover is asked for as large as it comes.
     pub has_pictures: bool,
+    /// How many times a cell is as tall as it is wide.
+    pub cell: f64,
     /// The last large cover, with a number that no other has.
     large_cover: Option<(u64, Cover)>,
     revs: BTreeMap<Topic, u64>,
@@ -212,6 +215,7 @@ impl App {
             bars: None,
             monitoring: Vec::new(),
             has_pictures: false,
+            cell: CELL,
             large_cover: None,
             revs: BTreeMap::new(),
             last_id: 0,
@@ -241,7 +245,7 @@ impl App {
         });
         self.shell.typing = self.line.as_ref().map(CommandLine::typing).or(filter);
         self.shell.modeline.typing = self.line.is_some();
-        let look = look(self.glyphs);
+        let look = look(self.glyphs, self.cell);
         self.follow_monitor(now_ms);
         self.shell.lyrics.at(now_ms);
         let screen = self.shell.draw(width.into(), height.into(), &look);

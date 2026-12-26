@@ -47,8 +47,15 @@ impl Pane {
             return Vec::new();
         }
         if self.card {
-            return self.draw_card(width, look);
+            self.draw_card(width, look)
+        } else {
+            self.draw_whole(width, look)
         }
+    }
+
+    /// With all of its lines and its name on the border, however narrow it is: for a picture, which
+    /// says something by itself. It takes at least the columns of the border.
+    pub fn draw_whole(self, width: usize, look: &Look) -> Vec<Line> {
         let glyphs = look.glyphs;
         let color = if self.focused {
             Token::Accent

@@ -30,7 +30,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use ishell_view::theme::Token;
 use ratatui::Terminal;
-use ratatui::backend::CrosstermBackend;
+use ratatui::backend::{Backend, CrosstermBackend};
 use ratatui::crossterm::event::{
     self, DisableBracketedPaste, EnableBracketedPaste, Event, KeyEventKind, MouseButton,
     MouseEventKind,
@@ -137,6 +137,9 @@ fn show(
             follow_mouse(has_mouse);
         }
         terminal.autoresize()?;
+        if app.has_pictures {
+            app.cell = kitty::cell(terminal.backend_mut().window_size().ok());
+        }
         let size = terminal.get_frame().area();
         let mut screen = app.screen(size.width, size.height, now_ms());
         if let Some((area, (number, cover))) = screen.cover.zip(app.large_cover()) {
