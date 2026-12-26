@@ -8,9 +8,8 @@
 use ishell_proto::event::Repeat;
 
 use crate::home::Area;
-use crate::mode::Mode;
 use crate::now::Now;
-use crate::pane::{NARROWEST, NARROWEST_CARD, Pane, boxed};
+use crate::pane::{NARROWEST, Pane, boxed};
 use crate::text::{Line, Look, Placed, span};
 use crate::theme::Token;
 use crate::words::join;
@@ -28,8 +27,8 @@ const ABOVE: usize = 2;
 /// The fewest rows of a cover that is still a picture.
 const SHORTEST_COVER: usize = 4;
 
-/// The border and the name of the pane of the cover, and the row under it.
-const COVER_FRAME: usize = 3;
+/// The border of the pane of the cover, with its name on it, and the row under it.
+const COVER_FRAME: usize = 2;
 const COVER_GAP: usize = 1;
 
 /// The narrowest block of the track, so that a small cover doesn't cut the title.
@@ -62,11 +61,10 @@ pub fn draw(now: &Now, area: Area, look: &Look) -> (Vec<Placed>, Option<Area>) {
     let mut cover_width = 0;
     let mut picture = None;
     if rows >= SHORTEST_COVER {
-        cover_width = (rows * 2 + FRAME).max(NARROWEST_CARD);
+        cover_width = (rows * 2 + FRAME).max(NARROWEST);
         picture = now.has_cover().then_some(Area {
             x: area.x + (area.width - cover_width) / 2 + (cover_width - rows * 2) / 2,
-            // Under the border and the name.
-            y: area.y + y + 2,
+            y: area.y + y + 1,
             width: rows * 2,
             height: rows,
         });
@@ -96,16 +94,15 @@ pub fn draw(now: &Now, area: Area, look: &Look) -> (Vec<Placed>, Option<Area>) {
     (placed, picture)
 }
 
-/// The picture inside the border, with the place in the queue over the one below.
+/// The picture inside the border, with the name on the one above and the place in the queue on the
+/// one below.
 fn cover(now: &Now, rows: usize, width: usize, look: &Look) -> Vec<Line> {
     let picture = now.picture().draw(rows * 2, look).into_iter();
     let before = " ".repeat((width - FRAME - rows * 2) / 2);
     let pane = Pane {
-        card: true,
         focused: true,
-        corner: Mode::Player.key().to_owned(),
+        label_color: Some(Token::Dim),
         foot: now.place().unwrap_or_default(),
-        live: now.item().map(|_| now.player.playing),
         lines: picture
             .map(|row| [vec![span(&before, Token::Fg)], row].concat())
             .collect(),
@@ -363,7 +360,7 @@ mod tests {
         let rows = rows(&player, &details, width, height);
         let label = rows.iter().position(|row| row.contains("now playing"))?;
         let end = rows.iter().position(|row| row.contains(" 3 / 14 ─┘"))?;
-        Some((label - 1, end - label + 2))
+        Some((label, end - label + 1))
     }
 
     #[test]
@@ -371,10 +368,11 @@ mod tests {
         assert_eq!(cover_at(190, 45), Some((2, 29)));
         assert_eq!(cover_at(120, 31), Some((2, 15)));
         assert_eq!(cover_at(120, 24), Some((2, 8)));
-        assert_eq!(cover_at(120, 22), None);
+        assert_eq!(cover_at(120, 22), Some((2, 6)));
+        assert_eq!(cover_at(120, 21), None);
         // It is as wide as the column, and no taller.
-        assert_eq!(cover_at(190, 90), Some((2, 33)));
-        assert_eq!(cover_at(40, 60), Some((2, 19)));
+        assert_eq!(cover_at(190, 90), Some((2, 32)));
+        assert_eq!(cover_at(40, 60), Some((2, 18)));
     }
 
     #[test]

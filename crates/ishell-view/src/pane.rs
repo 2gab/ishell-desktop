@@ -19,8 +19,10 @@ pub struct Pane {
     pub live: Option<bool>,
     /// On the other end of the border: `+2 -1`.
     pub corner: String,
-    /// The same, on the border below.
+    /// On a patch over the border below.
     pub foot: String,
+    /// The color of a label on the border, which is faint without one.
+    pub label_color: Option<Token>,
     /// The keys act on this one.
     pub focused: bool,
     /// As on Android: the label, the dot and the corner are on the first row inside the border, and
@@ -66,8 +68,9 @@ impl Pane {
             }
         };
         let corner = spaced(&self.corner);
+        let label_color = self.label_color.unwrap_or(Token::Faint);
         let dot = self.live.filter(|_| !self.label.is_empty()).map(|live| {
-            let color = if live { Token::Ok } else { Token::Faint };
+            let color = if live { Token::Ok } else { label_color };
             span(format!(" {}", glyphs.dot()), color)
         });
         let dot = dot.unwrap_or_else(|| span("", Token::Faint));
@@ -79,7 +82,7 @@ impl Pane {
         let mut lines = vec![vec![
             border(format!("{top_left}{}", horizontal(1))),
             dot,
-            span(label, Token::Faint),
+            span(label, label_color),
             border(horizontal(inside.saturating_sub(taken))),
             span(corner, Token::Dim),
             border(format!("{}{top_right}", horizontal(1))),
@@ -93,15 +96,16 @@ impl Pane {
         }
         let foot = spaced(&look.fit(&self.foot, inside.saturating_sub(4)));
         let before = inside.saturating_sub((look.measure)(&foot) + 1);
-        lines.push(vec![
-            border(format!("{bottom_left}{}", horizontal(before))),
-            span(foot, Token::Dim),
-            border(format!("{}{bottom_right}", horizontal(1))),
-        ]);
+        let mut bottom = vec![border(format!("{bottom_left}{}", horizontal(before)))];
+        if !foot.is_empty() {
+            bottom.push(span(foot, Token::Dim).on(Token::Surface));
+        }
+        bottom.push(border(format!("{}{bottom_right}", horizontal(1))));
+        lines.push(bottom);
         lines
     }
 
-    /// `● now playing         2` inside the border, and the foot on a patch over it.
+    /// `● now playing         2` inside the border.
     fn draw_card(self, width: usize, look: &Look) -> Vec<Line> {
         let glyphs = look.glyphs;
         let color = if self.focused {
@@ -129,18 +133,10 @@ impl Pane {
         ))]];
         let rows = std::iter::once(header).chain(self.lines);
         lines.extend(rows.map(|line| framed(line, width, color, Token::Panel, look)));
-        let foot = look.fit(&self.foot, inside.saturating_sub(2));
-        let foot = if foot.is_empty() {
-            Line::new()
-        } else {
-            vec![span(format!(" {foot} "), Token::Dim).on(Token::Surface)]
-        };
-        let end = usize::from(!foot.is_empty());
-        let before = width - 2 - look.width(&foot) - end;
-        let mut bottom = vec![border(format!("{bottom_left}{}", horizontal(before)))];
-        bottom.extend(foot);
-        bottom.push(border(format!("{}{bottom_right}", horizontal(end))));
-        lines.push(bottom);
+        lines.push(vec![border(format!(
+            "{bottom_left}{}{bottom_right}",
+            horizontal(width - 2)
+        ))]);
         lines
     }
 }
@@ -203,7 +199,6 @@ mod tests {
             label: "now playing".to_owned(),
             live: Some(false),
             corner: "2".to_owned(),
-            foot: "3 / 14".to_owned(),
             card: true,
             lines: vec![field("artist", [span("Vela Norte", Token::Fg)])],
             ..Pane::default()
@@ -219,7 +214,7 @@ mod tests {
                 "┌────────────────────────┐",
                 "│ ● now playing        2 │",
                 "│ artist   Vela Norte    │",
-                "└─────────────── 3 / 14 ─┘",
+                "└────────────────────────┘",
             ]
         );
         assert_inside(&lines[1]);
@@ -238,6 +233,16 @@ mod tests {
         assert_eq!(plain(&lines[0]), "┌─ ● now playing ──────┐");
         assert_eq!(plain(&lines[1]), "└───────────── 3 / 14 ─┘");
         assert_eq!(lines[0][1], span(" ●", Token::Ok));
+        assert_eq!(lines[0][2], span(" now playing ", Token::Faint));
+        assert_eq!(lines[1][1], span(" 3 / 14 ", Token::Dim).on(Token::Surface));
+        let paused = Pane {
+            live: Some(false),
+            label_color: Some(Token::Dim),
+            ..pane.clone()
+        };
+        let lines = paused.draw(24, 2, &LOOK);
+        assert_eq!(lines[0][1], span(" ●", Token::Dim));
+        assert_eq!(lines[0][2], span(" now playing ", Token::Dim));
         // Without a label there is nothing to be live.
         let nothing = Pane {
             label: String::new(),

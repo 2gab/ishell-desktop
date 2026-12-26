@@ -10,8 +10,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). What c
 
 ## Unreleased
 
-- **Home** and **player** are laid out as on the phone: the name of each pane is inside it, the home
-  has two columns that don't depend on each other, and the player is one, in the middle. The library
+- **Home** and **player** are laid out as on the phone: the home has two columns that don't depend on
+  each other, with the name of each pane inside it, and the player is one, in the middle. The library
   and the stats have no pane in the home anymore, and the monitor is always there.
 - In **kitty**, the cover is the picture itself. In the other terminals it has a pixel for each half
   of a cell, and not 16×16 in all.

@@ -72,7 +72,7 @@ Where they go:
 `2`. One column in the middle of the screen, with 64 columns or, on a narrow one, four less than it
 has. The cover and the track are at the top; where it is, the buttons and what plays next, with the
 shuffle and the repeat, are right above the modeline. What is left of the screen is between them.
-The dot of `now playing` is green while it plays.
+The name `now playing` is on the border of the cover, and its dot is green while it plays.
 
 - The cover is the one in the tags of the file or, without it, `cover` or `folder` (`.jpg`,
   `.jpeg` or `.png`) in its folder. In kitty it is the picture itself; see [Terminal](#terminal).
