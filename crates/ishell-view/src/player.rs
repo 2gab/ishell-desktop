@@ -137,7 +137,8 @@ fn parts(now: &Now, width: usize, height: usize, look: &Look) -> ([Vec<Line>; 2]
     ([track, technical], [progress, buttons, next])
 }
 
-/// The title and `artist · album`, and then `mp3 320k 44.1k · plays 9`.
+/// The title and `artist · album`, and then `mp3 320k 44.1k · plays 9`, or only the first part for
+/// a track with no plays.
 fn track(now: &Now, width: usize, look: &Look) -> [Vec<Line>; 2] {
     let room = width - FRAME;
     let title = |text: &str| vec![span(look.fit(text, room), Token::Accent).bold()];
@@ -152,7 +153,8 @@ fn track(now: &Now, width: usize, look: &Look) -> [Vec<Line>; 2] {
     };
     let credits = said(join([item.artist.clone(), item.album.clone()]));
     let codec = Some(now.codec().join(" ")).filter(|codec| !codec.is_empty());
-    let plays = now.plays().map(|plays| format!("plays {plays}"));
+    let plays = now.plays().filter(|plays| *plays > 0);
+    let plays = plays.map(|plays| format!("plays {plays}"));
     let technical = said(join([codec, plays]));
     let lines = std::iter::once(title(now.title())).chain(credits);
     [lines.collect(), technical.into_iter().collect()]
@@ -254,6 +256,7 @@ fn next(now: &Now, width: usize, look: &Look) -> Vec<Line> {
 #[cfg(test)]
 mod tests {
     use ishell_proto::event::{PlayerState, QueueItem};
+    use ishell_proto::history::TrackPlays;
     use ishell_proto::library::Track;
 
     use super::*;
@@ -300,6 +303,13 @@ mod tests {
         rows
     }
 
+    fn plays(plays: u32) -> TrackPlays {
+        TrackPlays {
+            plays,
+            ..TrackPlays::default()
+        }
+    }
+
     fn playing() -> (PlayerState, Details) {
         let player = PlayerState {
             playing: true,
@@ -317,7 +327,7 @@ mod tests {
         };
         let details = Details {
             track: Some(track),
-            plays: Some(("Farol".to_owned(), Default::default())),
+            plays: Some(("Farol".to_owned(), plays(9))),
             cover: None,
         };
         (player, details)
@@ -331,7 +341,7 @@ mod tests {
             "",
             "                  Farol",
             "         Vela Norte · Costa Clara",
-            "         mp3 320k 44.1k · plays 0",
+            "         mp3 320k 44.1k · plays 9",
             "",
             "  ┌────────────────────────────────────┐",
             "  │ 1:20 ■■■■■■■■■■■■             2:40 │",
@@ -344,6 +354,13 @@ mod tests {
             "  └────────────────────────────────────┘",
         ];
         assert_eq!(rows(&player, &details, 42, 15), expected);
+    }
+
+    #[test]
+    fn a_track_with_no_plays_does_not_say_so() {
+        let (player, mut details) = playing();
+        details.plays = Some(("Farol".to_owned(), plays(0)));
+        assert_eq!(rows(&player, &details, 42, 15)[4].trim(), "mp3 320k 44.1k");
     }
 
     #[test]

@@ -83,6 +83,7 @@ The name `now playing` is on the border of the cover, and its dot is green while
   other parts do, whole, first the ones that say the least.
 - The title doesn't repeat the artist, here and in the home: `Vela Norte - Farol`, of `Vela
   Norte`, is `Farol`.
+- The plays of a track come after its codec, and one with none doesn't say so.
 - After the last track, the line of the next one says `fim da fila`.
 - `3 / 14`, on the border of the cover, is the place of the track among the ones of the queue that
   can play.
