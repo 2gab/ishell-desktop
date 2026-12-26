@@ -1,0 +1,51 @@
+# SPDX-FileCopyrightText: 2026 Gabriel da Silva
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Maintainer: Gabriel da Silva
+#
+# After a change here: makepkg --printsrcinfo > .SRCINFO
+pkgname=ishell-desktop
+pkgver=0.1.0rc1
+pkgrel=1
+_version=0.1.0-rc1
+pkgdesc='Music player for your own files, in the terminal, with playlists versioned like git'
+arch=('x86_64')
+url='https://github.com/2gab/ishell-desktop'
+license=('GPL-3.0-or-later AND MIT')
+depends=('alsa-lib' 'glibc' 'libgcc' 'opus')
+makedepends=('cargo')
+checkdepends=('dbus')
+optdepends=('playerctl: media keys')
+# Another program, which also has /usr/bin/ishell.
+conflicts=('ishell')
+# lto: the objects of the bundled SQLite would be only for GCC, and it is rustc that links.
+# debug: the release profile has no symbols to put apart.
+options=('!lto' '!debug')
+source=("$pkgname-$_version.tar.gz::$url/archive/refs/tags/v$_version.tar.gz")
+# SKIP only in this repository, where the tag can't have its own checksum. In the AUR, the
+# one of `updpkgsums`.
+sha256sums=('SKIP')
+
+prepare() {
+  cd "$pkgname-$_version"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "$pkgname-$_version"
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release -p ishell -p ishelld
+}
+
+check() {
+  cd "$pkgname-$_version"
+  export CARGO_TARGET_DIR=target
+  cargo test --frozen --workspace
+}
+
+package() {
+  cd "$pkgname-$_version"
+  install -Dm755 -t "$pkgdir/usr/bin" target/release/ishell target/release/ishelld
+  install -Dm644 -t "$pkgdir/usr/lib/systemd/user" packaging/systemd/ishelld.service
+  install -Dm644 -t "$pkgdir/usr/share/doc/$pkgname" README.md CHANGELOG.md
+  install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" LICENSE LICENSES/MIT.txt TRADEMARKS.md
+}

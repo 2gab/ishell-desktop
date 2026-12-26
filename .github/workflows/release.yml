@@ -1,0 +1,50 @@
+# SPDX-FileCopyrightText: 2026 Gabriel da Silva
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# A tag v* builds the binaries and leaves them in a draft of a release, for a person to
+# review and publish.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  draft:
+    # Not ubuntu-latest: its glibc is the oldest one that the binaries run with.
+    runs-on: ubuntu-24.04
+    permissions:
+      # To create the release.
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # What builds the dependencies has no use for the token.
+          persist-credentials: false
+      # Installs what rust-toolchain.toml pins.
+      - run: rustup show active-toolchain || rustup toolchain install
+      # The headers of ALSA and of libopus, which are linked from the system.
+      - run: >-
+          sudo apt-get update &&
+          sudo apt-get install --yes libasound2-dev libopus-dev
+      - run: cargo build --release --locked -p ishell -p ishelld
+      # It also refuses a tag that is not the version of the binaries, or not in CHANGELOG.md.
+      - run: |
+          mkdir dist
+          ./scripts/dist.sh "${GITHUB_REF_NAME#v}" dist
+          cat dist/SHA256SUMS
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # 0.1.0-rc1 is a pre-release, and 0.1.0 is not.
+          prerelease=()
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then prerelease=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag "${prerelease[@]}" \
+            --title "ishell-desktop ${GITHUB_REF_NAME#v}" --notes-file dist/NOTES.md \
+            dist/*.tar.gz dist/SHA256SUMS

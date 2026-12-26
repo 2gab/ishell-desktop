@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 Gabriel da Silva
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Optional: 'ishell' starts the daemon by itself. See docs/daemon.md.
+[Unit]
+Description=ishell daemon
+Documentation=https://github.com/2gab/ishell-desktop
+# It ends with the graphical session too.
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+# 0: it never ends for having nothing to do. A test starts it with these arguments.
+ExecStart=/usr/bin/ishelld --idle-timeout 0
+Restart=on-failure
+RestartSec=1
+# Another ishelld is already running.
+RestartPreventExitStatus=3
+
+[Install]
+WantedBy=graphical-session.target

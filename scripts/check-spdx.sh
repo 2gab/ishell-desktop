@@ -18,7 +18,7 @@ while IFS= read -r -d '' file; do
         echo "missing SPDX header in the first 5 lines: $file" >&2
         status=1
     fi
-done < <(git ls-files -z -- '*.rs' '*.toml' '*.sh' '*.yml')
+done < <(git ls-files -z -- '*.rs' '*.toml' '*.sh' '*.yml' '*.service' '*PKGBUILD')
 
 while IFS= read -r -d '' file; do
     [[ "$file" == *.license ]] && continue

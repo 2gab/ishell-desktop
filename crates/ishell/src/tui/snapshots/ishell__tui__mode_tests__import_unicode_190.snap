@@ -36,7 +36,7 @@ expression: "bench.snapshot(width, height)"
 |▁▁│ mpris             = on                         sem D-Bus da│                                                              │                                                               |
 |  │                                                            │ [⏎ escolher]  [esc cancelar]                                 │▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁                                            |
 |  │ [sobre]                                                    │ = :import! ~/ishell-2026-12-25.zip                           │                                       ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄|
-|  │ ishell 0.1.0 · GPL-3.0-or-later                            └──────────────────────────────────────────────────────────────┘                   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                        |
+|  │ ishell 0.1.0-rc1 · GPL-3.0-or-later                        └──────────────────────────────────────────────────────────────┘                   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                        |
 |  │ ✕ restaurar padrões                                                                              │                                                                                        |
 |▇▇└──────────────────────────────────────────────────────────────────────────────────────────────────┘                                                                                        |
 |                                                                                                                                                                                              |
@@ -87,7 +87,7 @@ hhlivvvvvvviiiiiiiiiiinijjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiyCJKKKKKKKKKKJJJJ
 FFlivvvvviiiiiiiiiiiiinijjiiiiiiiiiiiiiiiiiiiiiiiiixxxixxxxxixxyCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCHGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
 GGliiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiyCLLCLLLLLLLLLCCDDDDCDDDDDDDDDCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCHMMMMMMMMMMMMMMMMMMMGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
 GGlinnnnnnniiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiyCNCNNNNNNNNCNNNNNNNNNNNNNNNNNNNNNNNCCCCCCCCCCCCCCCCCCCCCCCCCCCHOOOOOOOOOOOOOOOOOOOGGGGGGGGGGGGGGGGGGGGMMMMMMMMMMMMMMMMMMMMMMMM
-GGlijjjjjjijjjjjijijjjjjjjjjjjjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyBPPPPPPPPPPPPPPPPPPPPPPPPPOOOOOOOOOOOOOOOOOOOMMMMMMMMMMMMMMMMMMMMOOOOOOOOOOOOOOOOOOOOOOOO
+GGlijjjjjjijjjjjjjjjijijjjjjjjjjjjjjjjjiiiiiiiiiiiiiiiiiiiiiiiiyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyBPPPPPPPPPPPPPPPPPPPPPPPPPOOOOOOOOOOOOOOOOOOOMMMMMMMMMMMMMMMMMMMMOOOOOOOOOOOOOOOOOOOOOOOO
 GGliEiEEEEEEEEEiEEEEEEEiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiilOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO
 MMllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO
 OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO

@@ -732,7 +732,7 @@ dependencies = [
 
 [[package]]
 name = "ishell"
-version = "0.1.0"
+version = "0.1.0-rc1"
 dependencies = [
  "clap",
  "insta",
@@ -763,7 +763,7 @@ dependencies = [
 
 [[package]]
 name = "ishell-engine"
-version = "0.1.0"
+version = "0.1.0-rc1"
 dependencies = [
  "cpal",
  "image",
@@ -788,7 +788,7 @@ dependencies = [
 
 [[package]]
 name = "ishell-proto"
-version = "0.1.0"
+version = "0.1.0-rc1"
 dependencies = [
  "schemars",
  "serde",
@@ -797,7 +797,7 @@ dependencies = [
 
 [[package]]
 name = "ishell-view"
-version = "0.1.0"
+version = "0.1.0-rc1"
 dependencies = [
  "ishell-proto",
  "serde",
@@ -806,7 +806,7 @@ dependencies = [
 
 [[package]]
 name = "ishelld"
-version = "0.1.0"
+version = "0.1.0-rc1"
 dependencies = [
  "clap",
  "ishell-engine",
