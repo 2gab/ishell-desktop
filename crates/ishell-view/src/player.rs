@@ -1,132 +1,123 @@
 // SPDX-FileCopyrightText: 2026 Gabriel da Silva
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! The mode of the player: the cover on the left and, on the right, the track, where it is,
-//! the buttons and what comes next. As on Android with the phone lying down.
+//! The mode of the player, as on Android: one column in the middle of the screen, with the cover
+//! and the track at the top and, right above the modeline, where it is, the buttons and what comes
+//! next. What is left of the screen is between them.
 
 use ishell_proto::event::Repeat;
 
 use crate::home::Area;
+use crate::mode::Mode;
 use crate::now::Now;
-use crate::pane::{NARROWEST, Pane, boxed};
-use crate::text::{Line, Look, Placed, Span, span};
+use crate::pane::{NARROWEST, NARROWEST_CARD, Pane, boxed};
+use crate::text::{Line, Look, Placed, span};
 use crate::theme::Token;
 use crate::words::join;
-
-/// The side that the pixels of a cover are a part of.
-const SIDE: usize = 16;
 
 /// What the border and the space inside it take from a pane, on both sides together.
 const FRAME: usize = 4;
 
-/// `side_by_side`: without it, the cover goes over the rest, if there is room.
-///
-/// The area is what is left below everything but the cover, for the bars: they are never
-/// between the parts.
-pub fn draw(
-    now: &Now,
-    area: Area,
-    gap: usize,
-    side_by_side: bool,
-    look: &Look,
-) -> (Vec<Placed>, Area) {
-    let largest = |width: usize, height: usize| {
-        let columns = width.saturating_sub(FRAME) / SIDE;
-        let rows = height.saturating_sub(2) / (SIDE / 2);
-        columns.min(rows) * SIDE
-    };
-    let frame = |columns: usize, room: usize| {
-        if columns == 0 {
-            return Vec::new();
-        }
-        let pane = Pane {
-            focused: true,
-            foot: now.place().unwrap_or_default(),
-            lines: now.picture().draw(columns, look),
-            ..now.pane()
-        };
-        pane.draw(columns + FRAME, room, look)
-    };
-    let mut placed = Vec::new();
-    let mut place = |x: usize, y: usize, lines: Vec<Line>| {
-        let lines = lines.into_iter().zip(y..);
-        placed.extend(lines.map(|(line, y)| Placed { x, y, line }));
-    };
-    let middle = |of: usize, size: usize| of.saturating_sub(size) / 2;
-    // One row apart from what is over it.
-    let free = |x: usize, from: usize, to: usize| Area {
-        x: area.x + x,
-        y: area.y + from + 1,
-        width: area.width - x,
-        height: to.saturating_sub(from + 1),
-    };
+/// How wide the column is, and what is left beside it on a narrow screen.
+const COLUMN: usize = 64;
+const BESIDE: usize = 4;
 
-    if side_by_side {
-        // The other half is for the text, whatever the height.
-        let columns = largest(area.width / 2, area.height);
-        let cover = frame(columns, area.height);
-        let left = if cover.is_empty() {
-            0
-        } else {
-            columns + FRAME + gap
-        };
-        let controls = controls(now, area.width - left, area.height, look);
-        let (top, lowest) = (
-            middle(area.height, cover.len()),
-            area.height - controls.len(),
-        );
-        // From the first row of the picture, inside its frame, or higher if they don't fit below.
-        let y = if cover.is_empty() {
-            middle(area.height, controls.len())
-        } else {
-            lowest.min(top + 1)
-        };
-        // They stand on the same row as the cover, unless it is too short for that.
-        let (end, bottom) = (y + controls.len(), top + cover.len());
-        let bottom = if bottom > end + 1 {
-            bottom
-        } else {
-            area.height
-        };
-        place(area.x, area.y + top, cover);
-        place(area.x + left, area.y + y, controls);
-        (placed, free(left, end, bottom))
-    } else {
-        let controls = controls(now, area.width, area.height, look);
-        let room = area.height - controls.len();
-        let columns = largest(area.width, room);
-        let cover = frame(columns, room);
-        let y = middle(room, cover.len());
-        let below = y + cover.len();
-        let end = below + controls.len();
-        place(
-            area.x + middle(area.width, columns + FRAME),
-            area.y + y,
-            cover,
-        );
-        place(area.x, area.y + below, controls);
-        (placed, free(0, end, area.height))
-    }
-}
+/// The blank rows under the tabs.
+const ABOVE: usize = 2;
 
-/// Everything but the cover, one part right below the other. Without room, the parts that say
-/// the least go away whole.
-fn controls(now: &Now, width: usize, height: usize, look: &Look) -> Vec<Line> {
+/// The fewest rows of a cover that is still a picture.
+const SHORTEST_COVER: usize = 4;
+
+/// The border and the name of the pane of the cover, and the row under it.
+const COVER_FRAME: usize = 3;
+const COVER_GAP: usize = 1;
+
+/// The narrowest block of the track, so that a small cover doesn't cut the title.
+const NARROWEST_TRACK: usize = 40;
+
+/// `area` is everything between the tabs and the modeline.
+pub fn draw(now: &Now, area: Area, look: &Look) -> Vec<Placed> {
+    let width = area.width.saturating_sub(BESIDE).min(COLUMN);
     if width < NARROWEST {
         return Vec::new();
     }
-    let (track, technical) = track(now, width, look);
-    let blank = vec![Line::new()];
+    let (top, bottom) = parts(now, width, area.height, look);
+    let taken = top.iter().chain(&bottom).map(Vec::len).sum::<usize>();
+    let left = area.height - taken;
+
+    let mut placed = Vec::new();
+    let mut place = |y: usize, lines: Vec<Line>| {
+        let lines = lines.into_iter().zip(area.y + y..);
+        placed.extend(lines.filter(|(line, _)| !line.is_empty()).map(|(line, y)| {
+            let x = area.x + (area.width - look.width(&line)) / 2;
+            Placed { x, y, line }
+        }));
+    };
+
+    // The cover is what gives way: a row stays blank between the two parts.
+    let room = left.saturating_sub(ABOVE + COVER_FRAME + COVER_GAP + 1);
+    let rows = room.min((width - FRAME) / 2);
+    let mut y = left.saturating_sub(1).min(ABOVE);
+    let mut cover_width = 0;
+    if rows >= SHORTEST_COVER {
+        cover_width = (rows * 2 + FRAME).max(NARROWEST_CARD);
+        let cover = cover(now, rows, cover_width, look);
+        let height = cover.len();
+        place(y, cover);
+        y += height + COVER_GAP;
+    }
+    let mut end = area.height;
+    for lines in bottom.into_iter().rev() {
+        end -= lines.len();
+        place(end, lines);
+    }
+    let texts: Vec<_> = top.concat();
+    let widest = texts.iter().map(|line| look.width(line)).max();
+    let patch = (widest.unwrap_or(0) + FRAME)
+        .max(cover_width)
+        .max(NARROWEST_TRACK)
+        .min(width);
+    place(
+        y,
+        texts
+            .into_iter()
+            .map(|line| centered(line, patch, look))
+            .collect(),
+    );
+    placed
+}
+
+/// The picture inside the border, with the place in the queue over the one below.
+fn cover(now: &Now, rows: usize, width: usize, look: &Look) -> Vec<Line> {
+    let picture = now.picture().draw(rows * 2, look).into_iter();
+    let before = " ".repeat((width - FRAME - rows * 2) / 2);
+    let pane = Pane {
+        card: true,
+        focused: true,
+        corner: Mode::Player.key().to_owned(),
+        foot: now.place().unwrap_or_default(),
+        live: now.item().map(|_| now.player.playing),
+        lines: picture
+            .map(|row| [vec![span(&before, Token::Fg)], row].concat())
+            .collect(),
+        ..now.pane()
+    };
+    pane.draw(width, rows + COVER_FRAME, look)
+}
+
+/// What goes at the top, without the cover, and at the bottom. Without room, the parts that say the
+/// least go away whole.
+fn parts(now: &Now, width: usize, height: usize, look: &Look) -> ([Vec<Line>; 2], [Vec<Line>; 3]) {
+    let [track, technical] = track(now, width, look);
     // With the order in which they go away.
     let mut parts = [
         (5, track),
         (1, technical),
-        (0, blank),
         (4, progress(now, width, look)),
         (2, buttons(now, width, look)),
         (3, next(now, width, look)),
     ];
-    for turn in 0..=5 {
+    for turn in 1..=5 {
         if parts.iter().map(|(_, lines)| lines.len()).sum::<usize>() <= height {
             break;
         }
@@ -136,79 +127,50 @@ fn controls(now: &Now, width: usize, height: usize, look: &Look) -> Vec<Line> {
             }
         }
     }
-    parts.into_iter().flat_map(|(_, lines)| lines).collect()
+    let [track, technical, progress, buttons, next] = parts.map(|(_, lines)| lines);
+    ([track, technical], [progress, buttons, next])
 }
 
-/// The title and `artist · album · year`, and then `mp3 320k 44.1k · plays 9`, all centered
-/// on a patch as wide as the widest.
-fn track(now: &Now, width: usize, look: &Look) -> (Vec<Line>, Vec<Line>) {
-    let title = |text: &str| vec![span(text, Token::Accent).bold()];
-    let mut lines = Vec::new();
-    let mut technical = Vec::new();
-    if let Some(item) = now.item() {
-        lines.push(title(now.title()));
-        let year = now.track().and_then(|track| track.year);
-        let year = year.map(|year| span(year.to_string(), Token::Dim));
-        let credit = |text: &Option<String>| text.as_ref().map(|text| span(text, Token::Fg));
-        let (artist, album) = (credit(&item.artist), credit(&item.album));
-        let whole = dotted([artist.clone(), album.clone(), year.clone()]);
-        if look.width(&whole) + FRAME <= width {
-            lines.push(whole);
-        } else {
-            lines.extend([dotted([artist]), dotted([album, year])]);
-        }
-        lines.retain(|line| !line.is_empty());
-        let codec = Some(now.codec().join(" ")).filter(|codec| !codec.is_empty());
-        let plays = now.plays().map(|plays| format!("plays {plays}"));
-        let known = join([codec, plays]);
-        if !known.is_empty() {
-            technical.push(vec![span(known, Token::Dim)]);
-        }
-    } else {
-        lines.push(title("no track loaded"));
-        lines.push(vec![span("nada tocando · :4 abre a library", Token::Dim)]);
-    }
-    let all = || lines.iter().chain(&technical);
-    let widest = all().map(|line| look.width(line)).max().unwrap_or_default();
-    let patch = (widest + FRAME).min(width);
-    let centered = |line: Line| {
-        let room = patch - FRAME;
-        let before = room.saturating_sub(look.width(&line)) / 2;
-        let mut row = vec![span(" ".repeat(FRAME / 2 + before), Token::Fg)];
-        row.extend(look.fill(line, room - before, Token::Panel));
-        let mut whole = vec![span(" ".repeat((width - patch) / 2), Token::Fg)];
-        whole.extend(look.fill(row, patch, Token::Panel));
-        whole
+/// The title and `artist · album`, and then `mp3 320k 44.1k · plays 9`.
+fn track(now: &Now, width: usize, look: &Look) -> [Vec<Line>; 2] {
+    let room = width - FRAME;
+    let title = |text: &str| vec![span(look.fit(text, room), Token::Accent).bold()];
+    let said = |text: String| {
+        let text = Some(look.fit(&text, room)).filter(|text| !text.is_empty());
+        text.map(|text| vec![span(text, Token::Dim)])
     };
-    (
-        lines.clone().into_iter().map(centered).collect(),
-        technical.clone().into_iter().map(centered).collect(),
-    )
+    let Some(item) = now.item() else {
+        let hint = said("nada tocando · :4 abre a library".to_owned());
+        let lines = std::iter::once(title("no track loaded")).chain(hint);
+        return [lines.collect(), Vec::new()];
+    };
+    let credits = said(join([item.artist.clone(), item.album.clone()]));
+    let codec = Some(now.codec().join(" ")).filter(|codec| !codec.is_empty());
+    let plays = now.plays().map(|plays| format!("plays {plays}"));
+    let technical = said(join([codec, plays]));
+    let lines = std::iter::once(title(now.title())).chain(credits);
+    [lines.collect(), technical.into_iter().collect()]
 }
 
-fn dotted<const N: usize>(parts: [Option<Span>; N]) -> Line {
-    let mut line = Line::new();
-    for part in parts.into_iter().flatten() {
-        if !line.is_empty() {
-            line.push(span(" · ", Token::Faint));
-        }
-        line.push(part);
-    }
-    line
+/// In the middle of a patch of the color of the panes.
+fn centered(line: Line, patch: usize, look: &Look) -> Line {
+    let before = patch.saturating_sub(look.width(&line)) / 2;
+    let row = [vec![span(" ".repeat(before), Token::Fg)], line].concat();
+    look.fill(row, patch, Token::Panel)
 }
 
-/// `1:01 ■■■■■■ 2:42`
+/// `1:01 ■■■■■■      2:42`: what is left has nothing.
 fn progress(now: &Now, width: usize, look: &Look) -> Vec<Line> {
     let (elapsed, total) = (now.elapsed(), now.total());
     let taken = (look.measure)(&elapsed) + (look.measure)(&total) + 2;
     let cells = (width - FRAME).saturating_sub(taken);
     let duration = now.item().and_then(|item| item.duration_ms);
     let lit = blocks(now.position_ms, duration.unwrap_or_default(), cells);
-    let [on, off] = look.glyphs.blocks();
+    let [on, _] = look.glyphs.blocks();
     let line = vec![
-        span(format!("{elapsed} "), Token::Fg),
+        span(format!("{elapsed} "), Token::Fg).bold(),
         span(on.repeat(lit), Token::Accent),
-        span(off.repeat(cells - lit), Token::Surface),
+        span(" ".repeat(cells - lit), Token::Fg),
         span(format!(" {total}"), Token::Dim),
     ];
     boxed(line, width, Token::Border, Token::Panel, look)
@@ -228,11 +190,7 @@ fn buttons(now: &Now, width: usize, look: &Look) -> Vec<Line> {
     let side = (width - 2) * 5 / 17;
     let middle = width - 2 - side * 2;
     let glyphs = look.glyphs;
-    let action = if now.player.playing {
-        glyphs.pause()
-    } else {
-        glyphs.play()
-    };
+    let action = glyphs.toggle(now.player.playing);
     let button = |icon: &str, width: usize, color, border, bg| {
         let before = (width - FRAME).saturating_sub((look.measure)(icon)) / 2;
         let icon = if now.queue_is_empty {
@@ -245,7 +203,7 @@ fn buttons(now: &Now, width: usize, look: &Look) -> Vec<Line> {
     };
     let (fg, accent) = (Token::Fg, Token::Accent);
     let previous = button(glyphs.previous(), side, fg, Token::Border, Token::Panel);
-    let play = button(action, middle, accent, accent, Token::AccentPanel);
+    let play = button(action, middle, accent, accent, Token::Button);
     let next = button(glyphs.next(), side, fg, Token::Border, Token::Panel);
     let space = || vec![span(" ", Token::Fg)];
     let rows = previous.into_iter().zip(play).zip(next);
@@ -258,7 +216,6 @@ fn buttons(now: &Now, width: usize, look: &Look) -> Vec<Line> {
 fn next(now: &Now, width: usize, look: &Look) -> Vec<Line> {
     let mode = |icon: &str, value: &str, on: bool| {
         [
-            span(" · ", Token::Faint),
             span(format!("{icon} "), Token::Dim),
             span(value, if on { Token::Ok } else { Token::Dim }),
         ]
@@ -272,22 +229,22 @@ fn next(now: &Now, width: usize, look: &Look) -> Vec<Line> {
     let on_off = if shuffle { "on" } else { "off" };
     let mut modes = mode(look.glyphs.shuffle(), on_off, shuffle).to_vec();
     let repeats = now.player.repeat != Repeat::Off;
+    modes.push(span(" · ", Token::Faint));
     modes.extend(mode(look.glyphs.repeat(), repeat, repeats));
     let inside = width - FRAME;
     let left = if let Some(item) = &now.player.next {
         let key = span("next ", Token::Dim);
-        let room = inside.saturating_sub(look.width(&modes) + (look.measure)(&key.text));
+        let room = inside.saturating_sub(look.width(&modes) + (look.measure)(&key.text) + 1);
         vec![key, span(look.fit(&item.title, room), Token::Fg)]
     } else if now.queue_is_empty {
         vec![span("fila vazia", Token::Dim)]
     } else {
         vec![span("fim da fila", Token::Dim)]
     };
-    let line = look.ends(&left, &modes, inside, 0);
+    let line = look.ends(&left, &modes, inside, 1);
     let line = line.unwrap_or_else(|| left.clone());
     boxed(line, width, Token::Border, Token::Panel, look)
 }
-
 #[cfg(test)]
 mod tests {
     use ishell_proto::event::{PlayerState, QueueItem};
@@ -308,16 +265,33 @@ mod tests {
         }
     }
 
-    fn rows(player: &PlayerState, details: &Details, width: usize, height: usize) -> Vec<String> {
-        let now = Now {
+    fn now<'a>(player: &'a PlayerState, details: &'a Details) -> Now<'a> {
+        Now {
             player,
             position_ms: 80_000,
             details,
             place: Some((3, 14)),
             queue_is_empty: false,
-        };
-        let lines = controls(&now, width, height, &LOOK);
-        lines.iter().map(|line| plain(line)).collect()
+        }
+    }
+
+    fn area(width: usize, height: usize) -> Area {
+        Area {
+            x: 0,
+            y: 0,
+            width,
+            height,
+        }
+    }
+
+    /// The screen as text, without what is blank at the end of each row.
+    fn rows(player: &PlayerState, details: &Details, width: usize, height: usize) -> Vec<String> {
+        let mut rows = vec![String::new(); height];
+        for Placed { x, y, line } in draw(&now(player, details), area(width, height), &LOOK) {
+            assert!(rows[y].is_empty(), "{y}");
+            rows[y] = format!("{}{}", " ".repeat(x), plain(&line).trim_end());
+        }
+        rows
     }
 
     fn playing() -> (PlayerState, Details) {
@@ -347,96 +321,61 @@ mod tests {
     fn the_track_and_what_can_be_done_with_it() {
         let (player, details) = playing();
         let expected = [
-            "                  Farol             ",
-            "     Vela Norte · Costa Clara · 2024  ",
-            "        mp3 320k 44.1k · plays 0     ",
             "",
-            "┌────────────────────────────────────────┐",
-            "│ 1:20 ■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 2:40 │",
-            "└────────────────────────────────────────┘",
-            "┌─────────┐ ┌────────────────┐ ┌─────────┐",
-            "│    ⏮    │ │       ⏸        │ │    ⏭    │",
-            "└─────────┘ └────────────────┘ └─────────┘",
-            "┌────────────────────────────────────────┐",
-            "│ next Rua Sete          · ⇄ off · ↻ off │",
-            "└────────────────────────────────────────┘",
+            "",
+            "                  Farol",
+            "         Vela Norte · Costa Clara",
+            "         mp3 320k 44.1k · plays 0",
+            "",
+            "  ┌────────────────────────────────────┐",
+            "  │ 1:20 ■■■■■■■■■■■■             2:40 │",
+            "  └────────────────────────────────────┘",
+            "  ┌────────┐ ┌──────────────┐ ┌────────┐",
+            "  │   ⏮    │ │      ⏸       │ │   ⏭    │",
+            "  └────────┘ └──────────────┘ └────────┘",
+            "  ┌────────────────────────────────────┐",
+            "  │ next Rua Sete        ⇄ off · ↻ off │",
+            "  └────────────────────────────────────┘",
         ];
-        let rows = rows(&player, &details, 42, 13);
-        let trimmed = |row: &str| row.trim_end().to_owned();
-        assert_eq!(
-            rows.iter().map(|row| trimmed(row)).collect::<Vec<_>>(),
-            expected.map(trimmed)
-        );
+        assert_eq!(rows(&player, &details, 42, 15), expected);
     }
 
     #[test]
     fn what_is_of_another_track_is_not_shown() {
         let (mut player, details) = playing();
         player.item = Some(item("Sal"));
-        let rows = rows(&player, &details, 42, 13).concat();
-        assert!(!rows.contains("2024") && !rows.contains("plays"), "{rows}");
+        let rows = rows(&player, &details, 42, 15).concat();
+        assert!(!rows.contains("mp3") && !rows.contains("plays"), "{rows}");
+    }
+
+    /// The first row and how many there are, of the pane of the cover.
+    fn cover_at(width: usize, height: usize) -> Option<(usize, usize)> {
+        let (player, details) = playing();
+        let rows = rows(&player, &details, width, height);
+        let label = rows.iter().position(|row| row.contains("now playing"))?;
+        let end = rows.iter().position(|row| row.contains(" 3 / 14 ─┘"))?;
+        Some((label - 1, end - label + 2))
     }
 
     #[test]
-    fn it_starts_at_the_top_of_the_picture_with_no_gap() {
-        let (player, details) = playing();
-        let now = Now {
-            player: &player,
-            position_ms: 0,
-            details: &details,
-            place: None,
-            queue_is_empty: false,
-        };
-        for (width, height) in [(78, 20), (116, 30), (186, 44)] {
-            let area = Area {
-                x: 0,
-                y: 0,
-                width,
-                height,
-            };
-            let (placed, _) = draw(&now, area, 1, true, &LOOK);
-            let (cover, rest): (Vec<_>, Vec<_>) = placed.iter().partition(|line| line.x == 0);
-            let rows: Vec<_> = rest.iter().map(|line| line.y).collect();
-            let top = cover[0].y + 1;
-            assert_eq!(
-                rows,
-                (top..top + 13).collect::<Vec<_>>(),
-                "{width}×{height}"
-            );
-        }
+    fn the_cover_is_what_shrinks_and_then_it_goes_away() {
+        assert_eq!(cover_at(190, 45), Some((2, 29)));
+        assert_eq!(cover_at(120, 31), Some((2, 15)));
+        assert_eq!(cover_at(120, 24), Some((2, 8)));
+        assert_eq!(cover_at(120, 22), None);
+        // It is as wide as the column, and no taller.
+        assert_eq!(cover_at(190, 90), Some((2, 33)));
+        assert_eq!(cover_at(40, 60), Some((2, 19)));
     }
 
     #[test]
-    fn what_is_left_is_below_every_part_but_the_cover() {
+    fn what_is_left_is_between_the_two_parts() {
         let (player, details) = playing();
-        let now = Now {
-            player: &player,
-            position_ms: 0,
-            details: &details,
-            place: None,
-            queue_is_empty: false,
-        };
-        for width in 0..200 {
-            for (height, side_by_side) in [(3, true), (20, true), (44, true), (40, false)] {
-                let area = Area {
-                    x: 2,
-                    y: 1,
-                    width,
-                    height,
-                };
-                let (placed, free) = draw(&now, area, 1, side_by_side, &LOOK);
-                if free.width == 0 || free.height == 0 {
-                    continue;
-                }
-                assert!(free.x + free.width <= 2 + width && free.y + free.height <= 1 + height);
-                for Placed { x, y, line } in placed {
-                    let is_beside = x + LOOK.width(&line) <= free.x;
-                    assert!(
-                        is_beside || y + 1 < free.y,
-                        "{width}×{height}: {x} {y} {free:?}"
-                    );
-                }
-            }
+        for (width, height) in [(90, 21), (120, 31), (190, 45), (190, 90), (60, 17)] {
+            let rows = rows(&player, &details, width, height);
+            assert!(rows[0].is_empty() && rows[1].is_empty() && !rows[2].is_empty());
+            assert!(rows[height - 1].trim().starts_with('└'), "{rows:#?}");
+            assert!(rows[height - 10].is_empty(), "{rows:#?}");
         }
     }
 
@@ -444,24 +383,28 @@ mod tests {
     fn the_end_of_the_queue_is_said() {
         let (mut player, details) = playing();
         player.next = None;
-        let rows = rows(&player, &details, 42, 13);
-        assert_eq!(rows[11], "│ fim da fila            · ⇄ off · ↻ off │");
+        let rows = rows(&player, &details, 42, 15);
+        assert_eq!(rows[13], "  │ fim da fila          ⇄ off · ↻ off │");
     }
 
     #[test]
     fn the_title_does_not_repeat_the_artist() {
         let (mut player, details) = playing();
         player.item.as_mut().unwrap().title = "Vela Norte - Farol".to_owned();
-        assert_eq!(rows(&player, &details, 42, 13)[0].trim(), "Farol");
+        assert_eq!(rows(&player, &details, 42, 15)[2].trim(), "Farol");
     }
 
     #[test]
     fn the_parts_go_away_whole() {
         let (player, details) = playing();
-        let count = |height| rows(&player, &details, 42, height).len();
-        let counts = [13, 12, 11, 10, 8, 7, 5, 4, 2, 1, 0].map(count);
-        assert_eq!(counts, [13, 12, 11, 8, 8, 5, 5, 2, 2, 0, 0]);
-        assert!(rows(&player, &details, NARROWEST - 1, 13).is_empty());
+        let count = |height| {
+            let rows = rows(&player, &details, 42, height);
+            rows.iter().filter(|row| !row.is_empty()).count()
+        };
+        let counts = [15, 12, 11, 10, 8, 7, 5, 4, 2, 1, 0].map(count);
+        assert_eq!(counts, [12, 12, 11, 8, 8, 5, 5, 2, 2, 0, 0]);
+        let narrow = area(NARROWEST + BESIDE - 1, 15);
+        assert!(draw(&now(&player, &details), narrow, &LOOK).is_empty());
     }
 
     #[test]

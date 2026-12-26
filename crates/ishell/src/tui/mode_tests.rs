@@ -893,21 +893,50 @@ fn the_visualizer_is_chosen_from_a_list() {
     }
 }
 
-/// The last track, whose title starts with the artist.
+/// The modes that show the current track, in what the screens of above don't have: the last track,
+/// whose title starts with the artist, a queue longer than the screen, and a screen with few rows.
 #[test]
-fn the_end_of_the_queue_in_every_width() {
-    for (mode, key) in [("player", "2"), ("home", "1")] {
-        let mut bench = Bench::at(key);
+fn the_current_track_in_every_queue_and_height() {
+    type Scene = (&'static str, fn(&mut Bench), [(u16, u16); 3]);
+    let last = |bench: &mut Bench| {
         let title = "Vela Norte - Quando o Vento Vira no Fim da Tarde";
         let player = json!({
             "playing": true, "position_ms": 0, "at_ms": super::tests::THEN, "volume": 72,
             "repeat": "off", "shuffle": false, "item": item("4", Some("r4"), title),
         });
         bench.event("player", player);
-        bench.serve();
-        for (width, height) in [(90, 24), (120, 36), (190, 50)] {
-            let name = format!("{mode}_end_{width}");
-            insta::assert_snapshot!(name, bench.snapshot(width, height));
+    };
+    let long = |bench: &mut Bench| {
+        bench.event("queue", long_queue());
+        let player = json!({
+            "playing": true, "position_ms": 60_000, "at_ms": super::tests::THEN, "volume": 72,
+            "repeat": "off", "shuffle": false, "item": item("3", Some("r1"), "Farol Aceso"),
+            "next": item("4", Some("q4"), "Maré Baixa"),
+        });
+        bench.event("player", player);
+    };
+    let scenes: [Scene; 3] = [
+        ("end", last, SIZES),
+        ("long_queue", long, SIZES),
+        ("short", long, [(90, 16), (120, 20), (190, 24)]),
+    ];
+    for (mode, key) in [("player", "2")] {
+        for (name, change, sizes) in scenes {
+            for glyphs in ["unicode", "nerd", "ascii"] {
+                for (width, height) in sizes {
+                    let mut bench = Bench::at(key);
+                    bench.event("config", config(glyphs, &[("player_wallpaper", "cava")]));
+                    change(&mut bench);
+                    bench.serve();
+                    bench.spectrum(width, height);
+                    let name = format!("{mode}_{name}_{glyphs}_{width}");
+                    if glyphs == "unicode" {
+                        insta::assert_snapshot!(name, bench.snapshot(width, height));
+                    } else {
+                        insta::assert_snapshot!(name, bench.rows(width, height).join("\n"));
+                    }
+                }
+            }
         }
     }
 }

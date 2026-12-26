@@ -79,6 +79,17 @@ impl Glyphs {
         self.pick("⏸", "=")
     }
 
+    /// The button that plays or, while it plays, the one that pauses.
+    pub fn toggle(self, playing: bool) -> &'static str {
+        match (self, playing) {
+            (Self::Nerd, true) => "\u{f03e4}",
+            (Self::Nerd, false) => "\u{f040a}",
+            (Self::Ascii, true) => "||",
+            (_, true) => self.pause(),
+            (_, false) => self.play(),
+        }
+    }
+
     pub fn stop(self) -> &'static str {
         self.pick("■", "#")
     }

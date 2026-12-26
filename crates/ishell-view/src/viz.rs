@@ -55,13 +55,15 @@ pub enum Place {
     Pane,
     /// Behind the panes, fainter.
     Wallpaper,
+    /// Behind the player, almost not there.
+    Player,
 }
 
 impl Place {
     fn under(self) -> Token {
         match self {
             Self::Pane => Token::Panel,
-            Self::Wallpaper => Token::Bg,
+            Self::Wallpaper | Self::Player => Token::Bg,
         }
     }
 
@@ -71,6 +73,7 @@ impl Place {
         match self {
             Self::Pane => Token::Level(step),
             Self::Wallpaper => Token::FaintLevel(step),
+            Self::Player => Token::Ghost,
         }
     }
 }

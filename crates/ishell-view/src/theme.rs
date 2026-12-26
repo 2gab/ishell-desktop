@@ -42,6 +42,8 @@ pub enum Token {
     SurfaceSegment,
     /// The background of the main button: a little of `Accent` over `Panel`.
     AccentPanel,
+    /// The same for the button of the player, a little stronger.
+    Button,
     /// The last two waves of the logo, each fainter than the one before. The first is `Accent2`.
     Wave2,
     Wave3,
@@ -49,6 +51,8 @@ pub enum Token {
     Level(u8),
     /// The same behind the panes, with 45% of it over `Bg`.
     FaintLevel(u8),
+    /// The bars behind the player, of one color and barely there.
+    Ghost,
     /// The mountains, from the farthest.
     Far,
     Middle,
@@ -221,6 +225,10 @@ impl Theme {
             Token::UserSegment => self.darkened(colors.deep_dark, colors.fg),
             Token::SurfaceSegment => self.darkened(colors.surface, colors.ok),
             Token::AccentPanel => colors.accent.over(self.color(Token::Panel), 0.2),
+            // As on the board.
+            Token::Button if self.name == "ishell" => Rgb(0x13, 0x4e, 0x4a),
+            Token::Button => colors.accent.over(self.color(Token::Panel), 0.28),
+            Token::Ghost => colors.accent.over(colors.bg, 0.18),
             Token::Wave2 => colors.accent2.over(self.color(Token::Panel), 0.8),
             Token::Wave3 => colors.accent2.over(self.color(Token::Panel), 0.6),
             Token::Level(at) => {
@@ -293,6 +301,7 @@ mod tests {
             (Err, SurfaceSegment, 3.0),
             // An icon.
             (Accent, AccentPanel, 3.0),
+            (Accent, Button, 3.0),
         ];
         let mut failures = Vec::new();
         for theme in Theme::all() {

@@ -1,0 +1,116 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.snapshot(width, height)"
+---
+| 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config                                 🔊 72% |
+|────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
+|                                                                                                                        |
+|                                                                                                                        |
+|                                              ┌──────────────────────────┐                                              |
+|                                              │ ● now playing          2 │                                              |
+|                                              │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                              |
+|                                              │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                              |
+|                                              │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                              |
+|                                              │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                              |
+|                                              │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                              |
+|                                              │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                              |
+|                                              │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                              |
+|                                              │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                              |
+|                                              │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                              |
+|                                              │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                              |
+|                                              │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                              |
+|                                              │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │                                              |
+|                                              └────────────────── 3 / 3 ─┘                                              |
+|                                                                                                                        |
+|                                          Quando o Vento Vira no Fim da Tarde                                           |
+|                                      ▁         Vela Norte · Costa Clara                                                |
+|                                ▆     █        flac 912k 44.1k · plays 0                                                |
+|                        ▅     █ █ ▄ ▄ █ █ ▆ █ █ █ ▇ █ █ █ ▇ █ █ ▃ ▅ █ ▇   ▃ █                                           |
+|                      ▂ █ █ ┌──────────────────────────────────────────────────────────────┐                            |
+|                █ █ ▁ █ █ █ │ 0:01 ■                                                  2:42 │                            |
+|          ▃   ▁ █ █ █ █ █ █ └──────────────────────────────────────────────────────────────┘█     ▄                     |
+|        ▄ █ ▄ █ █ █ █ █ █ █ ┌────────────────┐█┌────────────────────────┐ ┌────────────────┐█ ▃ ▇ █                     |
+|        █ █ █ █ █ █ █ █ █ █ │       ⏮        │█│           ⏸            │ │       ⏭        │█ █ █ █ █   ▇ ▇             |
+|  ▇ ▃ ▄ █ █ █ █ █ █ █ █ █ █ └────────────────┘█└────────────────────────┘ └────────────────┘█ █ █ █ █ ▇ █ █ ▁   ▆       |
+|  █ █ █ █ █ █ █ █ █ █ █ █ █ ┌──────────────────────────────────────────────────────────────┐█ █ █ █ █ █ █ █ █ ▆ █ █     |
+|▆ █ █ █ █ █ █ █ █ █ █ █ █ █ │ fim da fila                                    ⇄ off · ↻ off │█ █ █ █ █ █ █ █ █ █ █ █ ▂ ▅ |
+|█ █ █ █ █ █ █ █ █ █ █ █ █ █ └──────────────────────────────────────────────────────────────┘█ █ █ █ █ █ █ █ █ █ █ █ █ █ |
+|────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
+| ana ▶ PLAYER ▶ ⎇ maré* ▶                                                                           ◀ ● ishelld · local |
+| :                                   s shuffle · r repeat · p anterior · n próxima · espaço pausa · : comando · ? ajuda |
+
+abaccccadedeeeeeedabaccccccccaabacccccccaabaccccccaabacccccccaabacccccaabaccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacfaccca
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhiiiiiiiiiiiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhijkjllljllllllljjjjjjjjjjmjihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhijnnnnooppqqnnppoonnooppoojihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhijppnnppnnnnqqqqooqqppppqqjihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhijnnqqnnppnnooppqqppnnnnqqjihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhijppnnooqqnnqqnnnnooqqppoojihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhijppooooppppqqppnnqqooppnnjihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhijnnqqppppnnqqnnqqoonnqqqqjihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhijppooppnnooqqqqppqqppppqqjihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhijqqppppooppnnnnnnqqnnqqoojihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhijppppqqoonnnnqqqqnnqqooppjihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhijppqqnnqqqqpppprrqqqqppppjihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhijnnqqqqnnqqqqqqnnnnoonnppjihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhijooqqqqoonnnnnnnnppoorrppjihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhiiiiiiiiiiiiiiiiiiistststsiihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhjjmmmmmmjmjmmmmmjmmmmjmmjmmmjmmjmmmmmjjjhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhuhjjjjjjjjlllljllllljljllllljllllljjjjjjjjhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhuhhhhhuhjjjjjjjlllljlllljllllljljllllljljjjjjjjjhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhhhuhhhhhuhuhuhuhuhuhuhuhuhuhuhuhuhuhuhuhuhuhuhuhuhhhuhuhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhhhhhhhuhuhuhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggghhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhhuhuhuhuhuhuhgjvvvvjwjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjlllljghhhhhhhhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhhhuhhhuhuhuhuhuhuhuhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggguhhhhhuhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhuhuhuhuhuhuhuhuhuhuhgggggggggggggggggguiiiiiiiiiiiiiiiiiiiiiiiiiihgggggggggggggggggguhuhuhuhhhhhhhhhhhhhhhhhhhhh
+hhhhhhhhuhuhuhuhuhuhuhuhuhuhgjjjjjjjxjjjjjjjjguiyyyyyyyyyyyzyyyyyyyyyyyyihgjjjjjjjxjjjjjjjjguhuhuhuhuhhhuhuhhhhhhhhhhhhh
+hhuhuhuhuhuhuhuhuhuhuhuhuhuhgggggggggggggggggguiiiiiiiiiiiiiiiiiiiiiiiiiihgggggggggggggggggguhuhuhuhuhuhuhuhuhhhuhhhhhhh
+hhuhuhuhuhuhuhuhuhuhuhuhuhuhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggguhuhuhuhuhuhuhuhuhuhuhuhhhhh
+uhuhuhuhuhuhuhuhuhuhuhuhuhuhgjllljlljlllljjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjljllljAjljllljguhuhuhuhuhuhuhuhuhuhuhuhuhuh
+uhuhuhuhuhuhuhuhuhuhuhuhuhuhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggguhuhuhuhuhuhuhuhuhuhuhuhuhuh
+gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
+BCCCBDdeeeeeedEsFsGGGGHsIaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaIsJsKKKKKKKsKsKKKKKs
+aLaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacacccccccacacaccccccacacaccccccccacacacccccccacaccccccacccccacacacccccccacacaccccca
+
+a — on #0f1419
+b #2dd4bf on #0f1419
+c #8a9ba6 on #0f1419
+d — on #2dd4bf
+e #0a0f14 on #2dd4bf bold
+f — on Reset
+g #26323c on #0a0f14
+h — on #0a0f14
+i #2dd4bf on #0a0f14
+j — on #0e1318
+k #86efac on #0e1318
+l #8a9ba6 on #0e1318
+m #2dd4bf on #0e1318 bold
+n #1e8a9a on #1e8a9a
+o #18505a on #18505a
+p #2dd4bf on #2dd4bf
+q #22d3ee on #22d3ee
+r #fb923c on #fb923c
+s — on #1a2229
+t #8a9ba6 on #1a2229
+u #103233 on #0a0f14
+v #d6e4ea on #0e1318 bold
+w #2dd4bf on #0e1318
+x #d6e4ea on #0e1318
+y — on #134e4a
+z #2dd4bf on #134e4a
+A #5c6b75 on #0e1318
+B — on #18505a
+C #d6e4ea on #18505a
+D #18505a on #2dd4bf
+E #2dd4bf on #1a2229
+F #5c6b75 on #1a2229
+G #86efac on #1a2229 italic
+H #fb923c on #1a2229
+I #1a2229 on #0f1419
+J #86efac on #1a2229
+K #d6e4ea on #1a2229
+L #5c6b75 on #0f1419

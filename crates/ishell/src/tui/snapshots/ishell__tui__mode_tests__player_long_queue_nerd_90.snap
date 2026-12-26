@@ -1,0 +1,28 @@
+---
+source: crates/ishell/src/tui/mode_tests.rs
+expression: "bench.rows(width, height).join(\"\\n\")"
+---
+ 1 home  2 player  3 playlist  4 library  6 lyrics  7 monitor  8 stats  c config    󰕾 72% 
+                                                                                          
+                                                                                          
+                                       Farol Aceso                                        
+                                 Vela Norte · Costa Clara                                 
+                                flac 912k 44.1k · plays 9                                 
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+             ┌──────────────────────────────────────────────────────────────┐             
+             │ 1:01 ■■■■■■■■■■■■■■■■■■■                                2:42 │             
+             └──────────────────────────────────────────────────────────────┘             
+             ┌────────────────┐ ┌────────────────────────┐▃┌────────────────┐             
+        ▁ ▇ ▃│       󰒮        │ │           󰏤            │█│       󰒭        │             
+        █ █ █└────────────────┘ └────────────────────────┘█└────────────────┘             
+  ▆ ▅ ▆ █ █ █┌──────────────────────────────────────────────────────────────┐ ▆   ▅ ▃     
+▂ █ █ █ █ █ █│ next Maré Baixa                                ⇄ off · ↻ off │ █ █ █ █ ▁   
+█ █ █ █ █ █ █└──────────────────────────────────────────────────────────────┘ █ █ █ █ █ ▇ 
+ ana  PLAYER  ⎇ maré*                                               ● ishelld · local 
+ :     s shuffle · r repeat · p anterior · n próxima · espaço pausa · : comando · ? ajuda

@@ -22,7 +22,7 @@ use crate::playlist::{Focus, Playlists};
 use crate::stats::Stats;
 use crate::text::{Look, Placed, span};
 use crate::theme::{Theme, Token};
-use crate::viz::{self, Style};
+use crate::viz::{self, Place, Style};
 use crate::wallpaper::{self, Wallpaper};
 
 /// Everything the screen shows.
@@ -215,9 +215,8 @@ impl Shell {
             }
             Mode::Player => {
                 if let Some(now) = &now {
-                    let (placed, free) = player::draw(now, area, margin, columns > 1, look);
-                    lines.extend(placed);
-                    let (placed, count) = self.player_bars(free, look);
+                    lines.extend(player::draw(now, behind, look));
+                    let (placed, count) = self.player_bars(behind, look);
                     under.extend(placed);
                     bars = count;
                 }
@@ -313,20 +312,32 @@ impl Shell {
         let has_bars = chosen == Wallpaper::Cava && !is_player;
         let has_bars = has_bars && area.width > 0 && area.height > 0;
         if has_bars {
-            placed.extend(wallpaper::cava(&self.bars, style, area, look));
+            placed.extend(wallpaper::cava(
+                &self.bars,
+                style,
+                Place::Wallpaper,
+                area,
+                look,
+            ));
         }
         (placed, has_bars.then(|| viz::count(area.width)))
     }
 
-    /// The bars of the player, in what its parts leave free, and how many there are.
-    fn player_bars(&self, free: Area, look: &Look) -> (Vec<Placed>, Option<usize>) {
+    /// The bars at the bottom of the player, behind its parts, and how many there are.
+    fn player_bars(&self, behind: Area, look: &Look) -> (Vec<Placed>, Option<usize>) {
+        let height = behind.height * 2 / 5;
+        let free = Area {
+            y: behind.y + behind.height - height,
+            height,
+            ..behind
+        };
         let looks = &self.looks;
         let is_chosen = looks.player_wallpaper == Wallpaper::Cava || looks.player_cava;
         let fits = free.width > 0 && free.height > 0;
         if !is_chosen || looks.viz == Style::Off || !fits {
             return (Vec::new(), None);
         }
-        let placed = wallpaper::cava(&self.bars, looks.viz, free, look);
+        let placed = wallpaper::cava(&self.bars, looks.viz, Place::Player, free, look);
         (placed, Some(viz::count(free.width)))
     }
 

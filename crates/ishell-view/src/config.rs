@@ -327,7 +327,9 @@ impl Preview {
             Self::Wallpaper(wallpaper, style) => {
                 return match wallpaper.with(style) {
                     Wallpaper::None => Vec::new(),
-                    Wallpaper::Cava => wallpaper::cava(&bars(), style, area, look),
+                    Wallpaper::Cava => {
+                        wallpaper::cava(&bars(), style, Place::Wallpaper, area, look)
+                    }
                     Wallpaper::Mountains => wallpaper::mountains(area, look),
                 };
             }
