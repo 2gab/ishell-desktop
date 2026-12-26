@@ -31,6 +31,9 @@ const SHORTEST_COVER: usize = 4;
 const COVER_FRAME: usize = 2;
 const COVER_GAP: usize = 1;
 
+/// The narrowest pane of the cover, which has `● now playing` whole on its border.
+const NARROWEST_COVER: usize = 20;
+
 /// The narrowest block of the track, so that a small cover doesn't cut the title.
 const NARROWEST_TRACK: usize = 40;
 
@@ -71,14 +74,14 @@ pub fn draw(now: &Now, area: Area, look: &Look) -> (Vec<Placed>, Option<Area>) {
     let mut picture = None;
     if rows >= SHORTEST_COVER {
         let columns = columns(rows, width, look);
-        cover_width = columns + FRAME;
+        cover_width = (columns + FRAME).max(NARROWEST_COVER + width % 2);
         picture = now.has_cover().then_some(Area {
             x: area.x + (area.width - columns) / 2,
             y: area.y + y + 1,
             width: columns,
             height: rows,
         });
-        let cover = cover(now, columns, rows, look);
+        let cover = cover(now, columns, rows, cover_width, look);
         let height = cover.len();
         place(y, cover);
         y += height + COVER_GAP;
@@ -104,8 +107,8 @@ pub fn draw(now: &Now, area: Area, look: &Look) -> (Vec<Placed>, Option<Area>) {
     (placed, picture)
 }
 
-/// How many columns make a square of so many rows. The pane is as wide as them, so nothing is left
-/// beside the cover. They are odd or even as the column of `width` is, to be right in its middle.
+/// How many columns make a square of so many rows. The pane is as wide as them, unless its name
+/// needs more. They are odd or even as the column of `width` is, to be right in its middle.
 fn columns(rows: usize, width: usize, look: &Look) -> usize {
     let odd = width % 2;
     let pairs = (rows as f64 * look.cell - odd as f64) / 2.0;
@@ -113,16 +116,20 @@ fn columns(rows: usize, width: usize, look: &Look) -> usize {
 }
 
 /// The picture inside the border, with the name on the one above and the place in the queue on the
-/// one below.
-fn cover(now: &Now, columns: usize, rows: usize, look: &Look) -> Vec<Line> {
+/// one below. In a pane that is wider than it, it is in the middle.
+fn cover(now: &Now, columns: usize, rows: usize, width: usize, look: &Look) -> Vec<Line> {
+    let picture = now.picture().draw_in(columns, rows, look).into_iter();
+    let before = " ".repeat((width - FRAME - columns) / 2);
     let pane = Pane {
         focused: true,
         label_color: Some(Token::Dim),
         foot: now.place().unwrap_or_default(),
-        lines: now.picture().draw_in(columns, rows, look),
+        lines: picture
+            .map(|row| [vec![span(&before, Token::Fg)], row].concat())
+            .collect(),
         ..now.pane()
     };
-    pane.draw_whole(columns + FRAME, look)
+    pane.draw_whole(width, look)
 }
 
 /// What goes at the top, without the cover, and at the bottom. Without room, the parts that say the
@@ -390,7 +397,9 @@ mod tests {
     fn cover_at(width: usize, height: usize) -> Option<(usize, usize)> {
         let (player, details) = playing();
         let rows = rows(&player, &details, width, height);
-        let label = rows.iter().position(|row| row.contains("┌─ ● no"))?;
+        let label = rows
+            .iter()
+            .position(|row| row.contains("┌─ ● now playing ─"))?;
         let end = rows.iter().position(|row| row.contains(" 3 / 14 ─┘"))?;
         Some((label, end - label + 1))
     }
@@ -408,7 +417,7 @@ mod tests {
     }
 
     #[test]
-    fn the_pane_is_as_wide_as_the_cover() {
+    fn the_pane_is_as_wide_as_the_cover_or_its_name() {
         let (player, mut details) = playing();
         let cover = Cover::new(1, std::iter::once([0; 3]));
         details.cover = Picture::read(&cover).map(|picture| ("Farol".to_owned(), picture));
@@ -416,6 +425,9 @@ mod tests {
         for cell in [2.0, 15.0 / 9.0, 14.0 / 8.0, 2.2, 1.0] {
             let look = Look { cell, ..LOOK };
             for (width, height) in [
+                (90, 22),
+                (91, 23),
+                (41, 22),
                 (90, 24),
                 (120, 31),
                 (121, 31),
@@ -433,17 +445,19 @@ mod tests {
                 let pane = placed
                     .iter()
                     .filter(|line| (cover.y - 1..=cover.y + cover.height).contains(&line.y));
-                let mut rows = 0;
+                let pane: Vec<_> = pane.collect();
+                assert_eq!(pane.len(), cover.height + 2);
+                assert!(plain(&pane[0].line).contains("─ ● now playing ─"));
+                let column = column(area(width, height)).unwrap();
+                let pane_width = (cover.width + 4).max(20 + column.width % 2);
                 for line in pane {
+                    let beside = (pane_width - cover.width) / 2;
                     assert_eq!(
                         (line.x, LOOK.width(&line.line)),
-                        (cover.x - 2, cover.width + 4)
+                        (cover.x - beside, pane_width)
                     );
-                    rows += 1;
                 }
-                assert_eq!(rows, cover.height + 2);
                 // In the middle of the column.
-                let column = column(area(width, height)).unwrap();
                 let (left, right) = (cover.x - column.x, column.x + column.width - cover.x);
                 assert_eq!(left, right - cover.width);
             }

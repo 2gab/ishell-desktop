@@ -1021,6 +1021,25 @@ fn the_small_logo() {
     }
 }
 
+/// A cover that is narrower than its name is in the middle of a pane that has it whole.
+#[test]
+fn the_low_cover_of_the_player() {
+    for glyphs in ["unicode", "nerd", "ascii"] {
+        for (width, height) in [(90, 25), (120, 27), (190, 28)] {
+            let mut bench = Bench::at("2");
+            bench.event("config", config(glyphs, &[("player_wallpaper", "cava")]));
+            bench.serve();
+            bench.spectrum(width, height);
+            let name = format!("player_low_cover_{glyphs}_{width}");
+            if glyphs == "unicode" {
+                insta::assert_snapshot!(name, bench.snapshot(width, height));
+            } else {
+                insta::assert_snapshot!(name, bench.rows(width, height).join("\n"));
+            }
+        }
+    }
+}
+
 /// The bars and the mountains are beside the column of the player, and never between its parts.
 #[test]
 fn nothing_is_behind_the_column_of_the_player() {
@@ -1060,7 +1079,10 @@ fn nothing_is_behind_the_column_of_the_player() {
 #[test]
 fn the_picture_goes_over_the_cover() {
     for mode in ["1", "2"] {
-        for (width, height) in SIZES.into_iter().chain([(190, 24), (60, 40)]) {
+        for (width, height) in SIZES
+            .into_iter()
+            .chain([(190, 24), (60, 40), (90, 25), (121, 27)])
+        {
             let mut bench = Bench::at(mode);
             bench.app.has_pictures = true;
             bench.app.cell = 15.0 / 9.0;
