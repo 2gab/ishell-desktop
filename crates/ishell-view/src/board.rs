@@ -12,7 +12,7 @@ use std::collections::HashMap;
 use ishell_proto::event::{LyricsState, PlayerState, PlaylistState, QueueItem, Repeat};
 use ishell_proto::history::RecentTrack;
 
-use crate::home::{self, Area, WITH_LOGO};
+use crate::home::{self, Area};
 use crate::lyrics::{LyricsStyle, typed};
 use crate::mode::Mode;
 use crate::monitor::Monitor;
@@ -151,8 +151,8 @@ impl Board<'_> {
 
         // The logo only comes when it makes nothing else go away.
         let below = monitor.height() + 1;
-        let with_logo = home::has_logo(left) && area.height > WITH_LOGO + 1 + below;
-        let (track, cover) = home::now_playing(now, left, area.height, with_logo, look);
+        let logo = home::logo(left, area.height.saturating_sub(below + 2));
+        let (track, cover) = home::now_playing(now, left, area.height, logo, look);
         let height = track.height();
 
         // As tall as they are wide, which in a terminal is half as many rows, and taller than what
@@ -229,8 +229,12 @@ impl Board<'_> {
     /// One under the other. Without room for all, the bars are the first to go.
     fn stack(&self, now: &Now, area: Area, look: &Look, drawn: &mut Drawn) {
         let width = area.width;
-        let (track, cover) = home::now_playing(now, width, area.height, false, look);
         let monitor = self.monitor(width, look);
+        // As in the columns, the logo makes nothing else go away.
+        let others = LEAST_BARS + LEAST_QUEUE + ROWS + FRAME_ROWS + GIT_ROWS + FRAME_ROWS;
+        let others = others + monitor.height();
+        let logo = home::logo(width, area.height.saturating_sub(others));
+        let (track, cover) = home::now_playing(now, width, area.height, logo, look);
         let least = |block: Block| match block {
             Block::Now => track.height(),
             Block::Cava => LEAST_BARS,

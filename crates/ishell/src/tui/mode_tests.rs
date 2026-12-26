@@ -960,6 +960,66 @@ fn the_current_track_in_every_queue_and_height() {
     }
 }
 
+/// The home has the largest of the two logos that fits whole, or none.
+#[test]
+fn the_logo_of_each_size() {
+    let logo = |width, height| {
+        let mut bench = Bench::at("1");
+        bench.event("lyrics", home_lyrics());
+        bench.serve();
+        let rows = bench.rows(width, height).concat();
+        // A row that only one of them has.
+        match (
+            rows.contains("llllll......llllllll'"),
+            rows.contains("cllll..::..llllll"),
+        ) {
+            (true, false) => "large",
+            (false, true) => "small",
+            (false, false) => "",
+            both => panic!("{both:?}"),
+        }
+    };
+    // As documented in docs/interface.md.
+    let sizes = [
+        (71, 52, ""),
+        (72, 51, ""),
+        (72, 52, "small"),
+        (80, 60, ""),
+        (120, 36, ""),
+        (157, 50, ""),
+        (158, 30, ""),
+        (158, 31, "small"),
+        (174, 50, "small"),
+        (175, 36, "small"),
+        (175, 37, "large"),
+        (190, 50, "large"),
+    ];
+    for (width, height, expected) in sizes {
+        assert_eq!(logo(width, height), expected, "{width}x{height}");
+    }
+}
+
+/// The small logo, beside the track and in the single column.
+#[test]
+fn the_small_logo() {
+    for glyphs in ["unicode", "nerd", "ascii"] {
+        for (width, height) in [(78, 60), (160, 40), (190, 36)] {
+            let mut bench = Bench::at("1");
+            bench.event("config", config(glyphs, &[]));
+            bench.event("lyrics", home_lyrics());
+            bench.serve();
+            bench.spectrum(width, height);
+            bench.measured();
+            let name = format!("home_small_logo_{glyphs}_{width}");
+            if glyphs == "unicode" {
+                insta::assert_snapshot!(name, bench.snapshot(width, height));
+            } else {
+                insta::assert_snapshot!(name, bench.rows(width, height).join("\n"));
+            }
+        }
+    }
+}
+
 /// Where the cover is drawn as a picture is where it is made of characters.
 #[test]
 fn the_picture_goes_over_the_cover() {

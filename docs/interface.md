@@ -51,8 +51,9 @@ its name is inside it, on the first row, with the key of the mode on the right.
   comes `fim da fila`, but not with `repeat=all`.
 - **Playlist · git**: `não salvo · :branch <nome>` for a queue that is of no playlist, or
   `⎇ maré*` with `+2 −1`, which is what `:w` would save.
-- The logo is only there where it fits whole: from 175 columns and 37 rows. Only a long title goes
-  over it.
+- The logo has two sizes, and the largest that fits whole is there: from 175 columns and 37 rows,
+  the large one; from 158 and 31, or in a single column from 72 and 52, the small one. On any other
+  screen there is none. Only a long title goes over it.
 
 Where they go:
 

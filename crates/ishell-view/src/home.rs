@@ -4,7 +4,7 @@
 //! The current track in the home, and panes side by side. Where the panes of the home go is in
 //! `board`.
 
-use crate::logo;
+use crate::logo::{LOGOS, Logo};
 use crate::now::Now;
 use crate::pane::Pane;
 use crate::text::{Line, Look, Placed, span};
@@ -46,22 +46,22 @@ const BESIDE_LOGO: usize = 16;
 /// The columns of the longest text that is always there: `codec    flac 912k 44.1k`.
 const FACTS: usize = 24;
 
-/// How tall it is with the logo.
-pub const WITH_LOGO: usize = logo::HEIGHT + FRAME_ROWS;
-
-/// Whether the logo fits whole.
-pub fn has_logo(width: usize) -> bool {
-    width >= FRAME + COVERS[0].0 + GAP + BESIDE_LOGO + logo::WIDTH
+/// The largest logo that fits whole in a pane of this size, if any.
+pub fn logo(width: usize, height: usize) -> Option<&'static Logo> {
+    let beside = FRAME + COVERS[0].0 + GAP + BESIDE_LOGO;
+    LOGOS
+        .iter()
+        .find(|logo| width >= beside + logo.width && height >= logo.height + FRAME_ROWS)
 }
 
-/// The current track, with its cover on the left and, with `with_logo`, the logo on the right. It
+/// The current track, with its cover on the left and the `logo`, if any, on the right. It
 /// is at most `height` rows tall: without room, first the cover goes away, and then the last rows
 /// of the text. Answers how many columns the cover has too.
 pub fn now_playing(
     now: &Now,
     width: usize,
     height: usize,
-    with_logo: bool,
+    logo: Option<&Logo>,
     look: &Look,
 ) -> (Pane, usize) {
     let pane = |lines| Pane {
@@ -83,8 +83,8 @@ pub fn now_playing(
     let beside = inside - before;
 
     // Where each row of the logo starts.
-    let art = if with_logo { logo::rows() } else { Vec::new() };
-    let free = beside.saturating_sub(logo::WIDTH);
+    let art = logo.map(Logo::rows).unwrap_or_default();
+    let free = beside.saturating_sub(logo.map_or(0, |logo| logo.width));
     let start = free
         .max(BESIDE_LOGO)
         .min(FACTS + 1 + free.saturating_sub(FACTS + 1) / 2);
@@ -216,7 +216,7 @@ mod tests {
     use crate::now::Details;
     use crate::text::tests::{LOOK, plain};
 
-    fn rows(title: &str, width: usize, height: usize, with_logo: bool) -> (Vec<String>, usize) {
+    fn rows(title: &str, width: usize, height: usize, logo: Option<&Logo>) -> (Vec<String>, usize) {
         let item = QueueItem {
             title: title.to_owned(),
             artist: Some("Vela Norte".to_owned()),
@@ -235,7 +235,7 @@ mod tests {
             place: Some((3, 14)),
             queue_is_empty: false,
         };
-        let (pane, columns) = now_playing(&now, width, height, with_logo, &LOOK);
+        let (pane, columns) = now_playing(&now, width, height, logo, &LOOK);
         let inside = width - FRAME;
         assert!(pane.lines.iter().all(|line| LOOK.width(line) <= inside));
         assert!(pane.height() <= height);
@@ -248,7 +248,7 @@ mod tests {
 
     #[test]
     fn the_track_beside_its_cover() {
-        let (rows, columns) = rows("Farol", 53, 40, false);
+        let (rows, columns) = rows("Farol", 53, 40, None);
         assert_eq!((rows.len(), columns), (8, 16));
         let text = |row: &String| row.chars().skip(18).collect::<String>();
         assert_eq!(
@@ -267,7 +267,7 @@ mod tests {
     #[test]
     fn it_gives_way_in_order() {
         let size = |width, height| {
-            let (rows, columns) = rows("Farol", width, height, false);
+            let (rows, columns) = rows("Farol", width, height, None);
             (rows.len(), columns)
         };
         assert_eq!(size(40, 11), (8, 16));
@@ -275,29 +275,46 @@ mod tests {
         assert_eq!(size(26, 11), (8, 0));
         assert_eq!(size(53, 8), (5, 8));
         assert_eq!(size(53, 5), (2, 0));
-        assert_eq!(rows("", 53, 40, false).0, ["nada tocando"]);
+        assert_eq!(rows("", 53, 40, None).0, ["nada tocando"]);
         // The columns are few: what is less important is not there, and nothing is cut in half.
-        let (narrow, _) = rows("Farol", 40, 11, false);
+        let (narrow, _) = rows("Farol", 40, 11, None);
         assert!(narrow[3].ends_with("time   1:01 / 2:42"), "{narrow:?}");
     }
 
     #[test]
+    fn the_largest_logo_that_fits() {
+        let width = |width, height| logo(width, height).map(|logo| logo.width);
+        assert_eq!(width(78, 22), Some(40));
+        assert_eq!(width(77, 40), Some(32));
+        assert_eq!(width(190, 21), Some(32));
+        assert_eq!(width(70, 18), Some(32));
+        assert_eq!(width(69, 40), None);
+        assert_eq!(width(190, 17), None);
+    }
+
+    #[test]
     fn only_the_title_goes_over_the_logo() {
-        let width = (0..200).find(|width| has_logo(*width)).unwrap();
-        assert_eq!(width, 78);
         let long = "Quando o Vento Vira no Fim da Tarde de Ontem, Outra Vez";
-        for width in [width, 85, 100, 120] {
-            let (short, _) = rows("Farol", width, 40, true);
-            assert_eq!(short.len() + FRAME_ROWS, WITH_LOGO);
+        for (width, title) in [
+            (70, &long[..45]),
+            (77, &long[..45]),
+            (78, long),
+            (85, long),
+            (100, long),
+            (120, long),
+        ] {
+            let logo = logo(width, 40).unwrap();
+            let (short, _) = rows("Farol", width, 40, Some(logo));
+            assert_eq!(short.len(), logo.height);
             let art: usize = short.iter().map(|row| row.matches('l').count()).sum();
-            let drawn = logo::rows();
+            let drawn = logo.rows();
             let whole = drawn
                 .iter()
                 .map(|(_, line)| plain(line).matches('l').count());
             // And the four of the text.
             assert_eq!(art, whole.sum::<usize>() + 4, "{short:#?}");
-            let (over, _) = rows(long, width, 40, true);
-            assert!(over[0].contains(long), "{over:#?}");
+            let (over, _) = rows(title, width, 40, Some(logo));
+            assert!(over[0].contains(title), "{over:#?}");
             assert_eq!(over[1..], short[1..]);
         }
     }
