@@ -7,7 +7,6 @@
 use ishell_proto::library::Counts;
 use ishell_proto::stats::PeriodStats;
 
-use crate::cover::SIDE;
 use crate::logo;
 use crate::now::Now;
 use crate::pane::{NARROWEST, Pane, field};
@@ -56,6 +55,9 @@ pub fn columns(library: &Pane, gap: usize, area: Area, look: &Look) -> [usize; 2
     let library = content.min(room / 2);
     [room - library, library]
 }
+
+/// The side that the pixels of a cover are a part of.
+const SIDE: usize = 16;
 
 /// How many columns each size of the cover has, and the least that a pane has inside with it.
 const COVERS: [(usize, usize); 2] = [(SIDE * 2, 80), (SIDE, 38)];

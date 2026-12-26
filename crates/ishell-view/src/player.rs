@@ -6,13 +6,15 @@
 
 use ishell_proto::event::Repeat;
 
-use crate::cover::SIDE;
 use crate::home::Area;
 use crate::now::Now;
 use crate::pane::{NARROWEST, Pane, boxed};
 use crate::text::{Line, Look, Placed, Span, span};
 use crate::theme::Token;
 use crate::words::join;
+
+/// The side that the pixels of a cover are a part of.
+const SIDE: usize = 16;
 
 /// What the border and the space inside it take from a pane, on both sides together.
 const FRAME: usize = 4;

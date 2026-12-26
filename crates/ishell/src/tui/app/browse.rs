@@ -210,7 +210,7 @@ impl App {
             self.ask::<LibraryTrack>(track, &params());
             let params = CoverParams {
                 recording_id: id.clone(),
-                side: None,
+                side: Some(ishell_view::cover::SIDE),
             };
             self.ask::<LibraryCover>(cover, &params);
         }
