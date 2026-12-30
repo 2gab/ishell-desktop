@@ -34,7 +34,7 @@ its name is inside it, on the first row, with the key of the mode on the right.
 
 | Pane | | What it has |
 |---|---|---|
-| `now playing` | `2` | the cover, what is known of the track, eight colors of the cover and, where it fits whole, the logo |
+| `now playing` | `2` | the cover, what is known of the track, eight colors of the theme and, where it fits whole, the logo |
 | `cava` | `2` | the [visualizer](#visualizer); it opens the player too |
 | `queue` | `3` | the last tracks that played, up to three, with how long ago; the current one, between two dashed lines; and the next ones |
 | `lyrics` | `6` | the current line, in the middle of the ones around it, or `sem letra` |

@@ -51,12 +51,12 @@ hhgimmmmmrppppprmmmmiikkkkiiiiiooooioiooooiiiiiiiiiiighhgiiiiiiiiiiiiiiiiiiiiiii
 hhgistssssuvvvvtssssiikkkkkiiiiooooiooooioooooiiiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgiqqqqqqqqqqqqqqqqqqqqqqqqqqighh
 hhgiwxxxywxxxywxxxywiikkkkkiiiioioioiiiiiiiiiiiiiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgiiiiooooiooioooooiiiiiiiiiiighh
 hhgixxywxxxywxxxywxxiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgiiiioooiiiiiiiiiiiiiiiiiiiiighh
-hhgiywxxxywxxxywxxxyiizzzzzzAAAAAABBBBBBCCCCCCiiiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiighh
+hhgiywxxxywxxxywxxxyiihhhzzzAAABBBaaaCCCDDDEEEiiiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiighh
 hhgggggggggggggggggggggggggggggggggggggggggggggggggggghhgiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgikkkikkikkkkiiiiiiiiiiiiiiiighh
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiighh
 hhgggggggggggggggggggggggggggggggggggggggggggggggggggghhgiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiighh
 hhgikkkkkkkkikikkkiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiilighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiighhgiiiiiiiiiiiiiiiiiiiiiiiiiiiighh
-hhgiDiEEEEFiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiijjiGGighhgggggggggggggggggggggggggggggghhgggggggggggggggggggggggggggggghh
+hhgiFiGGGGHiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiijjiIIighhgggggggggggggggggggggggggggggghhgggggggggggggggggggggggggggggghh
 hhgikkkkkikikikkkkkkikikikkkkkkkkiiiiiiiiiiiiiiiiiiiighhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 hhgggggggggggggggggggggggggggggggggggggggggggggggggggghhgggggggggggggggggggggggghhgggggggggggggggggggggggggggggggggggghh
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgikkkkkkiiiiiiiiiiiiilighhgikkkkkkkiiiiiiiiiiiiiiiiiiiiiiiilighh
@@ -73,8 +73,8 @@ hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg
-HIIIHJabbbbaKLMLNNNNOLPcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccPLQLRRRRRRRLRLRRRRRL
-cSccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccceeeceeeeeecececeeeeeeecececeeeeec
+JKKKJLabbbbaMNONPPPPQNRcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccRNSNTTTTTTTNTNTTTTTN
+cUccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccceeeceeeeeecececeeeeeeecececeeeeec
 
 a — on #2dd4bf
 b #0a0f14 on #2dd4bf bold
@@ -101,23 +101,25 @@ v #f5a35c on #103a5c
 w #3fa7d6 on #103a5c
 x #103a5c on #103a5c
 y #103a5c on #3fa7d6
-z — on #2b1f4a
-A — on #103a5c
-B — on #3fa7d6
-C — on #f5a35c
-D #5c6b75 on #0e1318
-E #86efac on #0e1318 italic
-F #fb923c on #0e1318
-G #fb7185 on #0e1318
-H — on #18505a
-I #d6e4ea on #18505a
-J #18505a on #2dd4bf
-K #2dd4bf on #1a2229
-L — on #1a2229
-M #5c6b75 on #1a2229
-N #86efac on #1a2229 italic
-O #fb923c on #1a2229
-P #1a2229 on #0f1419
-Q #86efac on #1a2229
-R #d6e4ea on #1a2229
-S #5c6b75 on #0f1419
+z — on #26323c
+A — on #8a9ba6
+B — on #d6e4ea
+C — on #22d3ee
+D — on #1e8a9a
+E — on #f5c26b
+F #5c6b75 on #0e1318
+G #86efac on #0e1318 italic
+H #fb923c on #0e1318
+I #fb7185 on #0e1318
+J — on #18505a
+K #d6e4ea on #18505a
+L #18505a on #2dd4bf
+M #2dd4bf on #1a2229
+N — on #1a2229
+O #5c6b75 on #1a2229
+P #86efac on #1a2229 italic
+Q #fb923c on #1a2229
+R #1a2229 on #0f1419
+S #86efac on #1a2229
+T #d6e4ea on #1a2229
+U #5c6b75 on #0f1419
